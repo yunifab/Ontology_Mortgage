@@ -1,0 +1,17 @@
+# Q16 (M05): the customer buys a new-build home before the current home is sold; the current home is valued with a
+# Calcasa Desktop Taxatie Plus. How is the maximum bridging mortgage determined, how long is the period of double
+# costs, and how long can the construction deposit run?
+# No amounts or months are given, so none are entered: the rules show what they can decide without them.
+# Choice: the customer does not build the home themselves (it is bought); the old home is not sold (no sale entered).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/M05#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:nieuweWoning ; core:leavesHome c:oudeWoning ;
+    core:requestsLoan c:lening ; core:buildsThemselves false .
+c:lening a core:RequestedLoan ; core:securedBy c:nieuweWoning ; core:hasPart c:overbrugging .
+c:overbrugging a core:LoanPart ; core:ofProduct core:BridgingMortgage ; core:repaidBy core:RepaymentAtOnce .
+c:nieuweWoning a core:Property ; core:newBuild true .
+c:oudeWoning a core:Property ; core:hasValue c:waardeOud .
+c:waardeOud a core:PropertyValue ; core:inSituation core:CurrentSituation ; core:byMethod core:ByDesktopPlus .

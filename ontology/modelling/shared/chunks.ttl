@@ -1,0 +1,34 @@
+# Provenance: which chunk of the policy text a rule was modelled from.
+# The chunks are the team's chunked policy text (ontology/passages.parquet, chunking structure-v1), the same chunks
+# RAG retrieves. The ontology does not search them: each rule names its chunks once, when it is modelled.
+# Per chapter, the links are in chunk_links.csv (the source) and chunk_links.ttl (generated, do not edit).
+@prefix pol: <https://linq.example.org/ontology/rabo-policy#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+pol:PolicyChunk a owl:Class ;
+    skos:prefLabel "policy chunk"@en, "beleidspassage"@nl ;
+    skos:definition "A passage of the policy text, as cut by the team's chunking; identified by its chunk id."@en ,
+        "Een stuk beleidstekst zoals de chunking van het team het heeft geknipt; herkenbaar aan het chunk-id."@nl .
+pol:chunkId a owl:DatatypeProperty ; rdfs:domain pol:PolicyChunk ; rdfs:range xsd:string ;
+    skos:prefLabel "chunk id"@en, "chunk-id"@nl .
+pol:sectionId a owl:DatatypeProperty ; rdfs:domain pol:PolicyChunk ; rdfs:range xsd:string ;
+    skos:prefLabel "section id"@en, "sectie-id"@nl .
+pol:chunkingVersion a owl:DatatypeProperty ; rdfs:domain pol:PolicyChunk ; rdfs:range xsd:string ;
+    skos:prefLabel "chunking version"@en, "chunkingversie"@nl .
+pol:textSha256 a owl:DatatypeProperty ; rdfs:domain pol:PolicyChunk ; rdfs:range xsd:string ;
+    skos:prefLabel "text hash"@en, "teksthash"@nl ;
+    skos:scopeNote "SHA-256 of the chunk text when the link was made; if the text changes, the link must be checked."@en .
+pol:quoteChunk a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:domain pol:Rule ; rdfs:range pol:PolicyChunk ;
+    skos:prefLabel "quote is in chunk"@en, "citaat staat in passage"@nl ;
+    skos:definition "The chunk that contains the rule's policy quote."@en .
+prov:wasDerivedFrom a owl:ObjectProperty ;
+    skos:prefLabel "derived from"@en, "afgeleid van"@nl .
+pol:partChunk a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:domain pol:Rule ; rdfs:range pol:PolicyChunk ;
+    skos:prefLabel "part of the rule is in chunk"@en, "deel van de regel staat in passage"@nl ;
+    skos:definition "A chunk about one sub-topic of the rule, such as one purpose or one table. The term for that sub-topic is prov:wasDerivedFrom the same chunk; an answer names the chunk only if it used the term."@en .

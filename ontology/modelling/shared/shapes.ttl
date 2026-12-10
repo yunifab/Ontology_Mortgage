@@ -1,0 +1,43 @@
+# SHACL shapes for the shared concepts (DRAFT). Moved out of ch2_applicant/shapes.ttl without changes.
+# Is the data well-formed? (Not: does it meet the policy?) The counts are our own choices; review them.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix loc:  <https://www.omg.org/spec/Commons/Locations/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+core:ApplicationShape a sh:NodeShape ; sh:targetClass core:Application ;
+    sh:property [ sh:path core:hasApplicant ; sh:minCount 1 ; sh:class people:Person ;
+        sh:message "An application needs at least one applicant, who is a person."@en ] ;
+    sh:property [ sh:path core:requestsLoan ; sh:minCount 1 ; sh:class core:RequestedLoan ;
+        sh:message "An application requests at least one loan."@en ] ;
+    sh:property [ sh:path core:concernsProperty ; sh:minCount 1 ; sh:class core:Property ;
+        sh:message "An application concerns at least one property."@en ] ;
+    sh:property [ sh:path core:applicationDate ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "The application date is one date."@en ] ;
+    sh:property [ sh:path core:offerDate ; sh:maxCount 1 ; sh:datatype xsd:date ; sh:message "The offer date is one date."@en ] ;
+    sh:property [ sh:path core:applicationDate ; sh:lessThanOrEquals core:offerDate ;
+        sh:message "The offer is not before the application."@en ] ;
+    sh:property [ sh:path core:submittedBy ; sh:maxCount 1 ; sh:class core:Advisor ;
+        sh:message "An application is submitted by one advisor."@en ] .
+
+core:RequestedLoanShape a sh:NodeShape ; sh:targetClass core:RequestedLoan ;
+    sh:property [ sh:path core:underConditions ; sh:maxCount 1 ; sh:in ( core:BasisConditions core:PlusConditions ) ;
+        sh:message "The conditions are Basis or Plus, not both."@en ] ;
+    sh:property [ sh:path core:hasDebtor ; sh:class people:Person ; sh:message "A debtor is a person."@en ] ;
+    sh:property [ sh:path core:securedBy ; sh:class core:Property ; sh:message "A loan is secured by a property."@en ] .
+
+core:PropertyShape a sh:NodeShape ; sh:targetClass core:Property ;
+    sh:property [ sh:path core:hasIntendedUse ; sh:in ( core:MainResidence core:Letting core:Recreation ) ;
+        sh:message "The intended use must be a known value."@en ] .
+
+core:PropertyRightShape a sh:NodeShape ;
+    sh:targetClass core:PropertyRight, core:Ownership, core:Usufruct, core:RightOfUseAndHabitation ;
+    sh:property [ sh:path core:rightHeldBy ; sh:minCount 1 ; sh:class people:Person ;
+        sh:message "A property right is held by at least one person."@en ] ;
+    sh:property [ sh:path core:rightOn ; sh:minCount 1 ; sh:maxCount 1 ; sh:class core:Property ;
+        sh:message "A property right is on one property."@en ] .
+
+core:AdvisorShape a sh:NodeShape ; sh:targetClass core:Advisor ;
+    sh:property [ sh:path core:worksThrough ; sh:maxCount 1 ; sh:in ( core:ChannelRabobank core:ChannelIntermediary ) ;
+        sh:message "An advisor works through one known channel."@en ] .

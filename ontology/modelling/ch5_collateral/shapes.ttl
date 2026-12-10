@@ -1,0 +1,125 @@
+# SHACL shapes: chapter 5 (DRAFT). Data checks only: the policy is checked by the rules (rules.dlog).
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix shp: <https://linq.example.org/ontology/shapes-ch5#> .
+
+shp:PledgedAccountCh5Shape a sh:NodeShape ; sh:targetClass core:PledgedAccount ;
+    sh:property [ sh:path core:accountBalance ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'balance of the account': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:atRabobank ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'is a Rabobank account': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:inApplicantName ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'in the name of an applicant': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:onlyOnPledge ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the application rests only on the pledge': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:pledgedToRabobank ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'pledged to Rabobank': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:requiredRepayment ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'part of the loan that must be repaid during the term': at most one value, a decimal, at least 0"@en ] .
+
+shp:PropertyCh5Shape a sh:NodeShape ; sh:targetClass core:Property ;
+    sh:property [ sh:path core:allowedMaterial ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'of an allowed building material': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:applicantsOwnWhole ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the applicants together own 100% of the collateral as a whole': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:buildingBudget ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'there is a specified budget from an independent firm': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:businessFinancingAtRabobank ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'that business financing is or will be at Rabobank': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:businessFinancingNeeded ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'financing with security on the business buildings or land is needed': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:businessUse ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'business use (more than hobby or limited use)': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:completedYear ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:minInclusive 1500 ; sh:maxInclusive 2100 ; sh:message "'year of completion': at most one value, a integer, at least 1500, at most 2100"@en ] ;
+    sh:property [ sh:path core:completionGuarantee ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'there is a completion guarantee': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:connectedToUtilities ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'connected to utilities': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:constructionContract ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'there is a purchase and construction contract': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:contractorCount ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'number of contractors': at most one value, a integer, at least 0"@en ] ;
+    sh:property [ sh:path core:demolitionCostsInPlan ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the demolition costs are in the investment plan': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:expectedLifespanYears ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:minInclusive 1 ; sh:message "'expected life span in years': at most one value, a integer, at least 1"@en ] ;
+    sh:property [ sh:path core:extraHome ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'is an extra home': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:fixedFoundation ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'on a non-movable foundation': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:fromProject ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'bought from a project': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:functionDesignation ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'has a function designation for living': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:hasAntiSpeculationClause ; sh:class core:AntiSpeculationClause ; sh:maxCount 1 ; sh:message "'has anti-speculation clause': at most one value, a AntiSpeculationClause"@en ] ;
+    sh:property [ sh:path core:hasCollateralType ; sh:class core:CollateralType ; sh:maxCount 1 ; sh:message "'has collateral type': at most one value, a CollateralType"@en ] ;
+    sh:property [ sh:path core:hasFoundationCosts ; sh:class core:FoundationCosts ; sh:maxCount 1 ; sh:message "'has foundation costs': at most one value, a FoundationCosts"@en ] ;
+    sh:property [ sh:path core:hasPurchaseSolution ; sh:class core:PurchaseSolution ; sh:message "'has purchase solution': a PurchaseSolution"@en ] ;
+    sh:property [ sh:path core:hasZoning ; sh:class core:Zoning ; sh:message "'has zoning': a Zoning"@en ] ;
+    sh:property [ sh:path core:hectares ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'area of the collateral as a whole, in hectares': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:higherCostsPassedOn ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'higher building costs can be passed on to the applicant': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:hullInsuranceProof ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'proof of insurance is present': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:immovable ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'immovable': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:inNetherlands ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'lies in the Netherlands': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:inShipRegister ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'registered in the ship register': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:landOwnedOrLeasehold ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the land, pitch or water plot is owned or held in leasehold': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:lettingPermission ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'letting with permission': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:lodgerOnly ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'only one room let under the Hospitaregeling': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:mooringSecured ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the mooring is owned, or held with a permit or lease of a government body': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:newBuildKind ; sh:class core:NewBuildKind ; sh:maxCount 1 ; sh:message "'kind of new-build': at most one value, a NewBuildKind"@en ] ;
+    sh:property [ sh:path core:ownBusinessUse ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'used for the applicant's own business': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:ownResidenceShare ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:maxInclusive 1 ; sh:message "'share of the usable floor area that is the own main residence': at most one value, a decimal, at least 0, at most 1"@en ] ;
+    sh:property [ sh:path core:ownersAllNaturalPersons ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'all owners of the buildings are natural persons': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:partlyLet ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'let in whole or in part': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:permanentLiving ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'lived in permanently': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:permitIrrevocable ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the environmental permit is irrevocable at passing': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:plotOnly ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the loan is for a building plot only': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:privateUseOnly ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'used fully privately': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:projectFinancing ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'financing to the CPO collective': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:riskAmountCovered ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the risk amount is paid from own funds or can be financed': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:riskAmountKnown ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the amount of risk settlement is known from the contract': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:sailsOnlyForMaintenance ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'only sails out for maintenance, inspection or a change of mooring': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:sellerIsRabobankCustomer ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the seller is an existing Rabobank mortgage customer': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:sellerLivesPermanently ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the seller already lives there permanently': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:shoreConnection ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'has a shore connection': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:steelHull ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'has a steel hull': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:suitableForTransport ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'directly suited as a means of transport': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:usedByOthers ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'let to or used by others': at most one value, a boolean"@en ] .
+
+shp:LeaseholdCh5Shape a sh:NodeShape ; sh:targetClass core:Leasehold ;
+    sh:property [ sh:path core:approvedConditions ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the conditions are on the approved list': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:municipal ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the municipality owns the land': at most one value, a boolean"@en ] .
+
+shp:ApplicationCh5Shape a sh:NodeShape ; sh:targetClass core:Application ;
+    sh:property [ sh:path core:buildingInsurance ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'building insurance in place at payout': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:ownHomeFinancedAtRabobank ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the applicant owns a home financed at Rabobank': at most one value, a boolean"@en ] .
+
+shp:PropertyValueCh5Shape a sh:NodeShape ; sh:targetClass core:PropertyValue ;
+    sh:property [ sh:path core:byValuer ; sh:class core:ValuerKind ; sh:maxCount 1 ; sh:message "'made by valuer of kind': at most one value, a ValuerKind"@en ] ;
+    sh:property [ sh:path core:inLetState ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'value in let state': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:nwwiNotPossible ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'NWWI confirmed in writing that validation is not possible': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:nwwiValidated ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'validated by NWWI': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:ofPart ; sh:class core:ValuePart ; sh:maxCount 1 ; sh:message "'value of part': at most one value, a ValuePart"@en ] ;
+    sh:property [ sh:path core:reliabilityLevel ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'reliability level of the desktop valuation': at most one value, a integer, at least 0"@en ] ;
+    sh:property [ sh:path core:residentialModel ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'made on the model 'Taxatierapport woonruimte'': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:secondValuerStatement ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'a second valuer gave a plausibility statement': at most one value, a boolean"@en ] .
+
+shp:FoundationCostsCh5Shape a sh:NodeShape ; sh:targetClass core:FoundationCosts ;
+    sh:property [ sh:path core:connectionCosts ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'utility connection costs': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:constructionInterest ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'interest during construction': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:contractSum ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'contract sum': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:doubleCostsAmount ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'compensation for double costs during construction': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:energyExtras ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'extra energy-saving provisions in the contract sum': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:extraWork ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'other extra work': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:futureGroundRentNonMunicipal ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'includes a future ground rent of a non-municipal owner': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:groundRentBuyout ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'buyout of future municipal ground rent': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:landCosts ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'land costs (incl. demolition)': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:leaseholdVAT ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'VAT on the leasehold': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:otherCosts ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'other costs (risk settlement, architect, supervision, fees, VAT)': at most one value, a decimal, at least 0"@en ] ;
+    sh:property [ sh:path core:volumeExtraWork ; sh:datatype xsd:decimal ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:message "'volume-increasing extra work': at most one value, a decimal, at least 0"@en ] .
+
+shp:PersonCh5Shape a sh:NodeShape ; sh:targetClass people:Person ;
+    sh:property [ sh:path core:conscientiousObjector ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'conscientious objector to insurance': at most one value, a boolean"@en ] .
+
+shp:RequestedLoanCh5Shape a sh:NodeShape ; sh:targetClass core:RequestedLoan ;
+    sh:property [ sh:path core:deedIrrevocable ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the deed of transfer is irrevocable': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:groningerAkte ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'with a Groninger akte': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:hasPledgedAccount ; sh:class core:PledgedAccount ; sh:maxCount 1 ; sh:message "'has pledged account': at most one value, a PledgedAccount"@en ] ;
+    sh:property [ sh:path core:mortgageRank ; sh:datatype xsd:integer ; sh:maxCount 1 ; sh:minInclusive 1 ; sh:message "'rank of the mortgage right': at most one value, a integer, at least 1"@en ] .
+
+shp:AntiSpeculationClauseCh5Shape a sh:NodeShape ; sh:targetClass core:AntiSpeculationClause ;
+    sh:property [ sh:path core:discountGiven ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'a discount was given on the price': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:maximumSalePrice ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'there is a maximum sale price': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:targetGroupChain ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the home may only be sold to a target group': at most one value, a boolean"@en ] .
+
+shp:RightOfSuperficiesCh5Shape a sh:NodeShape ; sh:targetClass core:RightOfSuperficies ;
+    sh:property [ sh:path core:forUtilities ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'only for energy, water or communication facilities': at most one value, a boolean"@en ] .
+
+shp:LoanPartCh5Shape a sh:NodeShape ; sh:targetClass core:LoanPart ;
+    sh:property [ sh:path core:forValuePart ; sh:class core:ValuePart ; sh:maxCount 1 ; sh:message "'finances value part': at most one value, a ValuePart"@en ] .
+
+shp:PropertyRightCh5Shape a sh:NodeShape ; sh:targetClass core:PropertyRight ;
+    sh:property [ sh:path core:mortgageRanksHigher ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'the mortgage ranks higher than this right': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:parentChildRelation ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'owner and resident are parent and (step)child': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:registeredInKadaster ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'registered in the Kadaster': at most one value, a boolean"@en ] ;
+    sh:property [ sh:path core:specialistApproved ; sh:datatype xsd:boolean ; sh:maxCount 1 ; sh:message "'approved by the specialist': at most one value, a boolean"@en ] .

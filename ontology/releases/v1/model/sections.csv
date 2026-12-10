@@ -1,0 +1,184 @@
+id,title,part
+VB-versiebeheer,Versiebeheer,Versiebeheer
+AB-acceptatiebeleid-rabobank,Acceptatiebeleid Rabobank,Acceptatiebeleid
+AB-1,Hoofdstuk 1 | Een hypotheek bij Rabobank,Acceptatiebeleid
+AB-1.1,Algemene regels,Acceptatiebeleid
+AB-1.1.1,Basisvoorwaarden en Plusvoorwaarden,Acceptatiebeleid
+AB-1.1.2,Nationale Hypotheek Garantie (NHG),Acceptatiebeleid
+AB-1.1.3,Aflossingsvrij lenen,Acceptatiebeleid
+AB-1.2,Maximale hypotheek op basis van het inkomen,Acceptatiebeleid
+AB-1.2.1,Inkomensdaling of vervallen hypotheekrenteaftrek binnen 10 jaar,Acceptatiebeleid
+AB-1.2.2,Verruimingen maximale hypotheek,Acceptatiebeleid
+AB-1.3,Maximale hypotheek op basis van het onderpand,Acceptatiebeleid
+AB-1.4,Productassortiment,Acceptatiebeleid
+AB-1.4.1,OverbruggingsHypotheek,Acceptatiebeleid
+AB-1.4.1.1,Hoogte OverbruggingsHypotheek,Acceptatiebeleid
+AB-1.4.1.2,Losse OverbruggingsHypotheek,Acceptatiebeleid
+AB-1.4.1.3,Dubbele lasten tijdens de looptijd,Acceptatiebeleid
+AB-1.4.2,Bouwdepot,Acceptatiebeleid
+AB-2,Hoofdstuk 2 | Aanvrager,Acceptatiebeleid
+AB-2.1,Algemeen,Acceptatiebeleid
+AB-2.2,"Eigenaar, bewoner en debiteur",Acceptatiebeleid
+AB-2.3,Woonplaats en verblijfsstatus,Acceptatiebeleid
+AB-2.4,Moraliteitstoets,Acceptatiebeleid
+AB-2.4.1,EVA en SFH,Acceptatiebeleid
+AB-2.4.2,Rabo Risk Rating (RRR),Acceptatiebeleid
+AB-2.4.3,BKR,Acceptatiebeleid
+AB-3,Hoofdstuk 3 | Inkomen,Acceptatiebeleid
+AB-3.1,Inkomen uit loondienst,Acceptatiebeleid
+AB-3.1.1,Inkomensbepaling Loondienst (IBL),Acceptatiebeleid
+AB-3.1.2,Inkomen uit werkgeversverklaring,Acceptatiebeleid
+AB-3.1.3,Dienstverbanden,Acceptatiebeleid
+AB-3.1.4,Inkomen uit het buitenland of onbelast inkomen,Acceptatiebeleid
+AB-3.1.4.1,Inkomen uit België of Duitsland,Acceptatiebeleid
+AB-3.1.4.2,Inkomen uit overig buitenland,Acceptatiebeleid
+AB-3.1.4.3,Onbelast inkomen,Acceptatiebeleid
+AB-3.1.4.4,Toetsing bij inkomen uit het buitenland of onbelast inkomen,Acceptatiebeleid
+AB-3.1.5,Toekomstig inkomen binnen 6 maanden,Acceptatiebeleid
+AB-3.2,Inkomen uit onderneming,Acceptatiebeleid
+AB-3.3,Inkomen uit resultaat overige werkzaamheden,Acceptatiebeleid
+AB-3.4,Inkomen uit een persoonsgebonden budget (PGB),Acceptatiebeleid
+AB-3.5,Inkomen uit partneralimentatie,Acceptatiebeleid
+AB-3.6,Inkomen uit pensioen,Acceptatiebeleid
+AB-3.6.1,AOW,Acceptatiebeleid
+AB-3.6.2,Inkomen uit werkgeverspensioen,Acceptatiebeleid
+AB-3.6.3,Inkomen uit lijfrente,Acceptatiebeleid
+AB-3.6.4,Inkomen uit pensioen in eigen onderneming,Acceptatiebeleid
+AB-3.6.5,Toekomstig pensioen binnen 6 maanden,Acceptatiebeleid
+AB-3.7,Inkomen als nabestaande,Acceptatiebeleid
+AB-3.8,Inkomen bij arbeidsongeschiktheid,Acceptatiebeleid
+AB-3.9,Inkomen uit overheidsuitkering,Acceptatiebeleid
+AB-3.10,Inkomen uit verhuur,Acceptatiebeleid
+AB-3.10.1,Inkomen uit verhuur van woningen,Acceptatiebeleid
+AB-3.10.2,Inkomen uit verhuur van recreatiewoningen,Acceptatiebeleid
+AB-3.10.3,Inkomen uit verhuur van overig onroerend goed,Acceptatiebeleid
+AB-4,Hoofdstuk 4 | Financiële verplichtingen,Acceptatiebeleid
+AB-4.1,Kredieten uit BKR,Acceptatiebeleid
+AB-4.2,Krediet op de betaalrekening ≤ € 250,Acceptatiebeleid
+AB-4.3,Lening met betrekking tot de eigen woning,Acceptatiebeleid
+AB-4.3.1,Leen-schenkconstructie,Acceptatiebeleid
+AB-4.4,Lening voor andere woningen,Acceptatiebeleid
+AB-4.5,Financiële verplichting aan de eigen onderneming,Acceptatiebeleid
+AB-4.6,Overige leningen niet BKR geregistreerd,Acceptatiebeleid
+AB-4.7,Studielening DUO,Acceptatiebeleid
+AB-4.8,Te betalen partneralimentatie,Acceptatiebeleid
+AB-4.9,"Erfpachtcanon, retributie en ligrechten",Acceptatiebeleid
+AB-4.9.1,Canon en retributie,Acceptatiebeleid
+AB-4.9.2,Ligrechten,Acceptatiebeleid
+AB-4.10,Lasten huurwoning,Acceptatiebeleid
+AB-4.11,Lasten voor inwoning,Acceptatiebeleid
+AB-4.12,Betaalpauze Rekening,Acceptatiebeleid
+AB-5,Hoofdstuk 5 | Onderpand en waardebepaling,Acceptatiebeleid
+AB-5.1,Algemeen,Acceptatiebeleid
+AB-5.1.1,Vestigen hypotheekrecht,Acceptatiebeleid
+AB-5.1.2,Groninger akte,Acceptatiebeleid
+AB-5.1.3,Opstalverzekering,Acceptatiebeleid
+AB-5.2,Beperkte zakelijke rechten,Acceptatiebeleid
+AB-5.2.1,Recht van erfpacht,Acceptatiebeleid
+AB-5.2.2,Recht van opstal,Acceptatiebeleid
+AB-5.2.3,Vruchtgebruik of zakelijk recht van gebruik,Acceptatiebeleid
+AB-5.3,Koopbepalingen,Acceptatiebeleid
+AB-5.3.1,Anti-speculatiebeding,Acceptatiebeleid
+AB-5.3.2,Koopoplossing,Acceptatiebeleid
+AB-5.4,Waardebepaling onderpand,Acceptatiebeleid
+AB-5.5,Onderpanden,Acceptatiebeleid
+AB-5.5.1,Nieuwbouwwoning,Acceptatiebeleid
+AB-5.5.1.1,Voorwaarden nieuwbouw,Acceptatiebeleid
+AB-5.5.1.2,Aanvullende voorwaarden bij turnkey,Acceptatiebeleid
+AB-5.5.1.3,Aanvullende voorwaarden bij zelfbouw,Acceptatiebeleid
+AB-5.5.1.4,Aanvullende voorwaarden bij CPO,Acceptatiebeleid
+AB-5.5.1.5,Aanvullende voorwaarden bij een sloopwoning,Acceptatiebeleid
+AB-5.5.1.6,Waardebepaling nieuwbouwwoning,Acceptatiebeleid
+AB-5.5.2,Reguliere woning,Acceptatiebeleid
+AB-5.5.3,Appartement,Acceptatiebeleid
+AB-5.5.4,Woon-/winkelpand of woon-/praktijkruimte,Acceptatiebeleid
+AB-5.5.5,Woonboerderij bestemming wonen of functieaanduiding,Acceptatiebeleid
+AB-5.5.6,Woonboerderij bestemming agrarisch en ≤ 3 HA,Acceptatiebeleid
+AB-5.5.7,Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden: privégebruik,Acceptatiebeleid
+AB-5.5.8,Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden: privé en zakelijk gebruik,Acceptatiebeleid
+AB-5.5.9,Overige panden met zakelijke bestemming,Acceptatiebeleid
+AB-5.5.10,Woonwagen met vaste standplaats,Acceptatiebeleid
+AB-5.5.11,Waterwoning,Acceptatiebeleid
+AB-5.5.12,Woonboot met vaste ligplaats,Acceptatiebeleid
+AB-5.5.13,Recreatiewoning,Acceptatiebeleid
+AB-5.5.14,Losse garagebox,Acceptatiebeleid
+AB-5.5.15,Woning voor (gedeeltelijke) verhuur,Acceptatiebeleid
+AB-5.5.16,Verpanding spaar- of depositorekening,Acceptatiebeleid
+AB-6,Hoofdstuk 6 | Explain,Acceptatiebeleid
+AB-6.1,Maatwerk,Acceptatiebeleid
+AB-6.1.1,Maatwerk op basis van de niet-annuïtaire I/L-toets,Acceptatiebeleid
+AB-6.1.1.2,Soorten maatwerkoplossingen,Acceptatiebeleid
+AB-6.1.2,Maatwerk door inzet van vermogen,Acceptatiebeleid
+AB-6.2,Uitzonderingen,Acceptatiebeleid
+AB-6.2.1,Soorten uitzonderingen,Acceptatiebeleid
+AB-6.2.1.1,Aanvrager,Acceptatiebeleid
+AB-6.2.1.2,Inkomen,Acceptatiebeleid
+AB-6.2.1.3,Onderpand,Acceptatiebeleid
+AB-6.2.1.4,Documentenlijst,Acceptatiebeleid
+BB-beheerbeleid,Beheerbeleid,Beheerbeleid
+BB-1,Hoofdstuk 1 | Algemene regels,Beheerbeleid
+BB-1.1,Nationale Hypotheek Garantie (NHG),Beheerbeleid
+BB-1.2,Aanvrager,Beheerbeleid
+BB-1.2.1,Volledige toetsing aanvrager,Beheerbeleid
+BB-1.2.2,Beperkte toetsing aanvrager,Beheerbeleid
+BB-1.2.3,Geen toetsing aanvrager,Beheerbeleid
+BB-1.3,Inkomens-/lastentoets,Beheerbeleid
+BB-1.4,"Geen toetsing of advies, wel inzicht",Beheerbeleid
+BB-1.5,Waardebepaling onderpand,Beheerbeleid
+BB-1.6,Onderpanden met een lening van meer dan € 3 miljoen,Beheerbeleid
+BB-1.7,Aflossingsvrij lenen,Beheerbeleid
+BB-1.7.1,Algemene regels voor aflossingsvrij lenen,Beheerbeleid
+BB-1.7.2,Einddatum Aflossingsvrije hypotheek bij wijziging van opbouwproduct,Beheerbeleid
+BB-1.8,Kosten,Beheerbeleid
+BB-2,Hoofdstuk 2 | Wijzigen bestaande lening,Beheerbeleid
+BB-2.1,Wijzigen hypotheekvorm,Beheerbeleid
+BB-2.1.1,Verhoging netto financiering,Beheerbeleid
+BB-2.1.2,Aanvrager gaat evenveel of meer aflossen,Beheerbeleid
+BB-2.1.3,Aanvrager gaat minder aflossen,Beheerbeleid
+BB-2.1.4,Herfinancieren OverbruggingsHypotheek naar een vaste lening,Beheerbeleid
+BB-2.2,Looptijd,Beheerbeleid
+BB-2.2.1,Verkorten looptijd,Beheerbeleid
+BB-2.2.2,Verlengen looptijd,Beheerbeleid
+BB-2.2.3,Verlengen looptijd OverbruggingsHypotheek,Beheerbeleid
+BB-2.3,Voorwaarden,Beheerbeleid
+BB-2.4,Debiteur,Beheerbeleid
+BB-2.4.1,Toevoegen debiteur: Gedeeltelijke overdracht eigendom,Beheerbeleid
+BB-2.4.2,Generatiehypotheek: Ontslag hoofdelijke aansprakelijkheid,Beheerbeleid
+BB-2.5,Opeetconstructie/Rabo OverwaardePlan,Beheerbeleid
+BB-2.5.1,Gedeeltelijk omzetten opgenomen limiet,Beheerbeleid
+BB-2.5.2,Geheel omzetten,Beheerbeleid
+BB-2.6,Rente,Beheerbeleid
+BB-2.6.1,Wijzigen rentecontract,Beheerbeleid
+BB-2.6.2,Verlagen renteopslag (initiatief klant),Beheerbeleid
+BB-2.7,Zekerheid,Beheerbeleid
+BB-2.7.1,Volledig royement,Beheerbeleid
+BB-2.7.2,Gedeeltelijk royement,Beheerbeleid
+BB-2.7.3,Royement onderpand en doorlopen lening,Beheerbeleid
+BB-2.7.4,Wijziging of vernieuwing erfpachtvoorwaarden,Beheerbeleid
+BB-3,Hoofdstuk 3 | Life events,Beheerbeleid
+BB-3.1,Ontslag hoofdelijke aansprakelijkheid,Beheerbeleid
+BB-3.2,Overlijden,Beheerbeleid
+BB-3.2.1,Algemene regels,Beheerbeleid
+BB-3.2.2,Ongewijzigd voortzetten door wettelijk of fiscaal partner en debiteur,Beheerbeleid
+BB-3.2.3,Ongewijzigd voortzetten bij wettelijk of fiscaal partner die geen debiteur is,Beheerbeleid
+BB-3.2.4,Ongewijzigd overnemen lening door overige erfgenamen,Beheerbeleid
+BB-4,Hoofdstuk 4 | Verhuur,Beheerbeleid
+BB-4.1,Tijdelijke verhuur,Beheerbeleid
+BB-4.1.1,Verhuur op basis van de diplomatenclausule,Beheerbeleid
+BB-4.1.2,Verhuur op basis van de Leegstandwet,Beheerbeleid
+BB-4.2,Ongeoorloofde verhuur,Beheerbeleid
+BB-4.3,Hypotheek voor de verhuurde woning,Beheerbeleid
+BB-5,Hoofdstuk 5 | Bouwdepot,Beheerbeleid
+BB-5.1,Einde bouwdepot,Beheerbeleid
+BB-5.2,Verlengen bouwdepot,Beheerbeleid
+BIJ-B1,Bijlage 1 | Goedgekeurde erfpachtvoorwaarden,Bijlagen
+BIJ-B2,Bijlage 2 | Definitielijst,Bijlagen
+BIJ-B3,Bijlage 3 | Documentenlijst,Bijlagen
+BIJ-B3.1,Algemene regels,Bijlagen
+BIJ-B3.2,Hoofdstuk 1 - Een hypotheek bij Rabobank,Bijlagen
+BIJ-B3.3,Hoofdstuk 2 - Aanvrager,Bijlagen
+BIJ-B3.4,Hoofdstuk 3 - Inkomen,Bijlagen
+BIJ-B3.5,Hoofdstuk 4 – Financiële verplichtingen,Bijlagen
+BIJ-B3.6,Hoofdstuk 5 – Onderpand en waardebepaling,Bijlagen
+BIJ-B3.7,Hoofdstuk 6 – Explain,Bijlagen
+BIJ-B3.8,Beheerbeleid,Bijlagen

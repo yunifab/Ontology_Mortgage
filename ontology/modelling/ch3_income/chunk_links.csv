@@ -1,0 +1,60 @@
+rule,chunk_id,basis,part,note
+IncomeKindKnown,69ec6e3ca84c53de:00052,quote,,
+IncomeInEuro,69ec6e3ca84c53de:00052,quote,,
+PensionDate,69ec6e3ca84c53de:00053,quote,,
+IBLUse,69ec6e3ca84c53de:00056,quote,,
+EmployerStatementIncome,69ec6e3ca84c53de:00058,quote,,
+EmployerStatementIncome,69ec6e3ca84c53de:00057,section,,section AB-3.1.2 the model employer statement
+EmployerStatementIncome,69ec6e3ca84c53de:00059,section,,section AB-3.1.2 allowances and bonus
+EmployerStatementIncome,69ec6e3ca84c53de:00060,section,,section AB-3.1.2 expense allowances do not count
+ContractType,69ec6e3ca84c53de:00054,quote,,
+ContractType,69ec6e3ca84c53de:00055,section,,section AB-3.1 conditions
+ContractType,69ec6e3ca84c53de:00061,section,core:IncPermanent,section AB-3.1.3 permanent
+ContractType,69ec6e3ca84c53de:00062,section,core:IncTemporaryWithIntent,section AB-3.1.3 temporary with intent
+ContractType,69ec6e3ca84c53de:00063,section,core:IncTemporaryNoIntent,section AB-3.1.3 temporary without intent
+ContractType,69ec6e3ca84c53de:00064,section,core:IncTemporaryNoIntent,section AB-3.1.3 foreign currency in the average
+ContractType,69ec6e3ca84c53de:00065,section,core:IncTemporaryNoIntent,section AB-3.1.3 special appointments as permanent
+ContractType,69ec6e3ca84c53de:00066,section,core:IncFlexWithPerspective,section AB-3.1.3 flexible with perspective
+ContractType,69ec6e3ca84c53de:00067,section,core:IncFlexNoPerspective,section AB-3.1.3 flexible without perspective
+ContractType,69ec6e3ca84c53de:00069,section,core:OriginBelgium,section AB-3.1.4.1 Belgium or Germany
+ContractType,69ec6e3ca84c53de:00070,section,core:OriginOther,section AB-3.1.4.2 other foreign countries
+LabourMarketScan,69ec6e3ca84c53de:00068,quote,,
+UntaxedIncome,69ec6e3ca84c53de:00073,quote,,
+UntaxedIncome,69ec6e3ca84c53de:00071,section,,section AB-3.1.4.3 untaxed income
+UntaxedIncome,69ec6e3ca84c53de:00072,table,,section AB-3.1.4.3 the grossing-up table
+TaxBox,69ec6e3ca84c53de:00074,quote,,
+TaxBox,69ec6e3ca84c53de:00075,section,,section AB-3.1.4.4 highest income from Belgium or Germany
+TaxBox,69ec6e3ca84c53de:00076,section,,section AB-3.1.4.4 highest income foreign or untaxed
+TaxBox,69ec6e3ca84c53de:00077,section,,section AB-3.1.4.4 the threshold amount
+FutureIncome,69ec6e3ca84c53de:00078,quote,,
+FutureIncome,69ec6e3ca84c53de:00079,section,,section AB-3.1.5 parental leave
+FutureIncome,69ec6e3ca84c53de:00093,section,core:IncAOW,section AB-3.6.5 pension within 6 months
+BusinessIncome,69ec6e3ca84c53de:00083,quote,,
+BusinessIncome,69ec6e3ca84c53de:00080,section,,"section AB-3.2 entrepreneur, until the AOW age"
+BusinessIncome,69ec6e3ca84c53de:00081,section,core:IncSoleTrader,section AB-3.2 sole proprietorship
+BusinessIncome,69ec6e3ca84c53de:00082,section,core:IncDirectorMajor,section AB-3.2 director with more than 25%
+BusinessIncome,69ec6e3ca84c53de:00084,section,core:IncPartnerRemuneration,section AB-3.2 partner's remuneration
+OtherWorkAndPGB,69ec6e3ca84c53de:00086,quote,,
+OtherWorkAndPGB,69ec6e3ca84c53de:00085,section,core:IncOtherWork,section AB-3.3 other work
+PensionIncome,69ec6e3ca84c53de:00091,quote,,
+PensionIncome,69ec6e3ca84c53de:00087,section,core:IncPartnerAlimony,section AB-3.5 alimony
+PensionIncome,69ec6e3ca84c53de:00088,section,,section AB-3.6 pension
+PensionIncome,69ec6e3ca84c53de:00089,section,core:IncAOW,section AB-3.6.1 AOW
+PensionIncome,69ec6e3ca84c53de:00090,section,core:IncEmployerPension,section AB-3.6.2 employer pension
+PensionIncome,69ec6e3ca84c53de:00092,section,core:IncODV,section AB-3.6.4 PEB and ODV
+BenefitIncome,69ec6e3ca84c53de:00100,quote,,
+BenefitIncome,69ec6e3ca84c53de:00094,section,core:IncAnw,section AB-3.7 Anw
+BenefitIncome,69ec6e3ca84c53de:00095,section,core:IncSurvivorPension,section AB-3.7 survivor pension
+BenefitIncome,69ec6e3ca84c53de:00096,section,core:IncWAO,section AB-3.8 WAO
+BenefitIncome,69ec6e3ca84c53de:00097,section,core:IncIVA,section AB-3.8 IVA
+BenefitIncome,69ec6e3ca84c53de:00098,section,core:IncDisabilitySupplement,section AB-3.8 supplement
+BenefitIncome,69ec6e3ca84c53de:00099,section,core:IncWajong,section AB-3.8 Wajong
+RentalIncome,69ec6e3ca84c53de:00102,quote,,
+RentalIncome,69ec6e3ca84c53de:00101,section,,section AB-3.10 income statement by Rabobank
+RentalIncome,69ec6e3ca84c53de:00103,section,core:IncRentalHome,section AB-3.10.1 basic rent
+RentalIncome,69ec6e3ca84c53de:00104,section,core:IncRentalHome,section AB-3.10.1 5 homes or more
+RentalIncome,69ec6e3ca84c53de:00105,section,core:IncRentalRecreation,section AB-3.10.2 recreation homes
+RentalIncome,69ec6e3ca84c53de:00106,section,core:IncRentalRecreation,section AB-3.10.2 by the rental period
+RentalIncome,69ec6e3ca84c53de:00107,section,core:IncRentalRecreation,section AB-3.10.2 5 homes or more
+RentalIncome,69ec6e3ca84c53de:00108,section,core:IncRentalOther,section AB-3.10.3 other real estate
+TotalAssessmentIncome,69ec6e3ca84c53de:00052,quote,,

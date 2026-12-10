@@ -1,0 +1,575 @@
+# Rule catalogue: chapter 5, collateral and valuation (DRAFT). Limits, quotes, assumptions and the type table.
+# Logic: rules.dlog. Findings: ../shared/findings.dlog. Choices CD1-CD11 are proposed, not agreed (conceptual_model.md).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://linq.example.org/ontology/rabo-policy-ch5> a owl:Ontology ; rdfs:label "Rabobank rule catalog, chapter 5 (draft)"@en .
+
+# ---------------------------------------------------------------- the type table (data on the collateral types)
+pol:limitDesktop a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:decimal ; skos:prefLabel "lending limit with a desktop valuation"@en, "verstrekkingsnorm bij desktoptaxatie"@nl .
+pol:limitReport a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:decimal ; skos:prefLabel "lending limit with a valuation report"@en, "verstrekkingsnorm bij taxatierapport"@nl .
+pol:interestOnlyAllowed a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:boolean ; skos:prefLabel "interest-only allowed"@en, "aflossingsvrij toegestaan"@nl .
+pol:onlyNHG a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:boolean ; skos:prefLabel "only with NHG"@en, "alleen met NHG"@nl .
+pol:onlyPlus a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:boolean ; skos:prefLabel "only with Plus conditions"@en, "alleen Plusvoorwaarden"@nl .
+pol:maxTermMonthsForType a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:integer ; skos:prefLabel "maximum term in months for the type"@en, "maximale looptijd in maanden voor het type"@nl .
+pol:desktopAllowed a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:boolean ; skos:prefLabel "desktop valuation allowed"@en, "desktoptaxatie toegestaan"@nl .
+pol:requiredValuation a owl:ObjectProperty ; rdfs:domain core:CollateralType ; rdfs:range pol:ValuationRequirement ; skos:prefLabel "required valuation"@en, "vereiste taxatie"@nl .
+pol:permanentLivingException a owl:ObjectProperty ; rdfs:domain core:CollateralType ; skos:prefLabel "exception that allows permanent living"@en, "uitzondering die permanente bewoning toestaat"@nl ; dct:source "AB-5.5.13" .
+pol:Exception_DualZoning skos:prefLabel "there is a dual zoning, recreation and living (box 1 norms)"@en, "er is een dubbele bestemming recreatie en wonen (normpercentages box 1)"@nl ; dct:source "AB-5.5.13" .
+pol:Exception_SellerLivesThere skos:prefLabel "the seller already lives there permanently and is an existing Rabobank mortgage customer (box 3 norms)"@en, "de verkoper woont er al permanent en is een bestaande hypotheekklant van Rabobank (normpercentages box 3)"@nl ; dct:source "AB-5.5.13" .
+pol:shortLettingAllowed a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:boolean ; skos:prefLabel "short letting for recreation allowed, next to own use"@en, "kortdurende verhuur voor recreatie toegestaan, naast eigen gebruik"@nl ; dct:source "AB-5.5.13" .
+pol:lettingAllowed a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:boolean ; skos:prefLabel "letting allowed"@en, "verhuur toegestaan"@nl .
+pol:usufructAllowed a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:boolean ; skos:prefLabel "usufruct allowed"@en, "vruchtgebruik toegestaan"@nl .
+pol:mainResidenceRequired a owl:DatatypeProperty ; rdfs:domain core:CollateralType ; rdfs:range xsd:boolean ; skos:prefLabel "must be the main residence"@en, "moet hoofdverblijf zijn"@nl .
+pol:allowedZoning a owl:ObjectProperty ; rdfs:domain core:CollateralType ; rdfs:range core:Zoning ; skos:prefLabel "allowed zoning"@en, "toegestane bestemming"@nl .
+pol:PartLimit a owl:Class ; skos:prefLabel "lending limit of a value part"@en, "verstrekkingsnorm van een waardedeel"@nl .
+pol:forType a owl:ObjectProperty ; rdfs:range core:CollateralType ; skos:prefLabel "for type"@en, "voor type"@nl .
+pol:forPart a owl:ObjectProperty ; rdfs:domain pol:PartLimit ; rdfs:range core:ValuePart ; skos:prefLabel "for part"@en, "voor deel"@nl .
+pol:share a owl:DatatypeProperty ; rdfs:domain pol:PartLimit ; rdfs:range xsd:decimal ; skos:prefLabel "share"@en, "percentage"@nl .
+pol:ValuationRequirement a owl:Class ; skos:prefLabel "valuation requirement"@en, "eis aan de taxatie"@nl .
+pol:BoolCondition a owl:Class ; skos:prefLabel "condition of a collateral type"@en, "voorwaarde bij een type onderpand"@nl ;
+    skos:definition "A fact of the property that must have a given value for the types the condition applies to."@en .
+pol:appliesTo a owl:ObjectProperty ; rdfs:domain pol:BoolCondition ; rdfs:range core:CollateralType ; skos:prefLabel "applies to"@en, "geldt voor"@nl .
+pol:onProperty a owl:ObjectProperty ; rdfs:domain pol:BoolCondition ; skos:prefLabel "on property"@en, "op kenmerk"@nl .
+pol:requiredValue a owl:DatatypeProperty ; rdfs:domain pol:BoolCondition ; rdfs:range xsd:boolean ; skos:prefLabel "required value"@en, "vereiste waarde"@nl .
+pol:conditionReason a owl:ObjectProperty ; rdfs:domain pol:BoolCondition ; rdfs:range pol:Reason ; skos:prefLabel "reason when violated"@en, "reden bij overtreding"@nl .
+
+core:RegularHome pol:interestOnlyAllowed true ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed true ;
+    pol:requiredValuation pol:ReqNWWI ;
+    pol:lettingAllowed true ;
+    pol:usufructAllowed true ;
+    pol:mainResidenceRequired true ;
+    pol:limitDesktop 0.9 ;
+    pol:limitReport 1.0 ;
+    pol:allowedZoning core:ZoningLiving ;
+    pol:tableSource "AB-5.5.2" .
+core:Apartment pol:interestOnlyAllowed true ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed true ;
+    pol:requiredValuation pol:ReqNWWI ;
+    pol:lettingAllowed true ;
+    pol:usufructAllowed true ;
+    pol:mainResidenceRequired true ;
+    pol:limitDesktop 0.9 ;
+    pol:limitReport 1.0 ;
+    pol:allowedZoning core:ZoningLiving ;
+    pol:tableSource "AB-5.5.3" .
+core:ShopHouse pol:interestOnlyAllowed true ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqNWWI ;
+    pol:lettingAllowed true ;
+    pol:usufructAllowed true ;
+    pol:mainResidenceRequired true ;
+    pol:allowedZoning core:ZoningLiving ;
+    pol:allowedZoning core:ZoningBusiness ;
+    pol:tableSource "AB-5.5.4" .
+core:PracticeHouse pol:interestOnlyAllowed true ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqNWWI ;
+    pol:lettingAllowed true ;
+    pol:usufructAllowed true ;
+    pol:mainResidenceRequired true ;
+    pol:allowedZoning core:ZoningLiving ;
+    pol:allowedZoning core:ZoningBusiness ;
+    pol:tableSource "AB-5.5.4" .
+core:FarmhouseResidential pol:interestOnlyAllowed true ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqNWWI ;
+    pol:lettingAllowed true ;
+    pol:usufructAllowed true ;
+    pol:mainResidenceRequired true ;
+    pol:limitReport 1.0 ;
+    pol:allowedZoning core:ZoningLiving ;
+    pol:allowedZoning core:ZoningAgricultural ;
+    pol:tableSource "AB-5.5.5" .
+core:FarmhouseAgricultural pol:interestOnlyAllowed true ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqLAVSecond ;
+    pol:lettingAllowed true ;
+    pol:usufructAllowed true ;
+    pol:mainResidenceRequired true ;
+    pol:limitReport 1.0 ;
+    pol:allowedZoning core:ZoningAgricultural ;
+    pol:tableSource "AB-5.5.6" .
+core:BusinessDwellingPrivate pol:interestOnlyAllowed false ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqLAVOrBusinessSecond ;
+    pol:lettingAllowed false ;
+    pol:usufructAllowed false ;
+    pol:mainResidenceRequired true ;
+    pol:limitReport 0.8 ;
+    pol:allowedZoning core:ZoningBusiness ;
+    pol:allowedZoning core:ZoningAgricultural ;
+    pol:tableSource "AB-5.5.7" .
+core:BusinessDwellingMixed pol:interestOnlyAllowed false ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqBusinessPolicy ;
+    pol:lettingAllowed false ;
+    pol:usufructAllowed false ;
+    pol:mainResidenceRequired true ;
+    pol:allowedZoning core:ZoningBusiness ;
+    pol:allowedZoning core:ZoningAgricultural ;
+    pol:tableSource "AB-5.5.8" .
+core:OtherBusinessBuilding pol:interestOnlyAllowed false ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqBusinessPolicy ;
+    pol:lettingAllowed false ;
+    pol:usufructAllowed false ;
+    pol:mainResidenceRequired false ;
+    pol:limitReport 0.8 ;
+    pol:allowedZoning core:ZoningBusiness ;
+    pol:tableSource "AB-5.5.9" .
+core:MobileHome pol:interestOnlyAllowed false ;
+    pol:onlyNHG true ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqNWWI ;
+    pol:lettingAllowed false ;
+    pol:usufructAllowed false ;
+    pol:mainResidenceRequired true ;
+    pol:limitReport 1.0 ;
+    pol:allowedZoning core:ZoningMobileHomePitch ;
+    pol:tableSource "AB-5.5.10" .
+core:WaterHome pol:interestOnlyAllowed true ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqNWWI ;
+    pol:lettingAllowed true ;
+    pol:usufructAllowed true ;
+    pol:mainResidenceRequired true ;
+    pol:limitReport 1.0 ;
+    pol:allowedZoning core:ZoningLiving ;
+    pol:tableSource "AB-5.5.11" .
+core:Houseboat pol:interestOnlyAllowed false ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqEMCI ;
+    pol:lettingAllowed false ;
+    pol:usufructAllowed false ;
+    pol:mainResidenceRequired true ;
+    pol:allowedZoning core:ZoningLiving ;
+    pol:tableSource "AB-5.5.12" .
+core:RecreationHome pol:shortLettingAllowed true ;
+    pol:permanentLivingException pol:Exception_DualZoning, pol:Exception_SellerLivesThere ;
+    pol:interestOnlyAllowed false ;
+    pol:onlyNHG false ;
+    pol:onlyPlus false ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqNRVTModel ;
+    pol:lettingAllowed false ;
+    pol:usufructAllowed false ;
+    pol:mainResidenceRequired false ;
+    pol:limitReport 0.9 ;
+    pol:allowedZoning core:ZoningRecreation ;
+    pol:tableSource "AB-5.5.13" .
+core:GarageBox pol:interestOnlyAllowed false ;
+    pol:onlyNHG false ;
+    pol:onlyPlus true ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqNRVT ;
+    pol:lettingAllowed false ;
+    pol:usufructAllowed false ;
+    pol:mainResidenceRequired false ;
+    pol:limitReport 0.9 ;
+    pol:maxTermMonthsForType 240 ;
+    pol:tableSource "AB-5.5.14" .
+core:LetHome pol:interestOnlyAllowed false ;
+    pol:onlyNHG false ;
+    pol:onlyPlus true ;
+    pol:desktopAllowed false ;
+    pol:requiredValuation pol:ReqNWWIOrLAVSecond ;
+    pol:lettingAllowed false ;
+    pol:usufructAllowed false ;
+    pol:mainResidenceRequired false ;
+    pol:limitReport 0.85 ;
+    pol:allowedZoning core:ZoningLiving ;
+    pol:tableSource "AB-5.5.15" .
+pol:tableSource a owl:AnnotationProperty ; skos:prefLabel "section of the policy for this row"@en .
+pol:Limit_ShopHouse_ResidentialPart a pol:PartLimit ; pol:forType core:ShopHouse ; pol:forPart core:ResidentialPart ; pol:share 1.0 .
+pol:Limit_ShopHouse_BusinessPart a pol:PartLimit ; pol:forType core:ShopHouse ; pol:forPart core:BusinessPart ; pol:share 0.8 .
+pol:Limit_PracticeHouse_ResidentialPart a pol:PartLimit ; pol:forType core:PracticeHouse ; pol:forPart core:ResidentialPart ; pol:share 1.0 .
+pol:Limit_PracticeHouse_BusinessPart a pol:PartLimit ; pol:forType core:PracticeHouse ; pol:forPart core:BusinessPart ; pol:share 0.8 .
+pol:Limit_BusinessDwellingMixed_PrivatelyUsedPart a pol:PartLimit ; pol:forType core:BusinessDwellingMixed ; pol:forPart core:PrivatelyUsedPart ; pol:share 0.8 .
+pol:Limit_Houseboat_BoatPart a pol:PartLimit ; pol:forType core:Houseboat ; pol:forPart core:BoatPart ; pol:share 0.9 .
+pol:Limit_Houseboat_MooringPart a pol:PartLimit ; pol:forType core:Houseboat ; pol:forPart core:MooringPart ; pol:share 0.9 .
+pol:ReqNWWI a pol:ValuationRequirement ; skos:prefLabel "validated by NWWI (or NWWI not possible, with a second valuer)"@en, "gevalideerd door NWWI (of NWWI niet mogelijk, met een tweede taxateur)"@nl .
+pol:ReqLAVSecond a pol:ValuationRequirement ; skos:prefLabel "valuer in the LAV chamber, with a second valuer"@en, "taxateur in de kamer LAV, met een tweede taxateur"@nl .
+pol:ReqLAVOrBusinessSecond a pol:ValuationRequirement ; skos:prefLabel "valuer in the LAV chamber or a business valuer, with a second valuer"@en, "taxateur in de kamer LAV of voor bedrijfsmatig vastgoed, met een tweede taxateur"@nl .
+pol:ReqBusinessPolicy a pol:ValuationRequirement ; skos:prefLabel "under Rabobank's business valuation policy"@en, "volgens het taxatiebeleid van Rabobank bedrijven"@nl .
+pol:ReqEMCI a pol:ValuationRequirement ; skos:prefLabel "E.M.C.I. houseboat valuer, split values; NWWI validation not required"@en, "E.M.C.I. woonbotentaxateur, gesplitste waarden; validatie door NWWI niet verplicht"@nl .
+pol:ReqNRVTModel a pol:ValuationRequirement ; skos:prefLabel "NRVT valuer, on the model 'Taxatierapport woonruimte'; NWWI validation not required"@en, "NRVT-taxateur, volgens het model 'Taxatierapport woonruimte'; validatie door NWWI niet verplicht"@nl .
+pol:ReqNRVT a pol:ValuationRequirement ; skos:prefLabel "NRVT valuer; NWWI validation not required"@en, "NRVT-taxateur; validatie door NWWI niet verplicht"@nl .
+pol:ReqNWWIOrLAVSecond a pol:ValuationRequirement ; skos:prefLabel "in let state: validated by NWWI, or LAV valuer with a second valuer"@en, "in verhuurde staat: gevalideerd door NWWI, of LAV-taxateur met een tweede taxateur"@nl .
+
+# ---------------------------------------------------------------- conditions per type (TypeConditions, GeneralConditions)
+pol:Cond_InNetherlands a pol:BoolCondition ; pol:onProperty core:inNetherlands ; pol:requiredValue true ; pol:conditionReason pol:Cond_InNetherlands_Fails ;
+    pol:appliesTo core:RegularHome, core:Apartment, core:ShopHouse, core:PracticeHouse, core:FarmhouseResidential, core:FarmhouseAgricultural, core:BusinessDwellingPrivate, core:BusinessDwellingMixed, core:OtherBusinessBuilding, core:MobileHome, core:WaterHome, core:Houseboat, core:RecreationHome, core:GarageBox, core:LetHome ; dct:source "AB-5.5" .
+pol:Cond_InNetherlands_Fails a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The collateral does not lie in the Netherlands"@en, "Het onderpand ligt niet in Nederland"@nl .
+pol:Cond_Immovable a pol:BoolCondition ; pol:onProperty core:immovable ; pol:requiredValue true ; pol:conditionReason pol:Cond_Immovable_Fails ;
+    pol:appliesTo core:RegularHome, core:Apartment, core:ShopHouse, core:PracticeHouse, core:FarmhouseResidential, core:FarmhouseAgricultural, core:BusinessDwellingPrivate, core:BusinessDwellingMixed, core:OtherBusinessBuilding, core:MobileHome, core:RecreationHome, core:GarageBox, core:LetHome ; dct:source "AB-5.5" .
+pol:Cond_Immovable_Fails a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The collateral is not immovable"@en, "Het onderpand is niet onroerend"@nl .
+pol:Cond_Utilities a pol:BoolCondition ; pol:onProperty core:connectedToUtilities ; pol:requiredValue true ; pol:conditionReason pol:Cond_Utilities_Fails ;
+    pol:appliesTo core:RegularHome, core:Apartment, core:ShopHouse, core:PracticeHouse, core:FarmhouseResidential, core:FarmhouseAgricultural, core:BusinessDwellingPrivate, core:BusinessDwellingMixed, core:MobileHome, core:WaterHome, core:Houseboat, core:RecreationHome, core:LetHome ; dct:source "AB-5.5" .
+pol:Cond_Utilities_Fails a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The collateral is not connected to utilities"@en, "Het onderpand is niet aangesloten op nutsvoorzieningen"@nl .
+pol:Cond_Foundation a pol:BoolCondition ; pol:onProperty core:fixedFoundation ; pol:requiredValue true ; pol:conditionReason pol:Cond_Foundation_Fails ;
+    pol:appliesTo core:RegularHome, core:Apartment, core:ShopHouse, core:PracticeHouse, core:FarmhouseResidential, core:FarmhouseAgricultural, core:BusinessDwellingPrivate, core:BusinessDwellingMixed, core:OtherBusinessBuilding, core:RecreationHome, core:GarageBox, core:LetHome ; dct:source "AB-5.5" .
+pol:Cond_Foundation_Fails a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The collateral is not on a non-movable foundation"@en, "Het onderpand staat niet op een niet-verplaatsbare fundering"@nl .
+pol:Cond_Material a pol:BoolCondition ; pol:onProperty core:allowedMaterial ; pol:requiredValue true ; pol:conditionReason pol:Cond_Material_Fails ;
+    pol:appliesTo core:RegularHome, core:Apartment, core:ShopHouse, core:PracticeHouse, core:FarmhouseResidential, core:FarmhouseAgricultural, core:BusinessDwellingPrivate, core:BusinessDwellingMixed, core:OtherBusinessBuilding, core:MobileHome, core:RecreationHome, core:GarageBox, core:LetHome ; dct:source "AB-5.5" .
+pol:Cond_Material_Fails a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The collateral is not of an allowed material"@en, "Het onderpand is niet van een toegestaan materiaal"@nl .
+pol:Cond_ShopOwnBusiness a pol:BoolCondition ; pol:onProperty core:ownBusinessUse ; pol:requiredValue true ; pol:conditionReason pol:Cond_ShopOwnBusiness_Fails ;
+    pol:appliesTo core:ShopHouse, core:PracticeHouse ; dct:source "AB-5.5.4" .
+pol:Cond_ShopOwnBusiness_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The applicant does not use the business space for their own business"@en, "De aanvrager gebruikt de bedrijfsruimte niet voor de eigen onderneming"@nl .
+pol:Cond_FarmNoBusiness a pol:BoolCondition ; pol:onProperty core:businessUse ; pol:requiredValue false ; pol:conditionReason pol:Cond_FarmNoBusiness_Fails ;
+    pol:appliesTo core:FarmhouseResidential, core:FarmhouseAgricultural ; dct:source "AB-5.5.5" .
+pol:Cond_FarmNoBusiness_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The farmhouse is used for business"@en, "De woonboerderij wordt zakelijk gebruikt"@nl .
+pol:Cond_BusinessNoLetting a pol:BoolCondition ; pol:onProperty core:partlyLet ; pol:requiredValue false ; pol:conditionReason pol:Cond_BusinessNoLetting_Fails ;
+    pol:appliesTo core:BusinessDwellingPrivate, core:BusinessDwellingMixed, core:OtherBusinessBuilding ; dct:source "AB-5.5.7" .
+pol:Cond_BusinessNoLetting_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The collateral is let, which is not allowed for this type"@en, "Het onderpand wordt verhuurd; dat mag niet bij dit type"@nl .
+pol:Cond_MixedNaturalOwners a pol:BoolCondition ; pol:onProperty core:ownersAllNaturalPersons ; pol:requiredValue true ; pol:conditionReason pol:Cond_MixedNaturalOwners_Fails ;
+    pol:appliesTo core:BusinessDwellingMixed ; dct:source "AB-5.5.8" .
+pol:Cond_MixedNaturalOwners_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The business buildings are (partly) owned by a legal person"@en, "De (bedrijfs)opstallen zijn (deels) van een rechtspersoon"@nl .
+pol:Cond_MixedOwnWhole a pol:BoolCondition ; pol:onProperty core:applicantsOwnWhole ; pol:requiredValue true ; pol:conditionReason pol:Cond_MixedOwnWhole_Fails ;
+    pol:appliesTo core:BusinessDwellingMixed ; dct:source "AB-5.5.8" .
+pol:Cond_MixedOwnWhole_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The applicants do not own 100% of the collateral as a whole"@en, "De aanvragers zijn niet samen 100% eigenaar van het onderpand als geheel"@nl .
+pol:Cond_OtherPrivateUse a pol:BoolCondition ; pol:onProperty core:privateUseOnly ; pol:requiredValue true ; pol:conditionReason pol:Cond_OtherPrivateUse_Fails ;
+    pol:appliesTo core:OtherBusinessBuilding ; dct:source "AB-5.5.9" .
+pol:Cond_OtherPrivateUse_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The building is not used fully privately"@en, "Het pand wordt niet volledig privé gebruikt"@nl .
+pol:Cond_PitchOwned a pol:BoolCondition ; pol:onProperty core:landOwnedOrLeasehold ; pol:requiredValue true ; pol:conditionReason pol:Cond_PitchOwned_Fails ;
+    pol:appliesTo core:MobileHome ; dct:source "AB-5.5.10" .
+pol:Cond_PitchOwned_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The pitch is not owned or held in leasehold"@en, "De standplaats is niet in eigendom of erfpacht"@nl .
+pol:Cond_WaterRegister a pol:BoolCondition ; pol:onProperty core:inShipRegister ; pol:requiredValue true ; pol:conditionReason pol:Cond_WaterRegister_Fails ;
+    pol:appliesTo core:WaterHome ; dct:source "AB-5.5.11" .
+pol:Cond_WaterRegister_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The water home is not in the ship register"@en, "De waterwoning is niet ingeschreven in het scheepsregister"@nl .
+pol:Cond_WaterPlotOwned a pol:BoolCondition ; pol:onProperty core:landOwnedOrLeasehold ; pol:requiredValue true ; pol:conditionReason pol:Cond_WaterPlotOwned_Fails ;
+    pol:appliesTo core:WaterHome ; dct:source "AB-5.5.11" .
+pol:Cond_WaterPlotOwned_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The water plot is not owned or held in leasehold"@en, "De waterkavel is niet in eigendom of erfpacht"@nl .
+pol:Cond_BoatRegister a pol:BoolCondition ; pol:onProperty core:inShipRegister ; pol:requiredValue true ; pol:conditionReason pol:Cond_BoatRegister_Fails ;
+    pol:appliesTo core:Houseboat ; dct:source "AB-5.5.12" .
+pol:Cond_BoatRegister_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The houseboat is not in the ship register"@en, "De woonboot is niet ingeschreven in het scheepsregister"@nl .
+pol:Cond_BoatShore a pol:BoolCondition ; pol:onProperty core:shoreConnection ; pol:requiredValue true ; pol:conditionReason pol:Cond_BoatShore_Fails ;
+    pol:appliesTo core:Houseboat ; dct:source "AB-5.5.12" .
+pol:Cond_BoatShore_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The houseboat has no shore connection"@en, "De woonboot heeft geen walaansluiting"@nl .
+pol:Cond_BoatNotTransport a pol:BoolCondition ; pol:onProperty core:suitableForTransport ; pol:requiredValue false ; pol:conditionReason pol:Cond_BoatNotTransport_Fails ;
+    pol:appliesTo core:Houseboat ; dct:source "AB-5.5.12" .
+pol:Cond_BoatNotTransport_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The houseboat is directly suited as a means of transport"@en, "De woonboot is direct geschikt als vervoermiddel"@nl .
+pol:Cond_BoatSailing a pol:BoolCondition ; pol:onProperty core:sailsOnlyForMaintenance ; pol:requiredValue true ; pol:conditionReason pol:Cond_BoatSailing_Fails ;
+    pol:appliesTo core:Houseboat ; dct:source "AB-5.5.12" .
+pol:Cond_BoatSailing_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The houseboat also sails out for other reasons than maintenance or a new mooring"@en, "De woonboot vaart ook uit voor andere redenen dan onderhoud of een andere ligplaats"@nl .
+pol:Cond_BoatMooring a pol:BoolCondition ; pol:onProperty core:mooringSecured ; pol:requiredValue true ; pol:conditionReason pol:Cond_BoatMooring_Fails ;
+    pol:appliesTo core:Houseboat ; dct:source "AB-5.5.12" .
+pol:Cond_BoatMooring_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The mooring is not owned, nor held with a permit or lease of a government body"@en, "De ligplaats is niet in eigendom en er is geen vergunning of huur van een overheidsinstelling"@nl .
+pol:Cond_GarageNoBusiness a pol:BoolCondition ; pol:onProperty core:ownBusinessUse ; pol:requiredValue false ; pol:conditionReason pol:Cond_GarageNoBusiness_Fails ;
+    pol:appliesTo core:GarageBox ; dct:source "AB-5.5.14" .
+pol:Cond_GarageNoBusiness_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The garage box is used for the applicant's own business"@en, "De garagebox wordt gebruikt voor de eigen onderneming"@nl .
+pol:Cond_GarageNotOthers a pol:BoolCondition ; pol:onProperty core:usedByOthers ; pol:requiredValue false ; pol:conditionReason pol:Cond_GarageNotOthers_Fails ;
+    pol:appliesTo core:GarageBox ; dct:source "AB-5.5.14" .
+pol:Cond_GarageNotOthers_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The garage box is let to or used by others"@en, "De garagebox wordt verhuurd aan of gebruikt door anderen"@nl .
+pol:Cond_LetPermission a pol:BoolCondition ; pol:onProperty core:lettingPermission ; pol:requiredValue true ; pol:conditionReason pol:Cond_LetPermission_Fails ;
+    pol:appliesTo core:LetHome ; dct:source "AB-5.5.15" .
+pol:Cond_LetPermission_Fails a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The home is let without permission"@en, "De woning wordt verhuurd zonder toestemming"@nl .
+pol:Fact_inNetherlands_Unknown a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the collateral lies in the Netherlands"@en, "Onbekend of het onderpand in Nederland ligt"@nl .
+pol:Fact_immovable_Unknown a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the collateral is immovable"@en, "Onbekend of het onderpand onroerend is"@nl .
+pol:Fact_connectedToUtilities_Unknown a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the collateral is connected to utilities"@en, "Onbekend of het onderpand is aangesloten op nutsvoorzieningen"@nl .
+pol:Fact_fixedFoundation_Unknown a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the collateral is on a non-movable foundation"@en, "Onbekend of het onderpand op een niet-verplaatsbare fundering staat"@nl .
+pol:Fact_allowedMaterial_Unknown a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the collateral is of an allowed material"@en, "Onbekend of het onderpand van een toegestaan materiaal is"@nl .
+pol:Fact_ownBusinessUse_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether it is used for the own business"@en, "Onbekend of het voor de eigen onderneming wordt gebruikt"@nl .
+pol:Fact_businessUse_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether there is business use"@en, "Onbekend of er zakelijk gebruik is"@nl .
+pol:Fact_partlyLet_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the collateral is let"@en, "Onbekend of het onderpand wordt verhuurd"@nl .
+pol:Fact_ownersAllNaturalPersons_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether all owners are natural persons"@en, "Onbekend of alle eigenaren natuurlijke personen zijn"@nl .
+pol:Fact_applicantsOwnWhole_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the applicants own 100% of the collateral"@en, "Onbekend of de aanvragers 100% eigenaar zijn"@nl .
+pol:Fact_privateUseOnly_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the building is used fully privately"@en, "Onbekend of het pand volledig privé wordt gebruikt"@nl .
+pol:Fact_landOwnedOrLeasehold_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the land or plot is owned or held in leasehold"@en, "Onbekend of de grond of kavel in eigendom of erfpacht is"@nl .
+pol:Fact_inShipRegister_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether it is in the ship register"@en, "Onbekend of het in het scheepsregister staat"@nl .
+pol:Fact_shoreConnection_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the houseboat has a shore connection"@en, "Onbekend of de woonboot een walaansluiting heeft"@nl .
+pol:Fact_suitableForTransport_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the houseboat is suited as a means of transport"@en, "Onbekend of de woonboot geschikt is als vervoermiddel"@nl .
+pol:Fact_sailsOnlyForMaintenance_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown why the houseboat sails out"@en, "Onbekend waarvoor de woonboot uitvaart"@nl .
+pol:Fact_mooringSecured_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the mooring is owned or held with a government permit or lease"@en, "Onbekend of de ligplaats in eigendom is of met vergunning of huur van de overheid"@nl .
+pol:Fact_usedByOthers_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the garage box is used by others"@en, "Onbekend of de garagebox door anderen wordt gebruikt"@nl .
+pol:Fact_lettingPermission_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether there is permission to let"@en, "Onbekend of er toestemming is voor verhuur"@nl .
+
+# ---------------------------------------------------------------- rules
+pol:CollateralTypeKnown a pol:Rule ; dct:identifier "O1" ; dct:source "AB-5", "AB-5.5" ;
+    pol:maxHectares 3.0 ;
+    skos:prefLabel "The type of the collateral is known"@en, "Het type onderpand is bekend"@nl ;
+    pol:policyQuote "Bij het type onderpand is aangegeven hoe de marktwaarde bepaald wordt, wat de maximale verstrekkingsnorm is en of aflossingsvrij lenen is toegestaan."@nl ;
+    skos:scopeNote "The declared type gives the policy type, unless a rule moves it: an agricultural farmhouse over the maximum area or with business use becomes a business dwelling; a business dwelling for private use with business use becomes one for private and business use; a partly let home of a type that may be let becomes a home for letting. Missing if no type is declared."@en ;
+    skos:editorialNote "The policy type decides which section of 5.5 applies (CD2)."@en ;
+    pol:assumption "One declared type per property (O-E1, CD1)."@en ;
+    pol:assumption "A farmhouse over 3 ha without business use becomes a business dwelling for private use; with business use, one for private and business use (O-E2)."@en ;
+    pol:assumption "A partly let home of a type that may be let is judged as a home for letting (5.5.15), not as its own type (O-E1)."@en .
+pol:Type_Unknown a pol:Reason ; pol:reasonOf pol:CollateralTypeKnown ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The type of the collateral is unknown"@en, "Het type onderpand is onbekend"@nl .
+pol:GeneralConditions a pol:Rule ; dct:identifier "O2" ; dct:source "AB-5.5" ;
+    skos:editorialNote "With the zoning exception (chapter 6, X18) a zoning that does not allow living is reported as only via Explain."@en ;
+    skos:prefLabel "The collateral meets the general conditions"@en, "Het onderpand voldoet aan de algemene voorwaarden"@nl ;
+    pol:policyQuote "Het onderpand ligt in Nederland."@nl ;
+    skos:scopeNote "Per condition of the table (in the Netherlands, immovable, utilities, foundation, material): violated if the fact is false, missing if unknown. Zoning: violated if none of the property's zonings is allowed for its type, missing if no zoning is known. Main residence: for the types that require it, violated if the intended use is another, missing if unknown; not for an extra home."@en ;
+    skos:editorialNote "The conditions and the types they apply to are data (pol:BoolCondition)."@en ;
+    pol:assumption "Immovable, foundation and material do not apply to a houseboat or water home; the foundation not to a mobile home; utilities not to a garage box or other business building (the type sections describe them otherwise)."@en ;
+    pol:assumption "Types without a zoning in the table (garage box) are not checked on zoning."@en ;
+    pol:assumption "A recreation home, garage box, other business building and home for letting need not be the main residence."@en .
+pol:Zoning_NotAllowed a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "None of the zonings is allowed for this type"@en, "Geen van de bestemmingen is toegestaan voor dit type"@nl .
+pol:Zoning_Unknown a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The zoning is unknown"@en, "De bestemming is onbekend"@nl .
+pol:Residence_Not a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The collateral is not the own main residence"@en, "Het onderpand is niet de eigen woning als hoofdverblijf"@nl .
+pol:Residence_Unknown a pol:Reason ; pol:reasonOf pol:GeneralConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the collateral is the main residence"@en, "Onbekend of het onderpand het hoofdverblijf is"@nl .
+pol:ExtraHomeConditions a pol:Rule ; dct:identifier "O3" ; dct:source "AB-5.5" ;
+    skos:prefLabel "An extra home meets its conditions"@en, "Een extra woning voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "Het is mogelijk om een extra woning aan te kopen."@nl ;
+    skos:scopeNote "For an extra home: violated if it is the main residence, if it is lived in permanently, or if it is a mobile home or business dwelling."@en ;
+    skos:editorialNote "That the applicant is owner, debtor and user is covered by chapter 2 (owners are debtors) and not checked again."@en .
+pol:Extra_MainResidence a pol:Reason ; pol:reasonOf pol:ExtraHomeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The extra home is the main residence"@en, "De extra woning is het hoofdverblijf"@nl .
+pol:Extra_Permanent a pol:Reason ; pol:reasonOf pol:ExtraHomeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The extra home is lived in permanently"@en, "De extra woning wordt permanent bewoond"@nl .
+pol:Extra_Type a pol:Reason ; pol:reasonOf pol:ExtraHomeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "An extra home cannot be a mobile home or business dwelling"@en, "Een extra woning kan geen woonwagen of bedrijfswoning zijn"@nl .
+pol:ValuationMethodKnown a pol:Rule ; dct:identifier "O4" ; dct:source "AB-5.4" ;
+    skos:prefLabel "The value is determined with an allowed method"@en, "De waarde is bepaald met een toegestane methode"@nl ;
+    pol:policyQuote "Voor de aanvraag is de marktwaarde van het onderpand nodig."@nl ;
+    skos:scopeNote "Missing if the current value has no method. Violated if foundation costs are used for an existing home, or a desktop valuation for a new-build home."@en ;
+    pol:assumption "The foundation costs count as a valuation method for new-build only (5.4)."@en .
+pol:Method_Unknown a pol:Reason ; pol:reasonOf pol:ValuationMethodKnown ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The valuation method is unknown"@en, "De methode van waardebepaling is onbekend"@nl .
+pol:Method_FoundationExisting a pol:Reason ; pol:reasonOf pol:ValuationMethodKnown ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Foundation costs are used for an existing home"@en, "Stichtingskosten worden gebruikt voor bestaande bouw"@nl .
+pol:Method_DesktopNewBuild a pol:Reason ; pol:reasonOf pol:ValuationMethodKnown ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A desktop valuation is used for a new-build home"@en, "Een desktoptaxatie wordt gebruikt voor nieuwbouw"@nl .
+pol:DesktopValuation a pol:Rule ; dct:identifier "O5" ; dct:source "AB-5.4" ;
+    pol:maxDesktopValue 1000000.0 ;
+    pol:maxDesktopLoanShare 0.9 ;
+    pol:minReliability 5 ;
+    skos:prefLabel "A desktop valuation is only used where it is allowed"@en, "Een desktoptaxatie wordt alleen gebruikt waar die mag"@nl ;
+    pol:policyQuote "In de volgende situaties is de Rabobank Desktop Taxatie (Plus) van Calcasa niet mogelijk:"@nl ;
+    skos:scopeNote "For a Desktop Taxatie (Plus): violated if the type does not allow it, if the home was completed this or last calendar year, with leasehold or superficies (not for utilities), with a purchase solution other than SVn Starterslening, with a reliability level below 5, a market value above the maximum, or a loan above 90% of the value. A Desktop Taxatie (not Plus) is also violated with interest-only, unless the bridging mortgage is the only interest-only on the home. Missing if the reliability level is unknown."@en ;
+    pol:assumption "The loan for the 90% check is the gross loan on the home of chapter 1 (L12), all requested and continuing parts (O-E4)."@en ;
+    pol:assumption "'This or last calendar year' is counted from the application date."@en .
+pol:Desktop_Type a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A desktop valuation is not possible for this type"@en, "Een desktoptaxatie is niet mogelijk voor dit type"@nl .
+pol:Desktop_Recent a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The home was completed this or last calendar year"@en, "De woning is opgeleverd in het huidige of vorige kalenderjaar"@nl .
+pol:Desktop_LandRight a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "There is leasehold or superficies (not for utilities)"@en, "Er is erfpacht of opstal (niet voor een nutsvoorziening)"@nl .
+pol:Desktop_PurchaseSolution a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "There is a purchase solution other than SVn Starterslening"@en, "Er is een andere koopoplossing dan de SVn Starterslening"@nl .
+pol:Desktop_Reliability a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The reliability level is below the minimum"@en, "Het betrouwbaarheidsniveau is lager dan het minimum"@nl .
+pol:Desktop_ReliabilityUnknown a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The reliability level is unknown"@en, "Het betrouwbaarheidsniveau is onbekend"@nl .
+pol:Desktop_HighValue a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The market value is above the maximum for a desktop valuation"@en, "De marktwaarde is hoger dan het maximum voor een desktoptaxatie"@nl .
+pol:Desktop_HighLoan a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The loan is more than 90% of the market value"@en, "De lening is meer dan 90% van de marktwaarde"@nl .
+pol:Desktop_InterestOnly a pol:Reason ; pol:reasonOf pol:DesktopValuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A Desktop Taxatie (not Plus) with interest-only"@en, "Een Desktop Taxatie (niet Plus) bij aflossingsvrij lenen"@nl .
+pol:ValuationReportRequirements a pol:Rule ; dct:identifier "O6" ; dct:source "AB-5.4", "AB-5.5.4", "AB-5.5.6", "AB-5.5.7", "AB-5.5.8", "AB-5.5.12", "AB-5.5.13", "AB-5.5.14", "AB-5.5.15" ;
+    skos:prefLabel "The valuation report meets the requirements of the type"@en, "Het taxatierapport voldoet aan de eisen van het type"@nl ;
+    pol:policyQuote "Met een taxatierapport wordt een door NWWI gevalideerd taxatierapport voor woonruimte bedoeld dat is opgesteld door een taxateur die is ingeschreven in het NRVT."@nl ;
+    skos:scopeNote "For a valuation report: the type's requirement (table) must be met by the facts of the value (NWWI validated, kind of valuer, second valuer, model, let state). Violated if facts are known and the requirement is not met, missing if they are unknown. Types with split values need a value per part."@en ;
+    pol:assumption "A valuer in the LAV chamber is registered in the NRVT, so also counts as an NRVT valuer."@en .
+pol:Report_NotMet a pol:Reason ; pol:reasonOf pol:ValuationReportRequirements ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The valuation report does not meet the requirement of the type"@en, "Het taxatierapport voldoet niet aan de eis van het type"@nl .
+pol:Report_Unknown a pol:Reason ; pol:reasonOf pol:ValuationReportRequirements ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the valuation report meets the requirement"@en, "Onbekend of het taxatierapport aan de eis voldoet"@nl .
+pol:Report_NoSplit a pol:Reason ; pol:reasonOf pol:ValuationReportRequirements ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The type needs a value per part, which is missing"@en, "Het type vraagt een waarde per deel, die ontbreekt"@nl .
+pol:CollateralLendingLimit a pol:Rule ; dct:identifier "O7" ; dct:source "AB-5.5.2", "AB-5.5.3", "AB-5.5.4", "AB-5.5.5", "AB-5.5.6", "AB-5.5.7", "AB-5.5.8", "AB-5.5.9", "AB-5.5.10", "AB-5.5.11", "AB-5.5.12", "AB-5.5.13", "AB-5.5.14", "AB-5.5.15" ;
+    skos:prefLabel "The lending limit follows from the type and the valuation"@en, "De verstrekkingsnorm volgt uit het type en de waardebepaling"@nl ;
+    pol:policyQuote "De maximale verstrekkingsnorm is 90% van de marktwaarde uit de Rabobank Desktop Taxatie (Plus) van Calcasa of 100% van de marktwaarde uit het taxatierapport."@nl ;
+    skos:scopeNote "Derives the lending limit of the home from its policy type and the method of its current value (desktop or report), or, for types with split values, the maximum as the sum of each part's value times its limit. Chapter 1 (L12) uses it; an input lending limit still wins. Missing if the type is known but no limit can be derived."@en ;
+    skos:editorialNote "The foundation costs count like a valuation report for the limit."@en ;
+    pol:assumption "Desktop Taxatie Plus has the same 90% as the Desktop Taxatie (O-E3)."@en ;
+    pol:assumption "Home with a shop: the maximum is the sum of 100% of the residential part and 80% of the business part (O-E5)."@en ;
+    pol:assumption "Houseboat: 90% of the boat plus 90% of the mooring, also when the mooring is leased (O-E6). When all parts of a type have the same share and only a total value is known, that share of the total value is the maximum."@en ;
+    pol:assumption "Home for letting: 85% of the value in let state, also if its own type has a lower limit (O-E10)."@en .
+pol:Limit_Unknown a pol:Reason ; pol:reasonOf pol:CollateralLendingLimit ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "No lending limit can be derived from the type and valuation"@en, "Er is geen verstrekkingsnorm af te leiden uit type en waardebepaling"@nl .
+pol:InterestOnlyForType a pol:Rule ; dct:identifier "O8" ; dct:source "AB-5.5.7", "AB-5.5.8", "AB-5.5.9", "AB-5.5.10", "AB-5.5.12", "AB-5.5.13", "AB-5.5.14", "AB-5.5.15", "AB-1.1.3" ;
+    skos:prefLabel "Interest-only is allowed for the type"@en, "Aflossingsvrij lenen is toegestaan voor het type"@nl ;
+    pol:policyQuote "Aflossingsvrij lenen is niet toegestaan."@nl ;
+    skos:scopeNote "Violated if the type does not allow interest-only and the requested loan parts on the home have interest-only (L5 of chapter 1)."@en .
+pol:IO_NotForType a pol:Reason ; pol:reasonOf pol:InterestOnlyForType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Interest-only is not allowed for this type"@en, "Aflossingsvrij lenen is niet toegestaan voor dit type"@nl .
+pol:TermForType a pol:Rule ; dct:identifier "O9" ; dct:source "AB-5.5.12", "AB-5.5.14" ;
+    pol:maxMooringMonths 240 ;
+    pol:maxBoatMonths 360 ;
+    pol:maxIncreaseMonths 240 ;
+    skos:prefLabel "The term fits the collateral"@en, "De looptijd past bij het onderpand"@nl ;
+    pol:policyQuote "De lening op de ligplaats wordt in 20 jaar volledig afgelost."@nl ;
+    skos:scopeNote "Garage box: violated if a requested part is longer than 20 years. Houseboat: the part for the boat must be repaid within the expected life span, at most 30 years; the part for the mooring within 20 years; with an increase and existing interest-only, new parts within 20 years. A part that does not say which value part it finances is violated if it is longer than allowed for both. Missing if the life span is unknown or a part does not say which value part it finances."@en ;
+    pol:assumption "A houseboat loan has a part for the boat and a part for the mooring (O-E7)."@en .
+pol:TermType_TooLong a pol:Reason ; pol:reasonOf pol:TermForType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The term is longer than allowed for this type"@en, "De looptijd is langer dan toegestaan voor dit type"@nl .
+pol:TermBoat_Lifespan a pol:Reason ; pol:reasonOf pol:TermForType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The boat part is longer than the life span or 30 years"@en, "Het deel voor de boot is langer dan de levensduur of 30 jaar"@nl .
+pol:TermBoat_LifespanUnknown a pol:Reason ; pol:reasonOf pol:TermForType ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The expected life span is unknown"@en, "De verwachte levensduur is onbekend"@nl .
+pol:TermBoat_Mooring a pol:Reason ; pol:reasonOf pol:TermForType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The mooring part is longer than 20 years"@en, "Het deel voor de ligplaats is langer dan 20 jaar"@nl .
+pol:TermBoat_AnyPart a pol:Reason ; pol:reasonOf pol:TermForType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The part is longer than allowed for the boat and for the mooring"@en, "Het deel is langer dan toegestaan voor de boot en voor de ligplaats"@nl .
+pol:TermBoat_PartUnknown a pol:Reason ; pol:reasonOf pol:TermForType ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown which value part a loan part finances"@en, "Onbekend welk waardedeel een leningdeel financiert"@nl .
+pol:TermBoat_Increase a pol:Reason ; pol:reasonOf pol:TermForType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "With existing interest-only, the new part is longer than 20 years"@en, "Bij bestaand aflossingsvrij is het nieuwe deel langer dan 20 jaar"@nl .
+pol:TypeConditions a pol:Rule ; dct:identifier "O10" ; dct:source "AB-5.5.4", "AB-5.5.5", "AB-5.5.6", "AB-5.5.7", "AB-5.5.8", "AB-5.5.9", "AB-5.5.10", "AB-5.5.11", "AB-5.5.12", "AB-5.5.13", "AB-5.5.14", "AB-5.5.15" ;
+    pol:minOwnResidenceShare 0.5 ;
+    skos:prefLabel "The collateral meets the conditions of its type"@en, "Het onderpand voldoet aan de voorwaarden van het type"@nl ;
+    pol:policyQuote "Er is sprake van eigen bewoning en geen sprake van zakelijk gebruik."@nl ;
+    skos:scopeNote "Per condition of the table for the policy type: violated if false, missing if unknown. Also: home with a shop more than 50% own residence; farmhouse zoned agricultural needs a function designation; business dwelling with business financing at Rabobank; houseboat with a steel hull needs proof of insurance; recreation home not lived in permanently (two exceptions); garage box and other business building need an own home financed at Rabobank; letting only for the types that allow it."@en ;
+    skos:editorialNote "The conditions and the types they apply to are data (pol:BoolCondition)."@en ;
+    pol:assumption "A recreation home may be let for short periods next to own use (pol:shortLettingAllowed); it is not a home for letting."@en .
+pol:Shop_OwnShare a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not more than 50% of the floor area is the own main residence"@en, "Niet meer dan 50% van de gebruiksoppervlakte is de eigen woning"@nl .
+pol:Shop_OwnShareUnknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The share of own residence is unknown"@en, "Het aandeel eigen bewoning is onbekend"@nl .
+pol:Farm_NoDesignation a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "An agricultural farmhouse without a function designation for living"@en, "Een agrarische woonboerderij zonder functieaanduiding voor wonen"@nl .
+pol:Business_Financing a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Business financing on the buildings or land is not at Rabobank"@en, "De zakelijke financiering op opstallen of gronden is niet bij Rabobank"@nl .
+pol:Boat_HullInsurance a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A steel hull without proof of insurance"@en, "Een stalen bak zonder bewijs van verzekering"@nl .
+pol:Recreation_Permanent a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Permanent living in a recreation home without an exception"@en, "Permanente bewoning van een recreatiewoning zonder uitzondering"@nl .
+pol:Recreation_ExceptionUnknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Permanent living: unknown whether the zoning or the seller allows it"@en, "Permanente bewoning: onbekend of de bestemming of de verkoper het toestaat"@nl .
+pol:Recreation_PermanentUnknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the recreation home is lived in permanently"@en, "Onbekend of de recreatiewoning permanent wordt bewoond"@nl .
+pol:OwnHome_NotAtRabobank a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The applicant has no own home financed at Rabobank"@en, "De aanvrager heeft geen eigen woning die bij Rabobank is gefinancierd"@nl .
+pol:OwnHome_Unknown a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the applicant has an own home at Rabobank"@en, "Onbekend of de aanvrager een eigen woning bij Rabobank heeft"@nl .
+pol:Letting_NotForType a pol:Reason ; pol:reasonOf pol:TypeConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Letting is not possible for this type"@en, "Verhuur is niet mogelijk bij dit type"@nl .
+pol:OnlyNHGOrPlus a pol:Rule ; dct:identifier "O11" ; dct:source "AB-5.5.10", "AB-5.5.14", "AB-5.5.15" ;
+    pol:nhgLimit 470000.0 ;
+    skos:prefLabel "Types that need NHG or Plus conditions have them"@en, "Typen die NHG of Plusvoorwaarden vragen, hebben die"@nl ;
+    pol:policyQuote "De totale lening is niet hoger dan de NHG-kostengrens voor de woonwagen."@nl ;
+    skos:editorialNote "'Alleen met NHG mogelijk' and 'Alleen Plusvoorwaarden' are labels above the sections in the PDF; the team's chunks (passages.parquet) do not contain them."@en ;
+    skos:scopeNote "Violated if the type is only possible with NHG and the application is without NHG (missing if unknown); if the type is only possible with Plus conditions and a requested loan has other conditions; or if the loan on a mobile home is above the NHG limit."@en ;
+    pol:assumption "'The NHG-kostengrens for the mobile home' is the NHG limit of 2026 (one limit for all homes), not a separate limit."@en .
+pol:Only_NHG a pol:Reason ; pol:reasonOf pol:OnlyNHGOrPlus ; pol:reasonOutcome pol:Violated ; skos:prefLabel "This type is only possible with NHG"@en, "Dit type is alleen met NHG mogelijk"@nl .
+pol:Only_NHGUnknown a pol:Reason ; pol:reasonOf pol:OnlyNHGOrPlus ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the application is with NHG"@en, "Onbekend of de aanvraag met NHG is"@nl .
+pol:Only_Plus a pol:Reason ; pol:reasonOf pol:OnlyNHGOrPlus ; pol:reasonOutcome pol:Violated ; skos:prefLabel "This type is only possible with Plus conditions"@en, "Dit type is alleen met Plusvoorwaarden mogelijk"@nl .
+pol:MobileHome_NHGLimit a pol:Reason ; pol:reasonOf pol:OnlyNHGOrPlus ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The loan on the mobile home is above the NHG limit"@en, "De lening op de woonwagen is hoger dan de NHG-grens"@nl .
+pol:NewBuildConditions a pol:Rule ; dct:identifier "O12" ; dct:source "AB-5.5.1", "AB-5.5.1.1", "AB-5.5.1.2", "AB-5.5.1.3", "AB-5.5.1.4", "AB-5.5.1.5" ;
+    skos:editorialNote "With the exception for a missing completion guarantee (chapter 6, X19) that finding is reported as only via Explain."@en ;
+    skos:prefLabel "A new-build home meets the new-build conditions"@en, "Een nieuwbouwwoning voldoet aan de voorwaarden nieuwbouw"@nl ;
+    pol:policyQuote "Iedere nieuwbouwwoning voldoet aan de voorwaarden nieuwbouw."@nl ;
+    skos:scopeNote "For a new-build home: missing if the kind is unknown. Violated without a purchase and construction contract (not turnkey), without a completion guarantee (project and transformation build), without an irrevocable permit, with higher costs passed on that are not known or not covered, transformation build not from a project, a loan for a plot only, several contractors or own building without a specified budget, CPO project financing, or a demolition home without the demolition costs in the plan (unless bought from a project). Missing when such a fact is unknown."@en ;
+    pol:assumption "The housing corporation's own guarantee counts as a completion guarantee (enter completionGuarantee true)."@en ;
+    pol:assumption "Turnkey needs only a purchase contract: the contract fact is not checked for turnkey."@en .
+pol:NewBuild_KindUnknown a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The kind of new-build is unknown"@en, "De soort nieuwbouw is onbekend"@nl .
+pol:NewBuild_NoContract a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "No purchase and construction contract"@en, "Geen koop- en aanneemovereenkomst"@nl .
+pol:NewBuild_NoGuarantee a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "No completion guarantee"@en, "Geen afbouwgarantie"@nl .
+pol:NewBuild_Permit a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The environmental permit is not irrevocable"@en, "De omgevingsvergunning is niet onherroepelijk"@nl .
+pol:NewBuild_RiskCosts a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Higher costs can be passed on, but are not known or not covered"@en, "Hogere kosten kunnen worden doorbelast, maar zijn niet bekend of niet gedekt"@nl .
+pol:NewBuild_TransformationNotProject a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Transformation build is only possible as project build"@en, "Transformatiebouw kan alleen bij projectbouw"@nl .
+pol:NewBuild_PlotOnly a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A loan for a building plot only is not possible"@en, "Een lening voor alleen een bouwkavel is niet mogelijk"@nl .
+pol:NewBuild_NoBudget a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "No specified building budget from an independent firm"@en, "Geen gespecificeerde bouwbegroting van een onafhankelijk bedrijf"@nl .
+pol:NewBuild_CPOProject a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Financing to the CPO collective is not allowed"@en, "Financiering aan het CPO-collectief is niet toegestaan"@nl .
+pol:NewBuild_Demolition a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The demolition costs are not in the investment plan"@en, "De sloopkosten zitten niet in het investeringsplan"@nl .
+pol:NewBuild_FactUnknown a pol:Reason ; pol:reasonOf pol:NewBuildConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "A fact needed for the new-build conditions is unknown"@en, "Een gegeven voor de voorwaarden nieuwbouw is onbekend"@nl .
+pol:NewBuildValue a pol:Rule ; dct:identifier "O13" ; dct:source "AB-5.5.1.6" ;
+    pol:maxExtraWorkShare 0.2 ;
+    pol:maxDoubleCostsShare 0.04 ;
+    skos:prefLabel "The value of a new-build home is determined correctly"@en, "De waarde van een nieuwbouwwoning is goed bepaald"@nl ;
+    pol:policyQuote "De marktwaarde van een nieuwbouwwoning wordt bepaald op basis van de stichtingskosten of een taxatierapport."@nl ;
+    skos:scopeNote "Derives the value from the foundation costs: items 1-5, extra work at most 20% of them, items 7-10, and double costs at most 4% of items 1-10. Violated if the foundation costs are used where a valuation report is required (some types; self-build, turnkey, CPO, demolition; future ground rent of a non-municipal owner). Missing if the land costs or the contract sum are unknown."@en ;
+    pol:assumption "The caps (20% extra work, 4% double costs) limit the value; they are no reason to reject (O-E11)."@en ;
+    pol:assumption "A cost item that is not given counts as 0, except the land costs and the contract sum."@en .
+pol:Foundation_ReportRequired a pol:Reason ; pol:reasonOf pol:NewBuildValue ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A valuation report is required; foundation costs are not enough"@en, "Een taxatierapport is verplicht; stichtingskosten zijn niet genoeg"@nl .
+pol:Foundation_ItemsMissing a pol:Reason ; pol:reasonOf pol:NewBuildValue ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The land costs or the contract sum are unknown"@en, "De grondkosten of de aanneemsom zijn onbekend"@nl .
+pol:LandRights a pol:Rule ; dct:identifier "O14" ; dct:source "AB-5.2.1", "AB-5.2.2", "BIJ-B1" ;
+    skos:prefLabel "Leasehold and superficies are assessed where needed"@en, "Erfpacht en opstal zijn beoordeeld waar nodig"@nl ;
+    pol:policyQuote "Is er sprake van erfpacht? Dan worden de erfpachtvoorwaarden door een specialist beoordeeld."@nl ;
+    skos:scopeNote "Leasehold needs a specialist's approval, unless the conditions are approved municipal conditions, the purchase solution is KoopGarant or KoopStart, or the leasehold is on the old home of a bridging mortgage. Superficies needs it unless it is for utilities. Violated if the specialist did not approve, missing if the outcome is unknown."@en ;
+    skos:editorialNote "The specialist's term or repayment duty is not modelled (source missing, O-E12)."@en .
+pol:Leasehold_NotApproved a pol:Reason ; pol:reasonOf pol:LandRights ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The specialist did not approve the leasehold conditions"@en, "De specialist heeft de erfpachtvoorwaarden niet goedgekeurd"@nl .
+pol:Leasehold_Open a pol:Reason ; pol:reasonOf pol:LandRights ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The leasehold needs a specialist's assessment; the outcome is unknown"@en, "De erfpacht vraagt een beoordeling door een specialist; de uitkomst is onbekend"@nl .
+pol:Superficies_NotApproved a pol:Reason ; pol:reasonOf pol:LandRights ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The specialist did not approve the right of superficies"@en, "De specialist heeft het opstalrecht niet goedgekeurd"@nl .
+pol:Superficies_Open a pol:Reason ; pol:reasonOf pol:LandRights ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The right of superficies needs a specialist's assessment; the outcome is unknown"@en, "Het opstalrecht vraagt een beoordeling door een specialist; de uitkomst is onbekend"@nl .
+pol:UsufructConditions a pol:Rule ; dct:identifier "O15" ; dct:source "AB-5.2.3" ;
+    skos:prefLabel "Usufruct or a right of use is acceptable"@en, "Vruchtgebruik of zakelijk recht van gebruik is acceptabel"@nl ;
+    pol:policyQuote "Is op het onderpand sprake van vruchtgebruik of zakelijk recht van gebruik? Dan kan dit geaccepteerd worden als:"@nl ;
+    skos:scopeNote "For usufruct or a right of use and habitation on the collateral: violated without a parent-(step)child relation, if not registered in the Kadaster, if the mortgage does not rank higher, if the type is not in the list, or if the holder is a debtor without being an owner. Missing if a fact is unknown."@en ;
+    pol:assumption "The holder 'becomes a debtor' is read from the debtors of the requested loans (chapter 2)."@en .
+pol:Usufruct_NoParentChild a pol:Reason ; pol:reasonOf pol:UsufructConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Owner and resident are not parent and (step)child"@en, "Eigenaar en bewoner zijn geen ouder en (stief)kind"@nl .
+pol:Usufruct_NotRegistered a pol:Reason ; pol:reasonOf pol:UsufructConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The right is not registered in the Kadaster"@en, "Het recht is niet ingeschreven in het Kadaster"@nl .
+pol:Usufruct_RankLower a pol:Reason ; pol:reasonOf pol:UsufructConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The mortgage does not rank higher than the right"@en, "De hypotheek heeft geen hogere rang dan het recht"@nl .
+pol:Usufruct_Type a pol:Reason ; pol:reasonOf pol:UsufructConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Usufruct is not possible for this type"@en, "Vruchtgebruik is niet mogelijk bij dit type"@nl .
+pol:Usufruct_HolderDebtor a pol:Reason ; pol:reasonOf pol:UsufructConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The holder of the right is a debtor without being an owner"@en, "De gerechtigde is debiteur zonder eigenaar te zijn"@nl .
+pol:Usufruct_Unknown a pol:Reason ; pol:reasonOf pol:UsufructConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "A fact about the usufruct is unknown"@en, "Een gegeven over het vruchtgebruik is onbekend"@nl .
+pol:PurchaseClauses a pol:Rule ; dct:identifier "O16" ; dct:source "AB-5.3.1", "AB-5.3.2" ;
+    skos:prefLabel "Purchase clauses and solutions are acceptable"@en, "Koopbepalingen en koopoplossingen zijn acceptabel"@nl ;
+    pol:policyQuote "Een combinatie van de koopoplossingen is niet mogelijk."@nl ;
+    skos:scopeNote "Anti-speculation clause: violated with a discount, a maximum sale price, or a target-group chain clause. Purchase solution: violated without NHG, or with more than one solution."@en .
+pol:AntiSpeculation_NotAccepted a pol:Reason ; pol:reasonOf pol:PurchaseClauses ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The anti-speculation clause has a discount, maximum price or chain clause"@en, "Het anti-speculatiebeding heeft korting, een maximum prijs of een kettingbeding"@nl .
+pol:Purchase_NoNHG a pol:Reason ; pol:reasonOf pol:PurchaseClauses ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A purchase solution is only possible with NHG"@en, "Een koopoplossing is alleen mogelijk met NHG"@nl .
+pol:Purchase_Combination a pol:Reason ; pol:reasonOf pol:PurchaseClauses ; pol:reasonOutcome pol:Violated ; skos:prefLabel "More than one purchase solution"@en, "Meer dan één koopoplossing"@nl .
+pol:MortgageRank a pol:Rule ; dct:identifier "O17" ; dct:source "AB-5.1.1", "AB-5.1.2" ;
+    skos:prefLabel "The mortgage right is in first rank"@en, "Het hypotheekrecht is in eerste rang"@nl ;
+    pol:policyQuote "Op het onderpand wordt het recht van 1e hypotheek gevestigd."@nl ;
+    skos:scopeNote "Violated if a requested loan has a mortgage right in a lower rank than first, unless it has a bridging part; or with a Groninger akte that is not yet irrevocable."@en ;
+    pol:assumption "An unknown rank is not reported: first rank is the normal case."@en .
+pol:Rank_NotFirst a pol:Reason ; pol:reasonOf pol:MortgageRank ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The mortgage right is not in first rank"@en, "Het hypotheekrecht is niet in eerste rang"@nl .
+pol:Deed_NotIrrevocable a pol:Reason ; pol:reasonOf pol:MortgageRank ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The Groninger akte is not yet irrevocable"@en, "De Groninger akte is nog niet onherroepelijk"@nl .
+pol:BuildingInsurance a pol:Rule ; dct:identifier "O18" ; dct:source "AB-5.1.3" ;
+    pol:propositionPaused true ;
+    skos:prefLabel "There is building insurance, and the proposition is open"@en, "Er is een opstalverzekering, en de propositie is open"@nl ;
+    pol:policyQuote "De aanvrager is verplicht om uiterlijk op het moment van verstrekking van de lening een opstalverzekering af te sluiten tegen schade aan en volledig verlies van het onderpand."@nl ;
+    skos:scopeNote "Violated if there is no building insurance, missing if unknown. Violated if an applicant is a conscientious objector while that proposition is paused."@en ;
+    skos:editorialNote "The pause of the proposition for conscientious objectors is data (pol:propositionPaused)."@en .
+pol:Insurance_Missing a pol:Reason ; pol:reasonOf pol:BuildingInsurance ; pol:reasonOutcome pol:Violated ; skos:prefLabel "There is no building insurance"@en, "Er is geen opstalverzekering"@nl .
+pol:Insurance_Unknown a pol:Reason ; pol:reasonOf pol:BuildingInsurance ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether there is building insurance"@en, "Onbekend of er een opstalverzekering is"@nl .
+pol:Objector_Paused a pol:Reason ; pol:reasonOf pol:BuildingInsurance ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The proposition for conscientious objectors is paused"@en, "De propositie Gemoedsbezwaarden is gestaakt"@nl .
+pol:PledgedAccountConditions a pol:Rule ; dct:identifier "O19" ; dct:source "AB-5.5.16" ;
+    skos:prefLabel "A pledged account meets its conditions"@en, "Een verpande rekening voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "Een verpanding is niet mogelijk als aflossingsvrij lenen niet is toegestaan."@nl ;
+    skos:scopeNote "For a pledged savings or deposit account: violated without Plus conditions, where interest-only is not allowed for the type, if it is not a Rabobank account pledged to Rabobank in an applicant's name, if the balance is below the part that must be repaid, or if the application rests only on the pledge."@en ;
+    skos:editorialNote "'Within the lending limit' is checked by L12."@en ;
+    pol:assumption "The balance must cover the part that must be repaid during the term, as one amount (O-E14)."@en .
+pol:Pledge_NotPlus a pol:Reason ; pol:reasonOf pol:PledgedAccountConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A pledged account is only possible with Plus conditions"@en, "Een verpande rekening is alleen mogelijk met Plusvoorwaarden"@nl .
+pol:Pledge_NoInterestOnly a pol:Reason ; pol:reasonOf pol:PledgedAccountConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A pledge is not possible where interest-only is not allowed"@en, "Verpanding is niet mogelijk waar aflossingsvrij niet is toegestaan"@nl .
+pol:Pledge_Account a pol:Reason ; pol:reasonOf pol:PledgedAccountConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The account is not a Rabobank account pledged to Rabobank in an applicant's name"@en, "De rekening is geen Rabobank rekening, verpand aan Rabobank, op naam van een aanvrager"@nl .
+pol:Pledge_Balance a pol:Reason ; pol:reasonOf pol:PledgedAccountConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The balance is lower than the part that must be repaid"@en, "Het saldo is lager dan het verplicht af te lossen deel"@nl .
+pol:Pledge_OnlyPledge a pol:Reason ; pol:reasonOf pol:PledgedAccountConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The application rests only on the pledge"@en, "De aanvraag is alleen op basis van de verpanding"@nl .
+pol:maxBoatMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:maxDesktopLoanShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxDesktopValue a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxDoubleCostsShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxExtraWorkShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxHectares a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxIncreaseMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:maxMooringMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:minOwnResidenceShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minReliability a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:nhgLimit a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:propositionPaused a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:boolean .
+pol:zoningException a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "uses the zoning exception"@en, "gebruikt de uitzondering omgevingsplan"@nl ;
+    skos:editorialNote "Derived by chapter 6 (X18); O2 then reports no zoning violation."@en .
+pol:guaranteeException a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "uses the exception for a missing completion guarantee"@en, "gebruikt de uitzondering afbouwgarantie ontbreekt"@nl ;
+    skos:editorialNote "Derived by chapter 6 (X19); O12 then reports no missing guarantee."@en .
+
+# ---------------------------------------------------------------- Bijlage 1: approved municipal leasehold conditions (data)
+pol:approvedInAppendix a owl:DatatypeProperty ; rdfs:domain core:LeaseholdConditions ; rdfs:range xsd:boolean ;
+    skos:prefLabel "approved in Bijlage 1 (no specialist needed)"@en, "goedgekeurd in Bijlage 1 (geen specialist nodig)"@nl .
+pol:municipality a owl:DatatypeProperty ; rdfs:domain core:LeaseholdConditions ; skos:prefLabel "municipality"@en, "gemeente"@nl .
+core:ConditionsAlkmaar1978 a core:LeaseholdConditions ; skos:prefLabel "Alkmaar 1978"@nl, "Alkmaar 1978"@en ; pol:municipality "Alkmaar" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdam2016 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam 2016"@nl, "Amsterdam 2016"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdam2000 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam 2000"@nl, "Amsterdam 2000"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdam1994 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam 1994"@nl, "Amsterdam 1994"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdamTijdelijkRechtVoorWoningcorporaties1985 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam tijdelijk recht voor woningcorporaties 1985"@nl, "Amsterdam tijdelijk recht voor woningcorporaties 1985"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdam1966 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam 1966"@nl, "Amsterdam 1966"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdam1955 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam 1955"@nl, "Amsterdam 1955"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdam1937 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam 1937"@nl, "Amsterdam 1937"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdam1934 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam 1934"@nl, "Amsterdam 1934"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdam1915 a core:LeaseholdConditions ; skos:prefLabel "Amsterdam 1915"@nl, "Amsterdam 1915"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsAmsterdamVicarieGrond a core:LeaseholdConditions ; skos:prefLabel "Amsterdam Vicarie grond"@nl, "Amsterdam Vicarie grond"@en ; pol:municipality "Amsterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsDenHaag1986 a core:LeaseholdConditions ; skos:prefLabel "Den Haag 1986"@nl, "Den Haag 1986"@en ; pol:municipality "Den Haag" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsDenHaag1986Herziening1993InclusiefVersie2008 a core:LeaseholdConditions ; skos:prefLabel "Den Haag 1986 herziening 1993 (inclusief versie 2008)"@nl, "Den Haag 1986 herziening 1993 (inclusief versie 2008)"@en ; pol:municipality "Den Haag" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsDenHaag2024 a core:LeaseholdConditions ; skos:prefLabel "Den Haag 2024"@nl, "Den Haag 2024"@en ; pol:municipality "Den Haag" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsLeiden1992 a core:LeaseholdConditions ; skos:prefLabel "Leiden 1992"@nl, "Leiden 1992"@en ; pol:municipality "Leiden" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsGemeentePurmerendVoorwaarden1979 a core:LeaseholdConditions ; skos:prefLabel "Gemeente Purmerend, voorwaarden 1979"@nl, "Gemeente Purmerend, voorwaarden 1979"@en ; pol:municipality "Purmerend" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsGemeentePurmerendVoorwaarden1984 a core:LeaseholdConditions ; skos:prefLabel "Gemeente Purmerend, voorwaarden 1984"@nl, "Gemeente Purmerend, voorwaarden 1984"@en ; pol:municipality "Purmerend" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsGemeentePurmerendVoorwaarden1987 a core:LeaseholdConditions ; skos:prefLabel "Gemeente Purmerend, voorwaarden 1987"@nl, "Gemeente Purmerend, voorwaarden 1987"@en ; pol:municipality "Purmerend" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsGemeentePurmerendVoorwaarden1992 a core:LeaseholdConditions ; skos:prefLabel "Gemeente Purmerend, voorwaarden 1992"@nl, "Gemeente Purmerend, voorwaarden 1992"@en ; pol:municipality "Purmerend" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsRotterdam2006 a core:LeaseholdConditions ; skos:prefLabel "Rotterdam 2006"@nl, "Rotterdam 2006"@en ; pol:municipality "Rotterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsRotterdam1993 a core:LeaseholdConditions ; skos:prefLabel "Rotterdam 1993"@nl, "Rotterdam 1993"@en ; pol:municipality "Rotterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsRotterdam1984InclusiefHerziening1986Herziening1988 a core:LeaseholdConditions ; skos:prefLabel "Rotterdam 1984 (inclusief herziening 1986, herziening 1988)"@nl, "Rotterdam 1984 (inclusief herziening 1986, herziening 1988)"@en ; pol:municipality "Rotterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsRotterdam1960 a core:LeaseholdConditions ; skos:prefLabel "Rotterdam 1960"@nl, "Rotterdam 1960"@en ; pol:municipality "Rotterdam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsSchiedam1992 a core:LeaseholdConditions ; skos:prefLabel "Schiedam 1992"@nl, "Schiedam 1992"@en ; pol:municipality "Schiedam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsSchiedam2004 a core:LeaseholdConditions ; skos:prefLabel "Schiedam 2004"@nl, "Schiedam 2004"@en ; pol:municipality "Schiedam" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsUtrecht1989 a core:LeaseholdConditions ; skos:prefLabel "Utrecht 1989"@nl, "Utrecht 1989"@en ; pol:municipality "Utrecht" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsUtrecht1983 a core:LeaseholdConditions ; skos:prefLabel "Utrecht 1983"@nl, "Utrecht 1983"@en ; pol:municipality "Utrecht" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsUtrecht1974 a core:LeaseholdConditions ; skos:prefLabel "Utrecht 1974"@nl, "Utrecht 1974"@en ; pol:municipality "Utrecht" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsVlaardingen2014 a core:LeaseholdConditions ; skos:prefLabel "Vlaardingen 2014"@nl, "Vlaardingen 2014"@en ; pol:municipality "Vlaardingen" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .
+core:ConditionsZaanstad1978 a core:LeaseholdConditions ; skos:prefLabel "Zaanstad 1978"@nl, "Zaanstad 1978"@en ; pol:municipality "Zaanstad" ; pol:approvedInAppendix true ; dct:source "BIJ-B1" .

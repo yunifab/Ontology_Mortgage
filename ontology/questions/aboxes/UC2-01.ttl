@@ -1,0 +1,18 @@
+# Q26 (UC2-01): regular home, EUR 600,000 by a validated valuation report. Loan EUR 450,000 in three parts:
+# 100,000 interest-only, 200,000 savings mortgage whose savings product is NOT pledged, 150,000 annuity.
+# Not given and left out: terms, interest periods, end dates (they are not needed for the interest-only limit).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/UC2-01#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:woning ; core:requestsLoan c:lening .
+c:lening a core:RequestedLoan ; core:securedBy c:woning ; core:hasPart c:deel1, c:deel2, c:deel3 .
+c:woning a core:Property ; core:hasValue c:waarde .
+c:waarde a core:PropertyValue ; core:valueAmount 600000.0 ; core:inSituation core:CurrentSituation ; core:byMethod core:ByReport .
+
+c:deel1 a core:LoanPart ; core:partAmount 100000.0 ; core:ofProduct core:InterestOnlyMortgage ; core:repaidBy core:RepaymentAtOnce .
+c:deel2 a core:LoanPart ; core:partAmount 200000.0 ; core:ofProduct core:OpbouwMortgage ; core:repaidBy core:RepaymentByBuildUp ;
+    core:linkedTo c:spaarproduct .
+c:spaarproduct a core:BuildUpProduct ; core:buildUpKind core:Savings ; core:pledged false .
+c:deel3 a core:LoanPart ; core:partAmount 150000.0 ; core:ofProduct core:AnnuityMortgage ; core:repaidBy core:PeriodicRepayment .

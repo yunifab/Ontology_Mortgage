@@ -1,0 +1,466 @@
+# Mortgage core model: chapter 5, collateral and valuation (DRAFT). Load together with ../shared/core.ttl and
+# ../ch1_loan/core.ttl (PropertyValue, ValuationMethod, LoanPart). Built from conceptual_model.md: choices CD1-CD11 are
+# PROPOSED, not agreed. Not reviewed by an expert.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rp:   <https://spec.edmcouncil.org/fibo/ontology/FND/Places/RealProperty/> .
+@prefix dbt:  <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix asmt: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Assessments/> .
+@prefix lev:  <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/LoanEvents/> .
+@prefix cnst: <https://spec.edmcouncil.org/fibo/ontology/LOAN/RealEstateLoans/ConstructionLoans/> .
+@prefix org:  <https://spec.edmcouncil.org/fibo/ontology/LOAN/RealEstateLoans/MortgageOrigination/> .
+@prefix gty:  <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Guaranty/> .
+
+<https://linq.example.org/ontology/mortgage-core-ch5> a owl:Ontology ; rdfs:label "Mortgage core model, chapter 5 (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-11-30), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty . skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty . skos:closeMatch a owl:AnnotationProperty . skos:broader a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------- classes
+core:CollateralType a owl:Class ; 
+    skos:prefLabel "collateral type"@en, "type onderpand"@nl ;
+    skos:definition "The kind of property offered as collateral; it decides the valuation, the maximum lending limit and whether interest-only is allowed."@en,
+        "De soort woning of het soort pand dat als onderpand dient; het bepaalt de waardebepaling, de maximale verstrekkingsnorm en of aflossingsvrij lenen mag."@nl ;
+    dct:source "AB-5" .
+core:Zoning a owl:Class ; 
+    skos:prefLabel "zoning"@en, "bestemming"@nl ;
+    skos:definition "What a property may be used for according to the environmental plan, such as living, agriculture, business or recreation."@en,
+        "Waarvoor een pand gebruikt mag worden volgens het omgevingsplan, zoals wonen, agrarisch, zakelijk of recreatie."@nl ;
+    dct:source "AB-5.5" .
+core:NewBuildKind a owl:Class ; 
+    skos:prefLabel "new-build"@en, "nieuwbouw"@nl ;
+    skos:definition "A home that is still to be built or is being built for the applicant."@en,
+        "Een woning die voor de aanvrager nog gebouwd moet worden of wordt gebouwd."@nl ;
+    dct:source "AB-5.5.1" .
+core:FoundationCosts a owl:Class ; 
+    skos:prefLabel "foundation costs"@en, "stichtingskosten"@nl ;
+    skos:definition "The costs of a new-build home: land, contract sum, other costs, extra work (at most 20%), interest during construction, connection costs, buyout of ground rent, VAT on leasehold and double costs (at most 4%)."@en,
+        "De kosten van een nieuwbouwwoning: grond, aanneemsom, bijkomende kosten, meerwerk (maximaal 20%), bouwrente, aansluitkosten, afkoopsom canon, btw over erfpacht en dubbele lasten (maximaal 4%)."@nl ;
+    dct:source "AB-5.5.1.6" .
+core:Leasehold a owl:Class ; rdfs:subClassOf core:PropertyRight ;
+    skos:prefLabel "leasehold"@en, "recht van erfpacht"@nl ;
+    skos:definition "A right in rem to hold and use another's land, usually against a ground rent."@en,
+        "Een zakelijk recht om andermans grond te houden en te gebruiken, meestal tegen een canon."@nl ;
+    dct:source "AB-5.2.1" .
+core:RightOfSuperficies a owl:Class ; rdfs:subClassOf core:PropertyRight ;
+    skos:prefLabel "right of superficies"@en, "recht van opstal"@nl ;
+    skos:definition "A right in rem to own buildings or works on, in or above another's land."@en,
+        "Een zakelijk recht om gebouwen of werken in, op of boven andermans grond in eigendom te hebben."@nl ;
+    dct:source "AB-5.2.2" .
+core:PurchaseSolution a owl:Class ; 
+    skos:prefLabel "purchase solution"@en, "koopoplossing"@nl ;
+    skos:definition "A collective name for schemes by various organisations that make buying a home more attractive under conditions."@en,
+        "Een verzamelnaam voor oplossingen die door verschillende organisaties zijn bedacht om onder voorwaarden het kopen van woningen aantrekkelijker te maken."@nl ;
+    dct:source "AB-5.3.2" .
+core:AntiSpeculationClause a owl:Class ; 
+    skos:prefLabel "anti-speculation clause"@en, "anti-speculatiebeding"@nl ;
+    skos:definition "A clause in the purchase contract that limits selling the home on for profit."@en,
+        "Een bepaling in de koopovereenkomst die het met winst doorverkopen van de woning beperkt."@nl ;
+    dct:source "AB-5.3.1" .
+core:PledgedAccount a owl:Class ; 
+    skos:prefLabel "pledged savings or deposit account"@en, "verpande spaar- of depositorekening"@nl ;
+    skos:definition "A Rabobank savings or deposit account in an applicant's name, pledged to Rabobank instead of repaying part of the loan."@en,
+        "Een spaar- of depositorekening bij Rabobank op naam van een aanvrager, aan Rabobank verpand als vervanging van de aflosverplichting."@nl ;
+    dct:source "AB-5.5.16" .
+core:ValuePart a owl:Class ;
+    skos:prefLabel "value part"@en, "waardedeel"@nl ;
+    skos:definition "A part of a property that gets its own value in the valuation, such as the residential part or the mooring."@en,
+        "Een deel van een onderpand dat in de taxatie een eigen waarde krijgt, zoals het woongedeelte of de ligplaats."@nl ;
+    dct:source "AB-5.5.4" .
+core:ValuerKind a owl:Class ;
+    skos:prefLabel "kind of valuer"@en, "soort taxateur"@nl ;
+    skos:definition "Who made the valuation report: an NRVT valuer, a valuer in the LAV chamber, an E.M.C.I. houseboat valuer, or a valuer under Rabobank's business valuation policy."@en,
+        "Wie het taxatierapport heeft opgesteld: een NRVT-taxateur, een taxateur in de kamer LAV, een E.M.C.I. woonbotentaxateur, of een taxateur volgens het taxatiebeleid van Rabobank bedrijven."@nl ;
+    dct:source "AB-5.4" ; skos:relatedMatch asmt:Appraiser .
+core:CollateralTypeGroup a owl:Class ;
+    skos:prefLabel "group of collateral types"@en, "groep van soorten onderpand"@nl ;
+    skos:definition "A name for several collateral types that belong together, such as farmhouse or business dwelling."@en,
+        "Een naam voor meerdere soorten onderpand die bij elkaar horen, zoals woonboerderij of bedrijfswoning."@nl ;
+    dct:source "AB-5.5" .
+core:CollateralType skos:closeMatch dbt:Collateral .
+core:MobileHome skos:relatedMatch org:ManufacturedHomeLegalClassification .
+core:NewBuildKind skos:relatedMatch cnst:ConstructionLoan .
+
+# ---------------------------------------------------------------- fixed values
+core:Farmhouse a core:CollateralTypeGroup ;
+    skos:prefLabel "farmhouse"@en, "woonboerderij"@nl ;
+    skos:definition "A former or current farm building used as a home."@en,
+        "Een (voormalige) boerderij die als woning wordt gebruikt."@nl ;
+    dct:source "AB-5.5.5" .
+core:BusinessDwelling a core:CollateralTypeGroup ;
+    skos:prefLabel "business dwelling"@en, "bedrijfswoning"@nl ;
+    skos:definition "A home with its business buildings and land that, as a whole, are zoned for business or agriculture."@en,
+        "Een woning met bijbehorende (bedrijfs)opstallen en gronden die als geheel een zakelijke of agrarische bestemming hebben."@nl ;
+    dct:source "AB-5.5.7" .
+core:RegularHome a core:CollateralType ;
+    skos:prefLabel "regular home"@en, "reguliere woning"@nl ;
+    skos:definition "A detached, terraced, linked, corner or semi-detached house, possibly with a garage box or parking space that belongs to it."@en,
+        "Een vrijstaande woning, tussenwoning, geschakelde woning, hoekwoning of 2-onder-1-kapwoning, eventueel met een garagebox en/of parkeerplaats die erbij hoort."@nl ;
+    dct:source "AB-5.5.2" .
+core:Apartment a core:CollateralType ;
+    skos:prefLabel "apartment"@en, "appartement"@nl ;
+    skos:definition "A home that is a separate part of a building divided into apartment rights."@en,
+        "Een woning die een afzonderlijk deel is van een gebouw dat in appartementsrechten is gesplitst."@nl ;
+    dct:source "AB-5.5.3" .
+core:ShopHouse a core:CollateralType ;
+    skos:prefLabel "home with a shop"@en, "woon-/winkelpand"@nl ;
+    skos:definition "A building with a home and a shop, where the applicant lives and runs their own business in the shop."@en,
+        "Een pand met een woning en een winkel, waarin de aanvrager woont en de winkel voor de eigen onderneming gebruikt."@nl ;
+    dct:source "AB-5.5.4" .
+core:PracticeHouse a core:CollateralType ;
+    skos:prefLabel "home with a practice"@en, "woon-/praktijkruimte"@nl ;
+    skos:definition "A building with a home and a practice room (for example for a doctor or therapist), where the applicant lives and runs their own business."@en,
+        "Een pand met een woning en een praktijkruimte (bijvoorbeeld voor een arts of therapeut), waarin de aanvrager woont en de eigen onderneming voert."@nl ;
+    dct:source "AB-5.5.4" .
+core:FarmhouseResidential a core:CollateralType ;
+    skos:broader core:Farmhouse ;
+    skos:prefLabel "farmhouse zoned for living"@en, "woonboerderij bestemming wonen of functieaanduiding"@nl ;
+    skos:definition "A farmhouse zoned for living, or zoned agricultural with the function designation country home, former farm or civilian home; lived in by the owner, without business use."@en,
+        "Een woonboerderij met bestemming wonen, of met bestemming agrarisch en de functieaanduiding plattelandswoning, voormalig agrarisch bedrijf of burgerwoning; met eigen bewoning zonder zakelijk gebruik."@nl ;
+    dct:source "AB-5.5.5" .
+core:FarmhouseAgricultural a core:CollateralType ;
+    skos:broader core:Farmhouse ;
+    skos:prefLabel "farmhouse zoned agricultural, at most 3 ha"@en, "woonboerderij bestemming agrarisch en ≤ 3 HA"@nl ;
+    skos:definition "A farmhouse whose home, buildings and land together are zoned agricultural and are not larger than 3 hectares; lived in by the owner, without business use."@en,
+        "Een woonboerderij waarvan de woning, de (bedrijfs)opstallen en de gronden samen een agrarische bestemming hebben en niet groter zijn dan 3 hectare; met eigen bewoning zonder zakelijk gebruik."@nl ;
+    dct:source "AB-5.5.6" .
+core:BusinessDwellingPrivate a core:CollateralType ;
+    skos:broader core:BusinessDwelling ;
+    skos:prefLabel "business dwelling, private use"@en, "bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden: privégebruik"@nl ;
+    skos:definition "A business dwelling lived in by the owner without business use; hobby or limited business use is allowed if living stays the main use."@en,
+        "Een bedrijfswoning met eigen bewoning zonder zakelijk gebruik; hobbymatig of beperkt zakelijk gebruik mag als eigen bewoning het dominante gebruik blijft."@nl ;
+    dct:source "AB-5.5.7" .
+core:BusinessDwellingMixed a core:CollateralType ;
+    skos:broader core:BusinessDwelling ;
+    skos:prefLabel "business dwelling, private and business use"@en, "bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden: privé en zakelijk gebruik"@nl ;
+    skos:definition "A business dwelling lived in by the owner, with business use of the buildings or land; living is the main use."@en,
+        "Een bedrijfswoning met eigen bewoning en zakelijk gebruik van de bedrijfsopstallen of gronden; eigen bewoning is het dominante gebruik."@nl ;
+    dct:source "AB-5.5.8" .
+core:OtherBusinessBuilding a core:CollateralType ;
+    skos:prefLabel "other building zoned for business"@en, "overig pand met zakelijke bestemming"@nl ;
+    skos:definition "A shed, barn or business hall in the Netherlands, used fully privately."@en,
+        "Een loods, schuur of bedrijfshal in Nederland die volledig privé wordt gebruikt."@nl ;
+    dct:source "AB-5.5.9" .
+core:MobileHome a core:CollateralType ;
+    skos:prefLabel "mobile home with a fixed pitch"@en, "woonwagen met vaste standplaats"@nl ;
+    skos:definition "An immovable mobile home on a fixed pitch, attached to the ground to stay there; the land is owned or held in leasehold and zoned as a mobile-home pitch."@en,
+        "Een onroerende woonwagen op een vaste standplaats, die vaststaat aan de grond om daar te blijven; de grond is in eigendom of in erfpacht en heeft de bestemming woonwagenstandplaats."@nl ;
+    dct:source "AB-5.5.10" .
+core:WaterHome a core:CollateralType ;
+    skos:prefLabel "water home"@en, "waterwoning"@nl ;
+    skos:definition "A home on a floating structure, connected to guides anchored in the ground, that rises and falls with the water level."@en,
+        "Een woning op een draagconstructie met groot drijfvermogen, verbonden met in de grond verankerde geleiders, die met het waterniveau stijgt en daalt."@nl ;
+    dct:source "AB-5.5.11" .
+core:Houseboat a core:CollateralType ;
+    skos:prefLabel "houseboat with a fixed mooring"@en, "woonboot met vaste ligplaats"@nl ;
+    skos:definition "A home on the water in the Netherlands with a fixed mooring, not directly suited as a means of transport; it only sails out for maintenance, inspection or a change of mooring."@en,
+        "Een woning op of in het water in Nederland met een vaste ligplaats, niet direct geschikt als vervoermiddel; vaart enkel uit voor onderhoud, inspectie of wijziging van de ligplaats."@nl ;
+    dct:source "AB-5.5.12" .
+core:RecreationHome a core:CollateralType ;
+    skos:prefLabel "recreation home"@en, "recreatiewoning"@nl ;
+    skos:definition "A home whose zoning and use is recreation."@en,
+        "Een woning waarvan de bestemming en het gebruik recreatie is."@nl ;
+    dct:source "AB-5.5.13" .
+core:GarageBox a core:CollateralType ;
+    skos:prefLabel "garage box"@en, "losse garagebox"@nl ;
+    skos:definition "A garage box financed on its own, not used for one's own business and not let to or used by others."@en,
+        "Een garagebox die apart wordt gefinancierd, niet voor de eigen onderneming wordt gebruikt en niet aan anderen wordt verhuurd of door hen gebruikt."@nl ;
+    dct:source "AB-5.5.14" .
+core:LetHome a core:CollateralType ;
+    skos:prefLabel "home for (partial) letting"@en, "woning voor (gedeeltelijke) verhuur"@nl ;
+    skos:definition "A home that is privately let, in whole or in part, with permission; a let part is not the own main residence."@en,
+        "Een woning die particulier, geheel of gedeeltelijk, met toestemming wordt verhuurd; een verhuurd deel is niet de eigen woning als hoofdverblijf."@nl ;
+    dct:source "AB-5.5.15" .
+core:ZoningLiving a core:Zoning ;
+    skos:prefLabel "zoned for living"@en, "bestemming wonen"@nl ;
+    skos:definition "Zoning that allows living."@en,
+        "Bestemming waarbij wonen is toegestaan."@nl ;
+    dct:source "AB-5.5" .
+core:ZoningAgricultural a core:Zoning ;
+    skos:prefLabel "zoned agricultural"@en, "bestemming agrarisch"@nl ;
+    skos:definition "Zoning for agriculture."@en,
+        "Bestemming voor landbouw."@nl ;
+    dct:source "AB-5.5.5" .
+core:ZoningBusiness a core:Zoning ;
+    skos:prefLabel "zoned for business"@en, "zakelijke bestemming"@nl ;
+    skos:definition "Zoning for business use."@en,
+        "Bestemming voor zakelijk gebruik."@nl ;
+    dct:source "AB-5.5.7" .
+core:ZoningRecreation a core:Zoning ;
+    skos:prefLabel "zoned for recreation"@en, "bestemming recreatie"@nl ;
+    skos:definition "Zoning for recreation, not for permanent living."@en,
+        "Bestemming voor recreatie, niet voor permanente bewoning."@nl ;
+    dct:source "AB-5.5.13" .
+core:ZoningMobileHomePitch a core:Zoning ;
+    skos:prefLabel "zoned as a mobile-home pitch"@en, "bestemming woonwagenstandplaats"@nl ;
+    skos:definition "Zoning that allows a mobile home to stand on the land."@en,
+        "Bestemming waarbij een woonwagen op de grond mag staan."@nl ;
+    dct:source "AB-5.5.10" .
+core:ProjectBuild a core:NewBuildKind ;
+    skos:prefLabel "project build"@en, "projectbouw"@nl ;
+    skos:definition "New-build homes built as part of a project by a developer."@en,
+        "Nieuwbouwwoningen die als onderdeel van een project door een ontwikkelaar worden gebouwd."@nl ;
+    dct:source "AB-5.5.1" .
+core:TransformationBuild a core:NewBuildKind ;
+    skos:prefLabel "transformation build"@en, "transformatiebouw"@nl ;
+    skos:definition "Changing a building so that it gets another use, for example turning an office into apartments; only with project build."@en,
+        "Het veranderen van een gebouw waardoor het een andere gebruikersfunctie krijgt (bijvoorbeeld een kantoorpand verbouwen naar appartement); alleen bij projectbouw."@nl ;
+    dct:source "AB-5.5.1" .
+core:TurnkeyBuild a core:NewBuildKind ;
+    skos:prefLabel "turnkey home"@en, "turnkey woning"@nl ;
+    skos:definition "A new-build or transformation home that is fully finished and ready to use at transfer; land and home are delivered and paid at once."@en,
+        "Een nieuwbouwwoning of transformatiebouwwoning die bij overdracht volledig afgebouwd en gebruiksklaar is; grond en woning worden in één keer geleverd en betaald."@nl ;
+    dct:source "AB-5.5.1.2" .
+core:SelfBuild a core:NewBuildKind ;
+    skos:prefLabel "self-build"@en, "zelfbouw"@nl ;
+    skos:definition "The applicant has or buys a building plot and has a home built on it by one or more contractors, or builds it themselves."@en,
+        "De aanvrager heeft of koopt een bouwkavel en laat daarop een woning bouwen door 1 of meerdere aannemers, of bouwt de woning zelf."@nl ;
+    dct:source "AB-5.5.1.3" .
+core:CPOBuild a core:NewBuildKind ;
+    skos:prefLabel "collective private commissioning (CPO)"@en, "Collectief Particulier Opdrachtgeverschap (CPO)"@nl ;
+    skos:definition "A group of private buyers that together commission their homes; the loan is given to each buyer, not to the group."@en,
+        "Een groep particuliere kopers die samen opdracht geeft voor hun woningen; de lening gaat naar de individuele koper, niet naar het collectief."@nl ;
+    dct:source "AB-5.5.1.4" .
+core:DemolitionBuild a core:NewBuildKind ;
+    skos:prefLabel "demolition home"@en, "sloopwoning"@nl ;
+    skos:definition "An existing home that the applicant has or buys and that is demolished to build a new home."@en,
+        "Een bestaande woning die de aanvrager heeft of koopt en die wordt gesloopt om een nieuwe woning te bouwen."@nl ;
+    dct:source "AB-5.5.1.5" .
+core:KoopGarant a core:PurchaseSolution ;
+    skos:prefLabel "KoopGarant"@en, "KoopGarant"@nl ;
+    skos:definition "A purchase solution, accepted by the policy."@en,
+        "Een koopoplossing die het beleid toestaat."@nl ;
+    dct:source "AB-5.3.2" .
+core:KoopStart a core:PurchaseSolution ;
+    skos:prefLabel "KoopStart"@en, "KoopStart"@nl ;
+    skos:definition "A purchase solution, accepted by the policy."@en,
+        "Een koopoplossing die het beleid toestaat."@nl ;
+    dct:source "AB-5.3.2" .
+core:SlimmerKopen a core:PurchaseSolution ;
+    skos:prefLabel "Slimmer Kopen"@en, "Slimmer Kopen"@nl ;
+    skos:definition "A purchase solution, accepted by the policy."@en,
+        "Een koopoplossing die het beleid toestaat."@nl ;
+    dct:source "AB-5.3.2" .
+core:SVnStarterslening a core:PurchaseSolution ;
+    skos:prefLabel "SVn Starterslening"@en, "SVn Starterslening"@nl ;
+    skos:definition "A purchase solution, accepted by the policy; with it a Desktop Taxatie (Plus) is still allowed."@en,
+        "Een koopoplossing die het beleid toestaat; hierbij is een Desktop Taxatie (Plus) wel toegestaan."@nl ;
+    dct:source "AB-5.3.2" .
+core:ResidentialPart a core:ValuePart ; skos:prefLabel "residential part"@en, "woongedeelte"@nl ; dct:source "AB-5.5.4" .
+core:BusinessPart a core:ValuePart ; skos:prefLabel "business part"@en, "bedrijvengedeelte"@nl ; dct:source "AB-5.5.4" .
+core:PrivatelyUsedPart a core:ValuePart ; skos:prefLabel "privately used part"@en, "particulier gebruikte gedeelte"@nl ; dct:source "AB-5.5.8" .
+core:BoatPart a core:ValuePart ; skos:prefLabel "houseboat"@en, "woonboot"@nl ; dct:source "AB-5.5.12" .
+core:MooringPart a core:ValuePart ; skos:prefLabel "mooring"@en, "ligplaats"@nl ; dct:source "AB-5.5.12" .
+core:ValuerNRVT a core:ValuerKind ; skos:prefLabel "valuer registered in the NRVT"@en, "taxateur ingeschreven in het NRVT"@nl ; dct:source "AB-5.4" .
+core:ValuerLAV a core:ValuerKind ; skos:prefLabel "valuer in the LAV chamber of the NRVT"@en, "taxateur in de kamer LAV van het NRVT"@nl ; dct:source "AB-5.5.6" .
+core:ValuerEMCI a core:ValuerKind ; skos:prefLabel "E.M.C.I. certified houseboat valuer"@en, "E.M.C.I. gecertificeerde woonbotentaxateur"@nl ; dct:source "AB-5.5.12" .
+core:ValuerBusiness a core:ValuerKind ; skos:prefLabel "valuer under Rabobank's business valuation policy"@en, "taxateur volgens het taxatiebeleid van Rabobank bedrijven"@nl ; dct:source "AB-5.5.8" .
+core:ByFoundationCosts a core:ValuationMethod ; skos:prefLabel "foundation costs"@en, "stichtingskosten"@nl ; dct:source "AB-5.5.1.6" .
+
+# ---------------------------------------------------------------- properties
+core:hasCollateralType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range core:CollateralType ;
+    skos:prefLabel "has collateral type"@en, "heeft type onderpand"@nl ; dct:source "AB-5" .
+core:hasZoning a owl:ObjectProperty ; rdfs:domain core:Property ; rdfs:range core:Zoning ;
+    skos:prefLabel "has zoning"@en, "heeft bestemming"@nl ; dct:source "AB-5.5" .
+core:functionDesignation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "has a function designation for living"@en, "heeft functieaanduiding voor wonen"@nl ; dct:source "AB-5.5.5" .
+core:inNetherlands a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "lies in the Netherlands"@en, "ligt in Nederland"@nl ; dct:source "AB-5.5" .
+core:immovable a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "immovable"@en, "onroerend"@nl ; dct:source "AB-5.5" .
+core:connectedToUtilities a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "connected to utilities"@en, "aangesloten op nutsvoorzieningen"@nl ; dct:source "AB-5.5" .
+core:fixedFoundation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "on a non-movable foundation"@en, "op een niet-verplaatsbare fundering"@nl ; dct:source "AB-5.5" .
+core:allowedMaterial a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "of an allowed building material"@en, "van een toegestaan bouwmateriaal"@nl ; dct:source "AB-5.5" .
+core:extraHome a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "is an extra home"@en, "is een extra woning"@nl ; dct:source "AB-5.5" .
+core:permanentLiving a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "lived in permanently"@en, "permanent bewoond"@nl ; dct:source "AB-5.5.13" .
+core:completedYear a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:integer ;
+    skos:prefLabel "year of completion"@en, "opleverjaar"@nl ; dct:source "AB-5.4" .
+core:hectares a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:decimal ;
+    skos:prefLabel "area of the collateral as a whole, in hectares"@en, "oppervlakte van het onderpand als geheel, in hectare"@nl ; dct:source "AB-5.5.6" .
+core:ownResidenceShare a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:decimal ;
+    skos:prefLabel "share of the usable floor area that is the own main residence"@en, "deel van de gebruiksoppervlakte dat eigen woning als hoofdverblijf is"@nl ; dct:source "AB-5.5.4" .
+core:ownBusinessUse a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "used for the applicant's own business"@en, "gebruikt voor de eigen onderneming"@nl ; dct:source "AB-5.5.4" .
+core:businessUse a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "business use (more than hobby or limited use)"@en, "zakelijk gebruik (meer dan hobbymatig of beperkt)"@nl ; dct:source "AB-5.5.7" .
+core:partlyLet a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "let in whole or in part"@en, "geheel of gedeeltelijk verhuurd"@nl ; dct:source "AB-5.5.15" .
+core:lettingPermission a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "letting with permission"@en, "verhuur met toestemming"@nl ; dct:source "AB-5.5.15" .
+core:lodgerOnly a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "only one room let under the Hospitaregeling"@en, "alleen 1 kamer verhuurd onder de Hospitaregeling"@nl ; dct:source "AB-5.5.15" .
+core:usedByOthers a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "let to or used by others"@en, "verhuurd aan of gebruikt door anderen"@nl ; dct:source "AB-5.5.14" .
+core:privateUseOnly a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "used fully privately"@en, "volledig privé gebruikt"@nl ; dct:source "AB-5.5.9" .
+core:sellerLivesPermanently a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the seller already lives there permanently"@en, "de verkoper woont er al permanent"@nl ; dct:source "AB-5.5.13" .
+core:sellerIsRabobankCustomer a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the seller is an existing Rabobank mortgage customer"@en, "de verkoper is een bestaande hypotheekklant van Rabobank"@nl ; dct:source "AB-5.5.13" .
+core:ownersAllNaturalPersons a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "all owners of the buildings are natural persons"@en, "alle eigenaren van de opstallen zijn natuurlijke personen"@nl ; dct:source "AB-5.5.8" .
+core:applicantsOwnWhole a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicants together own 100% of the collateral as a whole"@en, "de aanvragers zijn samen 100% eigenaar van het onderpand als geheel"@nl ; dct:source "AB-5.5.8" .
+core:businessFinancingNeeded a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "financing with security on the business buildings or land is needed"@en, "financiering met zekerheid op de bedrijfsopstallen of gronden is nodig"@nl ; dct:source "AB-5.5.8" .
+core:businessFinancingAtRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "that business financing is or will be at Rabobank"@en, "die zakelijke financiering is of wordt bij Rabobank"@nl ; dct:source "AB-5.5.8" .
+core:inShipRegister a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "registered in the ship register"@en, "ingeschreven in het scheepsregister"@nl ; dct:source "AB-5.5.12" .
+core:shoreConnection a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "has a shore connection"@en, "heeft een walaansluiting"@nl ; dct:source "AB-5.5.12" .
+core:suitableForTransport a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "directly suited as a means of transport"@en, "direct geschikt als vervoermiddel"@nl ; dct:source "AB-5.5.12" .
+core:sailsOnlyForMaintenance a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "only sails out for maintenance, inspection or a change of mooring"@en, "vaart enkel uit voor onderhoud, inspectie of wijziging van de ligplaats"@nl ; dct:source "AB-5.5.12" .
+core:mooringSecured a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the mooring is owned, or held with a permit or lease of a government body"@en, "de ligplaats is in eigendom, of met vergunning of huur van een overheidsinstelling"@nl ; dct:source "AB-5.5.12" .
+core:steelHull a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "has a steel hull"@en, "heeft een stalen bak"@nl ; dct:source "AB-5.5.12" .
+core:hullInsuranceProof a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "proof of insurance is present"@en, "bewijs van verzekering is aanwezig"@nl ; dct:source "AB-5.5.12" .
+core:expectedLifespanYears a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:integer ;
+    skos:prefLabel "expected life span in years"@en, "verwachte levensduur in jaren"@nl ; dct:source "AB-5.5.12" .
+core:landOwnedOrLeasehold a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the land, pitch or water plot is owned or held in leasehold"@en, "de grond, standplaats of waterkavel is in eigendom of erfpacht"@nl ; dct:source "AB-5.5.10" .
+core:newBuildKind a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range core:NewBuildKind ;
+    skos:prefLabel "kind of new-build"@en, "soort nieuwbouw"@nl ; dct:source "AB-5.5.1" .
+core:hasFoundationCosts a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range core:FoundationCosts ;
+    skos:prefLabel "has foundation costs"@en, "heeft stichtingskosten"@nl ; dct:source "AB-5.5.1.6" .
+core:hasPurchaseSolution a owl:ObjectProperty ; rdfs:domain core:Property ; rdfs:range core:PurchaseSolution ;
+    skos:prefLabel "has purchase solution"@en, "heeft koopoplossing"@nl ; dct:source "AB-5.3.2" .
+core:hasAntiSpeculationClause a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range core:AntiSpeculationClause ;
+    skos:prefLabel "has anti-speculation clause"@en, "heeft anti-speculatiebeding"@nl ; dct:source "AB-5.3.1" .
+core:discountGiven a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:AntiSpeculationClause ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a discount was given on the price"@en, "er is korting verleend op de prijs"@nl ; dct:source "AB-5.3.1" .
+core:maximumSalePrice a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:AntiSpeculationClause ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there is a maximum sale price"@en, "er geldt een maximum verkoopprijs"@nl ; dct:source "AB-5.3.1" .
+core:targetGroupChain a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:AntiSpeculationClause ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the home may only be sold to a target group"@en, "de woning mag alleen aan een doelgroep worden verkocht"@nl ; dct:source "AB-5.3.1" .
+core:constructionContract a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there is a purchase and construction contract"@en, "er is een koop- en aanneemovereenkomst"@nl ; dct:source "AB-5.5.1.1" .
+core:completionGuarantee a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there is a completion guarantee"@en, "er is een afbouwgarantie"@nl ; dct:source "AB-5.5.1.1" .
+core:permitIrrevocable a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the environmental permit is irrevocable at passing"@en, "de omgevingsvergunning is onherroepelijk bij passeren"@nl ; dct:source "AB-5.5.1.1" .
+core:higherCostsPassedOn a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "higher building costs can be passed on to the applicant"@en, "hogere bouwkosten kunnen worden doorbelast aan de aanvrager"@nl ; dct:source "AB-5.5.1.1" .
+core:riskAmountKnown a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the amount of risk settlement is known from the contract"@en, "het bedrag van risicoverrekening blijkt uit de overeenkomst"@nl ; dct:source "AB-5.5.1.1" .
+core:riskAmountCovered a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the risk amount is paid from own funds or can be financed"@en, "het risicobedrag is beschikbaar uit eigen middelen of kan worden meegefinancierd"@nl ; dct:source "AB-5.5.1.1" .
+core:buildingBudget a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there is a specified budget from an independent firm"@en, "er is een gespecificeerde bouwbegroting van een onafhankelijk bedrijf"@nl ; dct:source "AB-5.5.1.3" .
+core:contractorCount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:integer ;
+    skos:prefLabel "number of contractors"@en, "aantal aannemers"@nl ; dct:source "AB-5.5.1.3" .
+core:plotOnly a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the loan is for a building plot only"@en, "de lening is alleen voor een bouwkavel"@nl ; dct:source "AB-5.5.1.3" .
+core:demolitionCostsInPlan a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the demolition costs are in the investment plan"@en, "de sloopkosten maken deel uit van het investeringsplan"@nl ; dct:source "AB-5.5.1.5" .
+core:fromProject a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "bought from a project"@en, "aangekocht vanuit een project"@nl ; dct:source "AB-5.5.1.5" .
+core:projectFinancing a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "financing to the CPO collective"@en, "financiering aan het CPO-collectief"@nl ; dct:source "AB-5.5.1.4" .
+core:landCosts a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "land costs (incl. demolition)"@en, "kosten van de grond (incl. sloopkosten)"@nl ; dct:source "AB-5.5.1.6" .
+core:contractSum a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "contract sum"@en, "aanneemsom"@nl ; dct:source "AB-5.5.1.6" .
+core:otherCosts a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "other costs (risk settlement, architect, supervision, fees, VAT)"@en, "bijkomende kosten (risicoverrekening, architect, toezicht, leges, omzetbelasting)"@nl ; dct:source "AB-5.5.1.6" .
+core:energyExtras a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "extra energy-saving provisions in the contract sum"@en, "extra energiebesparende voorzieningen in de aanneemsom"@nl ; dct:source "AB-5.5.1.6" .
+core:volumeExtraWork a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "volume-increasing extra work"@en, "volume vergrotend meerwerk"@nl ; dct:source "AB-5.5.1.6" .
+core:extraWork a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "other extra work"@en, "overig meerwerk"@nl ; dct:source "AB-5.5.1.6" .
+core:constructionInterest a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "interest during construction"@en, "bouwrente"@nl ; dct:source "AB-5.5.1.6" .
+core:connectionCosts a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "utility connection costs"@en, "aansluitkosten nutsvoorzieningen"@nl ; dct:source "AB-5.5.1.6" .
+core:groundRentBuyout a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "buyout of future municipal ground rent"@en, "afkoopsom toekomstige canon gemeente"@nl ; dct:source "AB-5.5.1.6" .
+core:leaseholdVAT a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "VAT on the leasehold"@en, "btw over recht van erfpacht"@nl ; dct:source "AB-5.5.1.6" .
+core:doubleCostsAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:decimal ;
+    skos:prefLabel "compensation for double costs during construction"@en, "compensatie dubbele lasten tijdens de bouw"@nl ; dct:source "AB-5.5.1.6" .
+core:futureGroundRentNonMunicipal a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FoundationCosts ; rdfs:range xsd:boolean ;
+    skos:prefLabel "includes a future ground rent of a non-municipal owner"@en, "bevat een toekomstige canon van een niet-gemeentelijke grondeigenaar"@nl ; dct:source "AB-5.5.1.6" .
+core:municipal a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Leasehold ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the municipality owns the land"@en, "de gemeente is grondeigenaar"@nl ; dct:source "AB-5.2.1" .
+core:approvedConditions a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Leasehold ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the conditions are on the approved list"@en, "de voorwaarden staan op de goedgekeurde lijst"@nl ; dct:source "AB-5.2.1" .
+core:forUtilities a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:RightOfSuperficies ; rdfs:range xsd:boolean ;
+    skos:prefLabel "only for energy, water or communication facilities"@en, "alleen voor energie-, water- en communicatievoorzieningen"@nl ; dct:source "AB-5.2.2" .
+core:specialistApproved a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyRight ; rdfs:range xsd:boolean ;
+    skos:prefLabel "approved by the specialist"@en, "goedgekeurd door de specialist"@nl ; dct:source "AB-5.2.1" .
+core:parentChildRelation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyRight ; rdfs:range xsd:boolean ;
+    skos:prefLabel "owner and resident are parent and (step)child"@en, "eigenaar en bewoner zijn ouder en (stief)kind"@nl ; dct:source "AB-5.2.3" .
+core:registeredInKadaster a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyRight ; rdfs:range xsd:boolean ;
+    skos:prefLabel "registered in the Kadaster"@en, "ingeschreven in het Kadaster"@nl ; dct:source "AB-5.2.3" .
+core:mortgageRanksHigher a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyRight ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the mortgage ranks higher than this right"@en, "de hypotheek heeft een hogere rang dan dit recht"@nl ; dct:source "AB-5.2.3" .
+core:ofPart a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range core:ValuePart ;
+    skos:prefLabel "value of part"@en, "waarde van deel"@nl ; dct:source "AB-5.5.4" .
+core:byValuer a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range core:ValuerKind ;
+    skos:prefLabel "made by valuer of kind"@en, "opgesteld door taxateur van soort"@nl ; dct:source "AB-5.4" .
+core:nwwiValidated a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range xsd:boolean ;
+    skos:prefLabel "validated by NWWI"@en, "gevalideerd door NWWI"@nl ; dct:source "AB-5.4" .
+core:nwwiNotPossible a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range xsd:boolean ;
+    skos:prefLabel "NWWI confirmed in writing that validation is not possible"@en, "NWWI heeft schriftelijk bevestigd dat valideren niet mogelijk is"@nl ; dct:source "AB-5.4" .
+core:secondValuerStatement a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a second valuer gave a plausibility statement"@en, "een tweede taxateur gaf een plausibiliteitsverklaring"@nl ; dct:source "AB-5.4" .
+core:reliabilityLevel a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range xsd:integer ;
+    skos:prefLabel "reliability level of the desktop valuation"@en, "betrouwbaarheidsniveau van de desktoptaxatie"@nl ; dct:source "AB-5.4" .
+core:inLetState a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range xsd:boolean ;
+    skos:prefLabel "value in let state"@en, "waarde in verhuurde staat"@nl ; dct:source "AB-5.5.15" .
+core:residentialModel a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range xsd:boolean ;
+    skos:prefLabel "made on the model 'Taxatierapport woonruimte'"@en, "opgesteld volgens het model 'Taxatierapport woonruimte'"@nl ; dct:source "AB-5.5.13" .
+core:forValuePart a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:LoanPart ; rdfs:range core:ValuePart ;
+    skos:prefLabel "finances value part"@en, "financiert waardedeel"@nl ; dct:source "AB-5.5.12" .
+core:mortgageRank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:RequestedLoan ; rdfs:range xsd:integer ;
+    skos:prefLabel "rank of the mortgage right"@en, "rang van het hypotheekrecht"@nl ; dct:source "AB-5.1.1" .
+core:groningerAkte a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:RequestedLoan ; rdfs:range xsd:boolean ;
+    skos:prefLabel "with a Groninger akte"@en, "met een Groninger akte"@nl ; dct:source "AB-5.1.2" .
+core:deedIrrevocable a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:RequestedLoan ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the deed of transfer is irrevocable"@en, "de akte van levering is onherroepelijk"@nl ; dct:source "AB-5.1.2" .
+core:hasPledgedAccount a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:RequestedLoan ; rdfs:range core:PledgedAccount ;
+    skos:prefLabel "has pledged account"@en, "heeft verpande rekening"@nl ; dct:source "AB-5.5.16" .
+core:atRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PledgedAccount ; rdfs:range xsd:boolean ;
+    skos:prefLabel "is a Rabobank account"@en, "is een Rabobank rekening"@nl ; dct:source "AB-5.5.16" .
+core:pledgedToRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PledgedAccount ; rdfs:range xsd:boolean ;
+    skos:prefLabel "pledged to Rabobank"@en, "verpand aan Rabobank"@nl ; dct:source "AB-5.5.16" .
+core:inApplicantName a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PledgedAccount ; rdfs:range xsd:boolean ;
+    skos:prefLabel "in the name of an applicant"@en, "op naam van een aanvrager"@nl ; dct:source "AB-5.5.16" .
+core:accountBalance a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PledgedAccount ; rdfs:range xsd:decimal ;
+    skos:prefLabel "balance of the account"@en, "saldo van de rekening"@nl ; dct:source "AB-5.5.16" .
+core:requiredRepayment a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PledgedAccount ; rdfs:range xsd:decimal ;
+    skos:prefLabel "part of the loan that must be repaid during the term"@en, "verplicht af te lossen deel van de lening tijdens de looptijd"@nl ; dct:source "AB-5.5.16" .
+core:onlyOnPledge a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PledgedAccount ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the application rests only on the pledge"@en, "de aanvraag is alleen op basis van de verpanding"@nl ; dct:source "AB-5.5.16" .
+core:buildingInsurance a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "building insurance in place at payout"@en, "opstalverzekering uiterlijk bij verstrekking"@nl ; dct:source "AB-5.1.3" .
+core:ownHomeFinancedAtRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicant owns a home financed at Rabobank"@en, "de aanvrager heeft een eigen woning die bij Rabobank is gefinancierd"@nl ; dct:source "AB-5.5.9" .
+core:conscientiousObjector a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain people:Person ; rdfs:range xsd:boolean ;
+    skos:prefLabel "conscientious objector to insurance"@en, "gemoedsbezwaard"@nl ; dct:source "AB-5.1.3" .
+core:Property skos:relatedMatch rp:RealEstate .
+core:PropertyValue skos:relatedMatch lev:CollateralValuation, asmt:Appraisal .
+core:LeaseholdConditions a owl:Class ;
+    skos:prefLabel "leasehold conditions"@en, "erfpachtvoorwaarden"@nl ;
+    skos:definition "A named set of general leasehold conditions of a land owner, such as a municipality."@en,
+        "Een benoemde set algemene erfpachtvoorwaarden van een grondeigenaar, zoals een gemeente."@nl ;
+    dct:source "AB-5.2.1", "BIJ-B1" .
+core:underLeaseholdConditions a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Leasehold ; rdfs:range core:LeaseholdConditions ;
+    skos:prefLabel "under the leasehold conditions"@en, "onder de erfpachtvoorwaarden"@nl ; dct:source "BIJ-B1" .

@@ -1,0 +1,40 @@
+# Countries used by the rules and tests (ISO 3166 codes). EU membership: 27 states, checked against general
+# knowledge, not against the list the policy links to (footnote 6). Add other countries when a case needs them.
+@prefix country: <https://linq.example.org/ontology/country#> .
+@prefix loc: <https://www.omg.org/spec/Commons/Locations/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+country:AT a loc:Country ; skos:prefLabel "Austria"@en .
+country:BE a loc:Country ; skos:prefLabel "Belgium"@en .
+country:BG a loc:Country ; skos:prefLabel "Bulgaria"@en .
+country:HR a loc:Country ; skos:prefLabel "Croatia"@en .
+country:CY a loc:Country ; skos:prefLabel "Cyprus"@en .
+country:CZ a loc:Country ; skos:prefLabel "Czechia"@en .
+country:DK a loc:Country ; skos:prefLabel "Denmark"@en .
+country:EE a loc:Country ; skos:prefLabel "Estonia"@en .
+country:FI a loc:Country ; skos:prefLabel "Finland"@en .
+country:FR a loc:Country ; skos:prefLabel "France"@en .
+country:DE a loc:Country ; skos:prefLabel "Germany"@en .
+country:GR a loc:Country ; skos:prefLabel "Greece"@en .
+country:HU a loc:Country ; skos:prefLabel "Hungary"@en .
+country:IE a loc:Country ; skos:prefLabel "Ireland"@en .
+country:IT a loc:Country ; skos:prefLabel "Italy"@en .
+country:LV a loc:Country ; skos:prefLabel "Latvia"@en .
+country:LT a loc:Country ; skos:prefLabel "Lithuania"@en .
+country:LU a loc:Country ; skos:prefLabel "Luxembourg"@en .
+country:MT a loc:Country ; skos:prefLabel "Malta"@en .
+country:NL a loc:Country ; skos:prefLabel "Netherlands"@en .
+country:PL a loc:Country ; skos:prefLabel "Poland"@en .
+country:PT a loc:Country ; skos:prefLabel "Portugal"@en .
+country:RO a loc:Country ; skos:prefLabel "Romania"@en .
+country:SK a loc:Country ; skos:prefLabel "Slovakia"@en .
+country:SI a loc:Country ; skos:prefLabel "Slovenia"@en .
+country:ES a loc:Country ; skos:prefLabel "Spain"@en .
+country:SE a loc:Country ; skos:prefLabel "Sweden"@en .
+country:IS a loc:Country ; skos:prefLabel "Iceland"@en .
+country:LI a loc:Country ; skos:prefLabel "Liechtenstein"@en .
+country:NO a loc:Country ; skos:prefLabel "Norway"@en .
+country:CH a loc:Country ; skos:prefLabel "Switzerland"@en .
+country:GB a loc:Country ; skos:prefLabel "United Kingdom"@en .
+country:US a loc:Country ; skos:prefLabel "United States"@en .
+country:SY a loc:Country ; skos:prefLabel "Syria"@en .

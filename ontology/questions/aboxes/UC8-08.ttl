@@ -1,0 +1,13 @@
+# Q30 (UC8-08): a customer buys a chalet for EUR 150,000 and borrows EUR 135,000, and wants to live there permanently.
+# Choice: a chalet is a recreation home (the vocabulary has no 'chalet'; recorded as a question for the expert).
+# The price stands for the market value. Not given: the zoning, the seller, the valuation (left out).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/UC8-08#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:chalet ; core:requestsLoan c:lening .
+c:lening a core:RequestedLoan ; core:securedBy c:chalet ; core:hasPart c:deel1 .
+c:deel1 a core:LoanPart ; core:partAmount 135000.0 .
+c:chalet a core:Property ; core:hasCollateralType core:RecreationHome ; core:permanentLiving true ; core:hasValue c:waarde .
+c:waarde a core:PropertyValue ; core:valueAmount 150000.0 ; core:inSituation core:CurrentSituation ; core:byMethod core:ByReport .

@@ -1,0 +1,131 @@
+# Mortgage core model: chapter 4, financial obligations (DRAFT). Load together with ../shared/core.ttl,
+# ../ch1_loan/core.ttl and ../ch2_applicant/core.ttl (CreditContract, AgreementType). Choices CD1-CD8 are PROPOSED.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix debt: <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+
+<https://linq.example.org/ontology/mortgage-core-ch4> a owl:Ontology ; rdfs:label "Mortgage core model, chapter 4 (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-11-30), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty . skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------- classes
+core:FinancialObligation a owl:Class ;
+    skos:prefLabel "financial obligation"@en, "financiële verplichting"@nl ;
+    skos:definition "A debt or regular payment of the applicant that is corrected in the affordability test."@en, "Een schuld of vaste betaling van de aanvrager die in de betaalbaarheidstoets wordt gecorrigeerd."@nl ;
+    dct:source "AB-4" .
+core:ObligationKind a owl:Class ;
+    skos:prefLabel "kind of obligation"@en, "soort verplichting"@nl ;
+    skos:definition "The kind of an obligation; it decides how its yearly burden is corrected."@en, "De soort van een verplichting; deze bepaalt hoe de jaarlast wordt gecorrigeerd."@nl ;
+    dct:source "AB-4" .
+core:DUORegime a owl:Class ; skos:prefLabel "DUO repayment regime"@en, "afbetaalregime DUO"@nl ; dct:source "AB-4.7" .
+core:CreditContract rdfs:subClassOf core:FinancialObligation .
+
+# ---------------------------------------------------------------- fixed values
+core:ObBKRCredit a core:ObligationKind ; skos:prefLabel "credit registered at BKR"@en, "krediet uit BKR"@nl ; dct:source "AB-4.1" .
+core:ObSmallOverdraft a core:ObligationKind ; skos:prefLabel "overdraft of EUR 250 or less"@en, "krediet op de betaalrekening van EUR 250 of minder"@nl ; dct:source "AB-4.2" .
+core:ObOwnHomeLoan a core:ObligationKind ; skos:prefLabel "loan on the own home"@en, "lening met betrekking tot de eigen woning"@nl ; dct:source "AB-4.3" .
+core:ObFamilyLoan a core:ObligationKind ; skos:prefLabel "family loan with a loan-and-gift construction"@en, "familielening met leen-schenkconstructie"@nl ; dct:source "AB-4.3.1" .
+core:ObOtherHomeLoan a core:ObligationKind ; skos:prefLabel "loan on another home"@en, "lening voor een andere woning"@nl ; dct:source "AB-4.4" .
+core:ObOwnCompany a core:ObligationKind ; skos:prefLabel "obligation to the own company"@en, "financiële verplichting aan de eigen onderneming"@nl ; dct:source "AB-4.5" .
+core:ObOtherLoan a core:ObligationKind ; skos:prefLabel "other loan not registered at BKR"@en, "overige lening niet BKR geregistreerd"@nl ; dct:source "AB-4.6" .
+core:ObStudentLoan a core:ObligationKind ; skos:prefLabel "DUO student loan"@en, "studielening DUO"@nl ; dct:source "AB-4.7" .
+core:ObAlimonyPaid a core:ObligationKind ; skos:prefLabel "partner alimony to be paid"@en, "te betalen partneralimentatie"@nl ; dct:source "AB-4.8" .
+core:ObGroundRent a core:ObligationKind ; skos:prefLabel "ground rent or retribution"@en, "erfpachtcanon of retributie"@nl ; dct:source "AB-4.9.1" .
+core:ObMooringRights a core:ObligationKind ; skos:prefLabel "mooring rights"@en, "ligrechten"@nl ; dct:source "AB-4.9.2" .
+core:ObRent a core:ObligationKind ; skos:prefLabel "rent of the rented home"@en, "lasten huurwoning"@nl ; dct:source "AB-4.10" .
+core:ObLivingIn a core:ObligationKind ; skos:prefLabel "costs of living in"@en, "lasten voor inwoning"@nl ; dct:source "AB-4.11" .
+core:SF15 a core:DUORegime ; skos:prefLabel "SF15"@en, "SF15"@nl ; dct:source "AB-4.7" .
+core:SF35 a core:DUORegime ; skos:prefLabel "SF35"@en, "SF35"@nl ; dct:source "AB-4.7" .
+
+# ---------------------------------------------------------------- properties
+core:obligationOf a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range people:Person ;
+    skos:prefLabel "obligation of"@en, "verplichting van"@nl ; dct:source "AB-4" .
+core:ofObligationKind a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range core:ObligationKind ;
+    skos:prefLabel "kind of obligation"@en, "soort verplichting"@nl ; dct:source "AB-4" .
+core:paidOffBeforeStart a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "paid off before the loan starts"@en, "afgelost voor het ingaan van de lening"@nl ; dct:source "AB-4" .
+core:payoffProof a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a proof of the payoff is present"@en, "er is een bewijsstuk van de aflossing"@nl ; dct:source "AB-4" .
+core:registeredAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "registered amount (BKR)"@en, "geregistreerd leenbedrag (BKR)"@nl ; dct:source "AB-4.1" .
+core:registeredTermMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:integer ;
+    skos:prefLabel "term in months, from the first payment to the theoretical end date"@en, "looptijd in maanden, van de eerste betaling t/m de theoretische einddatum"@nl ; dct:source "AB-4.1" .
+core:firstRepaymentDate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:date ;
+    skos:prefLabel "date of the first repayment"@en, "datum van de eerste aflossing"@nl ; dct:source "AB-4.1" .
+core:inIKV a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the burden is in the income statement (IKV)"@en, "de last is meegenomen in de inkomensverklaring (IKV)"@nl ; dct:source "AB-4.1" .
+core:yearlyAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "actual yearly burden"@en, "werkelijke jaarlast"@nl ; dct:source "AB-4.5" .
+core:accountCreditLimit a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "credit limit on the current account"@en, "kredietlimiet op de betaalrekening"@nl ; dct:source "AB-4.2" .
+core:remainingPrincipal a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "remaining principal"@en, "resterende hoofdsom"@nl ; dct:source "AB-4.3" .
+core:loanRatePct a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "(assessment) rate for the remaining fixed period, in %"@en, "(toets)rente bij de (resterende) rentevaste periode, in %"@nl ; dct:source "AB-4.3" .
+core:remainingTermMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:integer ;
+    skos:prefLabel "remaining term in months"@en, "resterende looptijd in maanden"@nl ; dct:source "AB-4.3" .
+core:interestOnlyLoan a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the loan is interest-only (with or without end date)"@en, "de lening is aflossingsvrij (met of zonder einddatum)"@nl ; dct:source "AB-4.3" .
+core:builtUpValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "value built up in a build-up product"@en, "opgebouwde waarde in een opbouwproduct"@nl ; dct:source "AB-4.3" .
+core:fullyBuiltUp a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the build-up product builds up the full loan amount"@en, "het opbouwproduct bouwt het volledige leenbedrag op"@nl ; dct:source "AB-4.3" .
+core:fromParentsToChild a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "lent privately from parent(s) to child"@en, "onderhands verstrekt van ouder(s) aan kind"@nl ; dct:source "AB-4.3.1" .
+core:noMortgageRegistration a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "no mortgage registration for the family loan"@en, "geen hypothecaire inschrijving voor de familielening"@nl ; dct:source "AB-4.3.1" .
+core:inWriting a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the family loan is laid down in writing"@en, "de familielening is schriftelijk vastgelegd"@nl ; dct:source "AB-4.3.1" .
+core:notDirectlyClaimable a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "not directly claimable (except the listed grounds)"@en, "niet direct opeisbaar (behalve de genoemde gronden)"@nl ; dct:source "AB-4.3.1" .
+core:familyLoanAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "amount of the family loan"@en, "bedrag van de familielening"@nl ; dct:source "AB-4.3.1" .
+core:familyLoanTermMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:integer ;
+    skos:prefLabel "term of the family loan in months"@en, "looptijd van de familielening in maanden"@nl ; dct:source "AB-4.3.1" .
+core:giftAgreement a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the gift is laid down in one or more gift agreements"@en, "de schenking blijkt uit een of meer schenkingsovereenkomsten"@nl ; dct:source "AB-4.3.1" .
+core:giftTermMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:integer ;
+    skos:prefLabel "term of the gift in months"@en, "looptijd van de schenking in maanden"@nl ; dct:source "AB-4.3.1" .
+core:giftNotEndedEarly a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the gift cannot be ended early (except the listed conditions)"@en, "de schenking kan niet tussentijds worden beëindigd (behalve de genoemde voorwaarden)"@nl ; dct:source "AB-4.3.1" .
+core:yearlyGift a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "yearly gift"@en, "jaarlijkse schenking"@nl ; dct:source "AB-4.3.1" .
+core:familyLoanYearlyBurden a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "yearly gross burden of the family loan"@en, "jaarlijkse bruto lasten van de familielening"@nl ; dct:source "AB-4.3.1" .
+core:withinGiftExemption a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the yearly gift is within the gift exemption, or the parents pay the gift tax"@en, "de jaarlijkse schenking blijft binnen de schenkingsvrijstelling, of de ouders betalen de schenkbelasting"@nl ; dct:source "AB-4.3.1" .
+core:duoActualMonthly a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "actual monthly DUO instalment"@en, "werkelijk termijnbedrag DUO per maand"@nl ; dct:source "AB-4.7" .
+core:duoStatutoryMonthly a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "statutory monthly DUO instalment"@en, "wettelijk termijnbedrag DUO per maand"@nl ; dct:source "AB-4.7" .
+core:duoRegime a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range core:DUORegime ;
+    skos:prefLabel "repayment regime of the student loan"@en, "afbetaalregime van de studieschuld"@nl ; dct:source "AB-4.7" .
+core:currentCanon a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "current yearly canon or retribution"@en, "huidige canon/retributie per jaar"@nl ; dct:source "AB-4.9.1" .
+core:futureCanon a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "future yearly canon or retribution, if known"@en, "toekomstige canon/retributie per jaar, als bekend"@nl ; dct:source "AB-4.9.1" .
+core:yearsToRevision a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "years until the revision of the canon or retribution"@en, "jaren tot herziening van de canon/retributie"@nl ; dct:source "AB-4.9.1" .
+core:noCanonDue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "no canon or retribution is due at the moment"@en, "op dit moment geen canon/retributie verschuldigd"@nl ; dct:source "AB-4.9.1" .
+core:leaseEndsWithinYears a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "years until the current lease contract ends"@en, "jaren tot de huidige erfpachtovereenkomst eindigt"@nl ; dct:source "AB-4.9.1" .
+core:estimatedCanon a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "estimated yearly canon (land price x plot area x AFM rate, or a local expert)"@en, "geschatte canon per jaar (grondprijs x oppervlakte x AFM toetsrente, of een lokale deskundige)"@nl ; dct:source "AB-4.9.1" .
+core:monthlyAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ;
+    skos:prefLabel "actual monthly costs (rent or living in)"@en, "werkelijke maandlast (huur of inwoning)"@nl ; dct:source "AB-4.10" .
+core:weightedAssessmentRate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "average weighted assessment rate of the application, in %"@en, "gemiddelde gewogen toetsrente van de aanvraag, in %"@nl ; dct:source "AB-4.7" .
+core:paymentPauseAccountActive a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a Betaalpauze Rekening is still running"@en, "er loopt nog een Betaalpauze Rekening"@nl ; dct:source "AB-4.12" .
+
+# ---------------------------------------------------------------- FIBO links (see fibo_mapping.md)
+core:FinancialObligation skos:relatedMatch debt:Debt .

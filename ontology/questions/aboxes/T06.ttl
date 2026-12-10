@@ -1,0 +1,13 @@
+# Q13 (T06): a single applicant reaches the AOW age in six years and needs the custom solution "Tijdelijk tekort
+# senioren". Is the applicant a senior, and how long must the rate be fixed?
+# The question says: one applicant, six years until the AOW age, the custom solution Tijdelijk tekort senioren.
+# Choice: the years until the AOW age are a fact (core:yearsUntilPensionAge, see chapter 6 CD4). The loan, its parts
+# and the tests are not given, so the A-box has none of them.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix c: <https://linq.example.org/case/T06#> .
+
+c:aanvraag a core:Application ; core:requestsLoan c:lening ; core:hasApplicant c:aanvrager ;
+    core:usesSolution core:SolTemporaryShortfallSeniors .
+c:lening a core:RequestedLoan ; core:hasDebtor c:aanvrager .
+c:aanvrager a people:Person ; core:yearsUntilPensionAge 6.0 .

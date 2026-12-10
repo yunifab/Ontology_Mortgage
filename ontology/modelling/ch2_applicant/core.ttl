@@ -1,0 +1,417 @@
+# =====================================================================================
+# Mortgage core model: chapter 2, Applicant (DRAFT for review, 2026-11-25)
+#
+# Shared concepts (Person, Application, RequestedLoan, Property, ...) are in ../shared/core.ttl: load both.
+# Built from conceptual_model.md and fibo_mapping.md. Not loaded by the rule engine yet.
+# - Separate namespace (core:), so nothing changes in the current rabo: ontology.
+# - Definitions are our own drafts unless the policy states them; an expert must review them.
+# - Policy limits (age 18, at most 5 debtors, RRR 16) are NOT here: they belong in rules and data.
+# - Owner, resident and debtor describe the situation AFTER the loan is granted (D4).
+# - has debtor / secured by are only linked to FIBO, never sub-properties (F3): FIBO's ranges would
+#   make the person a Borrower and the property Collateral.
+# =====================================================================================
+
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix app:    <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/LoanApplications/> .
+@prefix loans:  <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/Loans/> .
+@prefix own:    <https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Ownership/> .
+@prefix cr:     <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/CreditRatings/> .
+@prefix debt:   <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix assess: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Assessments/> .
+@prefix rate:   <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Ratings/> .
+@prefix rep:    <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> .
+@prefix realp:  <https://spec.edmcouncil.org/fibo/ontology/FND/Places/RealProperty/> .
+@prefix loc:    <https://www.omg.org/spec/Commons/Locations/> .
+
+<https://linq.example.org/ontology/mortgage-core> a owl:Ontology ;
+    rdfs:label "Mortgage core model, chapter 2 (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-11-25), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty . skos:relatedMatch a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------- FIBO terms we reuse or specialise
+debt:CreditAgreement a owl:Class ; rdfs:label "credit agreement"@en .
+cr:CreditReport a owl:Class ; rdfs:label "credit report"@en .
+assess:AssessmentActivity a owl:Class ; rdfs:label "assessment activity"@en .
+
+# ---------------------------------------------------------------- application, loan, property
+
+# ---------------------------------------------------------------- person and residence
+core:ResidenceDocument a owl:Class ; rdfs:subClassOf core:Document ;
+    skos:prefLabel "residence document"@en, "vreemdelingendocument"@nl ;
+    skos:definition "A document issued by the immigration authority that states a person's right to stay."@en,
+        "Een door de IND afgegeven document over het verblijfsrecht van een persoon."@nl ;
+    dct:source "AB-2.3" ;
+    skos:relatedMatch people:IdentityDocument .
+
+core:ResidenceDocumentType a owl:Class ;
+    skos:prefLabel "residence document type"@en, "type verblijfsvergunning"@nl ;
+    skos:definition "A kind of residence document named in the policy."@en,
+        "Een in het beleid genoemde soort vreemdelingendocument."@nl ;
+    dct:source "AB-2.3" .
+
+core:PurposeOfStay a owl:Class ;
+    skos:prefLabel "purpose of stay"@en, "verblijfsdoel"@nl ;
+    skos:definition "Whether the purpose for which a person stays is temporary or not."@en,
+        "Of het doel waarvoor een persoon verblijft tijdelijk is of niet."@nl ;
+    dct:source "AB-2.3" .
+
+core:residesInCountryAtApplication a owl:ObjectProperty ; rdfs:domain people:Person ; rdfs:range loc:Country ;
+    skos:prefLabel "country of residence at application"@en, "woonland bij aanvraag"@nl ;
+    skos:definition "The country where a person lives when the application is made."@en,
+        "Het land waar een persoon woont op het moment van de aanvraag."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:intendsToResideInCountry a owl:ObjectProperty ; rdfs:domain people:Person ; rdfs:range loc:Country ;
+    skos:prefLabel "intended country of residence"@en, "beoogd woonland"@nl ;
+    skos:definition "The country where a person will live after the loan is granted."@en,
+        "Het land waar een persoon gaat wonen nadat de lening is verstrekt."@nl ;
+    dct:source "AB-2.3" .
+
+core:holdsDocument a owl:ObjectProperty ; rdfs:domain people:Person ; rdfs:range core:ResidenceDocument ;
+    skos:prefLabel "holds document"@en, "heeft document"@nl ;
+    skos:definition "Relates a person to their residence document."@en,
+        "Verbindt een persoon met het vreemdelingendocument."@nl ;
+    dct:source "AB-2.3" .
+
+core:hasDocumentType a owl:ObjectProperty ; rdfs:domain core:ResidenceDocument ; rdfs:range core:ResidenceDocumentType ;
+    skos:prefLabel "has document type"@en, "heeft documenttype"@nl ;
+    skos:definition "Relates a residence document to its type."@en,
+        "Verbindt een vreemdelingendocument met het type."@nl ;
+    dct:source "AB-2.3" .
+
+core:hasPurposeOfStay a owl:ObjectProperty ; rdfs:domain core:ResidenceDocument ; rdfs:range core:PurposeOfStay ;
+    skos:prefLabel "has purpose of stay"@en, "heeft verblijfsdoel"@nl ;
+    skos:definition "Relates a residence document to the purpose of stay."@en,
+        "Verbindt een vreemdelingendocument met het verblijfsdoel."@nl ;
+    dct:source "AB-2.3" .
+
+core:validUntil a owl:DatatypeProperty ; rdfs:domain core:ResidenceDocument ; rdfs:range xsd:date ;
+    skos:prefLabel "valid until"@en, "geldig tot"@nl ;
+    skos:definition "The last date on which a residence document is valid."@en,
+        "De laatste datum waarop een vreemdelingendocument geldig is."@nl ;
+    dct:source "AB-2.3" .
+
+core:issuedBy a owl:DatatypeProperty ; rdfs:domain core:ResidenceDocument ; rdfs:range xsd:string ;
+    skos:prefLabel "issued by"@en, "afgegeven door"@nl ;
+    skos:definition "The authority that issued a residence document."@en,
+        "De instantie die een vreemdelingendocument heeft afgegeven."@nl ;
+    dct:source "AB-2.3" .
+
+# ---------------------------------------------------------------- checks and results
+core:Check a owl:Class ; rdfs:subClassOf assess:AssessmentActivity ;
+    skos:prefLabel "check"@en, "toets"@nl ;
+    skos:definition "An assessment carried out for an application."@en,
+        "Een beoordeling die voor een aanvraag wordt uitgevoerd."@nl ;
+    dct:source "AB-2.4" .
+
+core:RegisterCheck a owl:Class ; rdfs:subClassOf core:Check ;
+    skos:prefLabel "register check"@en, "registertoets"@nl ;
+    skos:definition "A check of a person in the EVA or SFH register."@en,
+        "Een toets van een persoon in het EVA- of SFH-register."@nl ;
+    dct:source "AB-2.4.1" .
+
+core:CreditCheck a owl:Class ; rdfs:subClassOf core:Check ;
+    skos:prefLabel "credit check"@en, "krediettoets"@nl ;
+    skos:definition "A check of a person's credit history at a credit register."@en,
+        "Een toets van de kredietgeschiedenis van een persoon bij een kredietregister."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:RiskRatingCheck a owl:Class ; rdfs:subClassOf core:Check ;
+    skos:prefLabel "risk rating check"@en, "RRR-toets"@nl ;
+    skos:definition "A check that determines the Rabo Risk Rating of an application."@en,
+        "Een toets die de Rabo Risk Rating van een aanvraag bepaalt."@nl ;
+    dct:source "AB-2.4.2" .
+
+core:RiskRating a owl:Class ; rdfs:subClassOf core:CheckResult ;
+    skos:prefLabel "Rabo Risk Rating"@en, "Rabo Risk Rating"@nl ;
+    skos:definition "The rating the bank's model gives an application."@en,
+        "De rating die het model van de bank aan een aanvraag geeft."@nl ;
+    dct:source "AB-2.4.2" ;
+    skos:relatedMatch rate:Rating .
+
+core:RegisterHit a owl:Class ; rdfs:subClassOf core:CheckResult ;
+    skos:prefLabel "register hit"@en, "melding in register"@nl ;
+    skos:definition "A finding that a person appears in a checked register."@en,
+        "Een bevinding dat een persoon in een getoetst register voorkomt."@nl ;
+    dct:source "AB-2.4.1" .
+
+core:Investigation a owl:Class ;
+    skos:prefLabel "investigation"@en, "onderzoek"@nl ;
+    skos:definition "An examination of a register hit."@en,
+        "Een onderzoek naar een melding in een register."@nl ;
+    dct:source "AB-2.4.1" .
+
+core:CreditCheckReport a owl:Class ; rdfs:subClassOf cr:CreditReport, core:Document, core:CheckResult ;
+    skos:prefLabel "credit check report"@en, "uitkomst krediettoets"@nl ;
+    skos:definition "The report that results from a credit check."@en,
+        "De uitkomst van een krediettoets."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:CreditRegistration a owl:Class ;
+    skos:prefLabel "credit registration"@en, "kredietregistratie"@nl ;
+    skos:definition "An entry about a credit contract in a credit check report."@en,
+        "Een registratie over een kredietcontract in de uitkomst van een krediettoets."@nl ;
+    dct:source "AB-2.4.3" ;
+    skos:relatedMatch cr:CreditMessage .
+
+core:CreditContract a owl:Class ; rdfs:subClassOf debt:CreditAgreement ;
+    skos:prefLabel "credit contract"@en, "kredietcontract"@nl ;
+    skos:definition "A contract for credit at any lender that a credit registration is about."@en,
+        "Een kredietovereenkomst bij een geldgever waar een kredietregistratie over gaat."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:Evidence a owl:Class ; rdfs:subClassOf core:Document ;
+    skos:prefLabel "evidence"@en, "bewijsstuk"@nl ;
+    skos:definition "A document that supports an exception for a credit registration."@en,
+        "Een document dat een uitzondering voor een kredietregistratie onderbouwt."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:EvidenceKind a owl:Class ;
+    skos:prefLabel "evidence kind"@en, "soort bewijsstuk"@nl ;
+    skos:definition "A kind of evidence named in the policy."@en,
+        "Een in het beleid genoemde soort bewijsstuk."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:CheckType a owl:Class ;
+    skos:prefLabel "check type"@en, "soort toets"@nl ;
+    skos:definition "A kind of check named in the policy."@en,
+        "Een in het beleid genoemde soort toets."@nl ;
+    dct:source "AB-2.4" .
+
+core:hasCheck a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:Check ;
+    skos:prefLabel "has check"@en, "heeft toets"@nl ;
+    skos:definition "Relates an application to a check carried out for it."@en,
+        "Verbindt een aanvraag met een uitgevoerde toets."@nl ;
+    dct:source "AB-2.4" .
+
+core:checksPerson a owl:ObjectProperty ; rdfs:domain core:Check ; rdfs:range people:Person ;
+    skos:prefLabel "checks person"@en, "toetst persoon"@nl ;
+    skos:definition "Relates a check to the person it is about."@en,
+        "Verbindt een toets met de persoon waar die over gaat."@nl ;
+    dct:source "AB-2.4" .
+
+core:hasCheckType a owl:ObjectProperty ; rdfs:domain core:Check ; rdfs:range core:CheckType ;
+    skos:prefLabel "has check type"@en, "heeft soort toets"@nl ;
+    skos:definition "Relates a check to its type."@en,
+        "Verbindt een toets met de soort."@nl ;
+    dct:source "AB-2.4" .
+
+core:findsHit a owl:ObjectProperty ; rdfs:domain core:RegisterCheck ; rdfs:range core:RegisterHit ;
+    skos:prefLabel "finds hit"@en, "vindt melding"@nl ;
+    skos:definition "Relates a register check to a hit it finds."@en,
+        "Verbindt een registertoets met een gevonden melding."@nl ;
+    dct:source "AB-2.4.1" .
+
+core:investigatedIn a owl:ObjectProperty ; rdfs:domain core:RegisterHit ; rdfs:range core:Investigation ;
+    skos:prefLabel "investigated in"@en, "onderzocht in"@nl ;
+    skos:definition "Relates a register hit to its investigation."@en,
+        "Verbindt een melding met het onderzoek."@nl ;
+    dct:source "AB-2.4.1" .
+
+core:financingAllowed a owl:DatatypeProperty ; rdfs:domain core:Investigation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "financing allowed"@en, "financieren toegestaan"@nl ;
+    skos:definition "Whether the outcome of the investigation allows financing."@en,
+        "Of er met de uitkomst van het onderzoek gefinancierd mag worden."@nl ;
+    dct:source "AB-2.4.1" .
+
+core:resultsInRating a owl:ObjectProperty ; rdfs:domain core:RiskRatingCheck ; rdfs:range core:RiskRating ;
+    skos:prefLabel "results in rating"@en, "leidt tot rating"@nl ;
+    skos:definition "Relates a risk rating check to the rating."@en,
+        "Verbindt een RRR-toets met de rating."@nl ;
+    dct:source "AB-2.4.2" .
+
+core:ratingValue a owl:DatatypeProperty ; rdfs:domain core:RiskRating ; rdfs:range xsd:integer ;
+    skos:prefLabel "rating value"@en, "ratingwaarde"@nl ;
+    skos:definition "The number of the Rabo Risk Rating."@en,
+        "Het nummer van de Rabo Risk Rating."@nl ;
+    dct:source "AB-2.4.2" .
+
+core:unjustifiedDefault a owl:DatatypeProperty ; rdfs:domain core:RiskRating ; rdfs:range xsd:boolean ;
+    skos:prefLabel "unjustified default rating"@en, "onterechte Default rating"@nl ;
+    skos:definition "Whether the rating is an unjustified default rating."@en,
+        "Of de rating een onterechte Default rating is."@nl ;
+    dct:source "AB-6.2.1.1" .
+
+core:resultsInReport a owl:ObjectProperty ; rdfs:domain core:CreditCheck ; rdfs:range core:CreditCheckReport ;
+    skos:prefLabel "results in report"@en, "leidt tot uitkomst"@nl ;
+    skos:definition "Relates a credit check to its report."@en,
+        "Verbindt een krediettoets met de uitkomst."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:containsRegistration a owl:ObjectProperty ; rdfs:domain core:CreditCheckReport ; rdfs:range core:CreditRegistration ;
+    skos:prefLabel "contains registration"@en, "bevat registratie"@nl ;
+    skos:definition "Relates a credit check report to a registration in it."@en,
+        "Verbindt een uitkomst met een registratie daarin."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:arrearsReported a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:boolean ;
+    skos:prefLabel "arrears reported"@en, "achterstand gemeld"@nl ;
+    skos:definition "Whether arrears (code A) are reported in a credit registration."@en,
+        "Of in een kredietregistratie een achterstand (code A) is gemeld."@nl ;
+    dct:source "AB-2.4.3" .
+core:SpecialCode a owl:Class ;
+    skos:prefLabel "special code"@en, "bijzonderheidscode"@nl ;
+    skos:definition "A code (1 to 5) for a fact about an agreement that must be reported to BKR."@en,
+        "Een code (1 tot en met 5) voor een bijzonderheid bij een overeenkomst die bij BKR wordt gemeld."@nl ;
+    dct:source "AB-2.4.3" .
+core:hasSpecialCode a owl:ObjectProperty ; rdfs:domain core:CreditRegistration ; rdfs:range core:SpecialCode ;
+    skos:prefLabel "has special code"@en, "heeft bijzonderheidscode"@nl ;
+    skos:definition "Relates a credit registration to a special code in it."@en,
+        "Verbindt een kredietregistratie met een bijzonderheidscode daarin."@nl ;
+    dct:source "AB-2.4.3" .
+core:AgreementType a owl:Class ;
+    skos:prefLabel "type of agreement (BKR)"@en, "soort overeenkomst (BKR)"@nl ;
+    skos:definition "The kind of agreement registered at BKR."@en,
+        "De vorm van een overeenkomst die bij BKR wordt gemeld."@nl ;
+    dct:source "AB-2.4.3" .
+core:hasAgreementType a owl:ObjectProperty ; rdfs:domain core:CreditContract ; rdfs:range core:AgreementType ;
+    skos:prefLabel "has type of agreement"@en, "heeft soort overeenkomst"@nl ;
+    skos:definition "Relates a credit contract to its type."@en,
+        "Verbindt een kredietcontract met de soort."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:recoveryCode a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:string ;
+    skos:prefLabel "recovery code"@en, "herstelcode"@nl ;
+    skos:definition "The code that shows that arrears were recovered (H)."@en,
+        "De code die laat zien dat een achterstand is hersteld (H)."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:practicalLastRepaymentDate a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:date ;
+    skos:prefLabel "practical last repayment date"@en, "praktische laatste aflosdatum"@nl ;
+    skos:definition "The practical last repayment date (PLA) of a credit registration."@en,
+        "De praktische laatste aflosdatum (PLA) van een kredietregistratie."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:codeRegistrationDate a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:date ;
+    skos:prefLabel "code registration date"@en, "datum registratie codering"@nl ;
+    skos:definition "The date on which the code was registered."@en,
+        "De datum waarop de codering is geregistreerd."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:registrationConcerns a owl:ObjectProperty ; rdfs:domain core:CreditRegistration ; rdfs:range core:CreditContract ;
+    skos:prefLabel "registration concerns"@en, "registratie betreft"@nl ;
+    skos:definition "Relates a credit registration to the contract."@en,
+        "Verbindt een kredietregistratie met het contract."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:repaid a owl:DatatypeProperty ; rdfs:domain core:CreditContract ; rdfs:range xsd:boolean ;
+    skos:prefLabel "repaid"@en, "afgelost"@nl ;
+    skos:definition "Whether the credit contract is repaid."@en,
+        "Of het kredietcontract is afgelost."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:supportedBy a owl:ObjectProperty ; rdfs:domain core:CreditRegistration ; rdfs:range core:Evidence ;
+    skos:prefLabel "supported by"@en, "onderbouwd door"@nl ;
+    skos:definition "Relates a credit registration to evidence."@en,
+        "Verbindt een kredietregistratie met een bewijsstuk."@nl ;
+    dct:source "AB-2.4.3" .
+
+core:hasEvidenceKind a owl:ObjectProperty ; rdfs:domain core:Evidence ; rdfs:range core:EvidenceKind ;
+    skos:prefLabel "has evidence kind"@en, "heeft soort bewijsstuk"@nl ;
+    skos:definition "Relates evidence to its kind."@en,
+        "Verbindt een bewijsstuk met de soort."@nl ;
+    dct:source "AB-2.4.3" .
+
+# ---------------------------------------------------------------- fixed values
+core:TemporaryStay a core:PurposeOfStay ; skos:prefLabel "temporary"@en, "tijdelijk"@nl ; dct:source "AB-2.3" .
+core:NonTemporaryStay a core:PurposeOfStay ; skos:prefLabel "non-temporary"@en, "niet-tijdelijk"@nl ; dct:source "AB-2.3" .
+core:TypeI a core:ResidenceDocumentType ; skos:prefLabel "Type I: regular, fixed term"@en, "Type I: regulier voor bepaalde tijd"@nl ; dct:source "AB-2.3" .
+core:TypeII a core:ResidenceDocumentType ; skos:prefLabel "Type II: regular, indefinite"@en, "Type II: regulier voor onbepaalde tijd"@nl ; dct:source "AB-2.3" .
+core:TypeIII a core:ResidenceDocumentType ; skos:prefLabel "Type III: asylum, fixed term"@en, "Type III: asiel voor bepaalde tijd"@nl ; dct:source "AB-2.3" .
+core:TypeIV a core:ResidenceDocumentType ; skos:prefLabel "Type IV: asylum, indefinite"@en, "Type IV: asiel voor onbepaalde tijd"@nl ; dct:source "AB-2.3" .
+core:TypeV a core:ResidenceDocumentType ; skos:prefLabel "Type V: long-term resident"@en, "Type V: langdurig ingezetene"@nl ; dct:source "AB-2.3" .
+core:TypeEUEER a core:ResidenceDocumentType ; skos:prefLabel "Type EU/EEA"@en, "Type EU/EER"@nl ; dct:source "AB-2.3" .
+core:TypeFamilyEUEER a core:ResidenceDocumentType ; skos:prefLabel "Type family members EU/EEA"@en, "Type Familieleden EU/EER"@nl ; dct:source "AB-2.3" .
+core:TypeArticle50Permanent a core:ResidenceDocumentType ; skos:prefLabel "Article 50: Permanent Residence Document"@en, "Article 50: Permanent Residence Document"@nl ; dct:source "AB-2.3" .
+core:TypeArticle50Residence a core:ResidenceDocumentType ; skos:prefLabel "Article 50: Residence Document"@en, "Article 50: Residence Document"@nl ; dct:source "AB-2.3" .
+core:EVACheck a core:CheckType ; skos:prefLabel "EVA check"@en, "EVA-toets"@nl ; dct:source "AB-2.4.1" .
+core:SFHCheck a core:CheckType ; skos:prefLabel "SFH check"@en, "SFH-toets"@nl ; dct:source "AB-2.4.1" .
+core:BKRCheck a core:CheckType ; skos:prefLabel "BKR check"@en, "BKR-toets"@nl ; dct:source "AB-2.4.3" .
+core:ForeignCheckViaBKR a core:CheckType ; skos:prefLabel "foreign check via BKR"@en, "buitenlandse toets via BKR"@nl ; dct:source "AB-2.4.3" .
+core:CKPCheck a core:CheckType ; skos:prefLabel "CKP check (Belgium)"@en, "CKP-toets (België)"@nl ; dct:source "AB-2.4.3" .
+core:LenderStatement a core:EvidenceKind ; skos:prefLabel "lender statement"@en, "verklaring van de geldgever"@nl ; dct:source "AB-2.4.3" .
+core:NHGRemissionLetter a core:EvidenceKind ; skos:prefLabel "NHG letter confirming the remission"@en, "bevestigingsbrief NHG van kwijtschelding"@nl ; dct:source "AB-2.4.3" .
+
+# ---------------------------------------------------------------- added for CQ2 and CQ8
+core:PermanentCareStay a core:ExplainReason ; dct:source "AB-6.2.1.1" ;
+    skos:prefLabel "permanent stay in a care or nursing home or medical institution"@en,
+        "permanent verblijf in een verzorgingshuis, medische instelling of verpleeghuis"@nl .
+core:defaultRating a owl:DatatypeProperty ; rdfs:domain core:RiskRating ; rdfs:range xsd:boolean ;
+    skos:prefLabel "default rating"@en, "Default rating"@nl ;
+    skos:definition "Whether the rating is a default rating."@en, "Of de rating een Default rating is."@nl ;
+    dct:source "AB-6.2.1.1" .
+
+# ---------------------------------------------------------------- added for CQ11 and CQ12
+core:checkDate a owl:DatatypeProperty ; rdfs:domain core:Check ; rdfs:range xsd:date ;
+    skos:prefLabel "check date"@en, "toetsdatum"@nl ;
+    skos:definition "The date on which a check was done."@en, "De datum waarop een toets is gedaan."@nl ;
+    dct:source "BIJ-B3.3" .
+
+# types of agreement (BKR, Algemeen Reglement CKI, 20 November 2026, art. 15) and special codes (art. 13)
+core:AgreementHY a core:AgreementType ; skos:prefLabel "home mortgage credit (HY)"@en, "hypothecair krediet eigen woning (HY)"@nl .
+core:AgreementRN a core:AgreementType ; skos:prefLabel "residual mortgage debt with NHG (RN)"@en, "restschuld hypothecair krediet met NHG (RN)"@nl .
+core:AgreementRO a core:AgreementType ; skos:prefLabel "other financial obligations (RO)"@en, "overige financiële verplichtingen (RO)"@nl .
+core:AgreementSH a core:AgreementType ; skos:prefLabel "debt counselling (SH)"@en, "schuldhulpverlening (SH)"@nl .
+core:AgreementSK a core:AgreementType ; skos:prefLabel "debt consolidation credit (SK)"@en, "saneringskrediet (SK)"@nl .
+core:AgreementZO a core:AgreementType ; skos:prefLabel "other business obligations (ZO)"@en, "zakelijke overige financiële verplichtingen (ZO)"@nl .
+core:AgreementAK a core:AgreementType ; skos:prefLabel "instalment credit (AK)"@en, "aflopend krediet (AK)"@nl .
+core:AgreementRK a core:AgreementType ; skos:prefLabel "revolving credit (RK)"@en, "doorlopend krediet (RK)"@nl .
+core:AgreementHO a core:AgreementType ; skos:prefLabel "mortgage credit on other property (HO)"@en, "hypothecair krediet overige onroerende zaken (HO)"@nl .
+core:AgreementRH a core:AgreementType ; skos:prefLabel "residual mortgage debt without NHG (RH)"@en, "restschuld hypothecair krediet zonder NHG (RH)"@nl .
+core:AgreementOA a core:AgreementType ; skos:prefLabel "operational car lease (OA)"@en, "operational autolease (OA)"@nl .
+core:AgreementZK a core:AgreementType ; skos:prefLabel "business credit (ZK)"@en, "zakelijk krediet (ZK)"@nl .
+core:SpecialCode1 a core:SpecialCode ; skos:prefLabel "special code 1"@en, "bijzonderheidscode 1"@nl ; dct:source "AB-2.4.3" .
+core:SpecialCode2 a core:SpecialCode ; skos:prefLabel "special code 2"@en, "bijzonderheidscode 2"@nl ; dct:source "AB-2.4.3" .
+core:SpecialCode3 a core:SpecialCode ; skos:prefLabel "special code 3"@en, "bijzonderheidscode 3"@nl ; dct:source "AB-2.4.3" .
+core:SpecialCode4 a core:SpecialCode ; skos:prefLabel "special code 4"@en, "bijzonderheidscode 4"@nl ; dct:source "AB-2.4.3" .
+core:SpecialCode5 a core:SpecialCode ; skos:prefLabel "special code 5"@en, "bijzonderheidscode 5"@nl ; dct:source "AB-2.4.3" .
+
+# ---------------------------------------------------------------- grouping classes
+core:CheckResult a owl:Class ;
+    skos:prefLabel "check result"@en, "toetsresultaat"@nl ;
+    skos:definition "What a check finds or produces."@en,
+        "Wat een toets vindt of oplevert."@nl ;
+    dct:source "AB-2.4" .
+
+# ---------------------------------------------------------------- restrictions
+# The same choices as shapes.ttl (a test compares them). OWL describes the world: a missing value is no error here.
+# "At least one" = someValuesFrom, "at most one" = maxCardinality 1.
+core:ResidenceDocument rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:hasDocumentType ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:hasPurposeOfStay ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:validUntil ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:issuedBy ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:Check rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:checksPerson ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:hasCheckType ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:checkDate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:Investigation rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:financingAllowed ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:RiskRating rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:ratingValue ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:CreditRegistration rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:arrearsReported ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:registrationConcerns ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:practicalLastRepaymentDate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:codeRegistrationDate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:CreditContract rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:hasAgreementType ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:repaid ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+# Person is a FIBO class, so here the property itself says "at most one".
+core:residesInCountryAtApplication a owl:FunctionalProperty .
+core:intendsToResideInCountry a owl:FunctionalProperty .
+
+# ---------------------------------------------------------------- disjoint classes
+# Nothing can be two of these at once, so a reasoner can report a mix-up (e.g. a house as debtor).
+[] a owl:AllDisjointClasses ; owl:members ( people:Person core:Application core:RequestedLoan core:Property
+    core:PropertyRight core:ResidenceDocument core:Check core:RiskRating core:RegisterHit core:Investigation
+    core:CreditCheckReport core:CreditRegistration core:CreditContract core:Evidence ) .

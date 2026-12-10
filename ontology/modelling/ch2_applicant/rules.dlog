@@ -1,0 +1,465 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+
+# ---------------------------------------------------------------------------------------------
+# Chapter 2 rules (DRAFT): CQ1-CQ13. Limits and quotes are in rule_catalog.ttl.
+# Every outcome is a finding (CQ13): on an application, because of a reason in the catalog, about something.
+# The outcome of a rule for the application follows from its findings (../shared/findings.dlog). An unknown fact gives missingFact, never violates.
+# ---------------------------------------------------------------------------------------------
+
+# Helpers
+[?app, pol:applicationDebtor, ?p] :- [?app, core:requestsLoan, ?l], [?l, core:hasDebtor, ?p] .
+[?app, pol:hasOwner, ?p] :-
+    [?app, core:concernsProperty, ?h], [?r, core:rightOn, ?h], [?r, a, core:Ownership], [?r, core:rightHeldBy, ?p] .
+[?app, pol:numberOfDebtors, ?n] :-
+    AGGREGATE([?app, pol:applicationDebtor, ?p] ON ?app BIND COUNT(?p) AS ?n) .
+[?app, pol:applicationConditions, ?c] :- [?app, core:requestsLoan, ?l], [?l, core:underConditions, ?c] .
+[?app, pol:conditionsUnknown, true] :- [?app, core:requestsLoan, ?l], NOT EXISTS ?c IN [?l, core:underConditions, ?c] .
+[?app, pol:documentPerson, ?p] :- [?app, core:hasApplicant, ?p] .
+[?app, pol:documentPerson, ?p] :- [?app, pol:applicationDebtor, ?p] .
+[?p, pol:hasEligibleNationality, true] :-
+    [?p, people:hasCitizenship, ?c], [pol:ResidenceAndNationality, pol:eligibleNationality, ?c] .
+[?app, pol:needsDocument, ?p] :-
+    [?app, pol:documentPerson, ?p], [?p, people:hasCitizenship, ?c], NOT [?p, pol:hasEligibleNationality, true] .
+[?app, pol:rejectedDocument, ?doc] :-
+    [?app, pol:needsDocument, ?p], [?p, core:holdsDocument, ?doc], [?doc, core:issuedBy, ?i],
+    [pol:ResidenceAndNationality, pol:requiredIssuer, ?need], FILTER(?i != ?need) .
+[?app, pol:rejectedDocument, ?doc] :-
+    [?app, pol:needsDocument, ?p], [?p, core:holdsDocument, ?doc], [?doc, core:validUntil, ?v],
+    [?app, core:offerDate, ?d], FILTER(?v < ?d) .
+[?app, pol:validDocument, ?doc] :-
+    [?app, pol:needsDocument, ?p], [?p, core:holdsDocument, ?doc], [?doc, core:issuedBy, ?i],
+    [?doc, core:validUntil, ?v], [?doc, core:hasDocumentType, ?t], [?app, core:offerDate, ?d],
+    NOT [?app, pol:rejectedDocument, ?doc] .
+[?app, pol:unclearDocument, ?doc] :-
+    [?app, pol:needsDocument, ?p], [?p, core:holdsDocument, ?doc],
+    NOT [?app, pol:validDocument, ?doc], NOT [?app, pol:rejectedDocument, ?doc] .
+[?app, pol:hasValidDocument, ?p] :-
+    [?app, pol:needsDocument, ?p], [?p, core:holdsDocument, ?doc], [?app, pol:validDocument, ?doc] .
+[?app, pol:documentUnclear, ?p] :-
+    [?app, pol:needsDocument, ?p], [?p, core:holdsDocument, ?doc], [?app, pol:unclearDocument, ?doc] .
+[?app, pol:documentUnclear, ?p] :- [?app, pol:needsDocument, ?p], NOT EXISTS ?doc IN [?p, core:holdsDocument, ?doc] .
+[?app, pol:resident, ?p] :- [?app, core:concernsProperty, ?h], [?h, core:hasResident, ?p] .
+
+# CQ1 (AB-2.1): every applicant is at least 18 on the application date
+[?app, pol:checked, pol:MinAge] :- [?app, core:hasApplicant, ?p] .
+[?app, pol:underageApplicant, ?p] :-
+    [?app, core:hasApplicant, ?p], [?p, core:dateOfBirth, ?b], [?app, core:applicationDate, ?d],
+    [pol:MinAge, pol:minAge, ?min], BIND(YEAR(?d) - YEAR(?b) AS ?years),
+    FILTER(?years < ?min ||
+           (?years = ?min && (MONTH(?d) < MONTH(?b) || (MONTH(?d) = MONTH(?b) && DAY(?d) < DAY(?b))))) .
+[?f, pol:because, pol:MinAge_TooYoung], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:underageApplicant, ?p],
+    SKOLEM("finding", ?app, pol:MinAge_TooYoung, ?p, ?f) .
+[?f, pol:because, pol:MinAge_NoBirthDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT EXISTS ?b IN [?p, core:dateOfBirth, ?b],
+    SKOLEM("finding", ?app, pol:MinAge_NoBirthDate, ?p, ?f) .
+[?f, pol:because, pol:MinAge_NoApplicationDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:hasApplicant, ?p], NOT EXISTS ?d IN [?app, core:applicationDate, ?d],
+    SKOLEM("finding", ?app, pol:MinAge_NoApplicationDate, ?f) .
+
+# CQ3 (AB-2.2): all owners are debtors, for the uses named in the policy and for usufruct / use and habitation
+[?app, pol:checked, pol:OwnersAreDebtors] :-
+    [?app, core:concernsProperty, ?h], [?h, core:hasIntendedUse, ?u], [pol:OwnersAreDebtors, pol:appliesToUse, ?u] .
+[?app, pol:checked, pol:OwnersAreDebtors] :-
+    [?app, core:concernsProperty, ?h], [?r, core:rightOn, ?h], [?r, a, core:Usufruct] .
+[?app, pol:checked, pol:OwnersAreDebtors] :-
+    [?app, core:concernsProperty, ?h], [?r, core:rightOn, ?h], [?r, a, core:RightOfUseAndHabitation] .
+[?app, pol:ownerNotDebtor, ?p] :-
+    [?app, pol:checked, pol:OwnersAreDebtors], [?app, pol:hasOwner, ?p],
+    [?app, pol:applicationDebtor, ?any],
+    NOT [?app, pol:applicationDebtor, ?p] .
+[?f, pol:because, pol:Owners_NotDebtor], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:ownerNotDebtor, ?p],
+    SKOLEM("finding", ?app, pol:Owners_NotDebtor, ?p, ?f) .
+[?f, pol:because, pol:Owners_NoOwner], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:checked, pol:OwnersAreDebtors], NOT EXISTS ?p IN [?app, pol:hasOwner, ?p],
+    SKOLEM("finding", ?app, pol:Owners_NoOwner, ?f) .
+[?f, pol:because, pol:Owners_NoDebtor], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:checked, pol:OwnersAreDebtors], NOT EXISTS ?p IN [?app, pol:applicationDebtor, ?p],
+    SKOLEM("finding", ?app, pol:Owners_NoDebtor, ?f) .
+[?f, pol:because, pol:Owners_NoUse], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], NOT EXISTS ?u IN [?h, core:hasIntendedUse, ?u],
+    NOT [?app, pol:checked, pol:OwnersAreDebtors],
+    SKOLEM("finding", ?app, pol:Owners_NoUse, ?h, ?f) .
+
+# CQ4 (AB-2.2): number of debtors, channel and conditions
+[?app, pol:checked, pol:NumberOfDebtors] :- [?app, core:requestsLoan, ?l] .
+[?f, pol:because, pol:Debtors_None], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsLoan, ?l], NOT EXISTS ?p IN [?app, pol:applicationDebtor, ?p],
+    SKOLEM("finding", ?app, pol:Debtors_None, ?f) .
+[?f, pol:because, pol:Debtors_TooMany], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:numberOfDebtors, ?n], [pol:NumberOfDebtors, pol:maxDebtors, ?max], FILTER(?n > ?max),
+    SKOLEM("finding", ?app, pol:Debtors_TooMany, ?f) .
+[?app, pol:needsChannelAndConditions, true] :-
+    [?app, pol:numberOfDebtors, ?n], [pol:NumberOfDebtors, pol:maxDebtorsAnyChannel, ?any], FILTER(?n > ?any),
+    [pol:NumberOfDebtors, pol:maxDebtors, ?max], FILTER(?n <= ?max) .
+[?f, pol:because, pol:Debtors_Channel], [?f, pol:findingOn, ?app], [?f, pol:about, ?a] :-
+    [?app, pol:needsChannelAndConditions, true], [?app, core:submittedBy, ?a], [?a, core:worksThrough, ?c],
+    [pol:NumberOfDebtors, pol:channelAboveThat, ?need], FILTER(?c != ?need),
+    SKOLEM("finding", ?app, pol:Debtors_Channel, ?a, ?f) .
+[?f, pol:because, pol:Debtors_Conditions], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:needsChannelAndConditions, true], [?app, pol:applicationConditions, ?c],
+    [pol:NumberOfDebtors, pol:conditionsAboveThat, ?need], FILTER(?c != ?need),
+    SKOLEM("finding", ?app, pol:Debtors_Conditions, ?f) .
+[?f, pol:because, pol:Debtors_NoChannel], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:needsChannelAndConditions, true],
+    NOT EXISTS ?a, ?c IN ([?app, core:submittedBy, ?a], [?a, core:worksThrough, ?c]),
+    SKOLEM("finding", ?app, pol:Debtors_NoChannel, ?f) .
+[?f, pol:because, pol:Debtors_NoConditions], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:needsChannelAndConditions, true], [?app, pol:conditionsUnknown, true],
+    SKOLEM("finding", ?app, pol:Debtors_NoConditions, ?f) .
+
+# CQ2 (AB-2.2, AB-6.2.1.1): for a main residence the applicant is owner and resident
+[?app, pol:checked, pol:ApplicantOwnerAndResident] :- [?app, core:concernsProperty, ?h], [?h, core:hasIntendedUse, ?u], [pol:ApplicantOwnerAndResident, pol:appliesToUse, ?u] .
+[?app, pol:applicantNotOwner, ?p] :-
+    [?app, pol:checked, pol:ApplicantOwnerAndResident], [?app, core:hasApplicant, ?p], [?app, pol:hasOwner, ?any], NOT [?app, pol:hasOwner, ?p] .
+[?app, pol:applicantNotResident, ?p] :-
+    [?app, pol:checked, pol:ApplicantOwnerAndResident], [?app, core:hasApplicant, ?p], [?app, pol:resident, ?any], NOT [?app, pol:resident, ?p] .
+[?app, pol:careExplain, ?p] :-
+    [?app, core:hasExplainRequest, ?x], [?x, core:explainConcerns, ?p], [?x, core:hasExplainReason, ?r],
+    [pol:ApplicantOwnerAndResident, pol:explainReason, ?r] .
+[?f, pol:because, pol:Resident_Care], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicantNotResident, ?p], [?app, pol:careExplain, ?p],
+    SKOLEM("finding", ?app, pol:Resident_Care, ?p, ?f) .
+[?f, pol:because, pol:Resident_NotOwner], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicantNotOwner, ?p],
+    SKOLEM("finding", ?app, pol:Resident_NotOwner, ?p, ?f) .
+[?f, pol:because, pol:Resident_NotResident], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicantNotResident, ?p], NOT [?app, pol:careExplain, ?p],
+    SKOLEM("finding", ?app, pol:Resident_NotResident, ?p, ?f) .
+[?f, pol:because, pol:Resident_MoreThanOne], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicantNotResident, ?p], [?app, pol:applicantNotResident, ?q], FILTER(?p != ?q),
+    SKOLEM("finding", ?app, pol:Resident_MoreThanOne, ?p, ?f) .
+[?f, pol:because, pol:Resident_NoOwner], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:checked, pol:ApplicantOwnerAndResident], NOT EXISTS ?p IN [?app, pol:hasOwner, ?p],
+    SKOLEM("finding", ?app, pol:Resident_NoOwner, ?f) .
+[?f, pol:because, pol:Resident_NoResident], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:checked, pol:ApplicantOwnerAndResident], NOT EXISTS ?p IN [?app, pol:resident, ?p],
+    SKOLEM("finding", ?app, pol:Resident_NoResident, ?f) .
+[?f, pol:because, pol:Resident_NoUse], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], NOT EXISTS ?u IN [?h, core:hasIntendedUse, ?u],
+    SKOLEM("finding", ?app, pol:Resident_NoUse, ?h, ?f) .
+
+# CQ5 (AB-2.3): residence, nationality or residence document of every applicant
+[?app, pol:checked, pol:ResidenceAndNationality] :- [?app, core:hasApplicant, ?p] .
+[?p, pol:meetsResidence, true] :- [?p, core:residesInCountryAtApplication, ?c], [pol:ResidenceAndNationality, pol:requiredCountry, ?c] .
+[?p, pol:meetsResidence, true] :- [?p, core:intendsToResideInCountry, ?c], [pol:ResidenceAndNationality, pol:requiredCountry, ?c] .
+[?f, pol:because, pol:Residence_Abroad], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], [?p, core:residesInCountryAtApplication, ?c], [?p, core:intendsToResideInCountry, ?d],
+    NOT [?p, pol:meetsResidence, true],
+    SKOLEM("finding", ?app, pol:Residence_Abroad, ?p, ?f) .
+[?f, pol:because, pol:Residence_NoCurrent], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT [?p, pol:meetsResidence, true], NOT EXISTS ?c IN [?p, core:residesInCountryAtApplication, ?c],
+    SKOLEM("finding", ?app, pol:Residence_NoCurrent, ?p, ?f) .
+[?f, pol:because, pol:Residence_NoIntended], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT [?p, pol:meetsResidence, true], NOT EXISTS ?c IN [?p, core:intendsToResideInCountry, ?c],
+    SKOLEM("finding", ?app, pol:Residence_NoIntended, ?p, ?f) .
+[?f, pol:because, pol:Residence_NoNationality], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT EXISTS ?c IN [?p, people:hasCitizenship, ?c],
+    SKOLEM("finding", ?app, pol:Residence_NoNationality, ?p, ?f) .
+[?f, pol:because, pol:Residence_NoValidDocument], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:needsDocument, ?p], NOT [?app, pol:hasValidDocument, ?p],
+    NOT [?app, pol:documentUnclear, ?p],
+    SKOLEM("finding", ?app, pol:Residence_NoValidDocument, ?p, ?f) .
+[?f, pol:because, pol:Residence_DocumentUnclear], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:documentUnclear, ?p], NOT [?app, pol:hasValidDocument, ?p],
+    SKOLEM("finding", ?app, pol:Residence_DocumentUnclear, ?p, ?f) .
+
+# CQ6 (AB-2.3): does the residence document allow the debtor, and does the income count
+[?app, pol:checked, pol:DebtorDocument] :- [?app, pol:applicationDebtor, ?p], [?app, pol:needsDocument, ?p] .
+[?app, pol:debtorOK, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?p, core:holdsDocument, ?doc], [?app, pol:validDocument, ?doc],
+    [?doc, core:hasDocumentType, ?t], [?t, pol:debtorAllowed, pol:Always] .
+[?app, pol:debtorOK, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?p, core:holdsDocument, ?doc], [?app, pol:validDocument, ?doc],
+    [?doc, core:hasDocumentType, ?t], [?t, pol:debtorAllowed, pol:OnlyNonTemporary],
+    [?doc, core:hasPurposeOfStay, core:NonTemporaryStay] .
+[?app, pol:purposeUnclear, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?p, core:holdsDocument, ?doc], [?app, pol:validDocument, ?doc],
+    [?doc, core:hasDocumentType, ?t], [?t, pol:debtorAllowed, pol:OnlyNonTemporary],
+    NOT EXISTS ?s IN [?doc, core:hasPurposeOfStay, ?s] .
+[?app, pol:incomeCounted, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?p, core:holdsDocument, ?doc], [?app, pol:validDocument, ?doc],
+    [?doc, core:hasDocumentType, ?t], [?t, pol:incomeAllowed, pol:Always] .
+[?app, pol:incomeCounted, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?p, core:holdsDocument, ?doc], [?app, pol:validDocument, ?doc],
+    [?doc, core:hasDocumentType, ?t], [?t, pol:incomeAllowed, pol:OnlyNonTemporary],
+    [?doc, core:hasPurposeOfStay, core:NonTemporaryStay] .
+[?app, pol:purposeUnclear, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?p, core:holdsDocument, ?doc], [?app, pol:validDocument, ?doc],
+    [?doc, core:hasDocumentType, ?t], [?t, pol:incomeAllowed, pol:OnlyNonTemporary],
+    NOT EXISTS ?s IN [?doc, core:hasPurposeOfStay, ?s] .
+[?app, pol:incomeNotCounted, ?p] :-
+    [?app, pol:debtorOK, ?p], NOT [?app, pol:incomeCounted, ?p], NOT [?app, pol:purposeUnclear, ?p] .
+[?f, pol:because, pol:Debtor_NotAllowed], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?app, pol:hasValidDocument, ?p], NOT [?app, pol:debtorOK, ?p],
+    NOT [?app, pol:purposeUnclear, ?p], NOT [?app, pol:documentUnclear, ?p],
+    SKOLEM("finding", ?app, pol:Debtor_NotAllowed, ?p, ?f) .
+[?f, pol:because, pol:Debtor_NoValidDocument], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?app, pol:needsDocument, ?p], NOT [?app, pol:hasValidDocument, ?p],
+    NOT [?app, pol:documentUnclear, ?p],
+    SKOLEM("finding", ?app, pol:Debtor_NoValidDocument, ?p, ?f) .
+[?f, pol:because, pol:Debtor_DocumentUnclear], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?app, pol:documentUnclear, ?p], NOT [?app, pol:debtorOK, ?p],
+    SKOLEM("finding", ?app, pol:Debtor_DocumentUnclear, ?p, ?f) .
+[?f, pol:because, pol:Debtor_NoPurpose], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?app, pol:purposeUnclear, ?p], NOT [?app, pol:incomeCounted, ?p],
+    SKOLEM("finding", ?app, pol:Debtor_NoPurpose, ?p, ?f) .
+[?f, pol:because, pol:Debtor_NoNationality], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicationDebtor, ?p], NOT EXISTS ?c IN [?p, people:hasCitizenship, ?c],
+    SKOLEM("finding", ?app, pol:Debtor_NoNationality, ?p, ?f) .
+
+# CQ7 (AB-2.4.1): EVA and SFH
+[?app, pol:checked, pol:RegisterHit] :- [?app, core:hasApplicant, ?p] .
+[?app, pol:doneEVA, ?p] :- [?app, core:hasCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:EVACheck] .
+[?f, pol:because, pol:Register_NoEVA], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT [?app, pol:doneEVA, ?p],
+    SKOLEM("finding", ?app, pol:Register_NoEVA, ?p, ?f) .
+[?app, pol:doneSFH, ?p] :- [?app, core:hasCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:SFHCheck] .
+[?f, pol:because, pol:Register_NoSFH], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT [?app, pol:doneSFH, ?p],
+    SKOLEM("finding", ?app, pol:Register_NoSFH, ?p, ?f) .
+[?app, pol:hit, ?hit] :-
+    [?app, core:hasCheck, ?k], [?k, core:checksPerson, ?p], [?app, core:hasApplicant, ?p], [?k, core:findsHit, ?hit] .
+[?f, pol:because, pol:Register_NotAllowed], [?f, pol:findingOn, ?app], [?f, pol:about, ?hit] :-
+    [?app, pol:hit, ?hit], [?hit, core:investigatedIn, ?i], [?i, core:financingAllowed, false],
+    SKOLEM("finding", ?app, pol:Register_NotAllowed, ?hit, ?f) .
+[?f, pol:because, pol:Register_Conditions], [?f, pol:findingOn, ?app], [?f, pol:about, ?hit] :-
+    [?app, pol:hit, ?hit], [?hit, core:investigatedIn, ?i], [?i, core:financingAllowed, true],
+    [?app, pol:applicationConditions, ?c], [pol:RegisterHit, pol:conditionsAfterHit, ?need], FILTER(?c != ?need),
+    SKOLEM("finding", ?app, pol:Register_Conditions, ?hit, ?f) .
+[?f, pol:because, pol:Register_NoConditions], [?f, pol:findingOn, ?app], [?f, pol:about, ?hit] :-
+    [?app, pol:hit, ?hit], [?hit, core:investigatedIn, ?i], [?i, core:financingAllowed, true],
+    [?app, pol:conditionsUnknown, true],
+    SKOLEM("finding", ?app, pol:Register_NoConditions, ?hit, ?f) .
+[?f, pol:because, pol:Register_NoOutcome], [?f, pol:findingOn, ?app], [?f, pol:about, ?hit] :-
+    [?app, pol:hit, ?hit],
+    NOT EXISTS ?i, ?f IN ([?hit, core:investigatedIn, ?i], [?i, core:financingAllowed, ?f]),
+    SKOLEM("finding", ?app, pol:Register_NoOutcome, ?hit, ?f) .
+
+# CQ8 (AB-2.4.2, AB-6.2.1.1): Rabo Risk Rating
+[?app, pol:checked, pol:RiskRating] :- [?app, core:requestsLoan, ?l] .
+[?app, pol:rating, ?r] :- [?app, core:hasCheck, ?k], [?k, core:resultsInRating, ?r] .
+[?f, pol:because, pol:Rating_High], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:rating, ?r], [?r, core:ratingValue, ?n], [pol:RiskRating, pol:maxRatingAccepted, ?max], FILTER(?n > ?max),
+    SKOLEM("finding", ?app, pol:Rating_High, ?r, ?f) .
+[?f, pol:because, pol:Rating_UnjustifiedDefault], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:rating, ?r], [?r, core:unjustifiedDefault, true],
+    SKOLEM("finding", ?app, pol:Rating_UnjustifiedDefault, ?r, ?f) .
+[?f, pol:because, pol:Rating_Default], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:rating, ?r], [?r, core:defaultRating, true], [?r, core:unjustifiedDefault, false],
+    SKOLEM("finding", ?app, pol:Rating_Default, ?r, ?f) .
+[?f, pol:because, pol:Rating_DefaultUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:rating, ?r], [?r, core:defaultRating, true], NOT EXISTS ?u IN [?r, core:unjustifiedDefault, ?u],
+    SKOLEM("finding", ?app, pol:Rating_DefaultUnknown, ?r, ?f) .
+[?f, pol:because, pol:Rating_None], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsLoan, ?l], NOT EXISTS ?r IN [?app, pol:rating, ?r],
+    SKOLEM("finding", ?app, pol:Rating_None, ?f) .
+[?f, pol:because, pol:Rating_NoValue], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:rating, ?r], NOT EXISTS ?n IN [?r, core:ratingValue, ?n],
+    NOT [?r, core:defaultRating, true], NOT [?r, core:unjustifiedDefault, true],
+    SKOLEM("finding", ?app, pol:Rating_NoValue, ?r, ?f) .
+
+# CQ9 (AB-2.4.3): required credit checks
+[?app, pol:checked, pol:CreditChecks] :- [?app, core:hasApplicant, ?p] .
+[?app, pol:doneBKR, ?p] :- [?app, core:hasCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:BKRCheck] .
+[?app, pol:doneForeignBKR, ?p] :- [?app, core:hasCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:ForeignCheckViaBKR] .
+[?app, pol:doneCKP, ?p] :- [?app, core:hasCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:CKPCheck] .
+[?app, pol:requiresForeignBKR, ?p] :- [?app, core:hasApplicant, ?p], [?p, core:residesInCountryAtApplication, ?c], [pol:CreditChecks, pol:foreignCheckCountry, ?c] .
+[?app, pol:requiresForeignBKR, ?p] :- [?app, core:hasApplicant, ?p], [?p, people:hasCitizenship, ?c], [pol:CreditChecks, pol:foreignCheckCountry, ?c] .
+[?app, pol:requiresCKP, ?p] :- [?app, core:hasApplicant, ?p], [?p, core:residesInCountryAtApplication, ?c], [pol:CreditChecks, pol:ckpCountry, ?c] .
+[?app, pol:requiresCKP, ?p] :- [?app, core:hasApplicant, ?p], [?p, people:hasCitizenship, ?c], [pol:CreditChecks, pol:ckpCountry, ?c] .
+[?f, pol:because, pol:Checks_NoBKR], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT [?app, pol:doneBKR, ?p],
+    SKOLEM("finding", ?app, pol:Checks_NoBKR, ?p, ?f) .
+[?f, pol:because, pol:Checks_NoForeign], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:requiresForeignBKR, ?p], NOT [?app, pol:doneForeignBKR, ?p],
+    SKOLEM("finding", ?app, pol:Checks_NoForeign, ?p, ?f) .
+[?f, pol:because, pol:Checks_NoCKP], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:requiresCKP, ?p], NOT [?app, pol:doneCKP, ?p],
+    SKOLEM("finding", ?app, pol:Checks_NoCKP, ?p, ?f) .
+[?f, pol:because, pol:Checks_NoResidence], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT EXISTS ?c IN [?p, core:residesInCountryAtApplication, ?c],
+    SKOLEM("finding", ?app, pol:Checks_NoResidence, ?p, ?f) .
+[?f, pol:because, pol:Checks_NoNationality], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT EXISTS ?c IN [?p, people:hasCitizenship, ?c],
+    SKOLEM("finding", ?app, pol:Checks_NoNationality, ?p, ?f) .
+
+# CQ10 (AB-2.4.3): BKR. Type of agreement, arrears (A) and special codes (1-5) are separate facts.
+# Each row of the policy table that applies to a registration must pass its own exception.
+[?app, pol:checked, pol:CreditCodes] :- [?app, pol:bkrRegistration, ?g] .
+[?app, pol:bkrRegistration, ?g] :-
+    [?app, core:hasCheck, ?k], [?k, core:hasCheckType, core:BKRCheck], [?k, core:checksPerson, ?p], [?app, core:hasApplicant, ?p],
+    [?k, core:resultsInReport, ?rep], [?rep, core:containsRegistration, ?g] .
+[?g, pol:settled, true] :- [?app, pol:bkrRegistration, ?g], [?g, core:recoveryCode, "H"] .
+[?g, pol:settled, true] :- [?app, pol:bkrRegistration, ?g], [?g, core:registrationConcerns, ?k], [?k, core:repaid, true] .
+[?g, pol:settledUnknown, true] :-
+    [?app, pol:bkrRegistration, ?g], NOT [?g, pol:settled, true],
+    NOT EXISTS ?k, ?x IN ([?g, core:registrationConcerns, ?k], [?k, core:repaid, ?x]) .
+[?g, pol:typeKnown, true] :- [?app, pol:bkrRegistration, ?g], [?g, core:registrationConcerns, ?k], [?k, core:hasAgreementType, ?t] .
+[?g, pol:isHY, true] :- [?app, pol:bkrRegistration, ?g], [?g, core:registrationConcerns, ?k], [?k, core:hasAgreementType, core:AgreementHY] .
+[?g, pol:isRN, true] :- [?app, pol:bkrRegistration, ?g], [?g, core:registrationConcerns, ?k], [?k, core:hasAgreementType, core:AgreementRN] .
+[?g, pol:isRO, true] :- [?app, pol:bkrRegistration, ?g], [?g, core:registrationConcerns, ?k], [?k, core:hasAgreementType, core:AgreementRO] .
+# which rows of the table apply
+[?g, pol:hasRow, pol:Row_A_A1] :- [?app, pol:bkrRegistration, ?g], [?g, core:arrearsReported, true], [?g, core:hasSpecialCode, core:SpecialCode1] .
+[?g, pol:hasRow, pol:Row_A_A1] :- [?app, pol:bkrRegistration, ?g], [?g, core:arrearsReported, true], NOT [?g, core:hasSpecialCode, core:SpecialCode2], NOT [?g, core:hasSpecialCode, core:SpecialCode3],
+    NOT [?g, core:hasSpecialCode, core:SpecialCode4], NOT [?g, core:hasSpecialCode, core:SpecialCode5] .
+[?g, pol:hasRow, pol:Row_1] :- [?app, pol:bkrRegistration, ?g], [?g, core:hasSpecialCode, core:SpecialCode1], NOT [?g, core:arrearsReported, true] .
+[?g, pol:hasRow, pol:Row_2_3] :- [?app, pol:bkrRegistration, ?g], [?g, core:hasSpecialCode, core:SpecialCode2] .
+[?g, pol:hasRow, pol:Row_2_3] :- [?app, pol:bkrRegistration, ?g], [?g, core:hasSpecialCode, core:SpecialCode3], NOT [?g, pol:isRN, true] .
+[?g, pol:hasRow, pol:Row_4_5] :- [?app, pol:bkrRegistration, ?g], [?g, core:hasSpecialCode, core:SpecialCode4] .
+[?g, pol:hasRow, pol:Row_4_5] :- [?app, pol:bkrRegistration, ?g], [?g, core:hasSpecialCode, core:SpecialCode5] .
+[?g, pol:hasRow, pol:Row_RN3] :- [?app, pol:bkrRegistration, ?g], [?g, core:hasSpecialCode, core:SpecialCode3], [?g, pol:isRN, true] .
+[?g, pol:hasRow, pol:Row_RO] :- [?app, pol:bkrRegistration, ?g], [?g, pol:isRO, true] .
+[?g, pol:hasRow, pol:Row_SH_SK_ZO] :- [?app, pol:bkrRegistration, ?g], [?g, core:registrationConcerns, ?k], [?k, core:hasAgreementType, core:AgreementSH] .
+[?g, pol:hasRow, pol:Row_SH_SK_ZO] :- [?app, pol:bkrRegistration, ?g], [?g, core:registrationConcerns, ?k], [?k, core:hasAgreementType, core:AgreementSK] .
+[?g, pol:hasRow, pol:Row_SH_SK_ZO] :- [?app, pol:bkrRegistration, ?g], [?g, core:registrationConcerns, ?k], [?k, core:hasAgreementType, core:AgreementZO] .
+# which rows pass their exception
+[?g, pol:passesRow, pol:Row_A_A1] :- [?g, pol:hasRow, pol:Row_A_A1], [?g, pol:settled, true] .
+[?g, pol:passesRow, pol:Row_A_A1] :- [?g, pol:hasRow, pol:Row_A_A1], [?g, core:supportedBy, ?e], [?e, core:hasEvidenceKind, core:LenderStatement] .
+[?g, pol:passesRow, pol:Row_2_3] :-
+    [?g, pol:hasRow, pol:Row_2_3], [?g, pol:isHY, true], [?g, core:practicalLastRepaymentDate, ?d], [?g, core:supportedBy, ?e], [?e, core:hasEvidenceKind, core:NHGRemissionLetter] .
+[?g, pol:passesRow, pol:Row_RN3] :-
+    [?g, pol:hasRow, pol:Row_RN3], [?g, core:codeRegistrationDate, ?d], [?g, core:practicalLastRepaymentDate, ?d],
+    [?g, core:supportedBy, ?e], [?e, core:hasEvidenceKind, core:NHGRemissionLetter] .
+[?g, pol:passesRow, pol:Row_RO] :-
+    [?g, pol:hasRow, pol:Row_RO], [?g, pol:settled, true],
+    NOT [?g, core:hasSpecialCode, core:SpecialCode2], NOT [?g, core:hasSpecialCode, core:SpecialCode3], NOT [?g, pol:hasRow, pol:Row_4_5] .
+# which rows cannot be decided yet
+[?g, pol:unclearRow, pol:Row_A_A1] :-
+    [?g, pol:hasRow, pol:Row_A_A1], [?g, pol:settledUnknown, true], NOT [?g, pol:passesRow, pol:Row_A_A1] .
+[?g, pol:unclearRow, pol:Row_2_3] :- [?g, pol:hasRow, pol:Row_2_3], NOT [?g, pol:typeKnown, true] .
+[?g, pol:unclearRow, pol:Row_RN3] :- [?g, pol:hasRow, pol:Row_RN3], NOT EXISTS ?d IN [?g, core:codeRegistrationDate, ?d] .
+[?g, pol:unclearRow, pol:Row_RN3] :- [?g, pol:hasRow, pol:Row_RN3], NOT EXISTS ?d IN [?g, core:practicalLastRepaymentDate, ?d] .
+[?g, pol:unclearRow, pol:Row_RO] :-
+    [?g, pol:hasRow, pol:Row_RO], [?g, pol:settledUnknown, true],
+    NOT [?g, core:hasSpecialCode, core:SpecialCode2], NOT [?g, core:hasSpecialCode, core:SpecialCode3], NOT [?g, pol:hasRow, pol:Row_4_5] .
+[?f, pol:because, pol:Codes_Blocked], [?f, pol:findingOn, ?app], [?f, pol:about, ?g], [?f, pol:detail, ?row] :-
+    [?app, pol:bkrRegistration, ?g], [?g, pol:hasRow, ?row],
+    NOT [?g, pol:passesRow, ?row], NOT [?g, pol:unclearRow, ?row],
+    SKOLEM("finding", ?app, pol:Codes_Blocked, ?g, ?row, ?f) .
+[?f, pol:because, pol:Codes_Unclear], [?f, pol:findingOn, ?app], [?f, pol:about, ?g], [?f, pol:detail, ?row] :-
+    [?app, pol:bkrRegistration, ?g], [?g, pol:unclearRow, ?row],
+    SKOLEM("finding", ?app, pol:Codes_Unclear, ?g, ?row, ?f) .
+[?f, pol:because, pol:Codes_NoType], [?f, pol:findingOn, ?app], [?f, pol:about, ?g] :-
+    [?app, pol:bkrRegistration, ?g], NOT [?g, pol:typeKnown, true],
+    SKOLEM("finding", ?app, pol:Codes_NoType, ?g, ?f) .
+[?f, pol:because, pol:Codes_HYWithoutCode], [?f, pol:findingOn, ?app], [?f, pol:about, ?g] :-
+    [?app, pol:bkrRegistration, ?g], [?g, pol:isHY, true], NOT [?g, core:arrearsReported, true],
+    NOT EXISTS ?c IN [?g, core:hasSpecialCode, ?c],
+    SKOLEM("finding", ?app, pol:Codes_HYWithoutCode, ?g, ?f) .
+[?f, pol:because, pol:Codes_NoReport], [?f, pol:findingOn, ?app], [?f, pol:about, ?k] :-
+    [?app, core:hasCheck, ?k], [?k, core:hasCheckType, core:BKRCheck], NOT EXISTS ?rep IN [?k, core:resultsInReport, ?rep],
+    SKOLEM("finding", ?app, pol:Codes_NoReport, ?k, ?f) .
+
+# CQ11 (BIJ-B3.1, BIJ-B3.3): the check results are valid on the offer date
+[?app, pol:checked, pol:CheckValidity] :- [?app, core:hasApplicant, ?p] .
+[?app, pol:validCheck, ?k] :-
+    [?app, core:hasCheck, ?k], [?k, core:checkDate, ?d], [?k, core:hasCheckType, ?s], [?s, pol:validityPeriod, ?period],
+    [?app, core:offerDate, ?o], BIND(?d + ?period AS ?end), FILTER(?d <= ?o && ?o < ?end) .
+[?app, pol:undatedCheck, ?k] :- [?app, core:hasCheck, ?k], NOT EXISTS ?d IN [?k, core:checkDate, ?d] .
+[?app, pol:documentExplain, ?p] :-
+    [?app, core:hasExplainRequest, ?x], [?x, core:explainConcerns, ?p], [?x, core:hasExplainReason, ?r],
+    [pol:CheckValidity, pol:explainReason, ?r] .
+[?f, pol:because, pol:Validity_NoOfferDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:hasApplicant, ?p], NOT EXISTS ?o IN [?app, core:offerDate, ?o],
+    SKOLEM("finding", ?app, pol:Validity_NoOfferDate, ?f) .
+[?app, pol:validEVA, ?p] :- [?app, pol:validCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:EVACheck] .
+[?app, pol:undatedEVA, ?p] :- [?app, pol:undatedCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:EVACheck] .
+[?f, pol:because, pol:Validity_Expired], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneEVA, ?p], NOT [?app, pol:validEVA, ?p], NOT [?app, pol:undatedEVA, ?p],
+    [?app, core:offerDate, ?o], BIND(core:EVACheck AS ?s), NOT [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Expired, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneEVA, ?p], NOT [?app, pol:validEVA, ?p], NOT [?app, pol:undatedEVA, ?p],
+    [?app, core:offerDate, ?o], BIND(core:EVACheck AS ?s), [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Explain, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_NoCheckDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneEVA, ?p], NOT [?app, pol:validEVA, ?p], [?app, pol:undatedEVA, ?p],
+    BIND(core:EVACheck AS ?s),
+    SKOLEM("finding", ?app, pol:Validity_NoCheckDate, ?p, ?s, ?f) .
+[?app, pol:validSFH, ?p] :- [?app, pol:validCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:SFHCheck] .
+[?app, pol:undatedSFH, ?p] :- [?app, pol:undatedCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:SFHCheck] .
+[?f, pol:because, pol:Validity_Expired], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneSFH, ?p], NOT [?app, pol:validSFH, ?p], NOT [?app, pol:undatedSFH, ?p],
+    [?app, core:offerDate, ?o], BIND(core:SFHCheck AS ?s), NOT [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Expired, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneSFH, ?p], NOT [?app, pol:validSFH, ?p], NOT [?app, pol:undatedSFH, ?p],
+    [?app, core:offerDate, ?o], BIND(core:SFHCheck AS ?s), [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Explain, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_NoCheckDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneSFH, ?p], NOT [?app, pol:validSFH, ?p], [?app, pol:undatedSFH, ?p],
+    BIND(core:SFHCheck AS ?s),
+    SKOLEM("finding", ?app, pol:Validity_NoCheckDate, ?p, ?s, ?f) .
+[?app, pol:validBKR, ?p] :- [?app, pol:validCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:BKRCheck] .
+[?app, pol:undatedBKR, ?p] :- [?app, pol:undatedCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:BKRCheck] .
+[?f, pol:because, pol:Validity_Expired], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneBKR, ?p], NOT [?app, pol:validBKR, ?p], NOT [?app, pol:undatedBKR, ?p],
+    [?app, core:offerDate, ?o], BIND(core:BKRCheck AS ?s), NOT [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Expired, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneBKR, ?p], NOT [?app, pol:validBKR, ?p], NOT [?app, pol:undatedBKR, ?p],
+    [?app, core:offerDate, ?o], BIND(core:BKRCheck AS ?s), [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Explain, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_NoCheckDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, core:hasApplicant, ?p], [?app, pol:doneBKR, ?p], NOT [?app, pol:validBKR, ?p], [?app, pol:undatedBKR, ?p],
+    BIND(core:BKRCheck AS ?s),
+    SKOLEM("finding", ?app, pol:Validity_NoCheckDate, ?p, ?s, ?f) .
+[?app, pol:validForeignBKR, ?p] :- [?app, pol:validCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:ForeignCheckViaBKR] .
+[?app, pol:undatedForeignBKR, ?p] :- [?app, pol:undatedCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:ForeignCheckViaBKR] .
+[?f, pol:because, pol:Validity_Expired], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, pol:requiresForeignBKR, ?p], [?app, pol:doneForeignBKR, ?p], NOT [?app, pol:validForeignBKR, ?p], NOT [?app, pol:undatedForeignBKR, ?p],
+    [?app, core:offerDate, ?o], BIND(core:ForeignCheckViaBKR AS ?s), NOT [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Expired, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, pol:requiresForeignBKR, ?p], [?app, pol:doneForeignBKR, ?p], NOT [?app, pol:validForeignBKR, ?p], NOT [?app, pol:undatedForeignBKR, ?p],
+    [?app, core:offerDate, ?o], BIND(core:ForeignCheckViaBKR AS ?s), [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Explain, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_NoCheckDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, pol:requiresForeignBKR, ?p], [?app, pol:doneForeignBKR, ?p], NOT [?app, pol:validForeignBKR, ?p], [?app, pol:undatedForeignBKR, ?p],
+    BIND(core:ForeignCheckViaBKR AS ?s),
+    SKOLEM("finding", ?app, pol:Validity_NoCheckDate, ?p, ?s, ?f) .
+[?app, pol:validCKP, ?p] :- [?app, pol:validCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:CKPCheck] .
+[?app, pol:undatedCKP, ?p] :- [?app, pol:undatedCheck, ?k], [?k, core:checksPerson, ?p], [?k, core:hasCheckType, core:CKPCheck] .
+[?f, pol:because, pol:Validity_Expired], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, pol:requiresCKP, ?p], [?app, pol:doneCKP, ?p], NOT [?app, pol:validCKP, ?p], NOT [?app, pol:undatedCKP, ?p],
+    [?app, core:offerDate, ?o], BIND(core:CKPCheck AS ?s), NOT [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Expired, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, pol:requiresCKP, ?p], [?app, pol:doneCKP, ?p], NOT [?app, pol:validCKP, ?p], NOT [?app, pol:undatedCKP, ?p],
+    [?app, core:offerDate, ?o], BIND(core:CKPCheck AS ?s), [?app, pol:documentExplain, ?p],
+    SKOLEM("finding", ?app, pol:Validity_Explain, ?p, ?s, ?f) .
+[?f, pol:because, pol:Validity_NoCheckDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?p], [?f, pol:detail, ?s] :-
+    [?app, pol:requiresCKP, ?p], [?app, pol:doneCKP, ?p], NOT [?app, pol:validCKP, ?p], [?app, pol:undatedCKP, ?p],
+    BIND(core:CKPCheck AS ?s),
+    SKOLEM("finding", ?app, pol:Validity_NoCheckDate, ?p, ?s, ?f) .
+
+# CQ12 (BIJ-B3.3): which documents are needed
+[?app, pol:checked, pol:RequiredDocuments] :- [?app, core:hasApplicant, ?p] .
+[?f, pol:because, pol:Doc_EVA_SFH], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p],
+    SKOLEM("finding", ?app, pol:Doc_EVA_SFH, ?p, ?f) .
+[?f, pol:because, pol:Doc_BKR], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p],
+    SKOLEM("finding", ?app, pol:Doc_BKR, ?p, ?f) .
+[?f, pol:because, pol:Doc_BKRForeign], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:requiresForeignBKR, ?p],
+    SKOLEM("finding", ?app, pol:Doc_BKRForeign, ?p, ?f) .
+[?f, pol:because, pol:Doc_CKP], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:requiresCKP, ?p],
+    SKOLEM("finding", ?app, pol:Doc_CKP, ?p, ?f) .
+[?f, pol:because, pol:Doc_NHGLetter], [?f, pol:findingOn, ?app], [?f, pol:about, ?g] :-
+    [?app, pol:bkrRegistration, ?g], [?g, pol:hasRow, pol:Row_2_3], [?g, pol:isHY, true],
+    SKOLEM("finding", ?app, pol:Doc_NHGLetter, ?g, ?f) .
+[?f, pol:because, pol:Doc_NHGLetter], [?f, pol:findingOn, ?app], [?f, pol:about, ?g] :-
+    [?app, pol:bkrRegistration, ?g], [?g, pol:hasRow, pol:Row_RN3],
+    SKOLEM("finding", ?app, pol:Doc_NHGLetter, ?g, ?f) .
+[?f, pol:because, pol:Doc_NoResidence], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT EXISTS ?c IN [?p, core:residesInCountryAtApplication, ?c],
+    SKOLEM("finding", ?app, pol:Doc_NoResidence, ?p, ?f) .
+[?f, pol:because, pol:Doc_NoNationality], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], NOT EXISTS ?c IN [?p, people:hasCitizenship, ?c],
+    SKOLEM("finding", ?app, pol:Doc_NoNationality, ?p, ?f) .

@@ -1,0 +1,48 @@
+rule,chunk_id,basis,part,note
+MaxTerm,69ec6e3ca84c53de:00005,quote,,
+RepaymentMethod,69ec6e3ca84c53de:00005,quote,,The quote is a list; in the chunk the dashes are gone
+ConditionsPerCollateral,69ec6e3ca84c53de:00006,quote,,
+NHGRules,69ec6e3ca84c53de:00007,quote,,
+InterestOnlyMaximum,69ec6e3ca84c53de:00008,quote,,
+InterestOnlyMaximum,69ec6e3ca84c53de:00265,definition,core:ofProduct,BIJ-B2: which products count as interest-only (L5)
+InterestOnlyEndDate,69ec6e3ca84c53de:00008,quote,,
+InterestOnlyAfterIncrease,69ec6e3ca84c53de:00009,quote,,
+AssessmentRate,69ec6e3ca84c53de:00011,quote,,
+AssessmentRate,69ec6e3ca84c53de:00268,definition,,BIJ-B2: definition of toetsrente
+FinancingBurden,69ec6e3ca84c53de:00010,quote,,
+FinancingBurden,69ec6e3ca84c53de:00012,section,core:TestAfterIncomeDrop; core:TestAfterDeductionEnds,AB-1.2.1: tests at a later moment
+ExcludedAmounts,69ec6e3ca84c53de:00018,quote,,
+ExcludedAmounts,69ec6e3ca84c53de:00013,section,core:singleApplicant,EUR 17000 for single applicants
+ExcludedAmounts,69ec6e3ca84c53de:00014,section,pol:labelRoom,energy label of the home
+ExcludedAmounts,69ec6e3ca84c53de:00015,table,pol:labelRoom,table Energielabel woning
+ExcludedAmounts,69ec6e3ca84c53de:00016,section,core:newBuild,new build without a label
+ExcludedAmounts,69ec6e3ca84c53de:00017,section,core:energyNeutral,NodM or energy-neutral home
+ExcludedAmounts,69ec6e3ca84c53de:00019,table,pol:measuresRoom,table Energielabel bestaande woning (energy measures)
+ExcludedAmounts,69ec6e3ca84c53de:00020,section,pol:measuresRoom,only extra measures
+MaximumMortgage,69ec6e3ca84c53de:00021,quote,,
+MaximumMortgage,69ec6e3ca84c53de:00022,section,core:EnergyProvisionsPurpose,energy-saving provisions (L13)
+MaximumMortgage,69ec6e3ca84c53de:00023,section,core:EnergyBudgetPurpose,Energy Saving Budget (L13)
+MaximumMortgage,69ec6e3ca84c53de:00024,section,core:ResidualDebtPurpose,residual debt (L13)
+MaximumMortgage,69ec6e3ca84c53de:00025,section,core:RefinancingCostsPurpose,refinancing costs (L13)
+MaximumMortgage,69ec6e3ca84c53de:00026,section,core:VvEArrearsPurpose,VvE arrears (L13)
+MaximumMortgage,69ec6e3ca84c53de:00027,section,core:NecessaryImprovementPurpose,necessary home improvement (L13)
+ProductRange,69ec6e3ca84c53de:00028,quote,,
+ProductRange,69ec6e3ca84c53de:00024,section,pol:maxResidualDebtMonths,residual debt loan at most 15 years
+BridgingMaximum,69ec6e3ca84c53de:00030,quote,,
+BridgingMaximum,69ec6e3ca84c53de:00029,section,,what a bridging mortgage is
+BridgingMaximum,69ec6e3ca84c53de:00031,section,pol:saleCounts,old home sold
+BridgingMaximum,69ec6e3ca84c53de:00032,table,pol:lowShare; pol:highShare,other situations: 95% or 90%
+BridgingMaximum,69ec6e3ca84c53de:00033,section,,minus loans; build-up brought in
+StandaloneBridging,69ec6e3ca84c53de:00034,quote,,
+DoubleCosts,69ec6e3ca84c53de:00035,quote,,
+DoubleCosts,69ec6e3ca84c53de:00036,section,,how the period is determined
+DoubleCosts,69ec6e3ca84c53de:00037,section,pol:existingHome,existing home bought
+DoubleCosts,69ec6e3ca84c53de:00038,section,pol:newHome,new build bought
+ConstructionDeposit,69ec6e3ca84c53de:00040,quote,,
+LoanDocuments,69ec6e3ca84c53de:00278,quote,,
+LoanDocuments,69ec6e3ca84c53de:00276,table,,BIJ-B3.2 documents for chapter 1
+LoanDocuments,69ec6e3ca84c53de:00277,table,,BIJ-B3.2 documents for chapter 1
+LoanDocuments,69ec6e3ca84c53de:00279,table,,BIJ-B3.2 documents for chapter 1
+LoanDocuments,69ec6e3ca84c53de:00280,table,,BIJ-B3.2 documents for chapter 1
+LoanDocuments,69ec6e3ca84c53de:00281,table,,BIJ-B3.2 documents for chapter 1
+DoubleCosts,69ec6e3ca84c53de:00039,section,,correction of the construction deposit interest

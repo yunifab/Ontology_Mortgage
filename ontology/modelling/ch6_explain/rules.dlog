@@ -1,0 +1,627 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Chapter 6 rules (DRAFT): X1-X21. Data (solution table, conditions, limits, quotes, assumptions): rule_catalog.ttl.
+# Uses chapter 1 (pol:requestedPart, pol:currentValue, pol:grossLoan, pol:interestOnlyTotal, pol:interestOnlyRequested,
+# pol:annuityFails, pol:nonAnnuityFails), chapter 2 (pol:applicationDebtor, pol:numberOfDebtors) and chapter 5
+# (pol:collateral, pol:valueOf, pol:valuationMethod, pol:zoningChecked, pol:zoningOK). An unknown fact gives missingFact.
+
+# Helpers
+[?app, pol:hasSolution, true] :- [?app, core:usesSolution, ?s] .
+[?app, pol:explainReasonUsed, ?r] :- [?app, core:hasExplainRequest, ?x], [?x, core:hasExplainReason, ?r] .
+[?app, pol:usesExplain, true] :- [?app, pol:hasSolution, true] .
+[?app, pol:usesExplain, true] :- [?app, pol:explainReasonUsed, ?r] .
+[?app, pol:nonAnnuitySolution, ?s] :- [?app, core:usesSolution, ?s], [?s, pol:solutionBasis, pol:NonAnnuityBasis] .
+[?app, pol:wealthSolution, ?s] :- [?app, core:usesSolution, ?s], [?s, pol:solutionBasis, pol:WealthBasis] .
+[?app, pol:hasNonAnnuityTest, true] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:hasTestKind, core:NonAnnuityTest] .
+[?app, pol:compensationOr0, ?i] :- [?app, core:compensationInterest, ?i] .
+[?app, pol:compensationOr0, 0.0] :- [?app, pol:usesExplain, true], NOT EXISTS ?i IN [?app, core:compensationInterest, ?i] .
+
+# X1 (AB-6): the route Deviations
+[?app, pol:checked, pol:DeviationRoute] :- [?app, core:requestsDeviation, true] .
+[?h, pol:valuationTooOld, true] :- [?h, pol:valueOf, ?pv], [?pv, core:valuationAgeMonths, ?m], [pol:DeviationRoute, pol:maxValuationAgeMonths, ?x], FILTER(?m > ?x) .
+[?f, pol:because, pol:Deviation_Movable], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:requestsDeviation, true], [?app, pol:collateral, ?h], [?h, core:immovable, false],
+    SKOLEM("finding", ?app, pol:Deviation_Movable, ?h, ?f) .
+[?f, pol:because, pol:Deviation_FoundationCosts], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:requestsDeviation, true], [?app, pol:collateral, ?h], [?h, pol:valuationMethod, core:ByFoundationCosts],
+    SKOLEM("finding", ?app, pol:Deviation_FoundationCosts, ?h, ?f) .
+[?f, pol:because, pol:Deviation_OldValuation], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:requestsDeviation, true], [?app, pol:collateral, ?h], [?h, pol:valuationTooOld, true],
+    SKOLEM("finding", ?app, pol:Deviation_OldValuation, ?h, ?f) .
+[?f, pol:because, pol:Deviation_ValuationAgeUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:requestsDeviation, true], [?app, pol:collateral, ?h], [?h, pol:valueOf, ?pv], NOT EXISTS ?m IN [?pv, core:valuationAgeMonths, ?m], NOT [?h, pol:valuationMethod, core:ByFoundationCosts],
+    SKOLEM("finding", ?app, pol:Deviation_ValuationAgeUnknown, ?h, ?f) .
+
+# X2 (AB-6.1, AB-6.2): general rules of Explain
+[?app, pol:checked, pol:ExplainGeneralRules] :- [?app, pol:usesExplain, true] .
+[?app, pol:needsExplainForm, true] :- [?app, core:usesSolution, ?s], [?s, pol:explainFormRequired, true] .
+[?app, pol:needsExplainForm, true] :- [?app, pol:explainReasonUsed, ?r] .
+[?f, pol:because, pol:Explain_FormNeeded], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:needsExplainForm, true], NOT [?app, core:explainFormPresent, true],
+    SKOLEM("finding", ?app, pol:Explain_FormNeeded, ?app, ?f) .
+[?f, pol:because, pol:Explain_Letting], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:hasSolution, true], [?app, pol:collateral, ?h], [?h, core:partlyLet, true],
+    SKOLEM("finding", ?app, pol:Explain_Letting, ?h, ?f) .
+[?f, pol:because, pol:Explain_Letting], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:hasSolution, true], [?app, pol:collateral, ?h], [?h, core:hasIntendedUse, core:Letting],
+    SKOLEM("finding", ?app, pol:Explain_Letting, ?h, ?f) .
+[?f, pol:because, pol:Explain_MoreCollateral], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:hasSolution, true], [?app, pol:collateral, ?h1], [?app, pol:collateral, ?h2], FILTER(?h1 != ?h2),
+    SKOLEM("finding", ?app, pol:Explain_MoreCollateral, ?app, ?f) .
+[?f, pol:because, pol:Explain_NotMainResidence], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:hasSolution, true], [?app, pol:collateral, ?h], [?h, core:hasIntendedUse, ?u], FILTER(?u != core:MainResidence),
+    SKOLEM("finding", ?app, pol:Explain_NotMainResidence, ?h, ?f) .
+[?f, pol:because, pol:Explain_UseUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:hasSolution, true], [?app, pol:collateral, ?h], NOT EXISTS ?u IN [?h, core:hasIntendedUse, ?u],
+    SKOLEM("finding", ?app, pol:Explain_UseUnknown, ?h, ?f) .
+
+# X3 (AB-6.1, AB-6.2): combinations
+[?app, pol:checked, pol:ExplainCombination] :- [?app, pol:usesExplain, true] .
+[?f, pol:because, pol:Combination_TwoSolutions], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, ?a], [?app, core:usesSolution, ?b], FILTER(STR(?a) < STR(?b)),
+    SKOLEM("finding", ?app, pol:Combination_TwoSolutions, ?app, ?f) .
+[?f, pol:because, pol:Combination_WealthIncome], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:wealthSolution, ?s], [?app, pol:explainReasonUsed, ?r], [?r, pol:onIncome, true],
+    SKOLEM("finding", ?app, pol:Combination_WealthIncome, ?r, ?f) .
+
+# X4 (AB-6.1, AB-6.1.1): custom solutions with NHG
+[?app, pol:checked, pol:CustomSolutionNHG] :- [?app, core:usesSolution, ?s], [?app, core:withNHG, true] .
+[?f, pol:because, pol:SolutionNHG_NotPossible], [?f, pol:findingOn, ?app], [?f, pol:about, ?s] :-
+    [?app, core:usesSolution, ?s], [?app, core:withNHG, true], [?s, pol:nhgPossible, false],
+    SKOLEM("finding", ?app, pol:SolutionNHG_NotPossible, ?s, ?f) .
+[?f, pol:because, pol:SolutionNHG_ServicingTestFails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:nonAnnuitySolution, ?s], [?s, pol:nhgPossible, true], [?app, core:withNHG, true], [?app, core:nhgServicingTestPassed, false],
+    SKOLEM("finding", ?app, pol:SolutionNHG_ServicingTestFails, ?app, ?f) .
+[?f, pol:because, pol:SolutionNHG_ServicingTestUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:nonAnnuitySolution, ?s], [?s, pol:nhgPossible, true], [?app, core:withNHG, true], NOT EXISTS ?x IN [?app, core:nhgServicingTestPassed, ?x],
+    SKOLEM("finding", ?app, pol:SolutionNHG_ServicingTestUnknown, ?app, ?f) .
+
+# X5 (AB-6.1.1): outcome of the non-annuity test
+[?app, pol:checked, pol:NonAnnuityOutcome] :- [?app, pol:nonAnnuitySolution, ?s] .
+[?f, pol:because, pol:Outcome_TestFails], [?f, pol:findingOn, ?app], [?f, pol:about, ?t] :-
+    [?app, pol:nonAnnuitySolution, ?s], [?app, core:hasAffordabilityTest, ?t], [?t, pol:nonAnnuityFails, true],
+    SKOLEM("finding", ?app, pol:Outcome_TestFails, ?t, ?f) .
+[?f, pol:because, pol:Outcome_NoTest], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:nonAnnuitySolution, ?s], NOT [?app, pol:hasNonAnnuityTest, true],
+    SKOLEM("finding", ?app, pol:Outcome_NoTest, ?app, ?f) .
+[?f, pol:because, pol:Outcome_Arrears], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:nonAnnuitySolution, ?s], FILTER(?s != core:SolDischargeJointLiability), [?app, core:currentArrears, true],
+    SKOLEM("finding", ?app, pol:Outcome_Arrears, ?app, ?f) .
+[?f, pol:because, pol:Outcome_ArrearsUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:nonAnnuitySolution, ?s], FILTER(?s != core:SolDischargeJointLiability), NOT EXISTS ?x IN [?app, core:currentArrears, ?x],
+    SKOLEM("finding", ?app, pol:Outcome_ArrearsUnknown, ?app, ?f) .
+[?f, pol:because, pol:Outcome_Goal], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:nonAnnuitySolution, ?s], [?app, core:hasGoal, ?g], FILTER(?g != core:GoalHomeRetention && ?g != core:GoalBetterFittingHome),
+    SKOLEM("finding", ?app, pol:Outcome_Goal, ?app, ?f) .
+[?f, pol:because, pol:Outcome_GoalUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:nonAnnuitySolution, ?s], NOT EXISTS ?g IN [?app, core:hasGoal, ?g],
+    SKOLEM("finding", ?app, pol:Outcome_GoalUnknown, ?app, ?f) .
+
+# X6 (AB-6.1.1): minimum capital buffer
+[?app, pol:needsBuffer, true] :- [?app, core:usesSolution, ?s], [?s, pol:bufferRequired, true] .
+[?app, pol:checked, pol:CapitalBuffer] :- [?app, pol:needsBuffer, true] .
+[?f, pol:because, pol:Buffer_TooLow], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:needsBuffer, true], [?app, core:capitalBuffer, ?b], [?app, core:nibudBufferAdvice, ?a], [pol:CapitalBuffer, pol:minShare, ?x], FILTER(?b < ?a * ?x),
+    SKOLEM("finding", ?app, pol:Buffer_TooLow, ?app, ?f) .
+[?f, pol:because, pol:Buffer_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:needsBuffer, true], NOT EXISTS ?b IN [?app, core:capitalBuffer, ?b],
+    SKOLEM("finding", ?app, pol:Buffer_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Buffer_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:needsBuffer, true], [?app, core:capitalBuffer, ?b], NOT EXISTS ?a IN [?app, core:nibudBufferAdvice, ?a],
+    SKOLEM("finding", ?app, pol:Buffer_Unknown, ?app, ?f) .
+
+# X7 (AB-6.1.1): senior
+[?app, pol:debtorYears, ?y] :- [?app, pol:applicationDebtor, ?p], [?p, core:yearsUntilPensionAge, ?y] .
+[?app, pol:yearsUnknown, true] :- [?app, pol:applicationDebtor, ?p], NOT EXISTS ?y IN [?p, core:yearsUntilPensionAge, ?y] .
+[?app, pol:youngestYearsToPension, ?m] :- AGGREGATE([?app, pol:applicationDebtor, ?p], [?p, core:yearsUntilPensionAge, ?y] ON ?app BIND MAX(?y) AS ?m) .
+[?app, pol:notSenior, true] :- [?app, pol:debtorYears, ?y], [pol:SeniorDefinition, pol:seniorWithinYears, ?w], FILTER(?y > ?w) .
+[?app, pol:notSenior, true] :- [?app, pol:numberOfDebtors, ?n], [pol:SeniorDefinition, pol:maxApplicants, ?k], FILTER(?n > ?k) .
+[?app, pol:isSenior, true] :- [?app, pol:youngestYearsToPension, ?m], NOT [?app, pol:yearsUnknown, true], NOT [?app, pol:notSenior, true] .
+[?app, pol:receivesPension, true] :- [?app, pol:isSenior, true], [?app, pol:youngestYearsToPension, ?m], FILTER(?m <= 0) .
+[?app, pol:checked, pol:SeniorDefinition] :- [?app, core:usesSolution, ?s], [?s, pol:seniorRequired, true] .
+[?f, pol:because, pol:Senior_Not], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, ?s], [?s, pol:seniorRequired, true], [?app, pol:notSenior, true],
+    SKOLEM("finding", ?app, pol:Senior_Not, ?app, ?f) .
+[?f, pol:because, pol:Senior_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, ?s], [?s, pol:seniorRequired, true], NOT [?app, pol:isSenior, true], NOT [?app, pol:notSenior, true],
+    SKOLEM("finding", ?app, pol:Senior_Unknown, ?app, ?f) .
+
+# X8 (AB-6.1.1): minimum fixed-rate period for seniors
+[?app, pol:seniorFixedDue, true] :- [?app, core:usesSolution, ?s], [?s, pol:seniorFixedRateApplies, true], [?app, pol:isSenior, true] .
+[?app, pol:minFixedMonths, ?n] :- [?app, pol:seniorFixedDue, true], [?app, pol:youngestYearsToPension, ?m], FILTER(?m > 0), [pol:SeniorFixedRate, pol:yearsAfterPension, ?a], BIND((?m + ?a) * 12 AS ?n) .
+[?app, pol:minFixedMonths, ?n] :- [?app, pol:seniorFixedDue, true], [?app, pol:youngestYearsToPension, ?m], FILTER(?m <= 0), [pol:SeniorFixedRate, pol:minYearsWithPension, ?a], BIND(?a * 12 AS ?n) .
+[?app, pol:checked, pol:SeniorFixedRate] :- [?app, pol:seniorFixedDue, true] .
+[?f, pol:because, pol:SeniorFixed_TooShort], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:minFixedMonths, ?n], [?app, pol:requestedPart, ?x], [?x, core:remainingFixedMonths, ?fx], FILTER(?fx < ?n), [?x, core:termMonths, ?t], FILTER(?t > ?fx),
+    SKOLEM("finding", ?app, pol:SeniorFixed_TooShort, ?x, ?f) .
+[?f, pol:because, pol:SeniorFixed_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:minFixedMonths, ?n], [?app, pol:requestedPart, ?x], NOT EXISTS ?fx IN [?x, core:remainingFixedMonths, ?fx],
+    SKOLEM("finding", ?app, pol:SeniorFixed_Unknown, ?x, ?f) .
+[?f, pol:because, pol:SeniorFixed_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:minFixedMonths, ?n], [?app, pol:requestedPart, ?x], [?x, core:remainingFixedMonths, ?fx], FILTER(?fx < ?n), NOT EXISTS ?t IN [?x, core:termMonths, ?t],
+    SKOLEM("finding", ?app, pol:SeniorFixed_Unknown, ?x, ?f) .
+
+# X9 (AB-6.1.1): at most 80% from the AOW age for seniors
+[?app, pol:seniorLtvDue, true] :- [?app, core:usesSolution, ?s], [?s, pol:seniorLtvApplies, true], [?app, pol:isSenior, true] .
+[?app, pol:checked, pol:SeniorLTV] :- [?app, pol:seniorLtvDue, true] .
+[?app, pol:loanFromPension, ?l] :- [?app, pol:seniorLtvDue, true], [?app, pol:receivesPension, true], [?app, pol:collateral, ?h], [?h, pol:grossLoan, ?l] .
+[?app, pol:loanFromPension, ?l] :- [?app, pol:seniorLtvDue, true], NOT [?app, pol:receivesPension, true], [?app, core:loanAtPensionAge, ?l] .
+[?f, pol:because, pol:SeniorLTV_TooHigh], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:loanFromPension, ?l], [?app, pol:collateral, ?h], [?h, pol:currentValue, ?v], [pol:SeniorLTV, pol:maxShare, ?x], FILTER(?l > ?v * ?x),
+    SKOLEM("finding", ?app, pol:SeniorLTV_TooHigh, ?app, ?f) .
+[?f, pol:because, pol:SeniorLTV_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:seniorLtvDue, true], NOT EXISTS ?l IN [?app, pol:loanFromPension, ?l],
+    SKOLEM("finding", ?app, pol:SeniorLTV_Unknown, ?app, ?f) .
+[?f, pol:because, pol:SeniorLTV_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:seniorLtvDue, true], [?app, pol:collateral, ?h], NOT EXISTS ?v IN [?h, pol:currentValue, ?v],
+    SKOLEM("finding", ?app, pol:SeniorLTV_Unknown, ?app, ?f) .
+
+# X10 (AB-6.1.1.2, AB-6.1.2), X21 (AB-6.2.1.3): yes/no conditions, generated from the condition table
+[?app, pol:checked, pol:SolutionConditions] :- [?app, core:usesSolution, ?s], [?c, pol:appliesToSolution, ?s] .
+[?app, pol:usesSolutionOrException, ?s] :- [?app, core:usesSolution, ?s] .
+[?app, pol:usesSolutionOrException, ?r] :- [?app, pol:explainReasonUsed, ?r] .
+[?f, pol:because, pol:Cond_HomeAtRabobank_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_HomeAtRabobank, pol:appliesToSolution, ?s], [pol:Cond_HomeAtRabobank, pol:mustBe, ?r], [?app, core:ownHomeFinancedAtRabobank, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_HomeAtRabobank_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_HomeAtRabobank_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_HomeAtRabobank, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:ownHomeFinancedAtRabobank, ?x],
+    SKOLEM("finding", ?app, pol:Cond_HomeAtRabobank_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_SoldHomeAtRabobank_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_SoldHomeAtRabobank, pol:appliesToSolution, ?s], [pol:Cond_SoldHomeAtRabobank, pol:mustBe, ?r], [?app, core:soldHomeAtRabobank, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_SoldHomeAtRabobank_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_SoldHomeAtRabobank_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_SoldHomeAtRabobank, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:soldHomeAtRabobank, ?x],
+    SKOLEM("finding", ?app, pol:Cond_SoldHomeAtRabobank_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_FromOwnedHome_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_FromOwnedHome, pol:appliesToSolution, ?s], [pol:Cond_FromOwnedHome, pol:mustBe, ?r], [?app, core:fromOwnedHome, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_FromOwnedHome_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_FromOwnedHome_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_FromOwnedHome, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:fromOwnedHome, ?x],
+    SKOLEM("finding", ?app, pol:Cond_FromOwnedHome_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_AcquiresHome_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_AcquiresHome, pol:appliesToSolution, ?s], [pol:Cond_AcquiresHome, pol:mustBe, ?r], [?app, core:acquiresHome, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_AcquiresHome_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_AcquiresHome_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_AcquiresHome, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:acquiresHome, ?x],
+    SKOLEM("finding", ?app, pol:Cond_AcquiresHome_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_FullSurplusValue_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_FullSurplusValue, pol:appliesToSolution, ?s], [pol:Cond_FullSurplusValue, pol:mustBe, ?r], [?app, core:fullSurplusValueUsed, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_FullSurplusValue_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_FullSurplusValue_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_FullSurplusValue, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:fullSurplusValueUsed, ?x],
+    SKOLEM("finding", ?app, pol:Cond_FullSurplusValue_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_PrivateBanking_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_PrivateBanking, pol:appliesToSolution, ?s], [pol:Cond_PrivateBanking, pol:mustBe, ?r], [?app, core:privateBankingClient, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_PrivateBanking_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_PrivateBanking_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_PrivateBanking, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:privateBankingClient, ?x],
+    SKOLEM("finding", ?app, pol:Cond_PrivateBanking_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_PrivateSavings_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_PrivateSavings, pol:appliesToSolution, ?s], [pol:Cond_PrivateSavings, pol:mustBe, ?r], [?app, core:wealthPrivateSavings, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_PrivateSavings_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_PrivateSavings_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_PrivateSavings, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthPrivateSavings, ?x],
+    SKOLEM("finding", ?app, pol:Cond_PrivateSavings_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthAtRabobank_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthAtRabobank, pol:appliesToSolution, ?s], [pol:Cond_WealthAtRabobank, pol:mustBe, ?r], [?app, core:wealthAtRabobank, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_WealthAtRabobank_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthAtRabobank_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthAtRabobank, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthAtRabobank, ?x],
+    SKOLEM("finding", ?app, pol:Cond_WealthAtRabobank_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthInName_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthInName, pol:appliesToSolution, ?s], [pol:Cond_WealthInName, pol:mustBe, ?r], [?app, core:wealthInApplicantName, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_WealthInName_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthInName_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthInName, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthInApplicantName, ?x],
+    SKOLEM("finding", ?app, pol:Cond_WealthInName_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthInEuro_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthInEuro, pol:appliesToSolution, ?s], [pol:Cond_WealthInEuro, pol:mustBe, ?r], [?app, core:wealthInEuro, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_WealthInEuro_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthInEuro_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthInEuro, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthInEuro, ?x],
+    SKOLEM("finding", ?app, pol:Cond_WealthInEuro_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthNotPledged_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthNotPledged, pol:appliesToSolution, ?s], [pol:Cond_WealthNotPledged, pol:mustBe, ?r], [?app, core:wealthPledged, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_WealthNotPledged_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthNotPledged_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthNotPledged, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthPledged, ?x],
+    SKOLEM("finding", ?app, pol:Cond_WealthNotPledged_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthOnlyForMortgage_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthOnlyForMortgage, pol:appliesToSolution, ?s], [pol:Cond_WealthOnlyForMortgage, pol:mustBe, ?r], [?app, core:wealthOnlyForMortgage, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_WealthOnlyForMortgage_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthOnlyForMortgage_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthOnlyForMortgage, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthOnlyForMortgage, ?x],
+    SKOLEM("finding", ?app, pol:Cond_WealthOnlyForMortgage_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthTool_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthTool, pol:appliesToSolution, ?s], [pol:Cond_WealthTool, pol:mustBe, ?r], [?app, core:wealthToolUsed, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_WealthTool_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_WealthTool_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_WealthTool, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthToolUsed, ?x],
+    SKOLEM("finding", ?app, pol:Cond_WealthTool_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_DesignatedIntermediary_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_DesignatedIntermediary, pol:appliesToSolution, ?s], [pol:Cond_DesignatedIntermediary, pol:mustBe, ?r], [?app, core:viaDesignatedIntermediary, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_DesignatedIntermediary_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_DesignatedIntermediary_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_DesignatedIntermediary, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:viaDesignatedIntermediary, ?x],
+    SKOLEM("finding", ?app, pol:Cond_DesignatedIntermediary_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_UmbrellaAtRabobank_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_UmbrellaAtRabobank, pol:appliesToSolution, ?s], [pol:Cond_UmbrellaAtRabobank, pol:mustBe, ?r], [?app, core:umbrellaMortgageAtRabobank, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_UmbrellaAtRabobank_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_UmbrellaAtRabobank_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_UmbrellaAtRabobank, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:umbrellaMortgageAtRabobank, ?x],
+    SKOLEM("finding", ?app, pol:Cond_UmbrellaAtRabobank_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_SpecialistAssessed_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_SpecialistAssessed, pol:appliesToSolution, ?s], [pol:Cond_SpecialistAssessed, pol:mustBe, ?r], [?app, core:specialistAssessed, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_SpecialistAssessed_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_SpecialistAssessed_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_SpecialistAssessed, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:specialistAssessed, ?x],
+    SKOLEM("finding", ?app, pol:Cond_SpecialistAssessed_Unknown, ?app, ?f) .
+
+# X11 (AB-6.1.1.2): cheaper living for seniors
+[?app, pol:checked, pol:CheaperLivingSeniors] :- [?app, core:usesSolution, core:SolCheaperLivingSeniors] .
+[?f, pol:because, pol:Cheaper_ObligoHigher], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolCheaperLivingSeniors], [?app, pol:collateral, ?h], [?h, pol:grossLoan, ?g], [?app, core:previousGrossLoan, ?o], FILTER(?g > ?o),
+    SKOLEM("finding", ?app, pol:Cheaper_ObligoHigher, ?app, ?f) .
+[?f, pol:because, pol:Cheaper_ObligoUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolCheaperLivingSeniors], NOT EXISTS ?o IN [?app, core:previousGrossLoan, ?o],
+    SKOLEM("finding", ?app, pol:Cheaper_ObligoUnknown, ?app, ?f) .
+[?f, pol:because, pol:Cheaper_CostsHigher], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolCheaperLivingSeniors], [?app, core:newMonthlyCosts, ?n], [?app, core:currentMonthlyCosts, ?c], FILTER(?n > ?c),
+    SKOLEM("finding", ?app, pol:Cheaper_CostsHigher, ?app, ?f) .
+[?f, pol:because, pol:Cheaper_CostsUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolCheaperLivingSeniors], NOT EXISTS ?n IN [?app, core:newMonthlyCosts, ?n],
+    SKOLEM("finding", ?app, pol:Cheaper_CostsUnknown, ?app, ?f) .
+[?f, pol:because, pol:Cheaper_CostsUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolCheaperLivingSeniors], NOT EXISTS ?c IN [?app, core:currentMonthlyCosts, ?c],
+    SKOLEM("finding", ?app, pol:Cheaper_CostsUnknown, ?app, ?f) .
+
+# X12 (AB-6.1.1.2): temporary shortfall for seniors
+[?app, pol:checked, pol:TemporaryShortfallSeniors] :- [?app, core:usesSolution, core:SolTemporaryShortfallSeniors] .
+[?app, pol:annuityAtPension, ?t] :- [?app, core:usesSolution, core:SolTemporaryShortfallSeniors], [?app, core:hasAffordabilityTest, ?t], [?t, core:hasTestKind, core:AnnuityTest], [?t, core:atMoment, core:TestAtPensionAge] .
+[?f, pol:because, pol:Shortfall_AnnuityAtPension], [?f, pol:findingOn, ?app], [?f, pol:about, ?t] :-
+    [?app, pol:annuityAtPension, ?t], [?t, pol:annuityFails, true],
+    SKOLEM("finding", ?app, pol:Shortfall_AnnuityAtPension, ?t, ?f) .
+[?f, pol:because, pol:Shortfall_AnnuityAtPensionUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolTemporaryShortfallSeniors], NOT EXISTS ?t IN [?app, pol:annuityAtPension, ?t],
+    SKOLEM("finding", ?app, pol:Shortfall_AnnuityAtPensionUnknown, ?app, ?f) .
+[?f, pol:because, pol:Shortfall_FixedTooShort], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, core:usesSolution, core:SolTemporaryShortfallSeniors], [?app, pol:youngestYearsToPension, ?m], [?app, pol:requestedPart, ?x], [?x, core:remainingFixedMonths, ?fx], FILTER(?fx < ?m * 12),
+    SKOLEM("finding", ?app, pol:Shortfall_FixedTooShort, ?x, ?f) .
+[?f, pol:because, pol:Shortfall_FixedUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, core:usesSolution, core:SolTemporaryShortfallSeniors], [?app, pol:requestedPart, ?x], NOT EXISTS ?fx IN [?x, core:remainingFixedMonths, ?fx],
+    SKOLEM("finding", ?app, pol:Shortfall_FixedUnknown, ?x, ?f) .
+
+# X13 (AB-6.1.1.2): discharge from joint and several liability
+[?app, pol:checked, pol:DischargeJointLiability] :- [?app, core:usesSolution, core:SolDischargeJointLiability] .
+[?f, pol:because, pol:Discharge_BuyOutTooHigh], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:buyOutAmount, ?b], [?app, core:overallotment, ?o], [?app, core:financingCosts, ?c], [?app, pol:compensationOr0, ?i], FILTER(?b > ?o + ?c + ?i),
+    SKOLEM("finding", ?app, pol:Discharge_BuyOutTooHigh, ?app, ?f) .
+[?f, pol:because, pol:Discharge_BuyOutUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:buyOutAmount, ?b], NOT EXISTS ?o IN [?app, core:overallotment, ?o],
+    SKOLEM("finding", ?app, pol:Discharge_BuyOutUnknown, ?app, ?f) .
+[?f, pol:because, pol:Discharge_BuyOutUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:buyOutAmount, ?b], NOT EXISTS ?c IN [?app, core:financingCosts, ?c],
+    SKOLEM("finding", ?app, pol:Discharge_BuyOutUnknown, ?app, ?f) .
+[?f, pol:because, pol:Discharge_ChildrenUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolDischargeJointLiability], NOT EXISTS ?n IN [?app, core:childrenInHousehold, ?n],
+    SKOLEM("finding", ?app, pol:Discharge_ChildrenUnknown, ?app, ?f) .
+[?app, pol:minIncomeForChildren, ?m] :- [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:childrenInHousehold, ?n], FILTER(?n >= 3), [pol:DischargeJointLiability, pol:minIncomeThreeChildren, ?m] .
+[?app, pol:minIncomeForChildren, ?m] :- [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:childrenInHousehold, ?n], FILTER(?n = 2), [pol:DischargeJointLiability, pol:minIncomeTwoChildren, ?m] .
+[?app, pol:highestTestIncome, ?i] :- AGGREGATE([?app, core:hasAffordabilityTest, ?t], [?t, core:assessmentIncome, ?x] ON ?app BIND MAX(?x) AS ?i) .
+[?f, pol:because, pol:Discharge_IncomeTooLow], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:minIncomeForChildren, ?m], [?app, pol:highestTestIncome, ?i], FILTER(?i < ?m),
+    SKOLEM("finding", ?app, pol:Discharge_IncomeTooLow, ?app, ?f) .
+[?f, pol:because, pol:Discharge_IncomeUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:minIncomeForChildren, ?m], NOT EXISTS ?i IN [?app, pol:highestTestIncome, ?i],
+    SKOLEM("finding", ?app, pol:Discharge_IncomeUnknown, ?app, ?f) .
+[?f, pol:because, pol:Discharge_NibudForm], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:withNHG, true], [?app, core:nibudBudgetFormUsed, true],
+    SKOLEM("finding", ?app, pol:Discharge_NibudForm, ?app, ?f) .
+[?app, pol:needsNHGConsent, true] :- [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:withNHG, true], [?app, core:currentArrears, true] .
+[?app, pol:needsNHGConsent, true] :- [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:withNHG, true], [?app, core:bkrRemarks, true] .
+[?app, pol:needsNHGConsent, true] :- [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:withNHG, true], [?app, core:compensationInterest, ?i], FILTER(?i > 0) .
+[?f, pol:because, pol:Discharge_NHGConsent], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:needsNHGConsent, true], NOT [?app, core:nhgWrittenConsent, true],
+    SKOLEM("finding", ?app, pol:Discharge_NHGConsent, ?app, ?f) .
+[?f, pol:because, pol:Discharge_SecurityTest], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:usesSolution, core:SolDischargeJointLiability], [?app, core:withNHG, true], [?app, pol:collateral, ?h], [?h, pol:newInterestOnly, true], NOT [?app, core:nhgSecurityTestDone, true],
+    SKOLEM("finding", ?app, pol:Discharge_SecurityTest, ?h, ?f) .
+
+# X14 (AB-6.1.1.2): existing interest-only kept up to 50% (chapter 1's L6 and L8 then do not apply)
+# The 50% ends on the solution's or change type's pol:keepUntil (footnotes: from 1 January 2030 the normal
+# maximum of 30% / EUR 150,000 applies); after that date chapter 1's L6 applies again. Date unknown: kept, and missing.
+[?h, pol:keepShareOffered, ?k] :- [?app, core:usesSolution, ?s], [?s, pol:keepInterestOnlyUpTo, ?k], [?app, pol:collateral, ?h] .
+[?h, pol:keepUntilDate, ?u] :- [?app, core:usesSolution, ?s], [?s, pol:keepUntil, ?u], [?app, pol:collateral, ?h] .
+[?h, pol:keepExpired, true] :- [?h, pol:keepUntilDate, ?u], [?app, pol:collateral, ?h], [?app, core:applicationDate, ?d], FILTER(?d >= ?u) .
+[?h, pol:keepShare, ?k] :- [?h, pol:keepShareOffered, ?k], NOT [?h, pol:keepExpired, true] .
+[?h, pol:keepsInterestOnly, true] :- [?h, pol:keepShare, ?k] .
+[?app, pol:checked, pol:KeepInterestOnly] :- [?app, pol:collateral, ?h], [?h, pol:keepShareOffered, ?k] .
+[?f, pol:because, pol:KeepIO_Ended], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:keepShareOffered, ?k], [?h, pol:keepExpired, true], [?h, pol:aboveCap, true],
+    SKOLEM("finding", ?app, pol:KeepIO_Ended, ?h, ?f) .
+[?f, pol:because, pol:KeepIO_DateUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:collateral, ?h], [?h, pol:keepShareOffered, ?k], [?h, pol:keepUntilDate, ?u], NOT EXISTS ?d IN [?app, core:applicationDate, ?d],
+    SKOLEM("finding", ?app, pol:KeepIO_DateUnknown, ?app, ?f) .
+[?f, pol:because, pol:KeepIO_TooMuch], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:keepShare, ?k], [?h, pol:interestOnlyTotal, ?t], [?h, pol:currentValue, ?v], FILTER(?t > ?v * ?k),
+    SKOLEM("finding", ?app, pol:KeepIO_TooMuch, ?h, ?f) .
+[?f, pol:because, pol:KeepIO_NoValue], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:keepShare, ?k], [?h, pol:interestOnlyTotal, ?t], FILTER(?t > 0), NOT EXISTS ?v IN [?h, pol:currentValue, ?v],
+    SKOLEM("finding", ?app, pol:KeepIO_NoValue, ?h, ?f) .
+
+# X15 (AB-6.1.1.2): refinancing interest-only at its end date
+[?app, pol:checked, pol:RefinanceInterestOnlyAtEnd] :- [?app, core:usesSolution, core:SolRefinanceInterestOnlyAtEnd] .
+[?f, pol:because, pol:IOEnd_TooFar], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolRefinanceInterestOnlyAtEnd], [?app, core:yearsUntilInterestOnlyEnd, ?y], [pol:RefinanceInterestOnlyAtEnd, pol:maxYearsToEnd, ?m], FILTER(?y > ?m),
+    SKOLEM("finding", ?app, pol:IOEnd_TooFar, ?app, ?f) .
+[?f, pol:because, pol:IOEnd_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolRefinanceInterestOnlyAtEnd], NOT EXISTS ?y IN [?app, core:yearsUntilInterestOnlyEnd, ?y],
+    SKOLEM("finding", ?app, pol:IOEnd_Unknown, ?app, ?f) .
+
+# X16 (AB-6.1.1.2): switching the rate contract; the 115% is chapter 1's L13 on the purpose
+[?app, pol:checked, pol:RateContractSwitch] :- [?app, core:usesSolution, core:SolRateContractSwitch] .
+[?app, pol:hasSwitchCostsPurpose, true] :- [?app, core:requestsLoan, ?l], [?l, core:hasPurpose, ?u], [?u, core:ofKind, core:RefinancingCostsPurpose] .
+[?f, pol:because, pol:RateSwitch_NoCostsPurpose], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolRateContractSwitch], NOT [?app, pol:hasSwitchCostsPurpose, true],
+    SKOLEM("finding", ?app, pol:RateSwitch_NoCostsPurpose, ?app, ?f) .
+
+# X17 (AB-6.1.2): custom solutions with private wealth
+[?app, pol:checked, pol:WealthSolutions] :- [?app, pol:wealthSolution, ?s] .
+[?f, pol:because, pol:Wealth_NonAnnuityUsed], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:wealthSolution, ?s], [?app, pol:hasNonAnnuityTest, true],
+    SKOLEM("finding", ?app, pol:Wealth_NonAnnuityUsed, ?app, ?f) .
+[?f, pol:because, pol:Wealth_FreeWealthLow], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:wealthSolution, ?s], [?app, core:freeWealthAfterWithdrawals, ?w], [pol:WealthSolutions, pol:minFreeWealth, ?m], FILTER(?w < ?m),
+    SKOLEM("finding", ?app, pol:Wealth_FreeWealthLow, ?app, ?f) .
+[?f, pol:because, pol:Wealth_FreeWealthUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:wealthSolution, ?s], NOT EXISTS ?w IN [?app, core:freeWealthAfterWithdrawals, ?w],
+    SKOLEM("finding", ?app, pol:Wealth_FreeWealthUnknown, ?app, ?f) .
+[?f, pol:because, pol:Wealth_ShortfallTooLong], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolTemporaryWealthWithdrawal], [?app, core:shortfallYears, ?y], [pol:WealthSolutions, pol:maxShortfallYears, ?m], FILTER(?y > ?m),
+    SKOLEM("finding", ?app, pol:Wealth_ShortfallTooLong, ?app, ?f) .
+[?f, pol:because, pol:Wealth_ShortfallUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolTemporaryWealthWithdrawal], NOT EXISTS ?y IN [?app, core:shortfallYears, ?y],
+    SKOLEM("finding", ?app, pol:Wealth_ShortfallUnknown, ?app, ?f) .
+[?f, pol:because, pol:Wealth_IncomeDropLate], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolTemporaryWealthWithdrawal], [?app, core:yearsUntilIncomeDrop, ?y], [pol:WealthSolutions, pol:maxYearsToIncomeDrop, ?m], FILTER(?y > ?m),
+    SKOLEM("finding", ?app, pol:Wealth_IncomeDropLate, ?app, ?f) .
+[?f, pol:because, pol:Wealth_IncomeDropUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolTemporaryWealthWithdrawal], NOT EXISTS ?y IN [?app, core:yearsUntilIncomeDrop, ?y],
+    SKOLEM("finding", ?app, pol:Wealth_IncomeDropUnknown, ?app, ?f) .
+[?f, pol:because, pol:Wealth_LoanTooHigh], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:usesSolution, core:SolWealthWithdrawal], [?app, pol:collateral, ?h], [?h, pol:grossLoan, ?g], [?h, pol:currentValue, ?v], [pol:WealthSolutions, pol:maxShare, ?s], [pol:WealthSolutions, pol:maxAmount, ?a], FILTER(?g > ?v * ?s || ?g > ?a),
+    SKOLEM("finding", ?app, pol:Wealth_LoanTooHigh, ?h, ?f) .
+[?f, pol:because, pol:Wealth_PlanOld], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolWealthWithdrawal], [?app, core:wealthPlanAgeMonths, ?m], [pol:WealthSolutions, pol:maxPlanAgeMonths, ?x], FILTER(?m > ?x),
+    SKOLEM("finding", ?app, pol:Wealth_PlanOld, ?app, ?f) .
+[?f, pol:because, pol:Wealth_PlanUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolWealthWithdrawal], NOT EXISTS ?m IN [?app, core:wealthPlanAgeMonths, ?m],
+    SKOLEM("finding", ?app, pol:Wealth_PlanUnknown, ?app, ?f) .
+[?app, pol:longestTermMonths, ?t] :- [?app, core:usesSolution, core:SolWealthWithdrawal], AGGREGATE([?app, pol:requestedPart, ?x], [?x, core:termMonths, ?m] ON ?app BIND MAX(?m) AS ?t) .
+[?app, pol:withdrawalYears, ?y] :- [?app, pol:longestTermMonths, ?t], [pol:WealthSolutions, pol:maxTermYears, ?k], BIND(CEIL(?t / 12) AS ?c), BIND(IF(?c > ?k, ?k, ?c) AS ?y) .
+[?app, pol:yearlyWithdrawal, ?w] :- [?app, pol:withdrawalYears, ?y], FILTER(?y > 0), [?app, core:availableWealth, ?a], [pol:WealthSolutions, pol:withdrawalShare, ?s], BIND(?s * ?a / ?y AS ?w) .
+[?f, pol:because, pol:Wealth_WithdrawalTooLow], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolWealthWithdrawal], [?app, pol:yearlyWithdrawal, ?w], [?app, core:yearlyShortfall, ?s], FILTER(?w < ?s),
+    SKOLEM("finding", ?app, pol:Wealth_WithdrawalTooLow, ?app, ?f) .
+[?f, pol:because, pol:Wealth_WithdrawalUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolWealthWithdrawal], NOT EXISTS ?w IN [?app, pol:yearlyWithdrawal, ?w],
+    SKOLEM("finding", ?app, pol:Wealth_WithdrawalUnknown, ?app, ?f) .
+[?f, pol:because, pol:Wealth_WithdrawalUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:usesSolution, core:SolWealthWithdrawal], NOT EXISTS ?s IN [?app, core:yearlyShortfall, ?s],
+    SKOLEM("finding", ?app, pol:Wealth_WithdrawalUnknown, ?app, ?f) .
+
+# X18 (AB-6.2.1.3): zoning exception (chapter 5's Zoning_NotAllowed is then not reported)
+[?app, pol:zoningException, true] :- [?app, pol:explainReasonUsed, core:ExcZoning] .
+[?app, pol:checked, pol:ExceptionZoning] :- [?app, pol:zoningException, true] .
+[?f, pol:because, pol:ZoningExc_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:zoningException, true], [?app, core:municipalProof, true], [?app, pol:collateral, ?h], [?h, pol:zoningChecked, true], [?h, core:hasZoning, ?z], NOT [?h, pol:zoningOK, true],
+    SKOLEM("finding", ?app, pol:ZoningExc_Explain, ?h, ?f) .
+[?f, pol:because, pol:ZoningExc_NoProof], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:zoningException, true], [?app, core:municipalProof, false],
+    SKOLEM("finding", ?app, pol:ZoningExc_NoProof, ?app, ?f) .
+[?f, pol:because, pol:ZoningExc_ProofUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:zoningException, true], NOT EXISTS ?x IN [?app, core:municipalProof, ?x],
+    SKOLEM("finding", ?app, pol:ZoningExc_ProofUnknown, ?app, ?f) .
+
+# X19 (AB-6.2.1.3): missing completion guarantee (chapter 5's NewBuild_NoGuarantee is then not reported)
+[?app, pol:guaranteeException, true] :- [?app, pol:explainReasonUsed, core:ExcNoCompletionGuarantee] .
+[?app, pol:checked, pol:ExceptionNoCompletionGuarantee] :- [?app, pol:guaranteeException, true] .
+[?f, pol:because, pol:GuaranteeExc_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:guaranteeException, true], [?app, pol:collateral, ?h], [?h, core:completionGuarantee, false],
+    SKOLEM("finding", ?app, pol:GuaranteeExc_Explain, ?h, ?f) .
+[?f, pol:because, pol:GuaranteeExc_Risks], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:guaranteeException, true], [?app, core:risksExplained, false],
+    SKOLEM("finding", ?app, pol:GuaranteeExc_Risks, ?app, ?f) .
+[?f, pol:because, pol:GuaranteeExc_RisksUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:guaranteeException, true], NOT EXISTS ?x IN [?app, core:risksExplained, ?x],
+    SKOLEM("finding", ?app, pol:GuaranteeExc_RisksUnknown, ?app, ?f) .
+[?app, pol:guaranteeBufferShare, ?s] :- [?app, pol:guaranteeException, true], [?app, pol:collateral, ?h], [?h, core:newBuildKind, core:TurnkeyBuild], [pol:ExceptionNoCompletionGuarantee, pol:bufferShareTurnkey, ?s] .
+[?app, pol:guaranteeBufferShare, ?s] :- [?app, pol:guaranteeException, true], [?app, pol:collateral, ?h], NOT [?h, core:newBuildKind, core:TurnkeyBuild], [pol:ExceptionNoCompletionGuarantee, pol:bufferShare, ?s] .
+[?f, pol:because, pol:GuaranteeExc_BufferLow], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:guaranteeBufferShare, ?s], [?app, core:guaranteeBuffer, ?b], [?app, core:purchaseConstructionSum, ?c], FILTER(?b < ?c * ?s),
+    SKOLEM("finding", ?app, pol:GuaranteeExc_BufferLow, ?app, ?f) .
+[?f, pol:because, pol:GuaranteeExc_BufferUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:guaranteeException, true], NOT EXISTS ?b IN [?app, core:guaranteeBuffer, ?b],
+    SKOLEM("finding", ?app, pol:GuaranteeExc_BufferUnknown, ?app, ?f) .
+[?f, pol:because, pol:GuaranteeExc_BufferUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:guaranteeException, true], NOT EXISTS ?c IN [?app, core:purchaseConstructionSum, ?c],
+    SKOLEM("finding", ?app, pol:GuaranteeExc_BufferUnknown, ?app, ?f) .
+
+# X20 (AB-6.2.1.3): existing customer with a collateral no longer in the policy; its 90% is used by chapter 1 (L12)
+[?app, pol:legacyException, true] :- [?app, pol:explainReasonUsed, core:ExcLegacyCollateral] .
+[?app, pol:checked, pol:ExceptionLegacyCollateral] :- [?app, pol:legacyException, true] .
+[?h, pol:limitOf, ?x] :- [?app, pol:legacyException, true], [?app, pol:collateral, ?h], [core:ExcLegacyCollateral, pol:exceptionLimit, ?x] .
+[?app, pol:existingLoanRoute, true] :- [?app, core:requestsLoan, ?l], [?l, core:increases, ?e] .
+[?app, pol:existingLoanRoute, true] :- [?app, core:requestsLoan, ?l], [?l, core:refinances, ?e] .
+[?f, pol:because, pol:Legacy_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:legacyException, true],
+    SKOLEM("finding", ?app, pol:Legacy_Explain, ?app, ?f) .
+[?f, pol:because, pol:Legacy_InterestOnly], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:legacyException, true], [?app, pol:collateral, ?h], [?h, pol:interestOnlyRequested, ?n], FILTER(?n > 0),
+    SKOLEM("finding", ?app, pol:Legacy_InterestOnly, ?h, ?f) .
+[?f, pol:because, pol:Legacy_NoRoute], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:legacyException, true], [?app, core:sellerExistingCustomer, false], NOT [?app, pol:existingLoanRoute, true],
+    SKOLEM("finding", ?app, pol:Legacy_NoRoute, ?app, ?f) .
+[?f, pol:because, pol:Legacy_RouteUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:legacyException, true], NOT EXISTS ?x IN [?app, core:sellerExistingCustomer, ?x], NOT [?app, pol:existingLoanRoute, true],
+    SKOLEM("finding", ?app, pol:Legacy_RouteUnknown, ?app, ?f) .
+[?f, pol:because, pol:Legacy_RefinanceHigher], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:legacyException, true], [?app, core:requestsLoan, ?l], [?l, core:refinances, ?e], [?app, pol:collateral, ?h], [?h, pol:grossLoan, ?g], [?app, core:existingLoanTotal, ?t], FILTER(?g > ?t),
+    SKOLEM("finding", ?app, pol:Legacy_RefinanceHigher, ?app, ?f) .
+[?f, pol:because, pol:Legacy_RefinanceUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:legacyException, true], [?app, core:requestsLoan, ?l], [?l, core:refinances, ?e], NOT EXISTS ?t IN [?app, core:existingLoanTotal, ?t],
+    SKOLEM("finding", ?app, pol:Legacy_RefinanceUnknown, ?app, ?f) .
+[?f, pol:because, pol:Legacy_BuyOutTooHigh], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:legacyException, true], [?app, core:buyOutAmount, ?b], [?app, core:overallotment, ?o], [?app, core:financingCosts, ?c], [?app, pol:compensationOr0, ?i], FILTER(?b > ?o + ?c + ?i),
+    SKOLEM("finding", ?app, pol:Legacy_BuyOutTooHigh, ?app, ?f) .
+
+# X21 (AB-6.2.1.3): membership right (its yes/no conditions are in the generated part above)
+[?app, pol:membershipException, true] :- [?app, pol:explainReasonUsed, core:ExcMembershipRight] .
+[?app, pol:checked, pol:ExceptionMembershipRight] :- [?app, pol:membershipException, true] .
+[?f, pol:because, pol:Membership_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:membershipException, true],
+    SKOLEM("finding", ?app, pol:Membership_Explain, ?app, ?f) .
+[?f, pol:because, pol:Membership_AboveSecurityValue], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:membershipException, true], [?app, pol:collateral, ?h], [?h, pol:grossLoan, ?g], [?h, core:securityValue, ?s], FILTER(?g > ?s),
+    SKOLEM("finding", ?app, pol:Membership_AboveSecurityValue, ?h, ?f) .
+[?f, pol:because, pol:Membership_SecurityValueUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:membershipException, true], [?app, pol:collateral, ?h], NOT EXISTS ?s IN [?h, core:securityValue, ?s],
+    SKOLEM("finding", ?app, pol:Membership_SecurityValueUnknown, ?h, ?f) .
+[?f, pol:because, pol:Membership_InterestOnly], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:membershipException, true], [?app, pol:collateral, ?h], [?h, pol:interestOnlyRequested, ?n], FILTER(?n > 0),
+    SKOLEM("finding", ?app, pol:Membership_InterestOnly, ?h, ?f) .
+
+# X22 (AB-6.2.1.2): income exceptions
+[?app, pol:checked, pol:ExceptionIncome] :- [?app, pol:explainReasonUsed, ?r], [?r, pol:onIncome, true] .
+[?f, pol:because, pol:IncomeExc_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:explainReasonUsed, ?r], [?r, pol:onIncome, true],
+    SKOLEM("finding", ?app, pol:IncomeExc_Explain, ?r, ?f) .
+[?f, pol:because, pol:IncomeExc_FreeWealthLow], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:explainReasonUsed, ?r], [?r, pol:needsFreeWealth, true], [?app, core:freeWealthAtRabobank, ?w], [pol:ExceptionIncome, pol:minFreeWealth, ?m], FILTER(?w < ?m),
+    SKOLEM("finding", ?app, pol:IncomeExc_FreeWealthLow, ?app, ?f) .
+[?f, pol:because, pol:IncomeExc_FreeWealthUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:explainReasonUsed, ?r], [?r, pol:needsFreeWealth, true], NOT EXISTS ?w IN [?app, core:freeWealthAtRabobank, ?w],
+    SKOLEM("finding", ?app, pol:IncomeExc_FreeWealthUnknown, ?app, ?f) .
+# X22 yes/no conditions, generated from the condition table (same form as X10 and X21)
+[?f, pol:because, pol:Cond_IncListedKind_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncListedKind, pol:appliesToSolution, ?s], [pol:Cond_IncListedKind, pol:mustBe, ?r], [?app, core:incomeOfListedKind, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncListedKind_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncListedKind_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncListedKind, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:incomeOfListedKind, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncListedKind_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncMainResidence_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncMainResidence, pol:appliesToSolution, ?s], [pol:Cond_IncMainResidence, pol:mustBe, ?r], [?app, core:buysMainResidence, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncMainResidence_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncMainResidence_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncMainResidence, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:buysMainResidence, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncMainResidence_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncPensionBeDe_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncPensionBeDe, pol:appliesToSolution, ?s], [pol:Cond_IncPensionBeDe, pol:mustBe, ?r], [?app, core:pensionFromBelgiumOrGermany, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncPensionBeDe_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncPensionBeDe_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncPensionBeDe, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:pensionFromBelgiumOrGermany, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncPensionBeDe_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncPensionInEuro_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncPensionInEuro, pol:appliesToSolution, ?s], [pol:Cond_IncPensionInEuro, pol:mustBe, ?r], [?app, core:pensionInEuro, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncPensionInEuro_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncPensionInEuro_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncPensionInEuro, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:pensionInEuro, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncPensionInEuro_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncEarlyPensionKnown_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncEarlyPensionKnown, pol:appliesToSolution, ?s], [pol:Cond_IncEarlyPensionKnown, pol:mustBe, ?r], [?app, core:earlyPensionAmountsKnown, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncEarlyPensionKnown_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncEarlyPensionKnown_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncEarlyPensionKnown, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:earlyPensionAmountsKnown, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncEarlyPensionKnown_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncNeutralScenario_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncNeutralScenario, pol:appliesToSolution, ?s], [pol:Cond_IncNeutralScenario, pol:mustBe, ?r], [?app, core:neutralScenarioUsed, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncNeutralScenario_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncNeutralScenario_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncNeutralScenario, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:neutralScenarioUsed, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncNeutralScenario_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncUntilPensionAge_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncUntilPensionAge, pol:appliesToSolution, ?s], [pol:Cond_IncUntilPensionAge, pol:mustBe, ?r], [?app, core:receivedUntilPensionAge, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncUntilPensionAge_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncUntilPensionAge_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncUntilPensionAge, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:receivedUntilPensionAge, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncUntilPensionAge_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncLoanForMainResidence_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncLoanForMainResidence, pol:appliesToSolution, ?s], [pol:Cond_IncLoanForMainResidence, pol:mustBe, ?r], [?app, core:loanForOwnMainResidence, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncLoanForMainResidence_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncLoanForMainResidence_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncLoanForMainResidence, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:loanForOwnMainResidence, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncLoanForMainResidence_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncPrivateBanking_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncPrivateBanking, pol:appliesToSolution, ?s], [pol:Cond_IncPrivateBanking, pol:mustBe, ?r], [?app, core:privateBankingClient, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncPrivateBanking_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncPrivateBanking_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncPrivateBanking, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:privateBankingClient, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncPrivateBanking_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthAtRabobank_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthAtRabobank, pol:appliesToSolution, ?s], [pol:Cond_IncWealthAtRabobank, pol:mustBe, ?r], [?app, core:wealthAtRabobank, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncWealthAtRabobank_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthAtRabobank_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthAtRabobank, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthAtRabobank, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncWealthAtRabobank_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthInEuro_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthInEuro, pol:appliesToSolution, ?s], [pol:Cond_IncWealthInEuro, pol:mustBe, ?r], [?app, core:wealthInEuro, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncWealthInEuro_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthInEuro_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthInEuro, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthInEuro, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncWealthInEuro_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthOnlyForMortgage_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthOnlyForMortgage, pol:appliesToSolution, ?s], [pol:Cond_IncWealthOnlyForMortgage, pol:mustBe, ?r], [?app, core:wealthOnlyForMortgage, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncWealthOnlyForMortgage_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthOnlyForMortgage_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthOnlyForMortgage, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthOnlyForMortgage, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncWealthOnlyForMortgage_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthTool_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthTool, pol:appliesToSolution, ?s], [pol:Cond_IncWealthTool, pol:mustBe, ?r], [?app, core:wealthToolUsed, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncWealthTool_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthTool_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthTool, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthToolUsed, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncWealthTool_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncPrivateSavings_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncPrivateSavings, pol:appliesToSolution, ?s], [pol:Cond_IncPrivateSavings, pol:mustBe, ?r], [?app, core:wealthPrivateSavings, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncPrivateSavings_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncPrivateSavings_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncPrivateSavings, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthPrivateSavings, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncPrivateSavings_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthInName_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthInName, pol:appliesToSolution, ?s], [pol:Cond_IncWealthInName, pol:mustBe, ?r], [?app, core:wealthInApplicantName, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncWealthInName_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthInName_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthInName, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthInApplicantName, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncWealthInName_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthNotPledged_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthNotPledged, pol:appliesToSolution, ?s], [pol:Cond_IncWealthNotPledged, pol:mustBe, ?r], [?app, core:wealthPledged, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncWealthNotPledged_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncWealthNotPledged_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncWealthNotPledged, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:wealthPledged, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncWealthNotPledged_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncCompanySavings_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncCompanySavings, pol:appliesToSolution, ?s], [pol:Cond_IncCompanySavings, pol:mustBe, ?r], [?app, core:companyWealthSavings, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncCompanySavings_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncCompanySavings_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncCompanySavings, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:companyWealthSavings, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncCompanySavings_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncSharesOwned_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncSharesOwned, pol:appliesToSolution, ?s], [pol:Cond_IncSharesOwned, pol:mustBe, ?r], [?app, core:sharesOwnedByApplicants, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncSharesOwned_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncSharesOwned_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncSharesOwned, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:sharesOwnedByApplicants, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncSharesOwned_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncDividendAllowed_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncDividendAllowed, pol:appliesToSolution, ?s], [pol:Cond_IncDividendAllowed, pol:mustBe, ?r], [?app, core:dividendMeetsRequirements, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncDividendAllowed_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncDividendAllowed_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncDividendAllowed, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:dividendMeetsRequirements, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncDividendAllowed_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncDividendBox2_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncDividendBox2, pol:appliesToSolution, ?s], [pol:Cond_IncDividendBox2, pol:mustBe, ?r], [?app, core:dividendAsDgaIncome, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_IncDividendBox2_Fails, ?app, ?f) .
+[?f, pol:because, pol:Cond_IncDividendBox2_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:usesSolutionOrException, ?s], [pol:Cond_IncDividendBox2, pol:appliesToSolution, ?s], NOT EXISTS ?x IN [?app, core:dividendAsDgaIncome, ?x],
+    SKOLEM("finding", ?app, pol:Cond_IncDividendBox2_Unknown, ?app, ?f) .

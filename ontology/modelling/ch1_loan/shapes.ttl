@@ -1,0 +1,186 @@
+# SHACL shapes, chapter 1 (DRAFT). Use with ../shared/shapes.ttl; validate with core.ttl and ../shared/core.ttl.
+# The counts are our own choices. Facts that a rule needs are reported as missingFact by rules.dlog.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+core:RequestedLoanPartsShape a sh:NodeShape ; sh:targetClass core:RequestedLoan ;
+    sh:property [ sh:path core:hasPart ; sh:minCount 1 ; sh:class core:LoanPart ;
+        sh:message "A requested loan has at least one part."@en ] ;
+    sh:property [ sh:path core:withDischarge ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "With discharge is one true/false value."@en ] ;
+    sh:property [ sh:path core:increases ; sh:class core:ExistingLoan ;
+        sh:message "Only an existing loan can be increased."@en ] .
+
+core:LoanPartShape a sh:NodeShape ; sh:targetClass core:LoanPart ;
+    sh:property [ sh:path core:partAmount ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "The amount is one number, not negative."@en ] ;
+    sh:property [ sh:path core:termMonths ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "The term is one whole number of months."@en ] ;
+    sh:property [ sh:path core:endDate ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "The end date is one date."@en ] ;
+    sh:property [ sh:path core:ofProduct ; sh:maxCount 1 ; sh:class core:LoanProduct ;
+        sh:message "A loan part has one known product."@en ] ;
+    sh:property [ sh:path core:repaidBy ; sh:maxCount 1 ; sh:class core:RepaymentMethod ;
+        sh:message "A loan part has one known repayment method."@en ] ;
+    sh:property [ sh:path core:linkedTo ; sh:maxCount 1 ; sh:class core:BuildUpProduct ;
+        sh:message "A loan part is linked to one build-up product."@en ] ;
+    sh:property [ sh:path core:creditLimit ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "The credit limit is one number, not negative."@en ] ;
+    sh:property [ sh:path core:remainingFixedMonths ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "The remaining fixed-interest period is one whole number of months."@en ] .
+
+core:BuildUpProductShape a sh:NodeShape ; sh:targetClass core:BuildUpProduct ;
+    sh:property [ sh:path core:pledged ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Pledged is one true/false value."@en ] ;
+    sh:property [ sh:path core:targetCapital ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "The target capital is one number, not negative."@en ] .
+
+core:PropertyValueShape a sh:NodeShape ; sh:targetClass core:PropertyValue ;
+    sh:property [ sh:path core:valueAmount ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "A property value is one number, not negative."@en ] ;
+    sh:property [ sh:path core:inSituation ; sh:maxCount 1 ; sh:class core:ValueSituation ;
+        sh:message "A property value has one known situation."@en ] .
+
+core:AffordabilityTestShape a sh:NodeShape ; sh:targetClass core:AffordabilityTest ;
+    sh:property [ sh:path core:hasTestKind ; sh:maxCount 1 ; sh:class core:AffordabilityTestKind ;
+        sh:message "A test has one known kind."@en ] ;
+    sh:property [ sh:path core:atMoment ; sh:maxCount 1 ; sh:class core:TestMoment ;
+        sh:message "A test has one known moment."@en ] ;
+    sh:property [ sh:path core:totalFinancingBurden ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "The total burden is one number, not negative."@en ] ;
+    sh:property [ sh:path core:permittedFinancingBurden ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "The permitted burden is one number, not negative."@en ] .
+
+core:OneCurrentValueShape a sh:NodeShape ; sh:targetClass core:Property ;
+    sh:property [ sh:path core:hasValue ; sh:qualifiedMaxCount 1 ;
+        sh:qualifiedValueShape [ sh:path core:inSituation ; sh:hasValue core:CurrentSituation ] ;
+        sh:message "A property has at most one current value."@en ] .
+
+# ---- part 2
+core:RequestedLoanPart2Shape a sh:NodeShape ; sh:targetClass core:RequestedLoan ;
+    sh:property [ sh:path core:hasPurpose ; sh:class core:FinancingPurpose ;
+        sh:message "Has purpose: a known FinancingPurpose."@en ] ;
+    sh:property [ sh:path core:refinances ; sh:class core:ExistingLoan ;
+        sh:message "Refinances: a known ExistingLoan."@en ] .
+
+core:FinancingPurposePart2Shape a sh:NodeShape ; sh:targetClass core:FinancingPurpose ;
+    sh:property [ sh:path core:ofKind ; sh:maxCount 1 ; sh:class core:PurposeKind ;
+        sh:message "Of kind: a known PurposeKind, at most one."@en ] ;
+    sh:property [ sh:path core:purposeAmount ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "Purpose amount: one number, not negative."@en ] ;
+    sh:property [ sh:path core:otherWorks ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Other works: one true/false value."@en ] ;
+    sh:property [ sh:path core:shownInReport ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Shown in specification or report: one true/false value."@en ] ;
+    sh:property [ sh:path core:municipalScheme ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Municipal scheme: one true/false value."@en ] ;
+    sh:property [ sh:path core:debtorUnchanged ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Debtor does not change: one true/false value."@en ] ;
+    sh:property [ sh:path core:applicantStays ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Applicant stays in the home: one true/false value."@en ] ;
+    sh:property [ sh:path core:extraMeasures ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Extra measures: one true/false value."@en ] .
+
+core:PropertyPart2Shape a sh:NodeShape ; sh:targetClass core:Property ;
+    sh:property [ sh:path core:lendingLimit ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "Lending limit: one number, not negative."@en ] ;
+    sh:property [ sh:path core:newBuild ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "New-build or transformation: one true/false value."@en ] ;
+    sh:property [ sh:path core:firstResident ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Applicant is first resident: one true/false value."@en ] ;
+    sh:property [ sh:path core:energyNeutral ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Zero-on-the-meter or energy-neutral: one true/false value."@en ] ;
+    sh:property [ sh:path core:hasEnergyLabel ; sh:maxCount 1 ; sh:class core:EnergyLabel ;
+        sh:message "Has energy label: a known EnergyLabel, at most one."@en ] ;
+    sh:property [ sh:path core:guaranteeIssued ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "Energy performance guarantee issued: one date."@en ] ;
+    sh:property [ sh:path core:guaranteeYears ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "Term of the guarantee in years: one whole number."@en ] ;
+    sh:property [ sh:path core:rentedHome ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Rented home: one true/false value."@en ] ;
+    sh:property [ sh:path core:soldIn ; sh:maxCount 1 ; sh:class core:HomeSale ;
+        sh:message "Sold in: a known HomeSale, at most one."@en ] ;
+    sh:property [ sh:path core:typeForHighShare ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Type for the 95% share: one true/false value."@en ] ;
+    sh:property [ sh:path core:comparableSellInTime ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Comparable homes sell in time: one true/false value."@en ] ;
+    sh:property [ sh:path core:roomInRegistration ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Room in existing registration: one true/false value."@en ] .
+
+core:EnergyLabelPart2Shape a sh:NodeShape ; sh:targetClass core:EnergyLabel ;
+    sh:property [ sh:path core:ofLabelClass ; sh:maxCount 1 ; sh:class core:EnergyLabelClass ;
+        sh:message "Of label class: a known EnergyLabelClass, at most one."@en ] ;
+    sh:property [ sh:path core:labelValidUntil ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "Label valid until: one date."@en ] .
+
+core:AffordabilityTestPart2Shape a sh:NodeShape ; sh:targetClass core:AffordabilityTest ;
+    sh:property [ sh:path core:leavesOut ; sh:class core:ExcludedAmount ;
+        sh:message "Leaves out: a known ExcludedAmount."@en ] ;
+    sh:property [ sh:path core:assessmentIncome ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "Assessment income: one number, not negative."@en ] .
+
+core:ExcludedAmountPart2Shape a sh:NodeShape ; sh:targetClass core:ExcludedAmount ;
+    sh:property [ sh:path core:ofExcludedKind ; sh:maxCount 1 ; sh:class core:ExcludedKind ;
+        sh:message "Of excluded kind: a known ExcludedKind, at most one."@en ] ;
+    sh:property [ sh:path core:excludedAmount ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "Excluded amount: one number, not negative."@en ] .
+
+core:ApplicationPart2Shape a sh:NodeShape ; sh:targetClass core:Application ;
+    sh:property [ sh:path core:singleApplicant ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Single applicant: one true/false value."@en ] ;
+    sh:property [ sh:path core:reachedPensionAge ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Reached AOW age: one true/false value."@en ] ;
+    sh:property [ sh:path core:withNHG ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "With NHG: one true/false value."@en ] ;
+    sh:property [ sh:path core:existingCustomer ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Existing customer: one true/false value."@en ] ;
+    sh:property [ sh:path core:leavesHome ; sh:maxCount 1 ; sh:class core:Property ;
+        sh:message "Leaves home: a known Property, at most one."@en ] ;
+    sh:property [ sh:path core:monthsUntilTransfer ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "Months until transfer: one whole number."@en ] ;
+    sh:property [ sh:path core:monthsUntilRentEnds ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "Months until the rent ends: one whole number."@en ] ;
+    sh:property [ sh:path core:monthsUntilCompletion ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "Months until completion: one whole number."@en ] ;
+    sh:property [ sh:path core:rentsInBetween ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Rents in between: one true/false value."@en ] ;
+    sh:property [ sh:path core:buildsThemselves ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Builds themselves: one true/false value."@en ] ;
+    sh:property [ sh:path core:doubleCostsAffordable ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Double costs affordable: one true/false value."@en ] ;
+    sh:property [ sh:path core:paidFromOwnFunds ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Double costs from own funds: one true/false value."@en ] ;
+    sh:property [ sh:path core:hasDeposit ; sh:maxCount 1 ; sh:class core:ConstructionDeposit ;
+        sh:message "Has construction deposit: a known ConstructionDeposit, at most one."@en ] .
+
+core:BuildUpProductPart2Shape a sh:NodeShape ; sh:targetClass core:BuildUpProduct ;
+    sh:property [ sh:path core:buildUpKind ; sh:maxCount 1 ; sh:class core:BuildUpKind ;
+        sh:message "Kind of build-up: a known BuildUpKind, at most one."@en ] ;
+    sh:property [ sh:path core:atRabobankOrInterpolis ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "At Rabobank or Interpolis: one true/false value."@en ] ;
+    sh:property [ sh:path core:currentBuildUpValue ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "Current value: one number, not negative."@en ] ;
+    sh:property [ sh:path core:surrenderValue ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "Surrender value: one number, not negative."@en ] ;
+    sh:property [ sh:path core:contributed ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Ended and contributed: one true/false value."@en ] .
+
+core:HomeSalePart2Shape a sh:NodeShape ; sh:targetClass core:HomeSale ;
+    sh:property [ sh:path core:salePrice ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "Sale price: one number, not negative."@en ] ;
+    sh:property [ sh:path core:salesCosts ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0.0 ;
+        sh:message "Sales costs: one number, not negative."@en ] ;
+    sh:property [ sh:path core:coolingOffExpired ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Cooling-off period expired: one true/false value."@en ] ;
+    sh:property [ sh:path core:conditionsExpired ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Dissolving conditions expired: one true/false value."@en ] .
+
+core:PropertyValuePart2Shape a sh:NodeShape ; sh:targetClass core:PropertyValue ;
+    sh:property [ sh:path core:byMethod ; sh:maxCount 1 ; sh:class core:ValuationMethod ;
+        sh:message "By method: a known ValuationMethod, at most one."@en ] .
+
+core:ConstructionDepositPart2Shape a sh:NodeShape ; sh:targetClass core:ConstructionDeposit ;
+    sh:property [ sh:path core:depositMonths ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "Duration in months: one whole number."@en ] .
+

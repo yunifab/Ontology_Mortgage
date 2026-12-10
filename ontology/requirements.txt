@@ -1,0 +1,9 @@
+# Everything in this folder (Python 3.11 or newer): the QA pipeline, the LLM translation and the ontology build and checks
+httpx>=0.27      # talks to RDFox (only needed in live mode)
+pandas>=2.0      # tables in the notebook
+pyarrow>=14      # reads passages.parquet (the levels)
+jupyter          # to open and run the notebook
+rdflib>=7.0      # the build scripts, the checks, and the LLM translation
+groq>=0.30       # the LLM translation (consistency.py llm); needs GROQ_API_KEY
+pytest>=8.0      # the rule tests (creation/tests), run by creation/check.py --tests
+openpyxl         # optional: the Excel review files (creation/scripts/make_expert_review.py without --md-only)

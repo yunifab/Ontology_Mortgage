@@ -1,0 +1,198 @@
+# Rule catalogue: chapter 4, financial obligations (DRAFT). Limits, quotes, assumptions and the correction tables.
+# Logic: rules.dlog. Findings: ../shared/findings.dlog. Choices CD1-CD8 are proposed, not agreed (conceptual_model.md).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://linq.example.org/ontology/rabo-policy-ch4> a owl:Ontology ; rdfs:label "Rabobank rule catalog, chapter 4 (draft)"@en .
+
+# ---------------------------------------------------------------- the obligation table (data on the kinds)
+pol:CorrectionMethod a owl:Class ; skos:prefLabel "how an obligation is corrected"@en, "manier van lastencorrectie"@nl .
+pol:correctedBy a owl:ObjectProperty ; rdfs:domain core:ObligationKind ; rdfs:range pol:CorrectionMethod ; skos:prefLabel "corrected"@en, "gecorrigeerd"@nl .
+pol:ByBKRCode a pol:CorrectionMethod ; skos:prefLabel "by the BKR code (table)"@en, "volgens de BKR-code (tabel)"@nl .
+pol:ByLimitShare a pol:CorrectionMethod ; skos:prefLabel "24% per year of the credit limit"@en, "24% per jaar van de kredietlimiet"@nl .
+pol:ByAnnuity a pol:CorrectionMethod ; skos:prefLabel "annuity over the remaining term (at most 30 years) at the (assessment) rate"@en, "annuïtair over de resterende looptijd (maximaal 30 jaar) tegen de (toets)rente"@nl .
+pol:ByFamilyLoanRules a pol:CorrectionMethod ; skos:prefLabel "not corrected if the loan-and-gift conditions are met, else as a loan on the own home"@en, "niet gecorrigeerd als aan de voorwaarden leen-schenk is voldaan, anders als lening eigen woning"@nl .
+pol:ByActualBurden a pol:CorrectionMethod ; skos:prefLabel "the actual yearly burden"@en, "de werkelijke jaarlast"@nl .
+pol:ByDUORules a pol:CorrectionMethod ; skos:prefLabel "the highest of the actual and statutory instalment, grossed up by the rate table"@en, "het hoogste van het werkelijke en wettelijke termijnbedrag, gebruteerd volgens de rentetabel"@nl .
+pol:ByGroundRentRules a pol:CorrectionMethod ; skos:prefLabel "by the period until the revision (table)"@en, "volgens de periode tot herziening (tabel)"@nl .
+pol:ByMinimumMonthly a pol:CorrectionMethod ; skos:prefLabel "the actual monthly costs, at least EUR 750 a month"@en, "de werkelijke maandlast, minimaal EUR 750 per maand"@nl .
+core:ObBKRCredit pol:correctedBy pol:ByBKRCode ; pol:tableSource "AB-4.1" .
+core:ObSmallOverdraft pol:correctedBy pol:ByLimitShare ; pol:tableSource "AB-4.2" .
+core:ObOwnHomeLoan pol:correctedBy pol:ByAnnuity ; pol:tableSource "AB-4.3" .
+core:ObFamilyLoan pol:correctedBy pol:ByFamilyLoanRules ; pol:tableSource "AB-4.3.1" .
+core:ObOtherHomeLoan pol:correctedBy pol:ByAnnuity ; pol:tableSource "AB-4.4" .
+core:ObOwnCompany pol:correctedBy pol:ByActualBurden ; pol:tableSource "AB-4.5" .
+core:ObOtherLoan pol:correctedBy pol:ByActualBurden ; pol:tableSource "AB-4.6" .
+core:ObStudentLoan pol:correctedBy pol:ByDUORules ; pol:tableSource "AB-4.7" .
+core:ObAlimonyPaid pol:correctedBy pol:ByActualBurden ; pol:tableSource "AB-4.8" .
+core:ObGroundRent pol:correctedBy pol:ByGroundRentRules ; pol:tableSource "AB-4.9.1" .
+core:ObMooringRights pol:correctedBy pol:ByActualBurden ; pol:tableSource "AB-4.9.2" .
+core:ObRent pol:correctedBy pol:ByMinimumMonthly ; pol:tableSource "AB-4.10" .
+core:ObLivingIn pol:correctedBy pol:ByMinimumMonthly ; pol:tableSource "AB-4.11" .
+
+# ---------------------------------------------------------------- the BKR table (AB-4.1), as data on chapter 2's agreement types
+pol:BKRCorrection a owl:Class ; skos:prefLabel "correction of a BKR code"@en, "lastencorrectie van een BKR-code"@nl .
+pol:bkrCorrection a owl:ObjectProperty ; rdfs:domain core:AgreementType ; rdfs:range pol:BKRCorrection ; skos:prefLabel "correction"@en, "correctie lasten"@nl .
+pol:bkrShare a owl:DatatypeProperty ; rdfs:domain core:AgreementType ; rdfs:range xsd:decimal ; skos:prefLabel "share per year of the registered amount"@en, "percentage per jaar van het geregistreerde leenbedrag"@nl .
+pol:CorrByTerm a pol:BKRCorrection ; skos:prefLabel "registered amount / term in months"@en, "geregistreerd leenbedrag / looptijd in maanden"@nl .
+pol:CorrByTermWithCutoff a pol:BKRCorrection ; skos:prefLabel "registered amount / term in months; first repayment before 1 April 2022: amount / 65% first"@en, "geregistreerd leenbedrag / looptijd in maanden; eerste aflossing voor 1 april 2022: eerst / 65%"@nl .
+pol:CorrYearlyShare a pol:BKRCorrection ; skos:prefLabel "a share per year of the registered amount"@en, "een percentage per jaar van het geregistreerde leenbedrag"@nl .
+pol:CorrActualUnlessIKV a pol:BKRCorrection ; skos:prefLabel "the actual burden if not in the IKV"@en, "de werkelijke last als deze niet is meegenomen in de IKV"@nl .
+pol:CorrAnnuity a pol:BKRCorrection ; skos:prefLabel "as a loan on a home (4.3)"@en, "als lening op een woning (4.3)"@nl .
+pol:CorrActual a pol:BKRCorrection ; skos:prefLabel "the actual burden (4.6)"@en, "de werkelijke last (4.6)"@nl .
+core:AgreementAK pol:bkrCorrection pol:CorrByTerm ; pol:tableSource "AB-4.1" .
+core:AgreementOA pol:bkrCorrection pol:CorrByTermWithCutoff ; pol:tableSource "AB-4.1" .
+core:AgreementRK pol:bkrCorrection pol:CorrYearlyShare ; pol:bkrShare 0.24 ; pol:tableSource "AB-4.1" .
+core:AgreementRN pol:bkrCorrection pol:CorrYearlyShare ; pol:bkrShare 0.09 ; pol:tableSource "AB-4.1" .
+core:AgreementRH pol:bkrCorrection pol:CorrYearlyShare ; pol:bkrShare 0.09 ; pol:tableSource "AB-4.1" .
+core:AgreementZK pol:bkrCorrection pol:CorrActualUnlessIKV ; pol:tableSource "AB-4.1" .
+core:AgreementHO pol:bkrCorrection pol:CorrAnnuity ; pol:tableSource "AB-4.1" .
+core:AgreementHY pol:bkrCorrection pol:CorrAnnuity ; pol:tableSource "AB-4.6" .
+core:AgreementRO pol:bkrCorrection pol:CorrActual ; pol:tableSource "AB-4.6" .
+core:AgreementSH pol:bkrCorrection pol:CorrActual ; pol:tableSource "AB-4.6" .
+core:AgreementSK pol:bkrCorrection pol:CorrActual ; pol:tableSource "AB-4.6" .
+core:AgreementZO pol:bkrCorrection pol:CorrActual ; pol:tableSource "AB-4.6" .
+
+# ---------------------------------------------------------------- the DUO table (AB-4.7)
+pol:DUOBracket a owl:Class ; skos:prefLabel "bracket of the DUO grossing-up table"@en, "klasse van de bruteringstabel DUO"@nl .
+pol:rateAbove a owl:DatatypeProperty ; rdfs:domain pol:DUOBracket ; rdfs:range xsd:decimal ; skos:prefLabel "weighted rate above (%, exclusive)"@en, "gewogen toetsrente boven (%)"@nl .
+pol:rateUpTo a owl:DatatypeProperty ; rdfs:domain pol:DUOBracket ; rdfs:range xsd:decimal ; skos:prefLabel "weighted rate up to (%, inclusive)"@en, "gewogen toetsrente tot en met (%)"@nl .
+pol:duoFactor a owl:DatatypeProperty ; skos:prefLabel "grossing-up factor DUO"@en, "bruteringsfactor DUO"@nl .
+pol:DUO0 a pol:DUOBracket ; pol:rateAbove -1.0 ; pol:rateUpTo 2.0 ; pol:duoFactor 1.05 ; dct:source "AB-4.7" .
+pol:DUO1 a pol:DUOBracket ; pol:rateAbove 2.0 ; pol:rateUpTo 2.5 ; pol:duoFactor 1.10 ; dct:source "AB-4.7" .
+pol:DUO2 a pol:DUOBracket ; pol:rateAbove 2.5 ; pol:rateUpTo 3.0 ; pol:duoFactor 1.15 ; dct:source "AB-4.7" .
+pol:DUO3 a pol:DUOBracket ; pol:rateAbove 3.0 ; pol:rateUpTo 4.0 ; pol:duoFactor 1.20 ; dct:source "AB-4.7" .
+pol:DUO4 a pol:DUOBracket ; pol:rateAbove 4.0 ; pol:rateUpTo 4.5 ; pol:duoFactor 1.25 ; dct:source "AB-4.7" .
+pol:DUO5 a pol:DUOBracket ; pol:rateAbove 4.5 ; pol:rateUpTo 5.5 ; pol:duoFactor 1.30 ; dct:source "AB-4.7" .
+pol:DUO6 a pol:DUOBracket ; pol:rateAbove 5.5 ; pol:rateUpTo 6.0 ; pol:duoFactor 1.35 ; dct:source "AB-4.7" .
+pol:DUO7 a pol:DUOBracket ; pol:rateAbove 6.0 ; pol:rateUpTo 100.0 ; pol:duoFactor 1.40 ; dct:source "AB-4.7" .
+pol:minMonthlyInstalment a owl:DatatypeProperty ; rdfs:domain core:DUORegime ; rdfs:range xsd:decimal ; skos:prefLabel "minimum monthly instalment"@en, "minimaal termijnbedrag"@nl .
+core:SF15 pol:minMonthlyInstalment 45.41 . core:SF35 pol:minMonthlyInstalment 5.00 .
+
+# ---------------------------------------------------------------- yes/no conditions of the loan-and-gift construction (data)
+pol:ObligationCondition a owl:Class ; skos:prefLabel "condition of the loan-and-gift construction"@en, "voorwaarde leen-schenkconstructie"@nl .
+pol:obligationFact a owl:ObjectProperty ; rdfs:domain pol:ObligationCondition ; skos:prefLabel "on fact"@en, "op kenmerk"@nl .
+pol:obligationMustBe a owl:DatatypeProperty ; rdfs:domain pol:ObligationCondition ; rdfs:range xsd:boolean ; skos:prefLabel "must be"@en, "moet zijn"@nl .
+pol:OCond_FromParents a pol:ObligationCondition ; pol:obligationFact core:fromParentsToChild ; pol:obligationMustBe true ; skos:prefLabel "Lent privately from parent(s) to child"@en, "Onderhands verstrekt van ouder(s) aan kind"@nl .
+pol:OCond_NoMortgageRegistration a pol:ObligationCondition ; pol:obligationFact core:noMortgageRegistration ; pol:obligationMustBe true ; skos:prefLabel "No mortgage registration"@en, "Geen hypothecaire inschrijving"@nl .
+pol:OCond_InWriting a pol:ObligationCondition ; pol:obligationFact core:inWriting ; pol:obligationMustBe true ; skos:prefLabel "Laid down in writing"@en, "Schriftelijk vastgelegd"@nl .
+pol:OCond_NotClaimable a pol:ObligationCondition ; pol:obligationFact core:notDirectlyClaimable ; pol:obligationMustBe true ; skos:prefLabel "Not directly claimable"@en, "Niet direct opeisbaar"@nl .
+pol:OCond_GiftAgreement a pol:ObligationCondition ; pol:obligationFact core:giftAgreement ; pol:obligationMustBe true ; skos:prefLabel "A gift agreement"@en, "Een schenkingsovereenkomst"@nl .
+pol:OCond_GiftNotEnded a pol:ObligationCondition ; pol:obligationFact core:giftNotEndedEarly ; pol:obligationMustBe true ; skos:prefLabel "The gift cannot be ended early"@en, "De schenking kan niet tussentijds worden beëindigd"@nl .
+pol:OCond_GiftExemption a pol:ObligationCondition ; pol:obligationFact core:withinGiftExemption ; pol:obligationMustBe true ; skos:prefLabel "Within the gift exemption, or the parents pay the tax"@en, "Binnen de schenkingsvrijstelling, of de ouders betalen de belasting"@nl .
+
+# ---------------------------------------------------------------- derived by the rules
+pol:yearlyCorrection a owl:DatatypeProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ; skos:prefLabel "yearly correction (derived)"@en, "jaarlijkse lastencorrectie (afgeleid)"@nl .
+pol:annuityYearly a owl:DatatypeProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:decimal ; skos:prefLabel "yearly burden by the annuity calculation (derived)"@en, "jaarlast volgens de annuïtaire berekening (afgeleid)"@nl .
+pol:applicationObligations a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ; skos:prefLabel "yearly correction of all obligations (derived)"@en, "jaarlijkse lastencorrectie van alle verplichtingen (afgeleid)"@nl .
+
+# ---------------------------------------------------------------- limits
+pol:oaCutoffDate a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:date .
+pol:oaShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxLimit a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:yearlyShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxTermMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:unknownRateFactor a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:revisionYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:unknownFutureFactor a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minMonthly a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+
+# ---------------------------------------------------------------- rules and reasons
+pol:ObligationCorrection a pol:Rule ; dct:identifier "V1" ; dct:source "AB-4" ;
+    skos:prefLabel "Every obligation is corrected on its yearly burden, unless paid off with proof"@en, "Elke verplichting wordt gecorrigeerd op de jaarlast, tenzij afgelost met bewijs"@nl ;
+    pol:policyQuote "De financiële verplichtingen worden gecorrigeerd op basis van de jaarlast."@nl ;
+    skos:scopeNote "Missing if an obligation has no kind. Paid off before the loan starts with a proof: not corrected; without a proof: document needed. How each kind is corrected is data on the kind."@en .
+pol:Obl_KindUnknown a pol:Reason ; pol:reasonOf pol:ObligationCorrection ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The kind of an obligation is unknown"@en, "De soort van een verplichting is onbekend"@nl .
+pol:Obl_PayoffProof a pol:Reason ; pol:reasonOf pol:ObligationCorrection ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Paid off before the loan starts: a proof is needed"@en, "Afgelost voor het ingaan van de lening: een bewijsstuk is nodig"@nl .
+pol:BKRCredit a pol:Rule ; dct:identifier "V2" ; dct:source "AB-4.1" ;
+    pol:oaCutoffDate "2022-04-01"^^xsd:date ;
+    pol:oaShare 0.65 ;
+    skos:prefLabel "A BKR credit is corrected by its code"@en, "Een krediet uit BKR wordt gecorrigeerd volgens de code"@nl ;
+    pol:policyQuote "24% per jaar van het geregistreerde leenbedrag."@nl ;
+    skos:scopeNote "By the code (table as data): AK amount / term x 12; OA the same, but amount / 65% first if the first repayment was before 1 April 2022; RK 24% a year; RN and RH 9% a year; ZK the actual burden unless in the IKV; HO and HY as a loan on a home; other codes the actual burden. Missing if the amount or term is unknown."@en ;
+    pol:assumption "Codes not in the table (HY, RO, SH, SK, ZO) are corrected as 4.3 (HY) or 4.6 (V-E2)."@en .
+pol:Obl_BKRUnknown a pol:Reason ; pol:reasonOf pol:BKRCredit ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The registered amount or term of a BKR credit is unknown"@en, "Het geregistreerde leenbedrag of de looptijd van een krediet uit BKR is onbekend"@nl .
+pol:SmallOverdraft a pol:Rule ; dct:identifier "V3" ; dct:source "AB-4.2" ;
+    pol:maxLimit 250.0 ;
+    pol:yearlyShare 0.24 ;
+    skos:prefLabel "A small overdraft is corrected at 24%"@en, "Een klein krediet op de betaalrekening wordt gecorrigeerd op 24%"@nl ;
+    pol:policyQuote "Dan worden de lasten gecorrigeerd op basis van 24% per jaar van de kredietlimiet."@nl ;
+    skos:scopeNote "24% per year of the credit limit. Missing if the limit is unknown."@en ;
+    pol:assumption "An overdraft above EUR 250 is a BKR revolving credit (RK, also 24%)."@en .
+pol:Obl_LimitUnknown a pol:Reason ; pol:reasonOf pol:SmallOverdraft ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The credit limit is unknown"@en, "De kredietlimiet is onbekend"@nl .
+pol:HomeLoanAnnuity a pol:Rule ; dct:identifier "V4" ; dct:source "AB-4.3", "AB-4.4" ;
+    pol:maxTermMonths 360 ;
+    skos:prefLabel "A loan on a home is corrected as an annuity"@en, "Een lening op een woning wordt annuïtair gecorrigeerd"@nl ;
+    pol:policyQuote "Dan wordt de lastencorrectie berekend volgens de annuïtaire berekening."@nl ;
+    skos:scopeNote "Yearly burden of an annuity on the remaining principal (minus the built-up value) at the (assessment) rate, over the remaining term, at most 30 years; interest-only or not fully built up: 30 years. Missing if principal, rate or term is unknown."@en ;
+    pol:assumption "The net amount is the loan minus the built-up value; if the build-up product does not build up the full loan, the net amount is taken over 30 years (V-E1)."@en .
+pol:Obl_AnnuityUnknown a pol:Reason ; pol:reasonOf pol:HomeLoanAnnuity ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The principal, rate or term of a loan on a home is unknown"@en, "De hoofdsom, rente of looptijd van een lening op een woning is onbekend"@nl .
+pol:FamilyLoanGift a pol:Rule ; dct:identifier "V5" ; dct:source "AB-4.3.1" ;
+    pol:maxShare 0.50 ;
+    skos:prefLabel "A family loan with a gift construction is not corrected when it meets the conditions"@en, "Een familielening met leen-schenkconstructie wordt niet gecorrigeerd als aan de voorwaarden is voldaan"@nl ;
+    pol:policyQuote "De familielening is niet hoger dan 50% van de marktwaarde van het onderpand."@nl ;
+    skos:scopeNote "Not corrected if: from parents to child, no mortgage registration, in writing, not directly claimable, at most 50% of the market value, an interest-only family loan runs at least as long as the Rabobank loan, a gift agreement, the gift runs at least as long as the family loan and cannot end early, the yearly gift covers the yearly burden, within the exemption. Otherwise corrected as a loan on the own home. Violated: interest-only in the Rabobank loan."@en ;
+    pol:assumption "A family loan that does not meet the conditions is corrected as a loan on the own home (V-E5)."@en .
+pol:Obl_FamilyAbove50 a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The family loan is above 50% of the market value"@en, "De familielening is hoger dan 50% van de marktwaarde"@nl .
+pol:Obl_FamilyTerm a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The interest-only family loan runs shorter than the Rabobank loan"@en, "De aflossingsvrije familielening loopt korter dan de lening bij Rabobank"@nl .
+pol:Obl_GiftTerm a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The gift runs shorter than the family loan"@en, "De schenking loopt korter dan de familielening"@nl .
+pol:Obl_GiftTooLow a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The yearly gift is below the yearly burden of the family loan"@en, "De jaarlijkse schenking is lager dan de jaarlijkse lasten van de familielening"@nl .
+pol:Obl_FamilyNumbersUnknown a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "An amount or term of the loan-and-gift construction is unknown"@en, "Een bedrag of looptijd van de leen-schenkconstructie is onbekend"@nl .
+pol:Obl_RabobankInterestOnly a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "With a loan-and-gift construction the Rabobank loan cannot be interest-only"@en, "Bij een leen-schenkconstructie is aflossingsvrij lenen bij Rabobank niet toegestaan"@nl .
+pol:OCond_FromParents_Fails a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Loan-and-gift condition not met: lent privately from parent(s) to child"@en, "Voorwaarde leen-schenk niet voldaan: onderhands verstrekt van ouder(s) aan kind"@nl .
+pol:OCond_FromParents_Unknown a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: lent privately from parent(s) to child"@en, "Onbekend: onderhands verstrekt van ouder(s) aan kind"@nl .
+pol:OCond_NoMortgageRegistration_Fails a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Loan-and-gift condition not met: no mortgage registration"@en, "Voorwaarde leen-schenk niet voldaan: geen hypothecaire inschrijving"@nl .
+pol:OCond_NoMortgageRegistration_Unknown a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: no mortgage registration"@en, "Onbekend: geen hypothecaire inschrijving"@nl .
+pol:OCond_InWriting_Fails a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Loan-and-gift condition not met: laid down in writing"@en, "Voorwaarde leen-schenk niet voldaan: schriftelijk vastgelegd"@nl .
+pol:OCond_InWriting_Unknown a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: laid down in writing"@en, "Onbekend: schriftelijk vastgelegd"@nl .
+pol:OCond_NotClaimable_Fails a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Loan-and-gift condition not met: not directly claimable"@en, "Voorwaarde leen-schenk niet voldaan: niet direct opeisbaar"@nl .
+pol:OCond_NotClaimable_Unknown a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: not directly claimable"@en, "Onbekend: niet direct opeisbaar"@nl .
+pol:OCond_GiftAgreement_Fails a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Loan-and-gift condition not met: a gift agreement"@en, "Voorwaarde leen-schenk niet voldaan: een schenkingsovereenkomst"@nl .
+pol:OCond_GiftAgreement_Unknown a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: a gift agreement"@en, "Onbekend: een schenkingsovereenkomst"@nl .
+pol:OCond_GiftNotEnded_Fails a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Loan-and-gift condition not met: the gift cannot be ended early"@en, "Voorwaarde leen-schenk niet voldaan: de schenking kan niet tussentijds worden beëindigd"@nl .
+pol:OCond_GiftNotEnded_Unknown a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the gift cannot be ended early"@en, "Onbekend: de schenking kan niet tussentijds worden beëindigd"@nl .
+pol:OCond_GiftExemption_Fails a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Loan-and-gift condition not met: within the gift exemption, or the parents pay the tax"@en, "Voorwaarde leen-schenk niet voldaan: binnen de schenkingsvrijstelling, of de ouders betalen de belasting"@nl .
+pol:OCond_GiftExemption_Unknown a pol:Reason ; pol:reasonOf pol:FamilyLoanGift ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: within the gift exemption, or the parents pay the tax"@en, "Onbekend: binnen de schenkingsvrijstelling, of de ouders betalen de belasting"@nl .
+pol:ActualBurden a pol:Rule ; dct:identifier "V6" ; dct:source "AB-4.5", "AB-4.6", "AB-4.8", "AB-4.9.2" ;
+    skos:prefLabel "Some obligations are corrected on their actual burden"@en, "Sommige verplichtingen worden gecorrigeerd op de werkelijke last"@nl ;
+    pol:policyQuote "Dan worden de jaarlasten gecorrigeerd op basis van de werkelijke lasten."@nl ;
+    skos:scopeNote "Obligation to the own company (current account from the IKV), other loans not in BKR, alimony paid (for its remaining duration) and mooring rights: the actual yearly burden. Missing if unknown."@en ;
+    pol:assumption "Mooring rights are corrected 'with the box 3 norm percentages' (TRHK, not available): the yearly amount is taken as is."@en .
+pol:Obl_ActualUnknown a pol:Reason ; pol:reasonOf pol:ActualBurden ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The actual yearly burden is unknown"@en, "De werkelijke jaarlast is onbekend"@nl .
+pol:StudentLoanDUO a pol:Rule ; dct:identifier "V7" ; dct:source "AB-4.7" ;
+    pol:unknownRateFactor 1.40 ;
+    skos:prefLabel "A DUO student loan is corrected and grossed up"@en, "Een studielening DUO wordt gecorrigeerd en gebruteerd"@nl ;
+    pol:policyQuote "Is er nog geen toetsrente bekend? Dan wordt factor 1,40 gebruikt"@nl ;
+    skos:scopeNote "12 x the highest of the actual instalment, the statutory instalment and the minimum of the regime (SF15 EUR 45.41, SF35 EUR 5.00), times the grossing-up factor of the weighted assessment rate (table); 1.40 if the rate is not known. Missing if no instalment is known."@en ;
+    skos:editorialNote "A performance grant turned into a gift is left out of the entered amounts."@en .
+pol:Obl_DUOUnknown a pol:Reason ; pol:reasonOf pol:StudentLoanDUO ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The DUO instalment is unknown"@en, "Het termijnbedrag DUO is onbekend"@nl .
+pol:GroundRent a pol:Rule ; dct:identifier "V9" ; dct:source "AB-4.9.1" ;
+    pol:revisionYears 10 ;
+    pol:unknownFutureFactor 1.5 ;
+    skos:prefLabel "Ground rent is corrected by the period until its revision"@en, "Erfpachtcanon wordt gecorrigeerd volgens de periode tot herziening"@nl ;
+    pol:policyQuote "De correctie is afhankelijk van de periode tot herziening van de canon of retributie."@nl ;
+    skos:scopeNote "Revision in 10 years or more: the current canon. Revision within 10 years: the highest of the current and the known future canon; the current canon x 1.5 if the future one is not known. No canon due now and revision within 10 years, or the lease ends within 10 years: the highest of the current, the future and the estimated canon. Missing if needed amounts are unknown."@en ;
+    pol:assumption "Revision within 10 years with the future canon known: the highest of current and future, not x 1.5 (V-E4)."@en .
+pol:Obl_CanonUnknown a pol:Reason ; pol:reasonOf pol:GroundRent ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The canon needed for the correction is unknown"@en, "De canon die nodig is voor de correctie is onbekend"@nl .
+pol:RentAndLivingIn a pol:Rule ; dct:identifier "V11" ; dct:source "AB-4.10", "AB-4.11" ;
+    pol:minMonthly 750.0 ;
+    skos:prefLabel "Rent and living-in costs are corrected at least EUR 750 a month"@en, "Huur- en inwoningslasten worden minimaal op EUR 750 per maand gecorrigeerd"@nl ;
+    pol:policyQuote "De huurlast die gecorrigeerd wordt is minimaal € 750 per maand."@nl ;
+    skos:scopeNote "When the property is not the main residence and the applicant keeps renting or living in: 12 x the actual monthly costs, at least EUR 750 a month."@en ;
+    pol:assumption "These obligations are entered only when the new property is not the main residence (V-E3)."@en .
+pol:Obl_MonthlyUnknown a pol:Reason ; pol:reasonOf pol:RentAndLivingIn ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The monthly rent or living-in costs are unknown"@en, "De maandelijkse huur- of inwoningslasten zijn onbekend"@nl .
+pol:PaymentPause a pol:Rule ; dct:identifier "V12" ; dct:source "AB-4.12" ;
+    skos:prefLabel "The payment pause account is stopped"@en, "De Betaalpauze Rekening wordt stopgezet"@nl ;
+    pol:policyQuote "De Betaalpauze Rekening wordt stopgezet bij de aanvraag voor een lening."@nl ;
+    skos:scopeNote "Document needed (stop the account) if a Betaalpauze Rekening is still running."@en .
+pol:Obl_PaymentPause a pol:Reason ; pol:reasonOf pol:PaymentPause ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "The Betaalpauze Rekening must be stopped"@en, "De Betaalpauze Rekening moet worden stopgezet"@nl .
+pol:TotalObligations a pol:Rule ; dct:identifier "V13" ; dct:source "AB-4" ;
+    skos:prefLabel "The yearly correction of the application is the sum of its obligations"@en, "De jaarlijkse correctie van de aanvraag is de som van de verplichtingen"@nl ;
+    pol:policyQuote "In dit hoofdstuk is beschreven hoe de financiële verplichtingen worden gecorrigeerd bij de beoordeling van de aanvraag."@nl ;
+    skos:scopeNote "The sum of the yearly corrections of the applicants' obligations. Missing if an obligation's correction cannot be determined."@en .
+pol:Obl_CorrectionUnknown a pol:Reason ; pol:reasonOf pol:TotalObligations ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The yearly correction of an obligation cannot be determined"@en, "De jaarlijkse correctie van een verplichting kan niet worden bepaald"@nl .

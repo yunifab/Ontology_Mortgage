@@ -1,0 +1,1971 @@
+# Rule catalogue: Bijlage 3, the document list (DRAFT). Rules DL2, DL3, DL5 and DL6-DL10; DL4 is part of DL2 (Explain),
+# DL1 and DL11-DL13 are answered by the data (the rows below). Logic: rules.dlog. Choices DL-D1 to DL-D13 are PROPOSED.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix adoc: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/> .
+
+# ---------------------------------------------------------------- the list as data (DL-D1, DL-D5, DL-D11, DL-D12)
+pol:DocumentRequirement a owl:Class ;
+    skos:prefLabel "document requirement"@en, "documentvereiste"@nl ;
+    skos:definition "One row of the document list: for a topic, a needed document with its requirements, validity period and archive instruction."@en, "Eén regel uit de documentenlijst: voor een onderwerp een benodigd document met documenteisen, geldigheidsduur en archiveervoorschrift."@nl ;
+    dct:source "BIJ-B3.4" .
+pol:ValidityKind a owl:Class ; skos:prefLabel "kind of validity"@en, "soort geldigheid"@nl ; dct:source "BIJ-B3" .
+pol:InMonths a pol:ValidityKind ; skos:prefLabel "a number of months"@en, "een aantal maanden"@nl ; dct:source "BIJ-B3" .
+pol:ValidWhileContractRuns a pol:ValidityKind ; skos:prefLabel "valid as long as the contract runs"@en, "zolang overeenkomst loopt"@nl ; dct:source "BIJ-B3.4" .
+pol:ValidByPermit a pol:ValidityKind ; skos:prefLabel "valid by the permit"@en, "volgens vergunning"@nl ; dct:source "BIJ-B3.8" .
+pol:NoValidityPeriod a pol:ValidityKind ; skos:prefLabel "no validity period"@en, "geen geldigheidsduur"@nl ; dct:source "BIJ-B3.4" .
+pol:listedUnder a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range pol:Rule ;
+    skos:prefLabel "listed under"@en, "vermeld onder"@nl ; dct:source "BIJ-B3" .
+pol:topic a owl:ObjectProperty ; rdfs:domain pol:DocumentRequirement ;
+    skos:prefLabel "topic"@en, "onderwerp"@nl ;
+    skos:definition "A kind of income, obligation, collateral, Explain case or change the row is about; a case with this kind needs the document."@en, "Een soort inkomen, verplichting, onderpand, Explain-geval of wijziging waar de regel over gaat; een aanvraag met deze soort heeft het document nodig."@nl ;
+    dct:source "BIJ-B3" .
+pol:topicLabel a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range rdf:langString ;
+    skos:prefLabel "topic as in the list"@en, "onderwerp zoals in de lijst"@nl ; dct:source "BIJ-B3" .
+pol:requiresDocument a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range core:DocumentType ;
+    skos:prefLabel "requires document"@en, "vereist document"@nl ; dct:source "BIJ-B3" .
+pol:documentName a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range rdf:langString ;
+    skos:prefLabel "document as named in the list"@en, "document zoals genoemd in de lijst"@nl ; dct:source "BIJ-B3" .
+pol:validityKind a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range pol:ValidityKind ;
+    skos:prefLabel "kind of validity"@en, "soort geldigheid"@nl ; dct:source "BIJ-B3" .
+pol:documentValidity a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range xsd:yearMonthDuration ;
+    skos:prefLabel "validity period of the document"@en, "geldigheidsduur van het document"@nl ;
+    skos:closeMatch pol:validityPeriod ; dct:source "BIJ-B3" .
+pol:documentRequirements a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range rdf:langString ;
+    skos:prefLabel "document requirements"@en, "documenteisen"@nl ; dct:source "BIJ-B3" .
+pol:archiveInstruction a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range xsd:string ;
+    skos:prefLabel "archive instruction"@en, "archiveervoorschrift"@nl ; dct:source "BIJ-B3" .
+pol:alternativeTo a owl:ObjectProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range pol:DocumentRequirement ;
+    skos:prefLabel "alternative to"@en, "in plaats van"@nl ;
+    skos:definition "The row before it in the list, joined by \"of\": one of them is enough (DL-E4)."@en, "De regel ervoor in de lijst, verbonden door \"of\": één van beide is genoeg (DL-E4)."@nl ; dct:source "BIJ-B3" .
+pol:additional a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range xsd:boolean ;
+    skos:prefLabel "additional document"@en, "aanvullend document"@nl ;
+    skos:definition "Needed on top of the standard documents of the topic, in the situation the row names (\"Aanvullend bij\")."@en, "Nodig bovenop de standaarddocumenten van het onderwerp, in de situatie die de regel noemt (\"Aanvullend bij\")."@nl ; dct:source "BIJ-B3" .
+pol:fromChunk a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain pol:DocumentRequirement ; rdfs:range xsd:string ;
+    skos:prefLabel "from policy chunk"@en, "uit beleidsfragment"@nl ; dct:source "BIJ-B3" .
+pol:validUntil a owl:DatatypeProperty ; rdfs:domain core:Document ; rdfs:range xsd:date ;
+    skos:prefLabel "valid up to"@en, "geldig tot"@nl ;
+    skos:definition "The first day the document is no longer valid: its start plus the validity period of its row."@en, "De eerste dag dat het document niet meer geldig is: het begin plus de geldigheidsduur van de regel."@nl ;
+    skos:relatedMatch adoc:hasExpirationDate ; dct:source "BIJ-B3.1" .
+
+# ---------------------------------------------------------------- the rules
+pol:DocumentValidity a pol:Rule ; dct:identifier "DL2" ; dct:source "BIJ-B3.1", "AB-6.2.1.4" ;
+    pol:explainReason core:ExpiredDocument ;
+    skos:prefLabel "Documents are valid on the offer date"@en, "Documenten zijn geldig op de offertedatum"@nl ;
+    pol:policyQuote "Op het moment van uitbrengen van de offerte zijn de documenten geldig."@nl ;
+    skos:scopeNote "For each document in the case whose type has a period in months in the list (rows of a topic of the case; if none, all rows of the type): valid if document date <= offer date < document date + period, for every such row (the shortest wins). Not valid: violated, or only via Explain when an Explain with reason ExpiredDocument (exception Documentenlijst) is requested (DL4). Missing if the document date or the offer date is unknown. Payslips: rule DL3."@en ;
+    skos:editorialNote "Rows valid as long as the contract runs, by the permit, or without a period are not checked."@en ,
+        "The general requirements of every document (it concerns the applicant or the collateral and shows this; a printscreen is allowed) are not checked (DL1)."@en ;
+    pol:assumption "The period starts on the document date, and the last valid day is the day before document date + period, as in the example of the employer's statement (15 March, valid up to and including 14 June). (Question DL-E1)"@en ,
+        "If a document type has several rows with different periods for the topics of the case, the shortest applies. (Question DL-E3)"@en ,
+        "A document that is not valid, without an Explain request, is a violation, as for the check results (CQ11)."@en .
+pol:PayslipValidity a pol:Rule ; dct:identifier "DL3" ; dct:source "BIJ-B3.1" ;
+    skos:prefLabel "Payslips are valid on the offer date, counted by pay frequency"@en, "Salarisoverzichten zijn geldig op de offertedatum, geteld naar betaalfrequentie"@nl ;
+    pol:policyQuote "De 3 maanden gaan in op de laatste dag van de maand waarop deze betrekking heeft."@nl ;
+    skos:scopeNote "For each payslip in the case: the period starts at the end of the pay period. Monthly: valid up to and including end + period; 4-weekly: up to and including the day before end + period. Not valid: violated, or only via Explain as in DL2. Missing if the pay frequency or the end of the pay period is unknown, or the offer date."@en ;
+    pol:assumption "The monthly example (March payslip valid up to and including 30 June) has no minus one day, unlike the 4-weekly example; we follow both examples literally. (Question DL-E8)"@en ;
+    skos:editorialNote "The policy says this also holds for a payment specification; the rule checks payslips (the payment specification has 12 months in the list)."@en .
+pol:DocumentDeviationAllowed a pol:Rule ; dct:identifier "DL5" ; dct:source "BIJ-B3.1" ;
+    skos:prefLabel "A missing or deviating document is allowed only under conditions"@en, "Afwijken van een ontbrekend of afwijkend document mag alleen onder voorwaarden"@nl ;
+    pol:policyQuote "Dan is afwijken mogelijk als een ander document dezelfde informatie bevat of als aan onderstaande voorwaarden wordt voldaan:"@nl ;
+    skos:scopeNote "For each recorded deviation: allowed if another document holds the same information, or if all four conditions hold (stated in the application; replacement present or absence explained; no impact on the income/burden and collateral tests; no negative impact elsewhere). Violated if no other document holds the information and a condition does not hold. Missing for each fact that is unknown while the outcome depends on it."@en .
+pol:IncomeDocuments a pol:Rule ; dct:identifier "DL6" ; dct:source "BIJ-B3.4" ;
+    skos:prefLabel "Documents needed for the income"@en, "Benodigde documenten voor het inkomen"@nl ;
+    pol:policyQuote "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    skos:scopeNote "Lists, per kind of income of an applicant, the rows of the list for that kind (document, period, requirements; alternatives and additional documents as in the list)."@en ;
+    skos:editorialNote "It lists what is needed; it does not check the file."@en , "Rows of topics that no case carries as a kind (allowances, bonus, future income, German income) are data for lookups only."@en .
+pol:ObligationDocuments a pol:Rule ; dct:identifier "DL7" ; dct:source "BIJ-B3.5" ;
+    skos:prefLabel "Documents needed for the financial obligations"@en, "Benodigde documenten voor de financiële verplichtingen"@nl ;
+    pol:policyQuote "BKR-toets uitgevoerd met de volgende gegevens: geboortenaam en -datum, postcode en huisnummer"@nl ;
+    skos:scopeNote "Lists, per kind of obligation of an applicant, the rows of the list for that kind."@en ;
+    skos:editorialNote "It lists what is needed; it does not check the file."@en .
+pol:CollateralDocuments a pol:Rule ; dct:identifier "DL8" ; dct:source "BIJ-B3.6" ;
+    skos:prefLabel "Documents needed for the collateral"@en, "Benodigde documenten voor het onderpand"@nl ;
+    pol:policyQuote "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld."@nl ;
+    skos:scopeNote "Lists the rows for the type of collateral, the kind of new build and the purchase solution of the property."@en ;
+    skos:editorialNote "It lists what is needed; it does not check the file."@en , "Rows for leasehold, renovation, extra work, higher building costs and a pledged account are data for lookups only."@en .
+pol:ExplainDocuments a pol:Rule ; dct:identifier "DL9" ; dct:source "BIJ-B3.7" ;
+    skos:prefLabel "Documents needed for the Explain case"@en, "Benodigde documenten voor het Explain-verzoek"@nl ;
+    pol:policyQuote "Overzicht van de Nibud BufferBerekenaar waarbij de ingevoerde informatie en het resultaat zichtbaar zijn."@nl ;
+    skos:scopeNote "Lists the rows for each Explain reason requested and each custom solution used."@en ;
+    skos:editorialNote "It lists what is needed; it does not check the file."@en , "The rows for the minimum capital buffer and the gross obligo are data for lookups only."@en .
+pol:ChangeDocuments a pol:Rule ; dct:identifier "DL10" ; dct:source "BIJ-B3.8" ;
+    skos:prefLabel "Documents needed for the change to the loan"@en, "Benodigde documenten voor de wijziging van de lening"@nl ;
+    pol:policyQuote "Document waaruit blijkt dat er geen testament is."@nl ;
+    skos:scopeNote "Lists the rows for each change requested."@en ;
+    skos:editorialNote "It lists what is needed; it does not check the file."@en , "The rows for the valuation by WOZ value are data for lookups only."@en .
+
+# ---------------------------------------------------------------- reasons
+pol:DocValid_Expired a pol:Reason ; pol:reasonOf pol:DocumentValidity ; pol:reasonOutcome pol:Violated ;
+    skos:prefLabel "Document is not valid on the offer date"@en, "Document is niet geldig op de offertedatum"@nl .
+pol:DocValid_Explain a pol:Reason ; pol:reasonOf pol:DocumentValidity ; pol:reasonOutcome pol:NeedsExplain ;
+    skos:prefLabel "Document is not valid on the offer date; Explain requested"@en, "Document is niet geldig op de offertedatum; Explain aangevraagd"@nl .
+pol:DocValid_NoDate a pol:Reason ; pol:reasonOf pol:DocumentValidity ; pol:reasonOutcome pol:MissingFact ;
+    skos:prefLabel "Document date is unknown"@en, "Documentdatum is onbekend"@nl .
+pol:DocValid_NoOfferDate a pol:Reason ; pol:reasonOf pol:DocumentValidity ; pol:reasonOutcome pol:MissingFact ;
+    skos:prefLabel "Offer date is unknown"@en, "Offertedatum is onbekend"@nl .
+pol:Payslip_Expired a pol:Reason ; pol:reasonOf pol:PayslipValidity ; pol:reasonOutcome pol:Violated ;
+    skos:prefLabel "Payslip is not valid on the offer date"@en, "Salarisoverzicht is niet geldig op de offertedatum"@nl .
+pol:Payslip_Explain a pol:Reason ; pol:reasonOf pol:PayslipValidity ; pol:reasonOutcome pol:NeedsExplain ;
+    skos:prefLabel "Payslip is not valid on the offer date; Explain requested"@en, "Salarisoverzicht is niet geldig op de offertedatum; Explain aangevraagd"@nl .
+pol:Payslip_NoPeriod a pol:Reason ; pol:reasonOf pol:PayslipValidity ; pol:reasonOutcome pol:MissingFact ;
+    skos:prefLabel "Pay frequency or end of the pay period is unknown"@en, "Betaalfrequentie of einde van de betaalperiode is onbekend"@nl .
+pol:Deviation_NotAllowed a pol:Reason ; pol:reasonOf pol:DocumentDeviationAllowed ; pol:reasonOutcome pol:Violated ;
+    skos:prefLabel "Deviation from the document does not meet the conditions"@en, "Afwijking van het document voldoet niet aan de voorwaarden"@nl .
+pol:Deviation_Unknown a pol:Reason ; pol:reasonOf pol:DocumentDeviationAllowed ; pol:reasonOutcome pol:MissingFact ;
+    skos:prefLabel "A condition of the deviation is unknown"@en, "Een voorwaarde van de afwijking is onbekend"@nl .
+pol:IncDocs_Needed a pol:Reason ; pol:reasonOf pol:IncomeDocuments ; pol:reasonOutcome pol:DocumentNeeded ;
+    skos:prefLabel "Document needed for the income"@en, "Document nodig voor het inkomen"@nl .
+pol:OblDocs_Needed a pol:Reason ; pol:reasonOf pol:ObligationDocuments ; pol:reasonOutcome pol:DocumentNeeded ;
+    skos:prefLabel "Document needed for the obligation"@en, "Document nodig voor de verplichting"@nl .
+pol:ColDocs_Needed a pol:Reason ; pol:reasonOf pol:CollateralDocuments ; pol:reasonOutcome pol:DocumentNeeded ;
+    skos:prefLabel "Document needed for the collateral"@en, "Document nodig voor het onderpand"@nl .
+pol:ExpDocs_Needed a pol:Reason ; pol:reasonOf pol:ExplainDocuments ; pol:reasonOutcome pol:DocumentNeeded ;
+    skos:prefLabel "Document needed for the Explain case"@en, "Document nodig voor het Explain-verzoek"@nl .
+pol:ChgDocs_Needed a pol:Reason ; pol:reasonOf pol:ChangeDocuments ; pol:reasonOutcome pol:DocumentNeeded ;
+    skos:prefLabel "Document needed for the change"@en, "Document nodig voor de wijziging"@nl .
+
+# ---------------------------------------------------------------- the rows of the list (228; generated from the policy chunks)
+pol:DocRow_B38_001 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Taxatie onderpand > WOZ"@nl ;
+    pol:requiresDocument core:DocWOZValueDesk ; pol:documentName "WOZ-waardeloket"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Pdf-bestand aangemaakt via WOZ-waardeloket.nl - Meest recente WOZ-waarde is vermeld"@nl ;
+    pol:archiveInstruction "17784 – WOZ waardeloket" ;
+    pol:fromChunk "56a37c6a2b59092e:00113" .
+pol:DocRow_B38_002 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Taxatie onderpand > WOZ"@nl ;
+    pol:requiresDocument core:DocMunicipalTaxAssessment ; pol:documentName "Aanslagbiljet gemeentelijke belastingen"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Meest recente WOZ-waarde is vermeld"@nl ;
+    pol:archiveInstruction "11 – Aanslagbiljet gemeentelijke belastingen" ;
+    pol:alternativeTo pol:DocRow_B38_001 ;
+    pol:fromChunk "56a37c6a2b59092e:00113" .
+pol:DocRow_B38_003 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Ontslag hoofdelijke aansprakelijkheid"@nl ;
+    pol:topic core:ChgDischargeJointLiability ;
+    pol:requiresDocument core:DocSeparationAgreement ; pol:documentName "Echtscheidingsconvenant, beëindigingsovereenkomst geregistreerd partnerschap, overeenkomst tussen (ex-)partners"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Door beide partijen ondertekend (tenzij concept, dan is ondertekening niet nodig) - De hoogte en duur (als deze anders is dan wettelijke termijn) van de partneralimentatie is vermeld. - Afspraken over de overname van de woning."@nl ;
+    pol:archiveInstruction "267 – Bewijs echtscheiding" ;
+    pol:fromChunk "56a37c6a2b59092e:00113" .
+pol:DocRow_B38_004 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Ontslag hoofdelijke aansprakelijkheid"@nl ;
+    pol:topic core:ChgDischargeJointLiability ;
+    pol:requiresDocument core:DocDivorceJudgment ; pol:documentName "Echtscheidingsvonnis of - beschikking"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- De hoogte en duur (als deze anders is dan wettelijke termijn) van de partneralimentatie is vermeld. - Afspraken over de overname van de woning."@nl ;
+    pol:archiveInstruction "267 – Bewijs echtscheiding" ;
+    pol:alternativeTo pol:DocRow_B38_003 ;
+    pol:fromChunk "56a37c6a2b59092e:00114" .
+pol:DocRow_B38_005 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Ontslag hoofdelijke aansprakelijkheid"@nl ;
+    pol:topic core:ChgDischargeJointLiability ;
+    pol:requiresDocument core:DocSeparationAgreement ; pol:documentName "Beëindigingsovereenkomst geregistreerd partnerschap"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Door beide partijen ondertekend - De hoogte en duur (als deze anders is dan wettelijke termijn) van de partneralimentatie is vermeld. - Afspraken over de overname van de woning."@nl ;
+    pol:archiveInstruction "267 – Bewijs echtscheiding" ;
+    pol:alternativeTo pol:DocRow_B38_004 ;
+    pol:fromChunk "56a37c6a2b59092e:00114" .
+pol:DocRow_B38_006 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Ontslag hoofdelijke aansprakelijkheid"@nl ;
+    pol:topic core:ChgDischargeJointLiability ;
+    pol:requiresDocument core:DocSeparationAgreement ; pol:documentName "Overeenkomst of notariële akte tussen ex-partners"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Door beide partijen ondertekend - De hoogte en duur (als deze anders is dan wettelijke termijn) van de partneralimentatie is vermeld. - Afspraken over de overname van de woning."@nl ;
+    pol:archiveInstruction "267 – Bewijs echtscheiding" ;
+    pol:alternativeTo pol:DocRow_B38_005 ;
+    pol:fromChunk "56a37c6a2b59092e:00114" .
+pol:DocRow_B38_007 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Overlijden > Bij testament"@nl ;
+    pol:topic core:ChgDeathPartnerDebtor, core:ChgDeathPartnerNotDebtor, core:ChgDeathOtherHeirs ;
+    pol:requiresDocument core:DocCertificateOfInheritance ; pol:documentName "Verklaring van erfrecht of andere notariële akte"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Document waaruit blijkt aan wie de woning en lening wordt toebedeeld."@nl ;
+    pol:archiveInstruction "962 – Verklaring van erfrecht" ;
+    pol:fromChunk "56a37c6a2b59092e:00115" .
+pol:DocRow_B38_008 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Overlijden > Bij geen testament"@nl ;
+    pol:topic core:ChgDeathPartnerDebtor, core:ChgDeathPartnerNotDebtor, core:ChgDeathOtherHeirs ;
+    pol:requiresDocument core:DocWillRegisterExtract ; pol:documentName "Uittreksel centraal testamentenregister CTR"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Document waaruit blijkt dat er geen testament is."@nl ;
+    pol:archiveInstruction "935 - Uittreksel centraal testamentenregister of Inlichting CTR" ;
+    pol:alternativeTo pol:DocRow_B38_007 ;
+    pol:fromChunk "56a37c6a2b59092e:00115" .
+pol:DocRow_B38_009 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Tijdelijke verhuur > Diplomatenclausule"@nl ;
+    pol:topic core:ChgDiplomatLetting ;
+    pol:requiresDocument core:DocEmployerAbroadStatement ; pol:documentName "Verklaring van werkgever"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Ondertekende verklaring van de werkgever dat de aanvrager gaat werken in het buitenland en in dienst blijft. Minimale vereisten: - Naam werkgever - Naam ondertekenaar en datum ondertekening"@nl ;
+    pol:archiveInstruction "15767 – Verklaring loondienst tijdens verblijf buiten Nederland" ;
+    pol:fromChunk "56a37c6a2b59092e:00115" .
+pol:DocRow_B38_010 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Tijdelijke verhuur > Diplomatenclausule"@nl ;
+    pol:topic core:ChgDiplomatLetting ;
+    pol:requiresDocument core:DocTemporaryRentalAgreement ; pol:documentName "Huurovereenkomst tijdelijke verhuur"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Zie de voorwaarden voor de huurovereenkomst op basis van de diplomatenclausule in het Beheerbeleid Rabobank."@nl ;
+    pol:archiveInstruction "502 – Huurovereenkomst" ;
+    pol:fromChunk "56a37c6a2b59092e:00115" .
+pol:DocRow_B38_011 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Tijdelijke verhuur > Diplomatenclausule"@nl ;
+    pol:topic core:ChgDiplomatLetting ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Zie taxatierapport bij type onderpand."@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "56a37c6a2b59092e:00116" .
+pol:DocRow_B38_012 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Tijdelijke verhuur > Diplomatenclausule"@nl ;
+    pol:topic core:ChgDiplomatLetting ;
+    pol:requiresDocument core:DocWOZValueDesk ; pol:documentName "WOZ-waardeloket"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Pdf-bestand aangemaakt via WOZ-waardeloket.nl Meest recente WOZ-waarde is vermeld"@nl ;
+    pol:archiveInstruction "17784 – WOZ waardeloket" ;
+    pol:alternativeTo pol:DocRow_B38_011 ;
+    pol:fromChunk "56a37c6a2b59092e:00116" .
+pol:DocRow_B38_013 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Tijdelijke verhuur > Diplomatenclausule"@nl ;
+    pol:topic core:ChgDiplomatLetting ;
+    pol:requiresDocument core:DocMunicipalTaxAssessment ; pol:documentName "Aanslagbiljet gemeentelijke belastingen"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Meest recente WOZ-waarde is vermeld"@nl ;
+    pol:archiveInstruction "11 – Aanslagbiljet gemeentelijke belastingen" ;
+    pol:alternativeTo pol:DocRow_B38_012 ;
+    pol:fromChunk "56a37c6a2b59092e:00116" .
+pol:DocRow_B38_014 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Tijdelijke verhuur > Leegstandwet"@nl ;
+    pol:topic core:ChgVacancyActLetting ;
+    pol:requiresDocument core:DocRentalPermit ; pol:documentName "Vergunning verhuur"@nl ;
+    pol:validityKind pol:ValidByPermit ;
+    pol:documentRequirements "Vergunning van de gemeente dat tijdelijke verhuur op basis van de Leegstandwet is toegestaan"@nl ;
+    pol:archiveInstruction "947 – Vergunning verhuur Leegstandwet" ;
+    pol:fromChunk "56a37c6a2b59092e:00117" .
+pol:DocRow_B38_015 a pol:DocumentRequirement ; pol:listedUnder pol:ChangeDocuments ; dct:source "BIJ-B3.8" ;
+    pol:topicLabel "Tijdelijke verhuur > Leegstandwet"@nl ;
+    pol:topic core:ChgVacancyActLetting ;
+    pol:requiresDocument core:DocTemporaryRentalAgreement ; pol:documentName "Huurovereenkomst tijdelijke verhuur"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Zie de voorwaarden voor de huurovereenkomst op basis van de Leegstandwet in het Beheerbeleid Rabobank."@nl ;
+    pol:archiveInstruction "502 – Huurovereenkomst" ;
+    pol:fromChunk "56a37c6a2b59092e:00117" .
+pol:DocRow_B34_001 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit werkgeversverklaring > Allowances bij expats"@nl ;
+    pol:requiresDocument core:DocAllowancesProof ; pol:documentName "Bewijs van allowances"@nl ;
+    pol:validityKind pol:ValidWhileContractRuns ;
+    pol:documentRequirements "Een volledige arbeidsovereenkomst getekend door aanvrager en werkgever. Als de allowances niet uit de arbeidsovereenkomst blijken mag een CAO worden toegevoegd waarin deze worden genoemd."@nl ;
+    pol:archiveInstruction "2503 – Arbeidsovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00283" .
+pol:DocRow_B34_002 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit werkgeversverklaring > Bedrijfsresultaat afhankelijke bonus"@nl ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzichten van de bonusuitkeringen over de afgelopen 3 jaar"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Document van de werkgever waaruit de bedrijfsresultaat afhankelijke bonus blijkt van de afgelopen 3 jaar."@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00283" .
+pol:DocRow_B34_003 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit werkgeversverklaring > Bedrijfsresultaat afhankelijke bonus"@nl ;
+    pol:requiresDocument core:DocBonusStatement ; pol:documentName "Verklaring werkgever bedrijfsafhankelijke bonus"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Een verklaring van de werkgever bevat minimaal: naam werkgever, hoogte bedrijfsafhankelijke bonus, periode dat de bonus is uitgekeerd."@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:alternativeTo pol:DocRow_B34_002 ;
+    pol:fromChunk "69ec6e3ca84c53de:00284" .
+pol:DocRow_B34_004 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband onbepaalde tijd > Inkomen met IBL"@nl ;
+    pol:topic core:IncPermanent ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00284" .
+pol:DocRow_B34_005 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband onbepaalde tijd > Inkomen met IBL"@nl ;
+    pol:topic core:IncPermanent ;
+    pol:requiresDocument core:DocUWVInsuranceStatement ; pol:documentName "UWV verzekeringsbericht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:archiveInstruction "6641 – UWV Verzekeringsbericht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00284" .
+pol:DocRow_B34_006 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband onbepaalde tijd > Inkomen met IBL"@nl ;
+    pol:topic core:IncPermanent ;
+    pol:requiresDocument core:DocIBLCalculation ; pol:documentName "Berekening uit IBL-rekentool"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Pdf-bestand uit de IBL-rekentool"@nl ;
+    pol:archiveInstruction "6681 – Berekening IBL/SV-loon" ;
+    pol:fromChunk "69ec6e3ca84c53de:00284" .
+pol:DocRow_B34_007 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband onbepaalde tijd > Inkomen met werkgeversverklaring"@nl ;
+    pol:topic core:IncPermanent ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris."@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00285" .
+pol:DocRow_B34_008 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband onbepaalde tijd > Inkomen met werkgeversverklaring"@nl ;
+    pol:topic core:IncPermanent ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00285" .
+pol:DocRow_B34_009 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd met intentieverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncTemporaryWithIntent ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00285" .
+pol:DocRow_B34_010 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd met intentieverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncTemporaryWithIntent ;
+    pol:requiresDocument core:DocUWVInsuranceStatement ; pol:documentName "UWV verzekeringsbericht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:archiveInstruction "6641 – UWV Verzekeringsbericht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00286" .
+pol:DocRow_B34_011 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd met intentieverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncTemporaryWithIntent ;
+    pol:requiresDocument core:DocIBLCalculation ; pol:documentName "Berekening uit IBL-rekentool"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Pdf-bestand uit de IBL-rekentool"@nl ;
+    pol:archiveInstruction "6681 – Berekening IBL/SV-loon" ;
+    pol:fromChunk "69ec6e3ca84c53de:00286" .
+pol:DocRow_B34_012 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd met intentieverklaring > Inkomen met werkgeversverklaring"@nl ;
+    pol:topic core:IncTemporaryWithIntent ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00286" .
+pol:DocRow_B34_013 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd met intentieverklaring > Inkomen met werkgeversverklaring"@nl ;
+    pol:topic core:IncTemporaryWithIntent ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring met intentieverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord - Verklaring voortzetting dienstverband is gevuld"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00287" .
+pol:DocRow_B34_014 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00287" .
+pol:DocRow_B34_015 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocUWVInsuranceStatement ; pol:documentName "UWV verzekeringsbericht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:archiveInstruction "6641 – UWV Verzekeringsbericht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00287" .
+pol:DocRow_B34_016 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocIBLCalculation ; pol:documentName "Berekening uit IBL-rekentool"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Pdf-bestand uit de IBL-rekentool"@nl ;
+    pol:archiveInstruction "6681 – Berekening IBL/SV-loon" ;
+    pol:fromChunk "69ec6e3ca84c53de:00288" .
+pol:DocRow_B34_017 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > Gemiddelde jaarinkomen"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris."@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00288" .
+pol:DocRow_B34_018 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > Gemiddelde jaarinkomen"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00288" .
+pol:DocRow_B34_019 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > Gemiddelde jaarinkomen"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocAnnualStatements ; pol:documentName "Jaaropgaven afgelopen 3 kalenderjaren"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Of een ander document waaruit het inkomen van de afgelopen 3 kalenderjaren blijkt Is er sprake van buitenlands inkomen en ontbreken de jaaropgaven? Dan kan het inkomen alleen aangetoond worden met alle salarisoverzichten van de afgelopen 3 kalenderjaren."@nl ;
+    pol:archiveInstruction "5341 – Jaaropgaven afgelopen 3 jaar" ;
+    pol:fromChunk "69ec6e3ca84c53de:00289" .
+pol:DocRow_B34_020 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > AIOS, Wetenschappelijk onderzoeker of promovendus"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocEmploymentContract ; pol:documentName "Arbeidsovereenkomst"@nl ;
+    pol:validityKind pol:ValidWhileContractRuns ;
+    pol:documentRequirements "Volledige overeenkomst, getekend door werkgever en aanvrager"@nl ;
+    pol:archiveInstruction "2503 – Arbeidsovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00289" .
+pol:DocRow_B34_021 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > AIOS, Wetenschappelijk onderzoeker of promovendus"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00289" .
+pol:DocRow_B34_022 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > AIOS, Wetenschappelijk onderzoeker of promovendus"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00290" .
+pol:DocRow_B34_023 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > Als medewerker van niet-commerciële Internationale Organisatie (IO)"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00290" .
+pol:DocRow_B34_024 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd zonder intentieverklaring > Als medewerker van niet-commerciële Internationale Organisatie (IO)"@nl ;
+    pol:topic core:IncTemporaryNoIntent ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00290" .
+pol:DocRow_B34_025 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband met perspectiefverklaring"@nl ;
+    pol:topic core:IncFlexWithPerspective ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00291" .
+pol:DocRow_B34_026 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband met perspectiefverklaring"@nl ;
+    pol:topic core:IncFlexWithPerspective ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00291" .
+pol:DocRow_B34_027 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband met perspectiefverklaring"@nl ;
+    pol:topic core:IncFlexWithPerspective ;
+    pol:requiresDocument core:DocPerspectiveStatement ; pol:documentName "Perspectiefverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Het uitzendbureau of de Externe Perspectief Taxateur staat in het register van de Stichting Perspectiefverklaring"@nl ;
+    pol:archiveInstruction "5621 – Perspectiefverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00291" .
+pol:DocRow_B34_028 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband zonder perspectiefverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00292" .
+pol:DocRow_B34_029 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband zonder perspectiefverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocUWVInsuranceStatement ; pol:documentName "UWV verzekeringsbericht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "BSN mag niet zichtbaar zijn, anders kan deze niet gekoppeld worden aan IBL."@nl ;
+    pol:archiveInstruction "6641 – UWV Verzekeringsbericht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00292" .
+pol:DocRow_B34_030 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband zonder perspectiefverklaring > Inkomen met IBL"@nl ;
+    pol:topic core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocIBLCalculation ; pol:documentName "Berekening uit IBL-rekentool"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Pdf-bestand uit de IBL-rekentool"@nl ;
+    pol:archiveInstruction "6681 – Berekening IBL/SV-loon" ;
+    pol:fromChunk "69ec6e3ca84c53de:00292" .
+pol:DocRow_B34_031 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband zonder perspectiefverklaring > Gemiddelde jaarinkomen"@nl ;
+    pol:topic core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00292" .
+pol:DocRow_B34_032 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband zonder perspectiefverklaring > Gemiddelde jaarinkomen"@nl ;
+    pol:topic core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00293" .
+pol:DocRow_B34_033 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Flexibel dienstverband zonder perspectiefverklaring > Gemiddelde jaarinkomen"@nl ;
+    pol:topic core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocAnnualStatements ; pol:documentName "Jaaropgaven afgelopen 3 kalenderjaren"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Of een ander document waaruit het inkomen van de afgelopen 3 kalenderjaren blijkt"@nl ;
+    pol:archiveInstruction "5341 – Jaaropgaven afgelopen 3 jaar" ;
+    pol:fromChunk "69ec6e3ca84c53de:00293" .
+pol:DocRow_B34_034 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd of flexibel dienstverband met Arbeidsmarktscan"@nl ;
+    pol:topic core:IncTemporaryNoIntent, core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00293" .
+pol:DocRow_B34_035 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd of flexibel dienstverband met Arbeidsmarktscan"@nl ;
+    pol:topic core:IncTemporaryNoIntent, core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00294" .
+pol:DocRow_B34_036 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd of flexibel dienstverband met Arbeidsmarktscan"@nl ;
+    pol:topic core:IncTemporaryNoIntent, core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocUWVInsuranceStatement ; pol:documentName "UWV verzekeringsbericht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "BSN mag niet zichtbaar zijn, anders kan deze niet gekoppeld worden aan IBL."@nl ;
+    pol:archiveInstruction "6641 – UWV Verzekeringsbericht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00294" .
+pol:DocRow_B34_037 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Dienstverband bepaalde tijd of flexibel dienstverband met Arbeidsmarktscan"@nl ;
+    pol:topic core:IncTemporaryNoIntent, core:IncFlexNoPerspective ;
+    pol:requiresDocument core:DocLabourMarketScan ; pol:documentName "Arbeidsmarktscan"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Rapport Arbeidsmarktscan afgegeven door arbeidsmarktkansen.nl"@nl ;
+    pol:archiveInstruction "12282 – Rapport Arbeidsmarktscan" ;
+    pol:fromChunk "69ec6e3ca84c53de:00294" .
+pol:DocRow_B34_038 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Toetsing bij inkomen uit het buitenland of onbelast inkomen > Toetsing inkomen uit Duitsland"@nl ;
+    pol:requiresDocument core:DocTaxAdvisorStatement ; pol:documentName "Verklaring van fiscalist"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Als de aanvraag in box 1 wordt getoetst is een verklaring van de fiscalist nodig dat de aanvrager recht heeft op renteaftrek in box 1"@nl ;
+    pol:archiveInstruction "18084 – Verklaring van fiscalist" ;
+    pol:fromChunk "69ec6e3ca84c53de:00295" .
+pol:DocRow_B34_039 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Toekomstig inkomen binnen 6 maanden > Bij huidige werkgever"@nl ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00295" .
+pol:DocRow_B34_040 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Toekomstig inkomen binnen 6 maanden > Bij huidige werkgever"@nl ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring huidig inkomen"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00295" .
+pol:DocRow_B34_041 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Toekomstig inkomen binnen 6 maanden > Bij huidige werkgever"@nl ;
+    pol:requiresDocument core:DocIncomeRiseStatement ; pol:documentName "Verklaring inkomensstijging"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Ondertekende verklaring door de werkgever dat er binnen 6 maanden sprake is van een inkomensstijging of einde ouderschapsverlof. De verklaring bevat: - Als inkomensstijging: naam aanvrager, naam werkgever, ingangsdatum salarisstijging, nieuw brutosalaris of percentage van de stijging, zonder aanvullende voorwaarden. Een verwijzing naar de CAO, met benoeming van het juiste onderdeel kan onderdeel zijn van de verklaring - Als ouderschapsverlof: naam aanvrager, naam werkgever, einddatum ouderschapsverlof Een verklaring per e-mail door de werkgever is ook toegestaan."@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00296" .
+pol:DocRow_B34_042 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Toekomstig inkomen binnen 6 maanden > Bij nieuwe werkgever"@nl ;
+    pol:requiresDocument core:DocEmploymentContract ; pol:documentName "Arbeidsovereenkomst"@nl ;
+    pol:validityKind pol:ValidWhileContractRuns ;
+    pol:documentRequirements "Volledige overeenkomst, getekend door aanvrager en werkgever"@nl ;
+    pol:archiveInstruction "2503 – Arbeidsovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00296" .
+pol:DocRow_B34_043 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "IB-onderneming"@nl ;
+    pol:topic core:IncSoleTrader ;
+    pol:requiresDocument core:DocIncomeStatement ; pol:documentName "Inkomens- of nulverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "De inkomensverklaring of nulverklaring voldoet aan het IKV-beleid van Rabobank. Voor het directe kanaal is de verklaring opgesteld door Rabobank. Voor het intermediaire kanaal is de verklaring opgesteld door Rabobank of door de externe rekenexpert Raadhuys, Zakelijk Inkomen, Overviewz en Pentrax."@nl ;
+    pol:archiveInstruction "519 – Inkomensverklaring ondernemer in privé 8462 – Inkomensprognose/- verklaring (nulverklaring)" ;
+    pol:fromChunk "69ec6e3ca84c53de:00297" .
+pol:DocRow_B34_044 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Directeur/aandeelhouder voor meer dan 25%"@nl ;
+    pol:topic core:IncDirectorMajor ;
+    pol:requiresDocument core:DocIncomeStatement ; pol:documentName "Inkomens- of nulverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "De inkomensverklaring of nulverklaring voldoet aan het IKV-beleid van Rabobank. Voor het directe kanaal is de verklaring opgesteld door Rabobank. Voor het intermediaire kanaal is de verklaring opgesteld door Rabobank of door de externe rekenexpert Raadhuys, Zakelijk Inkomen, Overviewz en Pentrax."@nl ;
+    pol:archiveInstruction "519 – Inkomensverklaring ondernemer in privé 8462 – Inkomensprognose/- verklaring (nulverklaring)" ;
+    pol:fromChunk "69ec6e3ca84c53de:00297" .
+pol:DocRow_B34_045 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Directeur/aandeelhouder voor 25% of minder"@nl ;
+    pol:topic core:IncDirectorMinor ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bevat minimaal de naam aanvrager, werkgever en brutosalaris"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00297" .
+pol:DocRow_B34_046 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Directeur/aandeelhouder voor 25% of minder"@nl ;
+    pol:topic core:IncDirectorMinor ;
+    pol:requiresDocument core:DocEmployerStatement ; pol:documentName "Werkgeversverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Verklaring is ingevuld door werkgever, HR of accountant - Handtekening digitaal of handmatig - Correcties zoals doorhalingen zijn niet toegestaan, alle vragen zijn ingevuld en beantwoord"@nl ;
+    pol:archiveInstruction "1052 – Werkgeversverklaring" ;
+    pol:fromChunk "69ec6e3ca84c53de:00298" .
+pol:DocRow_B34_047 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Directeur/aandeelhouder voor 25% of minder > Bij dividend"@nl ;
+    pol:topic core:IncDirectorMinor ;
+    pol:requiresDocument core:DocShareholderReport ; pol:documentName "Aandeelhoudersverslag met dividendbeleid"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Weergave van het dividendbeleid"@nl ;
+    pol:archiveInstruction "4 – Aandeelhoudersverslag met dividendbeleid" ;
+    pol:fromChunk "69ec6e3ca84c53de:00298" .
+pol:DocRow_B34_048 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Directeur/aandeelhouder voor 25% of minder > Bij dividend"@nl ;
+    pol:topic core:IncDirectorMinor ;
+    pol:requiresDocument core:DocShareholdingProof ; pol:documentName "Bewijs van aandeelhouderschap"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Bijvoorbeeld een notariële akte, verklaring van een lid van de Raad van Bestuur van het bedrijf, uittreksel van het aandeelhoudersregister"@nl ;
+    pol:archiveInstruction "275 – Bewijs van aandeelhouderschap" ;
+    pol:fromChunk "69ec6e3ca84c53de:00298" .
+pol:DocRow_B34_049 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Directeur/aandeelhouder voor 25% of minder > Bij dividend"@nl ;
+    pol:topic core:IncDirectorMinor ;
+    pol:requiresDocument core:DocDividendProof ; pol:documentName "Bewijs van dividend"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Bijvoorbeeld rekeningafschriften, definitieve jaarcijfers (6 maanden na afloop boekjaar is voorgaand boekjaar verplicht) of IB-aangifte (vanaf 1 juli de meest recente) waaruit de hoogte en uitbetaling van het bruto dividend blijkt"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00299" .
+pol:DocRow_B34_050 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit meewerkbeloning"@nl ;
+    pol:topic core:IncPartnerRemuneration ;
+    pol:requiresDocument core:DocIncomeStatement ; pol:documentName "Inkomensverklaring van partner"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:archiveInstruction "519 – Inkomensverklaring ondernemer in privé" ;
+    pol:fromChunk "69ec6e3ca84c53de:00299" .
+pol:DocRow_B34_051 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit resultaat overige werkzaamheden"@nl ;
+    pol:topic core:IncOtherWork ;
+    pol:requiresDocument core:DocIncomeTaxReturns ; pol:documentName "Aangifte inkomstenbelasting laatste 3 kalenderjaren"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- De aangifte inkomensbelasting is verzonden of is opgesteld door de boekhouder - Vanaf 1 juli is het voorgaande kalenderjaar verplicht. Bij NHG is dit vanaf 1 mei."@nl ;
+    pol:archiveInstruction "6 – Aangifte inkomstenbelasting" ;
+    pol:fromChunk "69ec6e3ca84c53de:00299" .
+pol:DocRow_B34_052 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit resultaat overige werkzaamheden"@nl ;
+    pol:topic core:IncOtherWork ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift laatste 3 bijschrijvingen"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en bijschrijving is zichtbaar. - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00300" .
+pol:DocRow_B34_053 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit een PGB > Ingeschreven als zorgverlener bij de Kamer van Koophandel"@nl ;
+    pol:topic core:IncPGBRegistered ;
+    pol:requiresDocument core:DocIncomeStatement ; pol:documentName "Inkomensverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "De inkomensverklaring of nulverklaring voldoet aan het IKV-beleid van Rabobank. Voor het directe kanaal is de verklaring opgesteld door Rabobank. Voor het intermediaire kanaal is de verklaring opgesteld door Rabobank of door de externe rekenexpert Raadhuys, Zakelijk Inkomen, Overviewz en Pentrax."@nl ;
+    pol:archiveInstruction "519 – Inkomensverklaring ondernemer in privé" ;
+    pol:fromChunk "69ec6e3ca84c53de:00300" .
+pol:DocRow_B34_054 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit een PGB > PGB van meerdere budgethouders en niet ingeschreven bij de Kamer van Koophandel"@nl ;
+    pol:topic core:IncPGBMultiple ;
+    pol:requiresDocument core:DocIncomeTaxReturns ; pol:documentName "Aangifte inkomstenbelasting laatste 3 kalenderjaren"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- De aangifte inkomensbelasting is verzonden of is opgesteld door de boekhouder - Vanaf 1 juli is het voorgaande kalenderjaar verplicht. Bij NHG is dit vanaf 1 mei."@nl ;
+    pol:archiveInstruction "6 – Aangifte inkomstenbelasting" ;
+    pol:fromChunk "69ec6e3ca84c53de:00301" .
+pol:DocRow_B34_055 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit een PGB > PGB van meerdere budgethouders en niet ingeschreven bij de Kamer van Koophandel"@nl ;
+    pol:topic core:IncPGBMultiple ;
+    pol:requiresDocument core:DocAnnualStatements ; pol:documentName "Jaaropgaven afgelopen 3 kalenderjaren"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Of een ander document waaruit het inkomen van de afgelopen 3 kalenderjaren blijkt"@nl ;
+    pol:archiveInstruction "5341 – Jaaropgaven afgelopen 3 jaar" ;
+    pol:alternativeTo pol:DocRow_B34_054 ;
+    pol:fromChunk "69ec6e3ca84c53de:00301" .
+pol:DocRow_B34_056 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Partneralimentatie"@nl ;
+    pol:topic core:IncPartnerAlimony ;
+    pol:requiresDocument core:DocSeparationAgreement ; pol:documentName "Echtscheidingsconvenant, beëindigingsovereenkomst geregistreerd partnerschap, overeenkomst tussen (ex-)partners"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Door beide partijen ondertekend - De hoogte en duur (als deze anders is dan wettelijke termijn) van de partneralimentatie is vermeld"@nl ;
+    pol:archiveInstruction "267 – Bewijs echtscheiding" ;
+    pol:fromChunk "69ec6e3ca84c53de:00302" .
+pol:DocRow_B34_057 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Partneralimentatie"@nl ;
+    pol:topic core:IncPartnerAlimony ;
+    pol:requiresDocument core:DocDivorceJudgment ; pol:documentName "Echtscheidingsvonnis of -beschikking"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "267 – Bewijs echtscheiding" ;
+    pol:alternativeTo pol:DocRow_B34_056 ;
+    pol:fromChunk "69ec6e3ca84c53de:00302" .
+pol:DocRow_B34_058 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Partneralimentatie"@nl ;
+    pol:topic core:IncPartnerAlimony ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Na 1 jaar inschrijving echtscheiding: rekeningafschrift laatste 3 bijschrijvingen"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en bijschrijving is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU."@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00302" .
+pol:DocRow_B34_059 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "AOW"@nl ;
+    pol:topic core:IncAOW ;
+    pol:requiresDocument core:DocMijnPensioenoverzicht ; pol:documentName "Overzicht Mijnpensioenoverzicht.nl"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Pdf-bestand met bruto bedragen"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00303" .
+pol:DocRow_B34_060 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "AOW"@nl ;
+    pol:topic core:IncAOW ;
+    pol:requiresDocument core:DocSVBStatement ; pol:documentName "Document van de Sociale Verzekeringsbank"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Document waaruit bruto uitkering blijkt"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:alternativeTo pol:DocRow_B34_059 ;
+    pol:fromChunk "69ec6e3ca84c53de:00303" .
+pol:DocRow_B34_061 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit werkgeverspensioen"@nl ;
+    pol:topic core:IncEmployerPension ;
+    pol:requiresDocument core:DocMijnPensioenoverzicht ; pol:documentName "Overzicht Mijnpensioenoverzicht.nl"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Pdf-bestand met bruto bedragen"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00303" .
+pol:DocRow_B34_062 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit werkgeverspensioen"@nl ;
+    pol:topic core:IncEmployerPension ;
+    pol:requiresDocument core:DocPensionOverview ; pol:documentName "Pensioenoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bijvoorbeeld een pensioenspecificatie of UPO met de bruto bedragen"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:alternativeTo pol:DocRow_B34_061 ;
+    pol:fromChunk "69ec6e3ca84c53de:00304" .
+pol:DocRow_B34_063 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit werkgeverspensioen"@nl ;
+    pol:topic core:IncEmployerPension ;
+    pol:requiresDocument core:DocAwardDecision ; pol:documentName "Toekenningsbesluit pensioenuitkering"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "8642 – Toekenningsbesluit uitkering" ;
+    pol:alternativeTo pol:DocRow_B34_062 ;
+    pol:fromChunk "69ec6e3ca84c53de:00304" .
+pol:DocRow_B34_064 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit lijfrente"@nl ;
+    pol:topic core:IncAnnuity ;
+    pol:requiresDocument core:DocSavingsAgreement ; pol:documentName "Verzekeringspolis of overeenkomst spaarproduct"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "In het document staan de hoogte en de looptijd van de uitkering."@nl ;
+    pol:archiveInstruction "777 – Polis lijfrenteverzekering" ;
+    pol:fromChunk "69ec6e3ca84c53de:00304" .
+pol:DocRow_B34_065 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit lijfrente"@nl ;
+    pol:topic core:IncAnnuity ;
+    pol:requiresDocument core:DocPaymentSpecification ; pol:documentName "Betaalspecificatie"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "7322 – Betaalspecificatie uitkering of pensioen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00304" .
+pol:DocRow_B34_066 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit lijfrente > Toekomstige lijfrente-uitkering"@nl ;
+    pol:topic core:IncAnnuityFuture ;
+    pol:requiresDocument core:DocCurrentCapital ; pol:documentName "Afschrift huidig kapitaal"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P18M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Datum afschrift, overeenkomst- of rekeningnummer en actuele saldo is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of verzekeraar"@nl ;
+    pol:archiveInstruction "7322 – Betaalspecificatie uitkering of pensioen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00305" .
+pol:DocRow_B34_067 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit lijfrente > Toekomstige lijfrente-uitkering"@nl ;
+    pol:topic core:IncAnnuityFuture ;
+    pol:requiresDocument core:DocAnnuityPolicy ; pol:documentName "Lijfrenteverzekeringspolis"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Bevat minimaal fiscaal regime, verzekeringnemer, begunstigde en premie"@nl ;
+    pol:archiveInstruction "777 – Polis lijfrenteverzekering" ;
+    pol:fromChunk "69ec6e3ca84c53de:00305" .
+pol:DocRow_B34_068 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit lijfrente > Toekomstige lijfrente-uitkering"@nl ;
+    pol:topic core:IncAnnuityFuture ;
+    pol:requiresDocument core:DocSavingsAgreement ; pol:documentName "Overeenkomst spaarproduct"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Bevat minimaal rekeninghouder, looptijd (ingangs- en einddatum), spaarproduct of spaardeel en inleg"@nl ;
+    pol:archiveInstruction "820 – Rekeningafschrift polis of bankspaarproduct" ;
+    pol:alternativeTo pol:DocRow_B34_067 ;
+    pol:fromChunk "69ec6e3ca84c53de:00305" .
+pol:DocRow_B34_069 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedagsverplichting (ODV) > PEB / ODV"@nl ;
+    pol:topic core:IncPEB, core:IncODV ;
+    pol:requiresDocument core:DocArticles ; pol:documentName "Statuten"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Uit de statuten blijkt dat vennootschap als doel heeft het uitvoeren van pensioenregelingen en het doen van periodieke uitkeringen en verstrekkingen"@nl ;
+    pol:archiveInstruction "887 – Statuten" ;
+    pol:fromChunk "69ec6e3ca84c53de:00306" .
+pol:DocRow_B34_070 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedagsverplichting (ODV) > PEB / ODV"@nl ;
+    pol:topic core:IncPEB, core:IncODV ;
+    pol:requiresDocument core:DocAccountantStatement ; pol:documentName "Verklaring boekhouder/accountant"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Ondertekende brief op logopapier. Waaruit blijkt: - Het bruto jaarbedrag van de uitkeringen - Aanvrager ontvangt de uitkeringen en is aandeelhouder van de onderneming - BV heeft voldoende liquide vermogen om de uitkeringen tijdens de looptijd uit te blijven keren Als er sprake is van PEB dan is de verklaring afgegeven door de accountant."@nl ;
+    pol:archiveInstruction "18087 – Verklaring accountant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00306" .
+pol:DocRow_B34_071 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedagsverplichting (ODV) > PEB / ODV"@nl ;
+    pol:topic core:IncPEB, core:IncODV ;
+    pol:requiresDocument core:DocPayslip ; pol:documentName "Salarisoverzicht/jaaropgave"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Met brutobedrag"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00306" .
+pol:DocRow_B34_072 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedagsverplichting (ODV) > PEB / ODV"@nl ;
+    pol:topic core:IncPEB, core:IncODV ;
+    pol:requiresDocument core:DocActuarialCalculation ; pol:documentName "Aanvullend bij PEB: Actuariële berekening"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Berekening bevat minimaal naam aanvrager, looptijd, ingangsdatum, einddatum en hoogte bruto jaarbedrag."@nl ;
+    pol:archiveInstruction "2961 – Actuariële berekening" ;
+    pol:fromChunk "69ec6e3ca84c53de:00307" .
+pol:DocRow_B34_073 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedagsverplichting (ODV) > PEB / ODV"@nl ;
+    pol:topic core:IncPEB, core:IncODV ;
+    pol:requiresDocument core:DocAnnualAccounts ; pol:documentName "Aanvullend bij ODV: Jaarcijfers"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Definitieve jaarcijfers (6 maanden na afloop boekjaar is voorgaand boekjaar verplicht)"@nl ;
+    pol:archiveInstruction "534 – Jaarcijfers" ;
+    pol:fromChunk "69ec6e3ca84c53de:00307" .
+pol:DocRow_B34_074 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedagsverplichting (ODV) > Toekomstige ODV"@nl ;
+    pol:topic core:IncODVFuture ;
+    pol:requiresDocument core:DocArticles ; pol:documentName "Statuten"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Uit statuten blijkt dat vennootschap als doel heeft het uitvoeren van pensioenregelingen en het doen van periodieke uitkeringen en verstrekkingen"@nl ;
+    pol:archiveInstruction "887 – Statuten" ;
+    pol:fromChunk "69ec6e3ca84c53de:00307" .
+pol:DocRow_B34_075 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedagsverplichting (ODV) > Toekomstige ODV"@nl ;
+    pol:topic core:IncODVFuture ;
+    pol:requiresDocument core:DocAccountantStatement ; pol:documentName "Verklaring boekhouder/accountant"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Ondertekende brief op logopapier. Waaruit blijkt: - Het bruto jaarbedrag van de toekomstige uitkeringen - Aanvrager gaat de uitkeringen ontvangen en is aandeelhouder van de onderneming BV heeft voldoende liquide vermogen om de uitkeringen tijdens de looptijd uit te blijven keren"@nl ;
+    pol:archiveInstruction "18087 – Verklaring accountant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00308" .
+pol:DocRow_B34_076 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedagsverplichting (ODV) > Toekomstige ODV"@nl ;
+    pol:topic core:IncODVFuture ;
+    pol:requiresDocument core:DocAnnualAccounts ; pol:documentName "Jaarcijfers"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Definitieve jaarcijfers (6 maanden na afloop boekjaar is voorgaand boekjaar verplicht)"@nl ;
+    pol:archiveInstruction "534 – Jaarcijfers" ;
+    pol:fromChunk "69ec6e3ca84c53de:00308" .
+pol:DocRow_B34_077 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Anw-uitkering"@nl ;
+    pol:topic core:IncAnw ;
+    pol:requiresDocument core:DocSVBStatement ; pol:documentName "Document van de Sociale Verzekeringsbank"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Document waaruit bruto uitkering blijkt"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00308" .
+pol:DocRow_B34_078 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit een nabestaandenpensioen"@nl ;
+    pol:topic core:IncSurvivorPension ;
+    pol:requiresDocument core:DocMijnPensioenoverzicht ; pol:documentName "Overzicht Mijnpensioenoverzicht.nl"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Pdf-bestand met bruto bedragen"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00309" .
+pol:DocRow_B34_079 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit een nabestaandenpensioen"@nl ;
+    pol:topic core:IncSurvivorPension ;
+    pol:requiresDocument core:DocPensionOverview ; pol:documentName "Pensioenoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bijvoorbeeld een pensioenspecificatie of UPO met de bruto bedragen"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:alternativeTo pol:DocRow_B34_078 ;
+    pol:fromChunk "69ec6e3ca84c53de:00309" .
+pol:DocRow_B34_080 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit een nabestaandenpensioen"@nl ;
+    pol:topic core:IncSurvivorPension ;
+    pol:requiresDocument core:DocAwardDecision ; pol:documentName "Toekenningsbesluit pensioenuitkering"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "8642 – Toekenningsbesluit uitkering" ;
+    pol:alternativeTo pol:DocRow_B34_079 ;
+    pol:fromChunk "69ec6e3ca84c53de:00309" .
+pol:DocRow_B34_081 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "WAO, IVA en Wajong"@nl ;
+    pol:topic core:IncWAO, core:IncIVA, core:IncWajong ;
+    pol:requiresDocument core:DocAwardDecision ; pol:documentName "Toekenningsbesluit sociale uitkering"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Document waaruit de hoogte van de uitkering blijkt"@nl ;
+    pol:archiveInstruction "8642 – Toekenningsbesluit uitkering" ;
+    pol:fromChunk "69ec6e3ca84c53de:00310" .
+pol:DocRow_B34_082 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "WAO, IVA en Wajong"@nl ;
+    pol:topic core:IncWAO, core:IncIVA, core:IncWajong ;
+    pol:requiresDocument core:DocPaymentSpecification ; pol:documentName "Betaalspecificatie"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "7322 – Betaalspecificatie uitkering of pensioen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00310" .
+pol:DocRow_B34_083 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Aanvullende uitkering"@nl ;
+    pol:topic core:IncDisabilitySupplement ;
+    pol:requiresDocument core:DocAwardDecision ; pol:documentName "Toekenningsbesluit of verklaring"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Van uitkerende instantie waaruit blijkt dat de uitkering een aanvulling is op de IVA of WAO"@nl ;
+    pol:archiveInstruction "8642 – Toekenningsbesluit uitkering" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00310" .
+pol:DocRow_B34_084 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Aanvullende uitkering"@nl ;
+    pol:topic core:IncDisabilitySupplement ;
+    pol:requiresDocument core:DocPaymentSpecification ; pol:documentName "Betaalspecificatie"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "7322 – Betaalspecificatie uitkering of pensioen" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00310" .
+pol:DocRow_B34_085 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit overheidsuitkering"@nl ;
+    pol:topic core:IncGovernmentBenefit ;
+    pol:requiresDocument core:DocAwardDecision ; pol:documentName "Toekenningsbesluit of verklaring"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Document waaruit de hoogte van de uitkering blijkt"@nl ;
+    pol:archiveInstruction "8642 – Toekenningsbesluit uitkering" ;
+    pol:fromChunk "69ec6e3ca84c53de:00311" .
+pol:DocRow_B34_086 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit overheidsuitkering"@nl ;
+    pol:topic core:IncGovernmentBenefit ;
+    pol:requiresDocument core:DocPaymentSpecification ; pol:documentName "Betaalspecificatie"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "7322 – Betaalspecificatie uitkering of pensioen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00311" .
+pol:DocRow_B34_087 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit verhuur < 50% van het overige toetsinkomen"@nl ;
+    pol:topic core:IncRentalHome ;
+    pol:requiresDocument core:DocRentalAgreement ; pol:documentName "Huurovereenkomst"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Door beide partijen ondertekend. Waaruit blijkt: - De hoogte van de kale huur is vermeld of kan berekend worden. - De ingangsdatum en looptijd/einddatum van de huurovereenkomst. - Het rekeningnummer waar de huur op wordt bijgeschreven."@nl ;
+    pol:archiveInstruction "502 – Huurovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00311" .
+pol:DocRow_B34_088 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit verhuur < 50% van het overige toetsinkomen > Als huurinkomen afwijkt van overeenkomst"@nl ;
+    pol:topic core:IncRentalHome ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift met laatste 3 bijschrijvingen"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en bijschrijving huurinkomen is zichtbaar. Is het huurinkomen inclusief vaste lasten? Dan wordt de vergoeding voor verwarming, energie, water, stoffering, meubilering en servicekosten van de bijschrijving afgetrokken. - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU."@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00312" .
+pol:DocRow_B34_089 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit verhuur < 50% van het overige toetsinkomen > Als verhuurde woningen bezwaard zijn met hypotheek"@nl ;
+    pol:topic core:IncRentalHome ;
+    pol:requiresDocument core:DocLenderConsent ; pol:documentName "Toestemmingsbrief geldverstrekker"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "317 – Brief wel / geen toestemming verhuur" ;
+    pol:fromChunk "69ec6e3ca84c53de:00312" .
+pol:DocRow_B34_090 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit verhuur < 50% van het overige toetsinkomen > Als verhuurde woningen bezwaard zijn met hypotheek"@nl ;
+    pol:topic core:IncRentalHome ;
+    pol:requiresDocument core:DocMortgageDeedWithConsent ; pol:documentName "Hypotheekakte met toestemming geldverstrekker"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "9923 – Hypotheekakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00312" .
+pol:DocRow_B34_091 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit verhuur van recreatiewoningen"@nl ;
+    pol:topic core:IncRentalRecreation ;
+    pol:requiresDocument core:DocRentalAgreement ; pol:documentName "Huurovereenkomst"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Door beide partijen ondertekend. Waaruit blijkt: - De hoogte van de kale huur is vermeld of kan berekend worden. - De ingangsdatum en looptijd/einddatum van de huurovereenkomst. - Het rekeningnummer waar de huur op wordt bijgeschreven. - Als er sprake is van een recreatiewoning op een vakantiepark, dan is ook de handtekening van de parkeigenaar aanwezig."@nl ;
+    pol:archiveInstruction "502 – Huurovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00313" .
+pol:DocRow_B34_092 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit verhuur van recreatiewoningen"@nl ;
+    pol:topic core:IncRentalRecreation ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport recreatiewoning met huurinkomsten"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Validatie door NWWI is niet verplicht. Het rapport is opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - Te genereren huuropbrengsten zijn genoemd - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:alternativeTo pol:DocRow_B34_091 ;
+    pol:fromChunk "69ec6e3ca84c53de:00313" .
+pol:DocRow_B34_093 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit verhuur van recreatiewoningen"@nl ;
+    pol:topic core:IncRentalRecreation ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift laatste 3 jaren"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en bijschrijving huurinkomen is zichtbaar. Is het huurinkomen inclusief vaste lasten? Dan wordt de vergoeding voor verwarming, energie, water, stoffering, meubilering en servicekosten van de bijschrijving afgetrokken. - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU."@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:alternativeTo pol:DocRow_B34_092 ;
+    pol:fromChunk "69ec6e3ca84c53de:00314" .
+pol:DocRow_B34_094 a pol:DocumentRequirement ; pol:listedUnder pol:IncomeDocuments ; dct:source "BIJ-B3.4" ;
+    pol:topicLabel "Inkomen uit verhuur met 5 of meer zelfstandige woningen of > 50% van het overige toetsinkomen. Of inkomen uit verhuur van overig onroerend goed"@nl ;
+    pol:topic core:IncRentalHome, core:IncRentalOther ;
+    pol:requiresDocument core:DocIncomeStatement ; pol:documentName "Inkomensverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "De inkomensverklaring voldoet aan het IKV-beleid van Rabobank. De inkomensverklaring is opgesteld door Rabobank."@nl ;
+    pol:archiveInstruction "519 – Inkomensverklaring ondernemer in privé" ;
+    pol:fromChunk "69ec6e3ca84c53de:00315" .
+pol:DocRow_B35_001 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Kredieten uit BKR"@nl ;
+    pol:topic core:ObBKRCredit ;
+    pol:requiresDocument core:BKRCheck ; pol:documentName "BKR-resultaat"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P1M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "BKR-toets uitgevoerd met de volgende gegevens: geboortenaam en -datum, postcode en huisnummer. Bij een buitenlandse kredietwaardigheidstoets via BKR geldt dezelfde geldigheidsduur."@nl ;
+    pol:archiveInstruction "-" ;
+    pol:fromChunk "69ec6e3ca84c53de:00316" .
+pol:DocRow_B35_002 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Kredieten uit BKR > Bij Belgische nationaliteit of woonachtig in België"@nl ;
+    pol:topic core:ObBKRCredit ;
+    pol:requiresDocument core:CKPCheck ; pol:documentName "CKP-resultaat België"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Document waaruit blijkt of de aanvrager lopende kredieten in België heeft"@nl ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00316" .
+pol:DocRow_B35_003 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Kredieten uit BKR > Bij kwijtschelding NHG"@nl ;
+    pol:topic core:ObBKRCredit ;
+    pol:requiresDocument core:NHGRemissionLetter ; pol:documentName "Kwijtschelding door NHG"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Bevestigingsbrief van NHG dat de schuld volledig is kwijtgescholden"@nl ;
+    pol:archiveInstruction "14282 – Bewijs afboeking restschuld tegen finale kwijting door NHG" ;
+    pol:fromChunk "69ec6e3ca84c53de:00316" .
+pol:DocRow_B35_004 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Krediet op de betaalrekening"@nl ;
+    pol:topic core:ObSmallOverdraft ;
+    pol:requiresDocument core:DocCreditLimitProof ; pol:documentName "Document waaruit hoogte krediet blijkt"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00317" .
+pol:DocRow_B35_005 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Lening met betrekking tot de eigen woning"@nl ;
+    pol:topic core:ObOwnHomeLoan ;
+    pol:requiresDocument core:DocLoanOverview ; pol:documentName "Leningoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Overzicht van geldverstrekker, bevat minimaal: - Naam van financiële instelling - Datum van het afschrift - Hoogte van de openstaande schuld, looptijd, rentepercentage, resterende rentevaste periode en leningvorm Bij opbouwproduct: doelkapitaal, samenstelling sparen en beleggen, actuele waarde, rentepercentage, looptijd."@nl ;
+    pol:archiveInstruction "572 – Leninggegevens (tweede) hypotheek bij andere hypotheekverstrekker" ;
+    pol:fromChunk "69ec6e3ca84c53de:00317" .
+pol:DocRow_B35_006 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Lening met betrekking tot de eigen woning"@nl ;
+    pol:topic core:ObOwnHomeLoan ;
+    pol:requiresDocument core:DocFamilyLoanAgreement ; pol:documentName "Overeenkomst familielening"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Ingangsdatum - Einddatum - Hoogte van de lening, looptijd, rentepercentage, leningvorm en rentevaste periode. - Persoonsgegevens geldgever en geldnemer - Ondertekening door geldgever, geldnemer - Heeft de geldgever een echtgenoot of geregistreerd partner? Dan wordt er door de partner: - meegetekend bij de overeenkomst; of - een ondertekende toestemmingsverklaring in de zin van 1:88 BW aangeleverd."@nl ;
+    pol:archiveInstruction "17885 – Overeenkomst familielening" ;
+    pol:fromChunk "69ec6e3ca84c53de:00318" .
+pol:DocRow_B35_007 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Lening met betrekking tot de eigen woning > Leen-schenkconstructie"@nl ;
+    pol:topic core:ObFamilyLoan ;
+    pol:requiresDocument core:DocGiftAgreement ; pol:documentName "Schenkingsovereenkomst(en)"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Ingangsdatum - Einddatum - Bedrag en frequentie van de schenking - Familierelatie tussen schenker en ontvanger (ouder-kind) - Persoonsgegevens schenker en ontvanger van de schenkingen - Ondertekening door schenker en ontvanger - Heeft de geldgever een echtgenoot of geregistreerd partner? Dan wordt er door de partner: - meegetekend bij de overeenkomst; of - een ondertekende toestemmingsverklaring in de zin van 1:88 BW aangeleverd."@nl ;
+    pol:archiveInstruction "17884 - Schenkings-overeenkomst(en)" ;
+    pol:fromChunk "69ec6e3ca84c53de:00318" .
+pol:DocRow_B35_008 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Lening voor andere onderpanden"@nl ;
+    pol:topic core:ObOtherHomeLoan ;
+    pol:requiresDocument core:DocLoanOverview ; pol:documentName "Leningoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Overzicht van geldverstrekker, bevat minimaal: - Naam van financiële instelling - Datum van het afschrift - Hoogte van de openstaande schuld, looptijd, rentepercentage, resterende rentevaste periode en leningvorm - Bij opbouwproduct: doelkapitaal, samenstelling sparen en beleggen, actuele waarde, rentepercentage, looptijd."@nl ;
+    pol:archiveInstruction "572 – Leninggegevens (tweede) hypotheek bij andere hypotheekverstrekker" ;
+    pol:fromChunk "69ec6e3ca84c53de:00319" .
+pol:DocRow_B35_009 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Financiële verplichting aan de eigen onderneming"@nl ;
+    pol:topic core:ObOwnCompany ;
+    pol:requiresDocument core:DocIncomeStatement ; pol:documentName "Inkomens- of nulverklaring"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "De inkomensverklaring of nulverklaring voldoet aan het IKV-beleid van Rabobank. Voor het directe kanaal is de verklaring opgesteld door Rabobank. Voor het intermediaire kanaal is de verklaring opgesteld door Rabobank of door de externe rekenexpert Raadhuys, Zakelijk Inkomen, Overviewz en Pentrax."@nl ;
+    pol:archiveInstruction "519 – Inkomensverklaring ondernemer in privé 8462 – Inkomensprognose/- verklaring (nulverklaring)" ;
+    pol:fromChunk "69ec6e3ca84c53de:00319" .
+pol:DocRow_B35_010 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Financiële verplichting aan de eigen onderneming"@nl ;
+    pol:topic core:ObOwnCompany ;
+    pol:requiresDocument core:DocCurrentDebt ; pol:documentName "Actuele schuld"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Document of e-mail waaruit de actuele schuld blijkt"@nl ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00320" .
+pol:DocRow_B35_011 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Financiële verplichting aan de eigen onderneming > Aanvullend bij lening"@nl ;
+    pol:topic core:ObOwnCompany ;
+    pol:requiresDocument core:DocLoanAgreement ; pol:documentName "Leningovereenkomst"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Overzicht van geldverstrekker, bevat minimaal: - Naam van financiële instelling - Datum van het afschrift - Hoogte van de openstaande schuld, looptijd, rentepercentage, resterende rentevaste periode en leningvorm"@nl ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00320" .
+pol:DocRow_B35_012 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Overige leningen niet BKR geregistreerd"@nl ;
+    pol:topic core:ObOtherLoan ;
+    pol:requiresDocument core:DocLoanCharges ; pol:documentName "Document met lasten van lening"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Overzicht van geldverstrekker, bevat minimaal: - Naam van financiële instelling - Datum van het afschrift - Hoogte van de openstaande schuld, looptijd, rentepercentage, resterende rentevaste periode en leningvorm"@nl ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00321" .
+pol:DocRow_B35_013 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Studielening DUO"@nl ;
+    pol:topic core:ObStudentLoan ;
+    pol:requiresDocument core:DocDUODebtOverview ; pol:documentName "DUO-schuldenoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    skos:editorialNote "Recent schuldoverzicht, printscreens, Ockto bericht: 3 maanden Bericht terugbetalen: Maandbedrag studieschuld vastgesteld (bericht wat in november door DUO wordt verstuurd): 12 maanden"@nl ;
+    pol:documentRequirements "Document waaruit DUO-schuld blijkt, zie ook instructie opvragen DUO gegevens. Een Ockto bericht is ook toegestaan. Bevat de gegevens om de correctie te kunnen berekenen. Denk hierbij aan: werkelijk en wettelijk maandbedrag, hoogte van de openstaande schuld, rentepercentage, resterende rentevaste periode, (resterende) maanden in de aflosfase en terugbetalingsregeling (SF15 of SF35)."@nl ;
+    pol:archiveInstruction "852 – Overzicht van de studiefinanciering bij DUO" ;
+    pol:fromChunk "69ec6e3ca84c53de:00321" .
+pol:DocRow_B35_014 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Partneralimentatie"@nl ;
+    pol:topic core:ObAlimonyPaid ;
+    pol:requiresDocument core:DocSeparationAgreement ; pol:documentName "Echtscheidingsconvenant, beëindigingsovereenkomst geregistreerd partnerschap, overeenkomst tussen (ex-)partners"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Door beide partijen ondertekend - De hoogte en duur (als deze anders is dan wettelijke termijn) van de partneralimentatie is vermeld"@nl ;
+    pol:archiveInstruction "267 – Bewijs echtscheiding" ;
+    pol:fromChunk "69ec6e3ca84c53de:00322" .
+pol:DocRow_B35_015 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Partneralimentatie"@nl ;
+    pol:topic core:ObAlimonyPaid ;
+    pol:requiresDocument core:DocDivorceJudgment ; pol:documentName "Echtscheidingsvonnis of - beschikking"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "267 – Bewijs echtscheiding" ;
+    pol:alternativeTo pol:DocRow_B35_014 ;
+    pol:fromChunk "69ec6e3ca84c53de:00322" .
+pol:DocRow_B35_016 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Partneralimentatie"@nl ;
+    pol:topic core:ObAlimonyPaid ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Na 1 jaar inschrijving echtscheiding: rekeningafschrift laatste 3 afschrijvingen"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en afschrijving is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00323" .
+pol:DocRow_B35_017 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Erfpachtcanon, retributie en ligrechten > Huidige canon"@nl ;
+    pol:topic core:ObGroundRent, core:ObMooringRights ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Zie taxatierapport bij betreffende onderpand"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00323" .
+pol:DocRow_B35_018 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Erfpachtcanon, retributie en ligrechten > Huidige canon"@nl ;
+    pol:topic core:ObGroundRent, core:ObMooringRights ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en afschrijving canon is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU Dit mag ook een geanonimiseerd rekeningafschrift van de verkoper zijn."@nl ;
+    pol:archiveInstruction "562 – Kopie rekeningafschrift t.b.v. recht van erfpacht, recht van opstal of ligplaatsvergunning" ;
+    pol:alternativeTo pol:DocRow_B35_017 ;
+    pol:fromChunk "69ec6e3ca84c53de:00324" .
+pol:DocRow_B35_019 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Erfpachtcanon, retributie en ligrechten > Huidige canon"@nl ;
+    pol:topic core:ObGroundRent, core:ObMooringRights ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst woning"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Waaruit hoogte canon blijkt"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:alternativeTo pol:DocRow_B35_018 ;
+    pol:fromChunk "69ec6e3ca84c53de:00324" .
+pol:DocRow_B35_020 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Lasten huurwoning"@nl ;
+    pol:topic core:ObRent ;
+    pol:requiresDocument core:DocRentalAgreement ; pol:documentName "Huurovereenkomst"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Waaruit hoogte huurlast blijkt en kosten voor gebruik van verwarming, water, energie en servicekosten"@nl ;
+    pol:archiveInstruction "502 – Huurovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00325" .
+pol:DocRow_B35_021 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Lasten huurwoning"@nl ;
+    pol:topic core:ObRent ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en afschrijving lasten van de huurwoning is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "18093 – Bewijs van financiële verplichtingen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00325" .
+pol:DocRow_B35_022 a pol:DocumentRequirement ; pol:listedUnder pol:ObligationDocuments ; dct:source "BIJ-B3.5" ;
+    pol:topicLabel "Lasten voor inwoning"@nl ;
+    pol:topic core:ObLivingIn ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en afschrijving lasten voor inwoning is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "18093 – Bewijs van financiële verplichtingen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00325" .
+pol:DocRow_B36_001 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Recht van erfpacht/opstal (bij beoordeling door een specialist) > Standaard"@nl ;
+    pol:requiresDocument core:DocLeaseholdConditions ; pol:documentName "Algemene voorwaarden van erfpacht of opstal"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "415 – Erfpachtvoorwaarden" ;
+    pol:fromChunk "69ec6e3ca84c53de:00326" .
+pol:DocRow_B36_002 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Recht van erfpacht/opstal (bij beoordeling door een specialist) > Aanvullend bij nieuwe situatie erfpacht/opstal"@nl ;
+    pol:requiresDocument core:DocDraftDeedOfIssue ; pol:documentName "Concept akte van uitgifte"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "411 – Erfpachtcontract" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00326" .
+pol:DocRow_B36_003 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Recht van erfpacht/opstal (bij beoordeling door een specialist) > Aanvullend bij bestaande situatie erfpacht/opstal"@nl ;
+    pol:requiresDocument core:DocDeedOfIssue ; pol:documentName "Akte van uitgifte"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Definitieve akte van uitgifte"@nl ;
+    pol:archiveInstruction "411 – Erfpachtcontract" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00326" .
+pol:DocRow_B36_004 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Recht van erfpacht/opstal (bij beoordeling door een specialist) > Aanvullend bij afkoop erfpacht/opstal"@nl ;
+    pol:requiresDocument core:DocSurrenderAgreement ; pol:documentName "Overeenkomst van afkoop erfpacht/opstal"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "703 – Overeenkomst afkoop erfpacht" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00327" .
+pol:DocRow_B36_005 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Koopoplossing > SVn Starterslening"@nl ;
+    pol:topic core:SVnStarterslening ;
+    pol:requiresDocument core:DocStarterLoanOffer ; pol:documentName "Offerte Starterslening"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Offerte die door de aanvrager is geaccepteerd"@nl ;
+    pol:archiveInstruction "923 – Toewijzingsbrief starterslening" ;
+    pol:fromChunk "69ec6e3ca84c53de:00327" .
+pol:DocRow_B36_006 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Koopoplossing > SVn Starterslening"@nl ;
+    pol:topic core:SVnStarterslening ;
+    pol:requiresDocument core:DocAllocationLetter ; pol:documentName "Toewijzingsbrief van de gemeente"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:archiveInstruction "923 – Toewijzingsbrief starterslening" ;
+    pol:fromChunk "69ec6e3ca84c53de:00327" .
+pol:DocRow_B36_007 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Verbouwing woning"@nl ;
+    pol:requiresDocument core:DocRenovationSpecification ; pol:documentName "Verbouwingsspecificatie"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Uniforme verbouwingsspecificatie NRVT/NWWI. De verbouwingsspecificatie mag ook onderdeel zijn van het taxatierapport"@nl ;
+    pol:archiveInstruction "945 – Verbouwingsspecificatie" ;
+    pol:fromChunk "69ec6e3ca84c53de:00328" .
+pol:DocRow_B36_008 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Projectbouw, transformatiebouw, sloopwoning vanuit project"@nl ;
+    pol:topic core:ProjectBuild, core:TransformationBuild, core:DemolitionBuild ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Het bouwnummer/projectnaam of adres van de woning - Koopsom en kosten koper of vrij op naam is vermeld - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00328" .
+pol:DocRow_B36_009 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Projectbouw, transformatiebouw, sloopwoning vanuit project"@nl ;
+    pol:topic core:ProjectBuild, core:TransformationBuild, core:DemolitionBuild ;
+    pol:requiresDocument core:DocConstructionContract ; pol:documentName "Aanneemovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door de aannemer en aanvrager - bouwnummer/projectnaam of adres van de woning is vermeld en gelijk aan gegevens op de koopovereenkomst - Aanneemsom is genoemd"@nl ;
+    pol:archiveInstruction "556 - Koop-/aannemingsovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00329" .
+pol:DocRow_B36_010 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Projectbouw, transformatiebouw, sloopwoning vanuit project"@nl ;
+    pol:topic core:ProjectBuild, core:TransformationBuild, core:DemolitionBuild ;
+    pol:requiresDocument core:DocCompletionGuarantee ; pol:documentName "Afbouwgarantie"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Document waaruit het plan-/registratienummer blijkt. Dit mag ook onderdeel zijn van de koop-/aanneemovereenkomst."@nl ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00329" .
+pol:DocRow_B36_011 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Turnkey"@nl ;
+    pol:topic core:TurnkeyBuild ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Het bouwnummer/projectnaam of adres van de woning - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00330" .
+pol:DocRow_B36_012 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Turnkey"@nl ;
+    pol:topic core:TurnkeyBuild ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Gevalideerd door NWWI en opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00330" .
+pol:DocRow_B36_013 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Zelfbouw (1 aannemer of cascobouw), CPO, sloopwoning niet vanuit project"@nl ;
+    pol:topic core:SelfBuild, core:CPOBuild, core:DemolitionBuild ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Het bouwnummer/projectnaam of adres van de woning - Koopsom en kosten koper of vrij op naam is vermeld - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00331" .
+pol:DocRow_B36_014 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Zelfbouw (1 aannemer of cascobouw), CPO, sloopwoning niet vanuit project"@nl ;
+    pol:topic core:SelfBuild, core:CPOBuild, core:DemolitionBuild ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_013 ;
+    pol:fromChunk "69ec6e3ca84c53de:00331" .
+pol:DocRow_B36_015 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Zelfbouw (1 aannemer of cascobouw), CPO, sloopwoning niet vanuit project"@nl ;
+    pol:topic core:SelfBuild, core:CPOBuild, core:DemolitionBuild ;
+    pol:requiresDocument core:DocConstructionContract ; pol:documentName "Aanneemovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door de aannemer en aanvrager - bouwnummer/projectnaam of adres van de woning is vermeld en gelijk aan gegevens op de koopovereenkomst - Aanneemsom is genoemd"@nl ;
+    pol:archiveInstruction "556 - Koop-/aannemingsovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00332" .
+pol:DocRow_B36_016 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Zelfbouw (1 aannemer of cascobouw), CPO, sloopwoning niet vanuit project"@nl ;
+    pol:topic core:SelfBuild, core:CPOBuild, core:DemolitionBuild ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Gevalideerd door NWWI en opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00332" .
+pol:DocRow_B36_017 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Zelfbouw (1 aannemer of cascobouw), CPO, sloopwoning niet vanuit project"@nl ;
+    pol:topic core:SelfBuild, core:CPOBuild, core:DemolitionBuild ;
+    pol:requiresDocument core:DocCompletionGuarantee ; pol:documentName "Afbouwgarantie"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Document waaruit het plan-/registratienummer blijkt."@nl ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00333" .
+pol:DocRow_B36_018 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Aanvullend bij cascobouw voor de kosten van het niet-casco bouwgedeelte"@nl ;
+    pol:topic core:SelfBuild ;
+    pol:requiresDocument core:DocBuildingBudget ; pol:documentName "Bouwbegroting"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Is opgesteld door een bij de KvK ingeschreven onafhankelijk bouwkundig bedrijf, zoals architectenbureau, bouwkundig adviesbureau, aanneembedrijf of (bouwkundig) schade-expertisebureau - bouwnummer/projectnaam of adres van de woning is vermeld en gelijk aan gegevens in de koopovereenkomst - Aanneemsom of totale kosten bouw zijn genoemd"@nl ;
+    pol:archiveInstruction "556 - Koop-/aannemingsovereenkomst" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00333" .
+pol:DocRow_B36_019 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Meerdere aannemers of aanvrager bouwt zelf"@nl ;
+    pol:topic core:SelfBuild ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Het bouwnummer/projectnaam of adres van de woning - Koopsom en kosten koper of vrij op naam is vermeld - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00334" .
+pol:DocRow_B36_020 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Meerdere aannemers of aanvrager bouwt zelf"@nl ;
+    pol:topic core:SelfBuild ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_019 ;
+    pol:fromChunk "69ec6e3ca84c53de:00334" .
+pol:DocRow_B36_021 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Meerdere aannemers of aanvrager bouwt zelf"@nl ;
+    pol:topic core:SelfBuild ;
+    pol:requiresDocument core:DocBuildingBudget ; pol:documentName "Bouwbegroting"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Is opgesteld door een bij de KvK ingeschreven onafhankelijk bouwkundig bedrijf, zoals architectenbureau, bouwkundig adviesbureau, aanneembedrijf of (bouwkundig) schade-expertisebureau - bouwnummer/projectnaam of adres van de woning is vermeld en gelijk aan gegevens in de koopovereenkomst - Aanneemsom of totale kosten bouw zijn genoemd"@nl ;
+    pol:archiveInstruction "556 - Koop-/aannemingsovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00335" .
+pol:DocRow_B36_022 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Meerdere aannemers of aanvrager bouwt zelf"@nl ;
+    pol:topic core:SelfBuild ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Gevalideerd door NWWI en opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00335" .
+pol:DocRow_B36_023 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Aanvullend bij meerdere aannemers"@nl ;
+    pol:topic core:SelfBuild ;
+    pol:requiresDocument core:DocConstructionContract ; pol:documentName "Aanneemovereenkomst(en)"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door de aannemer en aanvrager - bouwnummer/projectnaam of adres van de woning is vermeld en gelijk aan gegevens op de koopovereenkomst - Aanneemsom is genoemd"@nl ;
+    pol:archiveInstruction "556 - Koop-/aannemingsovereenkomst" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00336" .
+pol:DocRow_B36_024 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Meerwerk"@nl ;
+    pol:requiresDocument core:DocExtraWorkContract ; pol:documentName "Meerwerkovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Is onderdeel van de aanneemovereenkomst"@nl ;
+    pol:archiveInstruction "883 – Specificatie meer- en minderwerk" ;
+    pol:fromChunk "69ec6e3ca84c53de:00336" .
+pol:DocRow_B36_025 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Meerwerk"@nl ;
+    pol:requiresDocument core:DocRenovationSpecification ; pol:documentName "Verbouwingsspecificatie"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Uniforme verbouwingsspecificatie NRVT/NWWI. De verbouwingsspecificatie mag ook onderdeel zijn van het taxatierapport"@nl ;
+    pol:archiveInstruction "945 – Verbouwingsspecificatie" ;
+    pol:alternativeTo pol:DocRow_B36_024 ;
+    pol:fromChunk "69ec6e3ca84c53de:00337" .
+pol:DocRow_B36_026 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Nieuwbouwwoning > Stijging bouwkosten uit in privé aangehouden eigen middelen"@nl ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en actuele saldo is zichtbaar. - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "2761 – Bewijs eigen geld" ;
+    pol:fromChunk "69ec6e3ca84c53de:00337" .
+pol:DocRow_B36_027 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Reguliere woning, appartement, woonboerderij bestemming wonen of functieaanduiding (bestaande bouw), woon-/winkelpand of woon-/praktijkruimte"@nl ;
+    pol:topic core:RegularHome, core:Apartment, core:FarmhouseResidential, core:ShopHouse, core:PracticeHouse ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00338" .
+pol:DocRow_B36_028 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Reguliere woning, appartement, woonboerderij bestemming wonen of functieaanduiding (bestaande bouw), woon-/winkelpand of woon-/praktijkruimte"@nl ;
+    pol:topic core:RegularHome, core:Apartment, core:FarmhouseResidential, core:ShopHouse, core:PracticeHouse ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_027 ;
+    pol:fromChunk "69ec6e3ca84c53de:00339" .
+pol:DocRow_B36_029 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Reguliere woning, appartement, woonboerderij bestemming wonen of functieaanduiding (bestaande bouw), woon-/winkelpand of woon-/praktijkruimte"@nl ;
+    pol:topic core:RegularHome, core:Apartment, core:FarmhouseResidential, core:ShopHouse, core:PracticeHouse ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Gevalideerd door NWWI en opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen - Bij woon-/winkelpand of woon-/praktijkruimte: waarde woon- en bedrijvengedeelte zijn gesplitst"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00339" .
+pol:DocRow_B36_030 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Reguliere woning, appartement, woonboerderij bestemming wonen of functieaanduiding (bestaande bouw), woon-/winkelpand of woon-/praktijkruimte"@nl ;
+    pol:topic core:RegularHome, core:Apartment, core:FarmhouseResidential, core:ShopHouse, core:PracticeHouse ;
+    pol:requiresDocument core:DocDesktopValuation ; pol:documentName "Desktop Taxatie (Plus)"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Rabobank Desktop Taxatie (Plus) van Calcasa"@nl ;
+    pol:archiveInstruction "7682 – Desktop Taxatie (Plus) van Calcasa" ;
+    pol:alternativeTo pol:DocRow_B36_029 ;
+    pol:fromChunk "69ec6e3ca84c53de:00340" .
+pol:DocRow_B36_031 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboerderij bestemming agrarisch en <3 HA"@nl ;
+    pol:topic core:FarmhouseAgricultural ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld. - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00340" .
+pol:DocRow_B36_032 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboerderij bestemming agrarisch en <3 HA"@nl ;
+    pol:topic core:FarmhouseAgricultural ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_031 ;
+    pol:fromChunk "69ec6e3ca84c53de:00341" .
+pol:DocRow_B36_033 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboerderij bestemming agrarisch en <3 HA"@nl ;
+    pol:topic core:FarmhouseAgricultural ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) en in de kamer LAV van het NRVT - Een plausibiliteitsverklaring is afgegeven door een tweede taxateur - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00341" .
+pol:DocRow_B36_034 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden. En overige panden met zakelijke bestemming"@nl ;
+    pol:topic core:BusinessDwellingPrivate, core:BusinessDwellingMixed, core:OtherBusinessBuilding ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegeven - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00342" .
+pol:DocRow_B36_035 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden. En overige panden met zakelijke bestemming"@nl ;
+    pol:topic core:BusinessDwellingPrivate, core:BusinessDwellingMixed, core:OtherBusinessBuilding ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_034 ;
+    pol:fromChunk "69ec6e3ca84c53de:00342" .
+pol:DocRow_B36_036 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden. En overige panden met zakelijke bestemming > Aanvullend bij privégebruik"@nl ;
+    pol:topic core:BusinessDwellingPrivate ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) en in de kamer LAV van het NRVT of als taxateur voor bedrijfsvastgoed. - Een plausibiliteitsverklaring is afgegeven door een tweede taxateur. - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00343" .
+pol:DocRow_B36_037 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden. En overige panden met zakelijke bestemming > Aanvullend bij privé en zakelijk gebruik"@nl ;
+    pol:topic core:BusinessDwellingMixed ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Rabobank is opdrachtgever van de taxatie - Het taxatierapport is opgesteld volgens het taxatiebeleid van Rabobank bedrijven"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00343" .
+pol:DocRow_B36_038 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden. En overige panden met zakelijke bestemming > Aanvullend bij overige panden met zakelijke bestemming"@nl ;
+    pol:topic core:OtherBusinessBuilding ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Rabobank is opdrachtgever van de taxatie - Het taxatierapport is opgesteld volgens het taxatiebeleid van Rabobank bedrijven"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:additional true ;
+    pol:fromChunk "69ec6e3ca84c53de:00344" .
+pol:DocRow_B36_039 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonwagen met vaste standplaats"@nl ;
+    pol:topic core:MobileHome ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00344" .
+pol:DocRow_B36_040 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonwagen met vaste standplaats"@nl ;
+    pol:topic core:MobileHome ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Gevalideerd door NWWI en opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00345" .
+pol:DocRow_B36_041 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Waterwoning"@nl ;
+    pol:topic core:WaterHome ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00345" .
+pol:DocRow_B36_042 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Waterwoning"@nl ;
+    pol:topic core:WaterHome ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_041 ;
+    pol:fromChunk "69ec6e3ca84c53de:00346" .
+pol:DocRow_B36_043 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Waterwoning"@nl ;
+    pol:topic core:WaterHome ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Gevalideerd door NWWI en opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00346" .
+pol:DocRow_B36_044 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboot met vaste ligplaats"@nl ;
+    pol:topic core:Houseboat ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:fromChunk "69ec6e3ca84c53de:00347" .
+pol:DocRow_B36_045 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboot met vaste ligplaats"@nl ;
+    pol:topic core:Houseboat ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_044 ;
+    pol:fromChunk "69ec6e3ca84c53de:00347" .
+pol:DocRow_B36_046 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboot met vaste ligplaats"@nl ;
+    pol:topic core:Houseboat ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Opgesteld door E.M.C.I. gecertificeerde woonbotentaxateur - De marktwaarde van de woonboot en de ligplaats zijn gesplitst - De verwachte levensduur is genoemd - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00348" .
+pol:DocRow_B36_047 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboot met vaste ligplaats"@nl ;
+    pol:topic core:Houseboat ;
+    pol:requiresDocument core:DocMooringOwnership ; pol:documentName "Eigendomsbewijs ligplaats"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "562 – Kopie rekeningafschrift t.b.v. recht van erfpacht, recht van opstal of ligplaats-vergunning" ;
+    pol:fromChunk "69ec6e3ca84c53de:00348" .
+pol:DocRow_B36_048 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboot met vaste ligplaats"@nl ;
+    pol:topic core:Houseboat ;
+    pol:requiresDocument core:DocMooringPermit ; pol:documentName "Ligplaatsvergunning"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Afkomstig van overheidsinstelling, zoals de gemeente, provincie of waterschap"@nl ;
+    pol:archiveInstruction "562 – Kopie rekeningafschrift t.b.v. recht van erfpacht, recht van opstal of ligplaats-vergunning" ;
+    pol:alternativeTo pol:DocRow_B36_047 ;
+    pol:fromChunk "69ec6e3ca84c53de:00349" .
+pol:DocRow_B36_049 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woonboot met vaste ligplaats"@nl ;
+    pol:topic core:Houseboat ;
+    pol:requiresDocument core:DocMooringRentalAgreement ; pol:documentName "Huurovereenkomst ligplaats"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "562 – Kopie rekeningafschrift t.b.v. recht van erfpacht, recht van opstal of ligplaatsvergunning" ;
+    pol:alternativeTo pol:DocRow_B36_048 ;
+    pol:fromChunk "69ec6e3ca84c53de:00349" .
+pol:DocRow_B36_050 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Recreatiewoning"@nl ;
+    pol:topic core:RecreationHome ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00350" .
+pol:DocRow_B36_051 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Recreatiewoning"@nl ;
+    pol:topic core:RecreationHome ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_050 ;
+    pol:fromChunk "69ec6e3ca84c53de:00350" .
+pol:DocRow_B36_052 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Recreatiewoning"@nl ;
+    pol:topic core:RecreationHome ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Validatie door NWWI is niet verplicht. Het rapport is opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - De marktwaarde bij recreatief gebruik is genoemd - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00351" .
+pol:DocRow_B36_053 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Losse garagebox"@nl ;
+    pol:topic core:GarageBox ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00351" .
+pol:DocRow_B36_054 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Losse garagebox"@nl ;
+    pol:topic core:GarageBox ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_053 ;
+    pol:fromChunk "69ec6e3ca84c53de:00352" .
+pol:DocRow_B36_055 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Losse garagebox"@nl ;
+    pol:topic core:GarageBox ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Validatie door NWWI is niet verplicht - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00352" .
+pol:DocRow_B36_056 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woning voor (gedeeltelijke) verhuur"@nl ;
+    pol:topic core:LetHome ;
+    pol:requiresDocument core:DocPurchaseAgreement ; pol:documentName "Koopovereenkomst"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Getekend door koper en verkoper, de koper is de aanvrager - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering"@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00353" .
+pol:DocRow_B36_057 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woning voor (gedeeltelijke) verhuur"@nl ;
+    pol:topic core:LetHome ;
+    pol:requiresDocument core:DocDeedOfAllotment ; pol:documentName "Akte van verdeling"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld. Bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    pol:archiveInstruction "139 – Akte van verdeling wijziging debiteurschap" ;
+    pol:alternativeTo pol:DocRow_B36_056 ;
+    pol:fromChunk "69ec6e3ca84c53de:00353" .
+pol:DocRow_B36_058 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woning voor (gedeeltelijke) verhuur"@nl ;
+    pol:topic core:LetHome ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Zie taxatie voor het type onderpand. - Waarde in verhuurde staat is vermeld"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00354" .
+pol:DocRow_B36_059 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woning voor (gedeeltelijke) verhuur > Bij Hypotheek voor de verhuurde woning: Bij achterstallig onderhoud"@nl ;
+    pol:topic core:LetHome ;
+    pol:requiresDocument core:DocBuildingSurvey ; pol:documentName "Bouwkundig rapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Staat van het onderpand - Herstelkosten en de termijn waarbinnen herstel nodig is"@nl ;
+    pol:archiveInstruction "295 – Bouwkundig rapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00354" .
+pol:DocRow_B36_060 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Woning voor (gedeeltelijke) verhuur > Buffer bij Hypotheek voor de verhuurde woning"@nl ;
+    pol:topic core:LetHome ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift of productoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en actuele saldo is zichtbaar. - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "2761 – Bewijs eigen geld" ;
+    pol:fromChunk "69ec6e3ca84c53de:00354" .
+pol:DocRow_B36_061 a pol:DocumentRequirement ; pol:listedUnder pol:CollateralDocuments ; dct:source "BIJ-B3.6" ;
+    pol:topicLabel "Verpanding spaar- of depositorekening"@nl ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Afschrift van Rabobank waaruit actuele saldo blijkt"@nl ;
+    pol:archiveInstruction "2761 – Bewijs eigen geld" ;
+    pol:fromChunk "69ec6e3ca84c53de:00355" .
+pol:DocRow_B37_001 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Maatwerk > Minimale vermogensbuffer"@nl ;
+    pol:requiresDocument core:DocNibudBuffer ; pol:documentName "Nibud BufferBerekenaar"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Overzicht van de Nibud BufferBerekenaar waarbij de ingevoerde informatie en het resultaat zichtbaar zijn. Via deze link kan de aanvrager na het invullen het overzicht downloaden."@nl ;
+    pol:archiveInstruction "17284 – Uitdraai Nibud BufferBerekenaar" ;
+    pol:fromChunk "69ec6e3ca84c53de:00356" .
+pol:DocRow_B37_002 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Maatwerk > Minimale vermogensbuffer"@nl ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift of productoverzicht"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en actuele saldo is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU."@nl ;
+    pol:archiveInstruction "2761 – Bewijs eigen geld" ;
+    pol:fromChunk "69ec6e3ca84c53de:00356" .
+pol:DocRow_B37_003 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Maatwerk > Bruto obligo huidige financiering en werkelijke maandlast"@nl ;
+    pol:requiresDocument core:DocMortgageOverview ; pol:documentName "Hypotheekoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Per lening de openstaande schuld, looptijd, rente, resterende rentevaste periode en leningvorm."@nl ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00356" .
+pol:DocRow_B37_004 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Maatwerk > Goedkoper Wonen voor senioren"@nl ;
+    pol:topic core:SolCheaperLivingSeniors ;
+    pol:requiresDocument core:DocLoanOverview ; pol:documentName "Lening overzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Overzicht van geldverstrekker, bevat minimaal: - Naam van financiële instelling - Datum van het afschrift - Oorspronkelijke hoofdsom, hoogte van de openstaande schuld, looptijd, rentepercentage, resterende rentevaste periode en leningvorm."@nl ;
+    pol:archiveInstruction "572 – Leninggegevens (tweede) hypotheek bij andere hypotheekverstrekker" ;
+    pol:fromChunk "69ec6e3ca84c53de:00357" .
+pol:DocRow_B37_005 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Bewoningsplicht"@nl ;
+    pol:topic core:PermanentCareStay ;
+    pol:requiresDocument core:DocCareHomeStay ; pol:documentName "Verblijf verzorgingstehuis"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Document waaruit blijkt dat één van de aanvragers in een verzorgingshuis, medische instelling of verpleeghuis verblijft"@nl ;
+    pol:archiveInstruction "18085 – Verblijf verzorgingstehuis" ;
+    pol:fromChunk "69ec6e3ca84c53de:00357" .
+pol:DocRow_B37_006 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Bewoningsplicht"@nl ;
+    pol:topic core:PermanentCareStay ;
+    pol:requiresDocument core:DocCAKSpecification ; pol:documentName "Specificatie CAK"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Waaruit de bijdrage voor het verzorgingshuis blijkt"@nl ;
+    pol:archiveInstruction "18086 – Specificatie CAK" ;
+    pol:fromChunk "69ec6e3ca84c53de:00357" .
+pol:DocRow_B37_007 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Bewoningsplicht > Als specificatie CAK van een voorgaand kalenderjaar"@nl ;
+    pol:topic core:PermanentCareStay ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift laatste 3 afschrijvingen"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en afschrijving CAK is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "18093 – Bewijs van financiële verplichtingen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00358" .
+pol:DocRow_B37_008 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Topsporter"@nl ;
+    pol:topic core:ExcTopAthlete ;
+    pol:requiresDocument core:DocAnnualStatements ; pol:documentName "Jaaropgaven afgelopen 3 kalenderjaren"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Of een ander document waaruit het inkomen van de afgelopen 3 kalenderjaren blijkt"@nl ;
+    pol:archiveInstruction "5341 – Jaaropgaven afgelopen 3 jaar" ;
+    pol:fromChunk "69ec6e3ca84c53de:00358" .
+pol:DocRow_B37_009 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Topsporter"@nl ;
+    pol:topic core:ExcTopAthlete ;
+    pol:requiresDocument core:DocUWVInsuranceStatement ; pol:documentName "UWV verzekeringsbericht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "BSN mag niet zichtbaar zijn, anders kan deze niet gekoppeld worden aan IBL."@nl ;
+    pol:archiveInstruction "6641 – UWV Verzekeringsbericht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00358" .
+pol:DocRow_B37_010 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Topsporter"@nl ;
+    pol:topic core:ExcTopAthlete ;
+    pol:requiresDocument core:DocLabourMarketScan ; pol:documentName "Arbeidsmarktscan"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Rapport Arbeidsmarktscan afgegeven door arbeidsmarktkansen.nl"@nl ;
+    pol:archiveInstruction "12282 – Rapport Arbeidsmarktscan" ;
+    pol:fromChunk "69ec6e3ca84c53de:00358" .
+pol:DocRow_B37_011 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Profvoetballer > Looptijd lening gelijk of korter"@nl ;
+    pol:topic core:ExcFootballer ;
+    pol:requiresDocument core:DocEmploymentContract ; pol:documentName "Arbeidsovereenkomst"@nl ;
+    pol:validityKind pol:ValidWhileContractRuns ;
+    pol:documentRequirements "Volledige overeenkomst, getekend door aanvrager en werkgever"@nl ;
+    pol:archiveInstruction "2503 – Arbeidsovereenkomst" ;
+    pol:fromChunk "69ec6e3ca84c53de:00359" .
+pol:DocRow_B37_012 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Profvoetballer > Looptijd lening gelijk of korter"@nl ;
+    pol:topic core:ExcFootballer ;
+    pol:requiresDocument core:DocCFKOverview ; pol:documentName "Overzicht CFK-fonds"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Waaruit de hoogte en duur van de bruto uitkering blijkt"@nl ;
+    pol:archiveInstruction "276 – Bewijs van inkomen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00359" .
+pol:DocRow_B37_013 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Profvoetballer > Looptijd lening langer"@nl ;
+    pol:topic core:ExcFootballer ;
+    pol:requiresDocument core:DocAnnualStatements ; pol:documentName "Jaaropgaven afgelopen 3 kalenderjaren"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Of een ander document waaruit het inkomen van de afgelopen 3 kalenderjaren blijkt"@nl ;
+    pol:archiveInstruction "5341 – Jaaropgaven afgelopen 3 jaar" ;
+    pol:fromChunk "69ec6e3ca84c53de:00359" .
+pol:DocRow_B37_014 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Profvoetballer > Looptijd lening langer"@nl ;
+    pol:topic core:ExcFootballer ;
+    pol:requiresDocument core:DocUWVInsuranceStatement ; pol:documentName "UWV verzekeringsbericht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P3M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "BSN mag niet zichtbaar zijn, anders kan deze niet gekoppeld worden aan IBL."@nl ;
+    pol:archiveInstruction "6641 – UWV Verzekeringsbericht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00359" .
+pol:DocRow_B37_015 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Profvoetballer > Looptijd lening langer"@nl ;
+    pol:topic core:ExcFootballer ;
+    pol:requiresDocument core:DocLabourMarketScan ; pol:documentName "Arbeidsmarktscan"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Rapport Arbeidsmarktscan afgegeven door arbeidsmarktkansen.nl"@nl ;
+    pol:archiveInstruction "12282 – Rapport Arbeidsmarktscan" ;
+    pol:fromChunk "69ec6e3ca84c53de:00360" .
+pol:DocRow_B37_016 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Buitenlands pensioen > Pensioen uit België"@nl ;
+    pol:topic core:ExcForeignPension ;
+    pol:requiresDocument core:DocBelgianPensionOverview ; pol:documentName "Overzicht Federale Pensioendienst"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "767 - Pensioenoverzicht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00360" .
+pol:DocRow_B37_017 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Buitenlands pensioen > Pensioen uit België"@nl ;
+    pol:topic core:ExcForeignPension ;
+    pol:requiresDocument core:DocAwardDecision ; pol:documentName "Toekenningsbesluit of verklaring van de uitkerende organisatie"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "8642 – Toekenningsbesluit uitkering" ;
+    pol:alternativeTo pol:DocRow_B37_016 ;
+    pol:fromChunk "69ec6e3ca84c53de:00360" .
+pol:DocRow_B37_018 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Buitenlands pensioen > Pensioen uit België"@nl ;
+    pol:topic core:ExcForeignPension ;
+    pol:requiresDocument core:DocSVBStatement ; pol:documentName "Document van de Sociale Verzekeringsbank"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Document waaruit bruto uitkering blijkt"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:alternativeTo pol:DocRow_B37_017 ;
+    pol:fromChunk "69ec6e3ca84c53de:00361" .
+pol:DocRow_B37_019 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Buitenlands pensioen > Pensioen uit Duitsland"@nl ;
+    pol:topic core:ExcForeignPension ;
+    pol:requiresDocument core:DocGermanPensionOverview ; pol:documentName "Overzicht Deutsche Rentenversicherung"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00361" .
+pol:DocRow_B37_020 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Buitenlands pensioen > Pensioen uit Duitsland"@nl ;
+    pol:topic core:ExcForeignPension ;
+    pol:requiresDocument core:DocAwardDecision ; pol:documentName "Toekenningsbesluit of verklaring van de uitkerende organisatie"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "8642 – Toekenningsbesluit uitkering" ;
+    pol:alternativeTo pol:DocRow_B37_019 ;
+    pol:fromChunk "69ec6e3ca84c53de:00361" .
+pol:DocRow_B37_021 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Buitenlands pensioen > Pensioen uit Duitsland"@nl ;
+    pol:topic core:ExcForeignPension ;
+    pol:requiresDocument core:DocSVBStatement ; pol:documentName "Document van de Sociale Verzekeringsbank"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Document waaruit bruto uitkering blijkt"@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:alternativeTo pol:DocRow_B37_020 ;
+    pol:fromChunk "69ec6e3ca84c53de:00362" .
+pol:DocRow_B37_022 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Buitenlands pensioen > Toetsing pensioen uit België of Duitsland"@nl ;
+    pol:topic core:ExcForeignPension ;
+    pol:requiresDocument core:DocInterestDeductionProof ; pol:documentName "Bewijs recht op renteaftrek"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Document waaruit blijkt dat aanvrager recht heeft op renteaftrek in box 1."@nl ;
+    pol:archiveInstruction "755 – Overige correspondentie klant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00362" .
+pol:DocRow_B37_023 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Uitkering uit toekomstig vervroegd pensioen uit Nederland"@nl ;
+    pol:topic core:ExcEarlyPension ;
+    pol:requiresDocument core:DocPensionOverview ; pol:documentName "Pensioenoverzicht"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Bijvoorbeeld een pensioenspecificatie of UPO met de bruto bedragen."@nl ;
+    pol:archiveInstruction "767 – Pensioenoverzicht" ;
+    pol:fromChunk "69ec6e3ca84c53de:00362" .
+pol:DocRow_B37_024 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Inkomen uit overige uitkeringen of inkomenscomponenten"@nl ;
+    pol:topic core:ExcOtherBenefit ;
+    pol:requiresDocument core:DocAwardDecision ; pol:documentName "Toekenningsbesluit of verklaring van de uitkerende organisatie"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Waaruit de duur en het bruto bedrag van de uitkering blijkt"@nl ;
+    pol:archiveInstruction "8642 – Toekenningsbesluit uitkering" ;
+    pol:fromChunk "69ec6e3ca84c53de:00362" .
+pol:DocRow_B37_025 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Inkomen uit overige uitkeringen of inkomenscomponenten"@nl ;
+    pol:topic core:ExcOtherBenefit ;
+    pol:requiresDocument core:DocPaymentSpecification ; pol:documentName "Betaalspecificatie"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P12M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "Met bruto bedragen"@nl ;
+    pol:archiveInstruction "7322 – Betaalspecificatie uitkering of pensioen" ;
+    pol:fromChunk "69ec6e3ca84c53de:00363" .
+pol:DocRow_B37_026 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Dividend uit niet-actieve onderneming"@nl ;
+    pol:topic core:ExcDividend ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en saldo is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "2761 – Bewijs eigen geld" ;
+    pol:fromChunk "69ec6e3ca84c53de:00363" .
+pol:DocRow_B37_027 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Dividend uit niet-actieve onderneming"@nl ;
+    pol:topic core:ExcDividend ;
+    pol:requiresDocument core:DocShareholdingProof ; pol:documentName "Bewijs aandeelhouderschap"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Bijvoorbeeld een notariële akte, verklaring van een lid van de Raad van Bestuur van het bedrijf, uittreksel van het aandeelhoudersregister"@nl ;
+    pol:archiveInstruction "275 - Bewijs van aandeelhouderschap" ;
+    pol:fromChunk "69ec6e3ca84c53de:00363" .
+pol:DocRow_B37_028 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Dividend uit niet-actieve onderneming"@nl ;
+    pol:topic core:ExcDividend ;
+    pol:requiresDocument core:DocAccountantStatement ; pol:documentName "Verklaring accountant"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Ondertekende brief op logopapier. Waaruit blijkt dat: - Het vermogen in de niet-actieve onderneming wel of niet is gereserveerd voor andere verplichtingen. - De uitkeringen voldoen aan de statutaire en wettelijke vereisten."@nl ;
+    pol:archiveInstruction "18087 – Verklaring accountant" ;
+    pol:fromChunk "69ec6e3ca84c53de:00363" .
+pol:DocRow_B37_029 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Rendement uit vermogen"@nl ;
+    pol:topic core:ExcWealthReturn ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en saldo is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "2761 – Bewijs eigen geld" ;
+    pol:fromChunk "69ec6e3ca84c53de:00364" .
+pol:DocRow_B37_030 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Omgevingsplan"@nl ;
+    pol:topic core:ExcZoning ;
+    pol:requiresDocument core:DocBOPAPermit ; pol:documentName "Onherroepelijke BOPA-vergunning"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- In de vergunning is geen geldigheidstermijn opgenomen - Er is sprake van een voortdurende vergunning zonder einddatum"@nl ;
+    pol:archiveInstruction "17064 – Onherroepelijke BOPA-vergunning" ;
+    pol:fromChunk "69ec6e3ca84c53de:00364" .
+pol:DocRow_B37_031 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Omgevingsplan"@nl ;
+    pol:topic core:ExcZoning ;
+    pol:requiresDocument core:DocExemptionMunicipality ; pol:documentName "Bewijs ontheffing door de gemeente"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "Document waaruit blijkt dat permanent wonen is toegestaan"@nl ;
+    pol:archiveInstruction "17066 – Ontheffing gemeente" ;
+    pol:alternativeTo pol:DocRow_B37_030 ;
+    pol:fromChunk "69ec6e3ca84c53de:00364" .
+pol:DocRow_B37_032 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Afbouwgarantie ontbreekt > Buffer uit in privé aangehouden eigen middelen"@nl ;
+    pol:topic core:ExcNoCompletionGuarantee ;
+    pol:requiresDocument core:DocAccountStatement ; pol:documentName "Rekeningafschrift of productoverzicht"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Datum afschrift, rekeningnummer en actuele saldo is zichtbaar - Het afschrift is in euro’s en afkomstig van een Nederlandse bank of een bank uit de EU"@nl ;
+    pol:archiveInstruction "2761 – Bewijs eigen geld" ;
+    pol:fromChunk "69ec6e3ca84c53de:00365" .
+pol:DocRow_B37_033 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Bestaande hypotheekklant met zekerheid die niet meer in het acceptatiebeleid is opgenomen"@nl ;
+    pol:topic core:ExcLegacyCollateral ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Gevalideerd door NWWI en opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen Als validatie niet mogelijk is: andere taxatie die aansluit bij de regels uit hoofdstuk 5."@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00365" .
+pol:DocRow_B37_034 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Aankoop of verhoging van een lidmaatschapsrecht"@nl ;
+    pol:topic core:ExcMembershipRight ;
+    pol:requiresDocument core:DocArticles ; pol:documentName "Statuten van de woonvereniging"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:archiveInstruction "18090 – Statuten woonvereniging" ;
+    pol:fromChunk "69ec6e3ca84c53de:00365" .
+pol:DocRow_B37_035 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Aankoop of verhoging van een lidmaatschapsrecht"@nl ;
+    pol:topic core:ExcMembershipRight ;
+    pol:requiresDocument core:DocMembershipAgreement ; pol:documentName "Overeenkomst toe- en uittreding lidmaatschapsrecht"@nl ;
+    pol:validityKind pol:NoValidityPeriod ;
+    pol:documentRequirements "- Getekend door aanvrager en bestuur van de woonvereniging - Kadastrale gegevens - Koopsom en kosten koper of vrij op naam is vermeld - Overdrachtsdatum - Indien van toepassing is de datum voor ontbindende voorwaarden opgenomen - Er zijn geen bijzondere vermeldingen opgenomen die van invloed zijn op de financiering."@nl ;
+    pol:archiveInstruction "558 – Koopakte" ;
+    pol:fromChunk "69ec6e3ca84c53de:00366" .
+pol:DocRow_B37_036 a pol:DocumentRequirement ; pol:listedUnder pol:ExplainDocuments ; dct:source "BIJ-B3.7" ;
+    pol:topicLabel "Aankoop of verhoging van een lidmaatschapsrecht"@nl ;
+    pol:topic core:ExcMembershipRight ;
+    pol:requiresDocument core:DocValuationReport ; pol:documentName "Taxatierapport"@nl ;
+    pol:validityKind pol:InMonths ; pol:documentValidity "P6M"^^xsd:yearMonthDuration ;
+    pol:documentRequirements "- Gevalideerd door NWWI en opgesteld volgens het actuele model ‘Taxatierapport woonruimte’ - De taxateur is ingeschreven in het Nederlands Register Vastgoedtaxateur (NRVT) - Inclusief bijlagen"@nl ;
+    pol:archiveInstruction "901 – Taxatierapport" ;
+    pol:fromChunk "69ec6e3ca84c53de:00366" .

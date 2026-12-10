@@ -1,0 +1,1304 @@
+# Generated from vocabulary.csv by creation/scripts/export_vocabulary_ch2.py; do not edit.
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix voc: <https://linq.example.org/vocabulary/mortgage#> .
+
+voc:Advisor a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "adviser"@en ;
+    skos:definition "A person or firm that submits an application for the applicants."@en,
+        "Een persoon of kantoor dat een aanvraag voor de aanvragers indient."@nl ;
+    skos:editorialNote "HDN Leeswijzer: intermediair = \"Een tussenpersoon die een aanvraag opvoert en die met de klant schakelt\"."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "advisor"@en,
+        "adviseur"@nl ;
+    skos:scopeNote "Not the same as: intermediary"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Advisor> ;
+    voc:status "draft" .
+
+voc:AgreementAK a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 16 (paraphrased)" ;
+    skos:altLabel "AK"@en,
+        "AK"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "Credit in which the consumer receives an amount, goods or a service and must make one or more payments."@en,
+        "Krediet waarbij de consument een geldbedrag, goed of dienst krijgt en één of meer betalingen moet doen."@nl ;
+    skos:editorialNote "Not named in the Rabobank table."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "instalment credit (AK)"@en,
+        "aflopend krediet (AK)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementAK> ;
+    voc:status "draft" .
+
+voc:AgreementHO a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 15 and 20 (to verify)" ;
+    skos:altLabel "HO"@en,
+        "HO"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "Mortgage credit on other immovable property."@en,
+        "Hypothecair krediet op overige onroerende zaken."@nl ;
+    skos:editorialNote "Not named in the Rabobank table."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "mortgage credit on other property (HO)"@en,
+        "hypothecair krediet overige onroerende zaken (HO)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementHO> ;
+    voc:status "draft" .
+
+voc:AgreementHY a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 19 (paraphrased)" ;
+    skos:altLabel "HY"@en,
+        "HY"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "Credit for buying or renovating a home, with the own home as security. Only negative payment experience is reported."@en,
+        "Krediet voor het aankopen of verbouwen van een woning, met de eigen woning als onderpand. Alleen negatieve betalingservaringen worden gemeld."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "home mortgage credit (HY)"@en,
+        "hypothecair krediet eigen woning (HY)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementHY> ;
+    voc:status "draft" .
+
+voc:AgreementOA a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 15 (to verify)" ;
+    skos:altLabel "OA"@en,
+        "OA"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "An operational car lease agreement."@en,
+        "Een operational autoleaseovereenkomst."@nl ;
+    skos:editorialNote "Not named in the Rabobank table."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "operational car lease (OA)"@en,
+        "operational autolease (OA)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementOA> ;
+    voc:status "draft" .
+
+voc:AgreementRH a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 21 lid 2 (paraphrased)" ;
+    skos:altLabel "RH"@en,
+        "RH"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "A residual debt from a mortgage without NHG."@en,
+        "Een restschuld uit een hypothecair krediet zonder NHG."@nl ;
+    skos:editorialNote "Not named in the Rabobank table."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "residual mortgage debt without NHG (RH)"@en,
+        "restschuld hypothecair krediet zonder NHG (RH)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementRH> ;
+    voc:status "draft" .
+
+voc:AgreementRK a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 17 (paraphrased)" ;
+    skos:altLabel "RK"@en,
+        "RK"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "Credit from which the consumer can draw repeatedly up to a limit."@en,
+        "Krediet waaruit de consument herhaaldelijk kan opnemen tot een limiet."@nl ;
+    skos:editorialNote "Not named in the Rabobank table."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "revolving credit (RK)"@en,
+        "doorlopend krediet (RK)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementRK> ;
+    voc:status "draft" .
+
+voc:AgreementRN a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 21 lid 2 (paraphrased)" ;
+    skos:altLabel "RN"@en,
+        "RN"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "A residual debt from a mortgage for which a claim was made on NHG."@en,
+        "Een restschuld uit een hypothecair krediet waarbij aanspraak op de NHG is gemaakt."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "residual mortgage debt with NHG (RN)"@en,
+        "restschuld hypothecair krediet met NHG (RN)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementRN> ;
+    voc:status "draft" .
+
+voc:AgreementRO a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 23 (paraphrased)" ;
+    skos:altLabel "RO"@en,
+        "RO"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "A private loan that is not another registered type, or a surety given by a consumer."@en,
+        "Een geldbedrag voor privégebruik dat niet onder een andere vorm valt, of een borgstelling door een consument."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "other financial obligations (RO)"@en,
+        "overige financiële verplichtingen (RO)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementRO> ;
+    voc:status "draft" .
+
+voc:AgreementSH a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 18a (paraphrased)" ;
+    skos:altLabel "SH"@en,
+        "SH"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "Support of a consumer in finding a solution for repaying debts, and aftercare."@en,
+        "Het ondersteunen van de consument bij het vinden van een oplossing voor de aflossing van schulden, en nazorg."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "debt counselling (SH)"@en,
+        "schuldhulpverlening (SH)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementSH> ;
+    voc:status "draft" .
+
+voc:AgreementSK a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 18 (paraphrased)" ;
+    skos:altLabel "SK"@en,
+        "SK"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "Credit with which the provider pays the consumer's claims, without giving the money to the consumer."@en,
+        "Krediet waarmee de verstrekker namens de consument vorderingen voldoet, zonder het bedrag aan de consument ter beschikking te stellen."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "debt consolidation credit (SK)"@en,
+        "saneringskrediet (SK)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementSK> ;
+    voc:status "draft" .
+
+voc:AgreementZK a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 24 (paraphrased)" ;
+    skos:altLabel "ZK"@en,
+        "ZK"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "Credit to a consumer acting in a profession or business."@en,
+        "Krediet aan een consument in de uitoefening van beroep of bedrijf."@nl ;
+    skos:editorialNote "Not named in the Rabobank table."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "business credit (ZK)"@en,
+        "zakelijk krediet (ZK)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementZK> ;
+    voc:status "draft" .
+
+voc:AgreementZO a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 25 (paraphrased)" ;
+    skos:altLabel "ZO"@en,
+        "ZO"@nl ;
+    skos:broader voc:AgreementType ;
+    skos:definition "A payment obligation of a consumer arising from a business agreement for which the consumer is personally liable."@en,
+        "Een betalingsverplichting van de consument uit een zakelijke overeenkomst waarvoor de consument persoonlijk aansprakelijk is."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "other business obligations (ZO)"@en,
+        "zakelijke overige financiële verplichtingen (ZO)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementZO> ;
+    voc:status "draft" .
+
+voc:Applicant a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:definition "A person who takes part in a mortgage application as the one asking for the loan."@en,
+        "Een persoon die in een hypotheekaanvraag de lening aanvraagt."@nl ;
+    skos:editorialNote "Expert questions 1 and 9. The policy does not define it. NHG \"consument\" covers the one who asked for, is offered, and received the loan; HDN uses Hypotheekgever in its messages."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "applicant"@en,
+        "aanvrager"@nl ;
+    skos:scopeNote "Not the same as: debtor; borrower; owner"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#hasApplicant> ;
+    voc:status "draft" .
+
+voc:Application a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:definition "A request to the bank for a mortgage loan, made by one or more applicants."@en,
+        "Een verzoek aan de bank om een hypotheek, gedaan door een of meer aanvragers."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "mortgage application"@en,
+        "hypotheekaanvraag"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Application> ;
+    voc:status "draft" .
+
+voc:ApplicationDate a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:definition "The date on which the application is made."@en,
+        "De datum waarop de aanvraag wordt gedaan."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "application date"@en,
+        "aanvraagdatum"@nl ;
+    skos:scopeNote "Not the same as: offer date"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#applicationDate> ;
+    voc:status "draft" .
+
+voc:Arrears a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 12 (paraphrased)" ;
+    skos:altLabel "arrears registration"@en,
+        "achterstand"@nl ;
+    skos:definition "A report to BKR that a consumer has not met the payment obligations of an agreement within the set term."@en,
+        "Een melding bij BKR dat een consument niet binnen de gestelde termijn aan de betalingsverplichtingen van een overeenkomst heeft voldaan."@nl ;
+    skos:editorialNote "Code A. The term depends on the type of agreement."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "arrears notification"@en,
+        "achterstandsmelding"@nl ;
+    skos:scopeNote "Not the same as: registration code"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#arrearsReported> ;
+    voc:status "draft" .
+
+voc:BKR a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, Inleiding (paraphrased)" ;
+    skos:altLabel "Stichting Bureau Krediet Registratie"@en,
+        "Stichting Bureau Krediet Registratie"@nl ;
+    skos:definition "An independent non-profit foundation that manages credit data of consumers in the Netherlands."@en,
+        "Een onafhankelijke stichting zonder winstoogmerk die kredietgegevens in Nederland beheert."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "BKR"@en,
+        "BKR"@nl ;
+    skos:scopeNote "Not the same as: BKR check"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:status "draft" .
+
+voc:BKRCheck a skos:Concept ;
+    dcterms:source "Policy AB-2.4.3 (paraphrased)" ;
+    skos:broader voc:CheckType ;
+    skos:definition "A check of a person at BKR."@en,
+        "Een toets van een persoon bij BKR."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "BKR check"@en,
+        "BKR-toets"@nl ;
+    skos:scopeNote "Not the same as: BKR (the organisation)"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#BKRCheck> ;
+    voc:status "draft" .
+
+voc:BasisConditions a skos:Concept ;
+    dcterms:source "Policy AB-1.1.1 (to verify)" ;
+    skos:altLabel "Basic Conditions"@en,
+        "Basis"@en,
+        "Basis"@nl ;
+    skos:broader voc:ConditionSet ;
+    skos:definition "The Basis set of conditions of Rabobank."@en,
+        "De set Basisvoorwaarden van Rabobank."@nl ;
+    skos:editorialNote "Content is in the Productgids (not available)."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Basis conditions"@en,
+        "Basisvoorwaarden"@nl ;
+    skos:scopeNote "Not the same as: Plus conditions"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#BasisConditions> ;
+    voc:status "draft" .
+
+voc:CKI a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, Inleiding and art. 1 (paraphrased)" ;
+    skos:altLabel "Centraal Krediet Informatiesysteem"@nl ;
+    skos:definition "The central credit information system in which BKR records consumers' credit data."@en,
+        "Het Centraal Krediet Informatiesysteem, waarin BKR kredietgegevens van consumenten vastlegt."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "CKI"@en,
+        "CKI"@nl ;
+    skos:scopeNote "Not the same as: BKR"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:status "draft" .
+
+voc:CKP a skos:Concept ;
+    dcterms:source "Wikifin (FSMA), page updated 16 February 2026, https://www.wikifin.be/nl/budget-betalen-lenen-en-verzekeren/lening-en-krediet/hoe-sluit-je-een-lening-af-praktische-6 (paraphrased)" ;
+    skos:altLabel "Central Office for Credits to Individuals"@en,
+        "Centrale voor kredieten aan particulieren"@en,
+        "Centrale voor kredieten aan particulieren"@nl ;
+    skos:definition "The Belgian register of all consumer credits and mortgage credits that consumers take out for private purposes; organised by the National Bank of Belgium."@en,
+        "De Belgische centrale die alle consumentenkredieten en hypothecaire kredieten registreert die consumenten voor privédoeleinden afsluiten; georganiseerd door de Nationale Bank van België."@nl ;
+    skos:editorialNote "Read by a helper agent."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "CKP"@en,
+        "CKP"@nl ;
+    skos:scopeNote "Not the same as: CKP check"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:status "draft" .
+
+voc:CKPCheck a skos:Concept ;
+    dcterms:source "Policy AB-2.4.3 (paraphrased)" ;
+    skos:broader voc:CheckType ;
+    skos:definition "A check at the Belgian CKP, requested by the applicant."@en,
+        "Een toets bij de Belgische CKP, door de aanvrager opgevraagd."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "CKP check (Belgium)"@en,
+        "CKP-toets (België)"@nl ;
+    skos:scopeNote "Not the same as: BKR check"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#CKPCheck> ;
+    voc:status "draft" .
+
+voc:ChannelIntermediary a skos:Concept ;
+    dcterms:source "HDN Standaard, Leeswijzer Procesoverzichten (Rol 5), https://hdn.atlassian.net/wiki/spaces/HDNStandaard (paraphrased)" ;
+    skos:altLabel "broker channel"@en,
+        "tussenpersoon"@nl ;
+    skos:broader voc:Channel ;
+    skos:definition "The channel in which an intermediary, who enters the application and deals with the client, submits it."@en,
+        "Het kanaal waarin een tussenpersoon, die de aanvraag opvoert en met de klant schakelt, de aanvraag indient."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "intermediary"@en,
+        "Intermediair"@nl ;
+    skos:scopeNote "Not the same as: advisor"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ChannelIntermediary> ;
+    voc:status "draft" .
+
+voc:ChannelRabobank a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:broader voc:Channel ;
+    skos:definition "The channel in which an advisor of Rabobank submits the application."@en,
+        "Het kanaal waarin een adviseur van Rabobank de aanvraag indient."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Rabobank advisor"@en,
+        "adviseur van Rabobank"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ChannelRabobank> ;
+    voc:status "draft" .
+
+voc:Collateral a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 19 lid 1 (paraphrased)" ;
+    skos:definition "A home given as security for a loan; the lender may sell it if the payment obligations are not met."@en,
+        "Een woning die als zekerheid voor een lening wordt gegeven; de geldverstrekker mag deze verkopen als niet aan de betalingsverplichtingen wordt voldaan."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "collateral"@en,
+        "onderpand"@nl ;
+    skos:scopeNote "Not the same as: property"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#securedBy> ;
+    voc:status "draft" .
+
+voc:CountryOfResidence a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "woonplaats"@nl ;
+    skos:definition "The country where a person lives."@en,
+        "Het land waar een persoon woont."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "country of residence"@en,
+        "woonland"@nl ;
+    skos:scopeNote "Not the same as: nationality"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#residesInCountryAtApplication> ;
+    voc:status "draft" .
+
+voc:CreditCheck a skos:Concept ;
+    dcterms:source "Policy AB-2.4.3 (paraphrase) (paraphrased)" ;
+    skos:altLabel "creditworthiness check"@en ;
+    skos:broader voc:Check ;
+    skos:definition "A check of a person's credit history at a credit register."@en,
+        "Een toets van de kredietgeschiedenis van een persoon bij een kredietregister."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "credit check"@en,
+        "krediettoets"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#CreditCheck> ;
+    voc:status "draft" .
+
+voc:CreditCheckReport a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:broader voc:CheckResult,
+        voc:Document ;
+    skos:definition "The report that results from a credit check."@en,
+        "De uitkomst van een krediettoets."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "credit check report"@en,
+        "uitkomst krediettoets"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#CreditCheckReport> ;
+    voc:status "draft" .
+
+voc:CreditContract a skos:Concept ;
+    dcterms:source "Own draft, after BKR, Algemeen Reglement CKI, 20 November 2026, art. 9 and 15 (to verify)" ;
+    skos:definition "An agreement between a consumer and a credit provider that is registered at BKR."@en,
+        "Een overeenkomst tussen een consument en een kredietverstrekker die bij BKR is geregistreerd."@nl ;
+    skos:editorialNote "Includes types that are not credit, e.g. SH."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "credit contract"@en,
+        "kredietcontract"@nl ;
+    skos:scopeNote "Not the same as: requested loan"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#CreditContract> ;
+    voc:status "draft" .
+
+voc:CreditRegistration a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 9 lid 2 (paraphrased)" ;
+    skos:definition "The data about an agreement recorded in CKI: arrears, recovery, special codes and the end of the agreement."@en,
+        "De in het CKI vastgelegde gegevens over een overeenkomst: achterstanden, herstelmeldingen, bijzonderheden en de beëindiging."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "credit registration"@en,
+        "kredietregistratie"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#CreditRegistration> ;
+    voc:status "draft" .
+
+voc:Debtor a skos:Concept ;
+    dcterms:source "Own draft, after NHG Voorwaarden en normen 2026, C.3.2 (\"hoofdelijk aansprakelijk\") (to verify)" ;
+    skos:definition "A person who is, or will be, liable for a loan."@en,
+        "Een persoon die aansprakelijk is of wordt voor een lening."@nl ;
+    skos:editorialNote "Expert question 1. Is a debtor always hoofdelijk (jointly and severally) liable?"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "debtor"@en,
+        "debiteur"@nl ;
+    skos:scopeNote "Not the same as: applicant; owner"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#hasDebtor> ;
+    voc:status "draft" .
+
+voc:DefaultRating a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:definition "A rating that shows that the applicant is considered in default."@en,
+        "Een rating die aangeeft dat de aanvrager als in gebreke wordt beschouwd."@nl ;
+    skos:editorialNote "Expert question 6. The policy does not define it."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "default rating"@en,
+        "Default rating"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#defaultRating> ;
+    voc:status "draft" .
+
+voc:EVA a skos:Concept ;
+    dcterms:source "BKR, https://www.bkr.nl/nl/fraudeproducten/externe-verwijzings-applicatie-eva (read 25 November 2026) (quoted)" ;
+    skos:altLabel "Externe Verwijzings Applicatie"@en,
+        "Externe Verwijzings Applicatie"@nl ;
+    skos:definition "The joint fraud prevention system of the NVB and the VFN."@en,
+        "Het gezamenlijke fraudepreventiesysteem van de NVB en de VFN."@nl ;
+    skos:editorialNote "English is our translation."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "EVA"@en,
+        "EVA"@nl ;
+    skos:scopeNote "Not the same as: EVA check"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:status "draft" .
+
+voc:EVACheck a skos:Concept ;
+    dcterms:source "Policy AB-2.4.1 (paraphrased)" ;
+    skos:broader voc:CheckType ;
+    skos:definition "A check of a person in EVA."@en,
+        "Een toets van een persoon in EVA."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "EVA check"@en,
+        "EVA-toets"@nl ;
+    skos:scopeNote "Not the same as: EVA (the system)"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#EVACheck> ;
+    voc:status "draft" .
+
+voc:Evidence a skos:Concept ;
+    dcterms:source "Policy AB-2.4.3 (paraphrase) (paraphrased)" ;
+    skos:broader voc:Document ;
+    skos:definition "A document that supports an exception for a credit registration."@en,
+        "Een document dat een uitzondering voor een kredietregistratie onderbouwt."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "evidence"@en,
+        "bewijsstuk"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Evidence> ;
+    voc:status "draft" .
+
+voc:ExpiredDocument a skos:Concept ;
+    dcterms:source "Policy AB-6.2.1.4 (paraphrase) (paraphrased)" ;
+    skos:broader voc:ExplainReason ;
+    skos:definition "A document that is present but whose validity has expired."@en,
+        "Een document dat aanwezig is maar waarvan de geldigheidsduur is verlopen."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "document whose validity has expired"@en,
+        "document waarvan de geldigheidsduur is verlopen"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ExpiredDocument> ;
+    voc:status "draft" .
+
+voc:ExplainRequest a skos:Concept ;
+    dcterms:source "Policy glossary \"Uitzondering\" (page 64) and AB-6 (paraphrase) (paraphrased)" ;
+    skos:altLabel "Explain"@nl ;
+    skos:definition "A request to deviate from the rules of the Acceptance Policy in a specific situation."@en,
+        "Een verzoek om in een specifieke situatie af te wijken van de regels uit het Acceptatiebeleid."@nl ;
+    skos:editorialNote "Glossary has \"Uitzondering\" and \"Maatwerk\"; both are Explain."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Explain request"@en,
+        "Explain-verzoek"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ExplainRequest> ;
+    voc:status "draft" .
+
+voc:ForeignCheckViaBKR a skos:Concept ;
+    dcterms:source "Policy AB-2.4.3 (paraphrased)" ;
+    skos:broader voc:CheckType ;
+    skos:definition "A foreign creditworthiness check, done via BKR."@en,
+        "Een buitenlandse kredietwaardigheidstoets, gedaan via BKR."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "foreign check via BKR"@en,
+        "buitenlandse toets via BKR"@nl ;
+    skos:scopeNote "Not the same as: BKR check"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ForeignCheckViaBKR> ;
+    voc:status "draft" .
+
+voc:IND a skos:Concept ;
+    dcterms:source "Policy AB-2.3 (name) (paraphrased)" ;
+    skos:altLabel "Immigratie- en Naturalisatiedienst"@en,
+        "Immigratie- en Naturalisatiedienst"@nl ;
+    skos:definition "The Dutch immigration and naturalisation service."@en,
+        "De Nederlandse Immigratie- en Naturalisatiedienst."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "IND"@en,
+        "IND"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#issuedBy> ;
+    voc:status "draft" .
+
+voc:IntegrityCheck a skos:Concept ;
+    dcterms:source "Policy AB-2.4 (heading) (to verify)" ;
+    skos:definition "The checks in section 2.4: EVA and SFH, Rabo Risk Rating and BKR."@en,
+        "De toetsen in paragraaf 2.4: EVA en SFH, Rabo Risk Rating en BKR."@nl ;
+    skos:editorialNote "Is RRR really part of moraliteitstoets, or is it only under the same heading?"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "integrity check"@en,
+        "moraliteitstoets"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Check> ;
+    voc:status "draft" .
+
+voc:Investigation a skos:Concept ;
+    dcterms:source "Policy AB-2.4.1 (paraphrase) (paraphrased)" ;
+    skos:definition "An examination of a register hit."@en,
+        "Een onderzoek naar een melding in een register."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "investigation"@en,
+        "onderzoek"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Investigation> ;
+    voc:status "draft" .
+
+voc:LenderStatement a skos:Concept ;
+    dcterms:source "Policy AB-2.4.3 (paraphrase) (paraphrased)" ;
+    skos:altLabel "statement from the lender"@en ;
+    skos:broader voc:EvidenceKind ;
+    skos:definition "A statement in which the lender confirms that arrears were recovered or the contract was repaid."@en,
+        "Een verklaring waarin de geldgever bevestigt dat achterstanden zijn hersteld of het contract is afgelost."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "lender statement"@en,
+        "verklaring van de geldgever"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#LenderStatement> ;
+    voc:status "draft" .
+
+voc:Letting a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "home for rent"@en,
+        "verhuur"@nl ;
+    skos:broader voc:IntendedUse ;
+    skos:definition "Use of a home by letting it to others."@en,
+        "Gebruik van een woning door deze aan anderen te verhuren."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "home for letting"@en,
+        "woning voor verhuur"@nl ;
+    skos:scopeNote "Not the same as: room letting (kamerverhuur)"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Letting> ;
+    voc:status "draft" .
+
+voc:MainResidence a skos:Concept ;
+    dcterms:source "Policy glossary (Bijlage 2, page 63), first sentence; English is our translation (quoted)" ;
+    skos:altLabel "main residence"@en,
+        "owner-occupied home as main residence"@en,
+        "hoofdverblijf"@nl ;
+    skos:broader voc:IntendedUse ;
+    skos:definition "A private home in which people may live under the Environment Act and where the applicant lives or will live permanently."@en,
+        "Een particuliere woning waarin volgens de omgevingswet gewoond mag worden en waar de aanvrager permanent gaat wonen of al woont."@nl ;
+    skos:editorialNote "The glossary adds a tax condition (box 1 home)."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "own home as main residence"@en,
+        "eigen woning als hoofdverblijf"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#MainResidence> ;
+    voc:status "draft" .
+
+voc:NHG a skos:Concept ;
+    dcterms:source "NHG, https://www.nhg.nl/over-nhg/over-nhg/ (paraphrased)" ;
+    skos:altLabel "National Mortgage Guarantee"@en,
+        "Nationale Hypotheek Garantie"@nl ;
+    skos:definition "National Mortgage Guarantee: an organisation that works to make responsible home financing possible for more consumers."@en,
+        "Nationale Hypotheek Garantie: zet zich in om verantwoorde woonfinanciering voor meer consumenten mogelijk te maken."@nl ;
+    skos:editorialNote "Describes the mission, not the guarantee itself. Read by a helper agent."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "NHG"@en,
+        "NHG"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:status "draft" .
+
+voc:NHGRemissionLetter a skos:Concept ;
+    dcterms:source "Policy BIJ-B3.3 (paraphrase) (paraphrased)" ;
+    skos:broader voc:EvidenceKind ;
+    skos:definition "A letter in which NHG confirms that the debt is fully remitted."@en,
+        "Een brief waarin NHG bevestigt dat de schuld volledig is kwijtgescholden."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "NHG letter confirming the remission"@en,
+        "bevestigingsbrief NHG van kwijtschelding"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#NHGRemissionLetter> ;
+    voc:status "draft" .
+
+voc:Nationality a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "citizenship"@en ;
+    skos:definition "The legal link of a person to a country as its national."@en,
+        "De juridische band van een persoon met een land als onderdaan."@nl ;
+    skos:editorialNote "FIBO calls it citizenship."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "nationality"@en,
+        "nationaliteit"@nl ;
+    skos:scopeNote "Not the same as: country of residence"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/hasCitizenship> ;
+    voc:status "draft" .
+
+voc:NonTemporaryStay a skos:Concept ;
+    dcterms:source "Policy AB-2.3 footnote 7, IND list (paraphrased)" ;
+    skos:broader voc:PurposeOfStay ;
+    skos:definition "A purpose of stay that the IND lists as non-temporary."@en,
+        "Een verblijfsdoel dat de IND als niet-tijdelijk aanmerkt."@nl ;
+    skos:editorialNote "IND list (17 purposes, 27 March 2026), e.g. employment, self-employment, highly skilled migrant. NHG refers to art. 3.5 Vreemdelingenbesluit. https://ind.nl/nl/tijdelijke-en-niet-tijdelijke-verblijfsdoelen"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "non-temporary"@en,
+        "niet-tijdelijk"@nl ;
+    skos:scopeNote "Not the same as: indefinite permit"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#NonTemporaryStay> ;
+    voc:status "draft" .
+
+voc:OfferDate a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "datum bindend aanbod"@nl ;
+    skos:definition "The date on which the binding offer is, or is expected to be, made."@en,
+        "De datum waarop het bindend aanbod wordt gedaan of naar verwachting wordt gedaan."@nl ;
+    skos:editorialNote "HDN separates indicatief voorstel and bindend aanbod; the policy speaks of \"uitbrengen van de offerte\" and, in its example, \"bindend aanbod\". Which one counts?"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "offer date"@en,
+        "offertedatum"@nl ;
+    skos:scopeNote "Not the same as: application date"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#offerDate> ;
+    voc:status "draft" .
+
+voc:Owner a skos:Concept ;
+    dcterms:source "Own draft, after NHG Voorwaarden en normen 2026, C.3.2 (\"eigenaar of mede-eigenaar\") (to verify)" ;
+    skos:definition "A person who has, or will have, the ownership of a property, alone or together with others."@en,
+        "Een persoon die, alleen of samen met anderen, eigenaar van een woning is of wordt."@nl ;
+    skos:editorialNote "Expert question 2."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "owner"@en,
+        "eigenaar"@nl ;
+    skos:scopeNote "Not the same as: resident; debtor"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#rightHeldBy> ;
+    voc:status "draft" .
+
+voc:Ownership a skos:Concept ;
+    dcterms:source "Own draft, after FIBO Ownership/Owner; law: BW 5:1 (to verify)" ;
+    skos:altLabel "eigendomsrecht"@nl ;
+    skos:broader voc:PropertyRight ;
+    skos:definition "The right of a person to use, sell and transfer a property, as the law allows."@en,
+        "Het recht van een persoon om een woning te gebruiken, te verkopen en over te dragen, zoals de wet toestaat."@nl ;
+    skos:editorialNote "Replaces the circular definition in core.ttl. The law text could not be retrieved."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "ownership"@en,
+        "eigendom"@nl ;
+    skos:scopeNote "Not the same as: usufruct"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Ownership> ;
+    voc:status "draft" .
+
+voc:PLA a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 13 lid 3 (\"praktisch laatste aflossingsdatum\"); not defined separately (to verify)" ;
+    skos:altLabel "PLA"@en,
+        "practical final repayment date"@en,
+        "PLA"@nl,
+        "praktische laatste aflossingsdatum"@nl ;
+    skos:definition "The date given to an agreement on which it actually ended after the full claim was settled."@en,
+        "De datum waarvan een overeenkomst wordt voorzien als de volledige vordering is voldaan."@nl ;
+    skos:editorialNote "The regulation also uses \"werkelijke einddatum\". Are they the same?"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "practical last repayment date"@en,
+        "praktische laatste aflosdatum"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#practicalLastRepaymentDate> ;
+    voc:status "draft" .
+
+voc:PermanentCareStay a skos:Concept ;
+    dcterms:source "Policy AB-6.2.1.1 (paraphrase) (paraphrased)" ;
+    skos:broader voc:ExplainReason ;
+    skos:definition "A permanent stay of an applicant in a care home, medical institution or nursing home."@en,
+        "Permanent verblijf van een aanvrager in een verzorgingshuis, medische instelling of verpleeghuis."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "permanent stay in a care or nursing home or medical institution"@en,
+        "permanent verblijf in een verzorgingshuis, medische instelling of verpleeghuis"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#PermanentCareStay> ;
+    voc:status "draft" .
+
+voc:Person a skos:Concept ;
+    dcterms:source "FIBO Person (Dutch is our translation) (quoted)" ;
+    skos:altLabel "natural person"@en,
+        "natuurlijk persoon"@nl ;
+    skos:definition "Individual human being, with consciousness of self."@en,
+        "Een individueel menselijk wezen, met zelfbewustzijn."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "person"@en,
+        "persoon"@nl ;
+    skos:scopeNote "Not the same as: applicant; debtor"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/Person> ;
+    voc:status "draft" .
+
+voc:PlusConditions a skos:Concept ;
+    dcterms:source "Policy AB-1.1.1 (paraphrase) (to verify)" ;
+    skos:altLabel "Plus"@en,
+        "Plus"@nl ;
+    skos:broader voc:ConditionSet ;
+    skos:definition "The Plus set of conditions of Rabobank, required in some situations."@en,
+        "De set Plusvoorwaarden van Rabobank, in sommige situaties verplicht."@nl ;
+    skos:editorialNote "Content is in the Productgids (not available)."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Plus conditions"@en,
+        "Plusvoorwaarden"@nl ;
+    skos:scopeNote "Not the same as: Basis conditions"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#PlusConditions> ;
+    voc:status "draft" .
+
+voc:Property a skos:Concept ;
+    dcterms:source "NHG Voorwaarden en normen 2026, page 10 (\"woning\"); the last part is ours (paraphrased)" ;
+    skos:altLabel "home"@en,
+        "object"@nl,
+        "woning"@nl ;
+    skos:definition "A building to be built or already existing, or a part of it, with what belongs to it, such as the land or the mooring, whether or not it secures a loan."@en,
+        "Een nog te bouwen of al bestaand bouwwerk, of een deel ervan, en wat erbij hoort, zoals de grond of de ligplaats, ongeacht of het een lening zekert."@nl ;
+    skos:editorialNote "NHG definition of woning includes floating homes and mooring, so houseboats fit. For a garage box or farmland too?"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "property"@en,
+        "woning of object"@nl ;
+    skos:scopeNote "Not the same as: collateral (onderpand)"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Property> ;
+    voc:status "draft" .
+
+voc:RecoveryCode a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 12 lid 3 (paraphrased)" ;
+    skos:altLabel "H"@en,
+        "H"@nl,
+        "herstelmelding"@nl ;
+    skos:definition "The code (H) reported when arrears are undone and the agreement continues."@en,
+        "De code (H) die wordt gemeld als de achterstand ongedaan is gemaakt en de overeenkomst doorloopt."@nl ;
+    skos:editorialNote "So H is not given when the agreement ends at the same time."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "recovery code"@en,
+        "herstelcode"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#recoveryCode> ;
+    voc:status "draft" .
+
+voc:Recreation a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "holiday home"@en,
+        "recreatiewoning"@nl ;
+    skos:broader voc:IntendedUse ;
+    skos:definition "Use of a home for leisure, without permanent living."@en,
+        "Gebruik van een woning voor recreatie, zonder permanente bewoning."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "home for recreation"@en,
+        "woning voor recreatie"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Recreation> ;
+    voc:status "draft" .
+
+voc:RegisterCheck a skos:Concept ;
+    dcterms:source "Policy AB-2.4.1 (paraphrase) (paraphrased)" ;
+    skos:broader voc:Check ;
+    skos:definition "A check of a person in the EVA or SFH register."@en,
+        "Een toets van een persoon in het EVA- of SFH-register."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "register check"@en,
+        "registertoets"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#RegisterCheck> ;
+    voc:status "draft" .
+
+voc:RegisterHit a skos:Concept ;
+    dcterms:source "Policy AB-2.4.1 (paraphrase) (paraphrased)" ;
+    skos:altLabel "entry"@en ;
+    skos:broader voc:CheckResult ;
+    skos:definition "A finding that a person appears in a checked register."@en,
+        "Een bevinding dat een persoon in een getoetst register voorkomt."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "register hit"@en,
+        "melding in register"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#RegisterHit> ;
+    voc:status "draft" .
+
+voc:Remission a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "debt forgiveness"@en ;
+    skos:definition "The lender or guarantor gives up the right to claim a debt."@en,
+        "De geldgever of borg ziet af van het recht om een schuld op te eisen."@nl ;
+    skos:editorialNote "BKR art. 13 speaks of \"finale kwijting\": the consumer has nothing more to pay. Is that the same?"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "debt remission"@en,
+        "kwijtschelding"@nl ;
+    skos:scopeNote "Not the same as: repayment"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#NHGRemissionLetter> ;
+    voc:status "draft" .
+
+voc:RequestedLoan a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:definition "The loan that is asked for in an application; not yet a contract."@en,
+        "De lening die met een aanvraag wordt gevraagd; nog geen overeenkomst."@nl ;
+    skos:editorialNote "Policy glossary \"Lening\" means ALL loans that concern the application, also corrected loans. Ours is only the loan asked for."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "requested loan"@en,
+        "aangevraagde lening"@nl ;
+    skos:scopeNote "Not the same as: loan (lening)"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#RequestedLoan> ;
+    voc:status "draft" .
+
+voc:ResidenceDocument a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "foreign national document"@en ;
+    skos:broader voc:Document ;
+    skos:definition "A document issued by the immigration authority that states a person's right to stay."@en,
+        "Een door de IND afgegeven document over het verblijfsrecht van een persoon."@nl ;
+    skos:editorialNote "NHG C.3.1 uses vreemdelingendocument as the document \"waaruit blijkt\" that there is a verblijfsvergunning: the document and the permit are two things. Same here?"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "residence document"@en,
+        "vreemdelingendocument"@nl ;
+    skos:scopeNote "Not the same as: identity document"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ResidenceDocument> ;
+    voc:status "draft" .
+
+voc:Resident a skos:Concept ;
+    dcterms:source "NHG Voorwaarden en normen 2026, C.3.2; policy AB-2.2 (paraphrased)" ;
+    skos:altLabel "occupant"@en ;
+    skos:definition "A person who lives, or will live, in the property as main residence."@en,
+        "Een persoon die de woning als hoofdverblijf bewoont of gaat bewonen."@nl ;
+    skos:editorialNote "Does it also apply to a home that is not a main residence?"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "resident"@en,
+        "bewoner"@nl ;
+    skos:scopeNote "Not the same as: owner"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#hasResident> ;
+    voc:status "draft" .
+
+voc:RightOfUseAndHabitation a skos:Concept ;
+    dcterms:source "BW 3:226, as described on https://lawyrup.nl (secondary; the official text could not be opened) (to verify)" ;
+    skos:altLabel "real right of use and occupancy"@en,
+        "recht van gebruik en bewoning"@nl ;
+    skos:broader voc:PropertyRight ;
+    skos:definition "A strictly personal right to use and live in a property of another, to which the rules of usufruct also apply."@en,
+        "Een strikt persoonlijk recht om een woning van een ander te gebruiken en te bewonen, waarop de regels van vruchtgebruik ook van toepassing zijn."@nl ;
+    skos:editorialNote "Read by a helper agent. Check against wetten.overheid.nl."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "right of use and habitation"@en,
+        "zakelijk recht van gebruik en bewoning"@nl ;
+    skos:scopeNote "Not the same as: usufruct"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#RightOfUseAndHabitation> ;
+    voc:status "draft" .
+
+voc:RiskRating a skos:Concept ;
+    dcterms:source "Policy AB-2.4.2 (paraphrase) (paraphrased)" ;
+    skos:altLabel "RRR"@en,
+        "RRR"@nl ;
+    skos:broader voc:CheckResult ;
+    skos:definition "The rating the bank's model gives an application."@en,
+        "De rating die het model van de bank aan een aanvraag geeft."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Rabo Risk Rating"@en,
+        "Rabo Risk Rating"@nl ;
+    skos:scopeNote "Not the same as: credit score"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#RiskRating> ;
+    voc:status "draft" .
+
+voc:RiskRatingCheck a skos:Concept ;
+    dcterms:source "Policy AB-2.4.2 (paraphrase) (paraphrased)" ;
+    skos:broader voc:Check ;
+    skos:definition "A check that determines the Rabo Risk Rating of an application."@en,
+        "Een toets die de Rabo Risk Rating van een aanvraag bepaalt."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "risk rating check"@en,
+        "RRR-toets"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#RiskRatingCheck> ;
+    voc:status "draft" .
+
+voc:SFH a skos:Concept ;
+    dcterms:source "Kamervragen (Aanhangsel) 2024-2025 nr. 644, footnote 3, https://zoek.officielebekendmakingen.nl/ah-tk-20242025-644.html (quoted)" ;
+    skos:altLabel "Stichting Fraudebestrijding Hypotheken"@nl ;
+    skos:definition "A partnership for detecting, preventing and fighting (organised) mortgage fraud."@en,
+        "Een samenwerkingsverband voor het signaleren, voorkomen en bestrijden van (georganiseerde) hypotheekfraude."@nl ;
+    skos:editorialNote "Read by a helper agent. English is our translation. A register of SFH is named in the policy only."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "SFH"@en,
+        "SFH"@nl ;
+    skos:scopeNote "Not the same as: SFH check"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:status "draft" .
+
+voc:SFHCheck a skos:Concept ;
+    dcterms:source "Policy AB-2.4.1 (paraphrased)" ;
+    skos:broader voc:CheckType ;
+    skos:definition "A check of a person in the SFH register."@en,
+        "Een toets van een persoon in het register van SFH."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "SFH check"@en,
+        "SFH-toets"@nl ;
+    skos:scopeNote "Not the same as: SFH (the organisation)"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#SFHCheck> ;
+    voc:status "draft" .
+
+voc:SpecialCode1 a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 13 (paraphrased)" ;
+    skos:broader voc:SpecialCode ;
+    skos:definition "A repayment arrangement was made after arrears arose."@en,
+        "Er is een aflossingsregeling getroffen nadat een achterstand is ontstaan."@nl ;
+    skos:editorialNote "Codes can be combined (art. 13 lid 2)."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "special code 1"@en,
+        "bijzonderheidscode 1"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#SpecialCode1> ;
+    voc:status "draft" .
+
+voc:SpecialCode2 a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 13 (paraphrased)" ;
+    skos:broader voc:SpecialCode ;
+    skos:definition "The provider demanded payment of the rest of, or the whole, claim."@en,
+        "De verstrekker heeft betaling van het restant van of de gehele vordering geëist."@nl ;
+    skos:editorialNote "Codes can be combined (art. 13 lid 2)."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "special code 2"@en,
+        "bijzonderheidscode 2"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#SpecialCode2> ;
+    voc:status "draft" .
+
+voc:SpecialCode3 a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 13 (paraphrased)" ;
+    skos:broader voc:SpecialCode ;
+    skos:definition "The provider wrote off EUR 250 or more."@en,
+        "De verstrekker heeft een bedrag van € 250 of meer afgeboekt."@nl ;
+    skos:editorialNote "Codes can be combined (art. 13 lid 2)."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "special code 3"@en,
+        "bijzonderheidscode 3"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#SpecialCode3> ;
+    voc:status "draft" .
+
+voc:SpecialCode4 a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 13 (paraphrased)" ;
+    skos:broader voc:SpecialCode ;
+    skos:definition "The consumer is, or was, unreachable."@en,
+        "De consument blijkt of bleek onbereikbaar."@nl ;
+    skos:editorialNote "Codes can be combined (art. 13 lid 2)."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "special code 4"@en,
+        "bijzonderheidscode 4"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#SpecialCode4> ;
+    voc:status "draft" .
+
+voc:SpecialCode5 a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 13 (paraphrased)" ;
+    skos:broader voc:SpecialCode ;
+    skos:definition "A written preventive payment arrangement for a mortgage of at least four months was agreed."@en,
+        "Er is een schriftelijke preventieve betaalregeling voor een hypotheek van tenminste vier maanden overeengekomen."@nl ;
+    skos:editorialNote "Codes can be combined (art. 13 lid 2)."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "special code 5"@en,
+        "bijzonderheidscode 5"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#SpecialCode5> ;
+    voc:status "draft" .
+
+voc:TemporaryStay a skos:Concept ;
+    dcterms:source "Policy AB-2.3 footnote 7, IND list (paraphrased)" ;
+    skos:broader voc:PurposeOfStay ;
+    skos:definition "A purpose of stay that the IND lists as temporary."@en,
+        "Een verblijfsdoel dat de IND als tijdelijk aanmerkt."@nl ;
+    skos:editorialNote "IND list (15 purposes, 27 March 2026), e.g. study, au pair, seasonal work. Some purposes are on both lists, e.g. family member. https://ind.nl/nl/tijdelijke-en-niet-tijdelijke-verblijfsdoelen"@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "temporary"@en,
+        "tijdelijk"@nl ;
+    skos:scopeNote "Not the same as: fixed-term permit"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TemporaryStay> ;
+    voc:status "draft" .
+
+voc:TypeArticle50Permanent a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Permanent Residence Document Withdrawal Agreement, for (family members of) UK nationals."@en,
+        "Permanent Residence Document Withdrawal Agreement, voor (familieleden van) personen met de nationaliteit van het Verenigd Koninkrijk."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Article 50: Permanent Residence Document"@en,
+        "Article 50: Permanent Residence Document"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeArticle50Permanent> ;
+    voc:status "draft" .
+
+voc:TypeArticle50Residence a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Residence Document Withdrawal Agreement, for (family members of) UK nationals."@en,
+        "Residence Document Withdrawal Agreement, voor (familieleden van) personen met de nationaliteit van het Verenigd Koninkrijk."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Article 50: Residence Document"@en,
+        "Article 50: Residence Document"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeArticle50Residence> ;
+    voc:status "draft" .
+
+voc:TypeEUEER a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:altLabel "residence document for a Union citizen"@en ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Residence document for a Union citizen."@en,
+        "Verblijfsdocument voor gemeenschapsonderdaan."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Type EU/EEA"@en,
+        "Type EU/EER"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeEUEER> ;
+    voc:status "draft" .
+
+voc:TypeFamilyEUEER a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Residence document for family members of a Union citizen."@en,
+        "Verblijfsdocument voor familieleden van gemeenschapsonderdaan."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Type family members EU/EEA"@en,
+        "Type Familieleden EU/EER"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeFamilyEUEER> ;
+    voc:status "draft" .
+
+voc:TypeI a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Regular residence permit for a fixed term."@en,
+        "Verblijfsvergunning regulier voor bepaalde tijd."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Type I: regular, fixed term"@en,
+        "Type I: regulier voor bepaalde tijd"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeI> ;
+    voc:status "draft" .
+
+voc:TypeII a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Regular residence permit for an indefinite term."@en,
+        "Verblijfsvergunning regulier voor onbepaalde tijd."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Type II: regular, indefinite"@en,
+        "Type II: regulier voor onbepaalde tijd"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeII> ;
+    voc:status "draft" .
+
+voc:TypeIII a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Asylum residence permit for a fixed term."@en,
+        "Verblijfsvergunning asiel voor bepaalde tijd."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Type III: asylum, fixed term"@en,
+        "Type III: asiel voor bepaalde tijd"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeIII> ;
+    voc:status "draft" .
+
+voc:TypeIV a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Asylum residence permit for an indefinite term."@en,
+        "Verblijfsvergunning asiel voor onbepaalde tijd."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Type IV: asylum, indefinite"@en,
+        "Type IV: asiel voor onbepaalde tijd"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeIV> ;
+    voc:status "draft" .
+
+voc:TypeV a skos:Concept ;
+    dcterms:source "Policy AB-2.3 table (paraphrase) (paraphrased)" ;
+    skos:broader voc:ResidenceDocumentType ;
+    skos:definition "Residence permit for a long-term resident."@en,
+        "Verblijfsvergunning voor langdurig ingezetene."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Type V: long-term resident"@en,
+        "Type V: langdurig ingezetene"@nl ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#TypeV> ;
+    voc:status "draft" .
+
+voc:Usufruct a skos:Concept ;
+    dcterms:source "BW 3:201, as quoted on https://lawyrup.nl (secondary; the official text could not be opened) (to verify)" ;
+    skos:broader voc:PropertyRight ;
+    skos:definition "The right to use goods that belong to another and to enjoy their fruits."@en,
+        "Het recht om goederen die aan een ander toebehoren, te gebruiken en daarvan de vruchten te genieten."@nl ;
+    skos:editorialNote "Read by a helper agent. Check against wetten.overheid.nl."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "usufruct"@en,
+        "vruchtgebruik"@nl ;
+    skos:scopeNote "Not the same as: ownership; right of use and habitation"@en ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Usufruct> ;
+    voc:status "draft" .
+
+voc:ValidityPeriod a skos:Concept ;
+    dcterms:source "Policy BIJ-B3.1 (paraphrase) (paraphrased)" ;
+    skos:definition "The period in which a document may be used; it must be valid when the offer is issued."@en,
+        "De periode waarin een document gebruikt mag worden; het moet geldig zijn op het moment van uitbrengen van de offerte."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "validity period"@en,
+        "geldigheidsduur"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/rabo-policy#validityPeriod> ;
+    voc:status "draft" .
+
+voc:represents a owl:AnnotationProperty ;
+    rdfs:comment "The term in the ontology that this concept names or is used by."@en .
+
+voc:status a owl:AnnotationProperty .
+
+voc:Channel a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:altLabel "distributiekanaal"@nl ;
+    skos:definition "The distribution route through which an advisor works."@en,
+        "De distributieroute waarlangs een adviseur werkt."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "channel"@en,
+        "kanaal"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Channel> ;
+    voc:status "draft" .
+
+voc:ConditionSet a skos:Concept ;
+    dcterms:source "Policy AB-1.1.1 (paraphrase); differences are in the Productgids (paraphrased)" ;
+    skos:definition "A set of conditions under which Rabobank offers a loan: Basis or Plus."@en,
+        "Een set voorwaarden waaronder Rabobank een lening verstrekt: Basis of Plus."@nl ;
+    skos:editorialNote "The Productgids is not available."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "condition set"@en,
+        "voorwaarden"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ConditionSet> ;
+    voc:status "draft" .
+
+voc:EvidenceKind a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:definition "A kind of evidence named in the policy."@en,
+        "Een in het beleid genoemde soort bewijsstuk."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "evidence kind"@en,
+        "soort bewijsstuk"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#EvidenceKind> ;
+    voc:status "draft" .
+
+voc:ExplainReason a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:definition "A situation in which the policy allows an Explain request."@en,
+        "Een situatie waarin het beleid een Explain-verzoek toestaat."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "Explain reason"@en,
+        "reden voor Explain"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ExplainReason> ;
+    voc:status "draft" .
+
+voc:PurposeOfStay a skos:Concept ;
+    dcterms:source "Policy AB-2.3 with footnote 7, IND list (paraphrase) (paraphrased)" ;
+    skos:altLabel "purpose of residence"@en ;
+    skos:definition "Whether the purpose for which a person stays is temporary or not."@en,
+        "Of het doel waarvoor een persoon verblijft tijdelijk is of niet."@nl ;
+    skos:editorialNote "The IND list (found by search, updated 27 March 2026) is what the policy's footnote 7 refers to by name; not modelled."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "purpose of stay"@en,
+        "verblijfsdoel"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#PurposeOfStay> ;
+    voc:status "draft" .
+
+voc:Check a skos:Concept ;
+    dcterms:source "Own draft (to verify)" ;
+    skos:definition "An assessment carried out for an application."@en,
+        "Een beoordeling die voor een aanvraag wordt uitgevoerd."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "check"@en,
+        "toets"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Check> ;
+    voc:status "draft" .
+
+voc:CheckResult a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:definition "What a check finds or produces."@en,
+        "Wat een toets vindt of oplevert."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "check result"@en,
+        "toetsresultaat"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#CheckResult> ;
+    voc:status "draft" .
+
+voc:Document a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:definition "Recorded information used in the assessment of an application."@en,
+        "Vastgelegde informatie die bij de beoordeling van een aanvraag wordt gebruikt."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "document"@en,
+        "document"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#Document> ;
+    voc:status "draft" .
+
+voc:IntendedUse a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:definition "The way a property will be used after the loan is granted."@en,
+        "De manier waarop een woning wordt gebruikt nadat de lening is verstrekt."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "intended use"@en,
+        "beoogd gebruik"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#IntendedUse> ;
+    voc:status "draft" .
+
+voc:PropertyRight a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:definition "A legal right that a person holds on a property."@en,
+        "Een recht dat een persoon op een woning heeft."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "property right"@en,
+        "recht op een woning"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#PropertyRight> ;
+    voc:status "draft" .
+
+voc:CheckType a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:definition "A kind of check named in the policy."@en,
+        "Een in het beleid genoemde soort toets."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "check type"@en,
+        "soort toets"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#CheckType> ;
+    voc:status "draft" .
+
+voc:SpecialCode a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 13 (paraphrased)" ;
+    skos:altLabel "coding"@en,
+        "registration code"@en,
+        "codering"@nl ;
+    skos:definition "A code (1 to 5) for a fact about an agreement that must be reported to BKR."@en,
+        "Een code (1 tot en met 5) voor een bijzonderheid bij een overeenkomst die bij BKR wordt gemeld."@nl ;
+    skos:editorialNote "Expert question 13."@en ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "special code"@en,
+        "bijzonderheidscode"@nl ;
+    skos:scopeNote "Not the same as: arrears code A; type of agreement"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#SpecialCode> ;
+    voc:status "draft" .
+
+voc:ResidenceDocumentType a skos:Concept ;
+    dcterms:source "Own name for a group in the model; not a policy word (modelling term)" ;
+    skos:definition "A kind of residence document named in the policy."@en,
+        "Een in het beleid genoemde soort vreemdelingendocument."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "residence document type"@en,
+        "type verblijfsvergunning"@nl ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#ResidenceDocumentType> ;
+    voc:status "draft" .
+
+voc:AgreementType a skos:Concept ;
+    dcterms:source "BKR, Algemeen Reglement CKI, 20 November 2026, art. 15 (paraphrased)" ;
+    skos:altLabel "kredietvorm"@nl ;
+    skos:definition "The kind of agreement registered at BKR."@en,
+        "De vorm van een overeenkomst die bij BKR wordt gemeld."@nl ;
+    skos:inScheme voc:MortgageVocabulary ;
+    skos:prefLabel "type of agreement (BKR)"@en,
+        "soort overeenkomst (BKR)"@nl ;
+    skos:scopeNote "Not the same as: special code"@en ;
+    skos:topConceptOf voc:MortgageVocabulary ;
+    voc:represents <https://linq.example.org/ontology/mortgage-core#AgreementType> ;
+    voc:status "draft" .
+
+voc:MortgageVocabulary a skos:ConceptScheme ;
+    skos:prefLabel "mortgage vocabulary, chapter 2 (draft)"@en .
+

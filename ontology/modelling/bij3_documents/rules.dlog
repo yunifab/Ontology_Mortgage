@@ -1,0 +1,114 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Bijlage 3, the document list: rules DL2, DL3, DL5, DL6-DL10 (DRAFT). Rows, quotes and assumptions: rule_catalog.ttl.
+# Findings: ../shared/findings.dlog.
+
+# The kinds a case carries, for the rows of the list (DL-D4)
+[?app, pol:caseTopic, ?k] :- [?app, core:hasApplicant, ?p], [?i, core:incomeOf, ?p], [?i, core:ofIncomeKind, ?k] .
+[?app, pol:caseTopic, ?k] :- [?app, core:hasApplicant, ?p], [?o, core:obligationOf, ?p], [?o, core:ofObligationKind, ?k] .
+[?app, pol:caseTopic, ?k] :- [?app, core:concernsProperty, ?pr], [?pr, core:hasCollateralType, ?k] .
+[?app, pol:caseTopic, ?k] :- [?app, core:concernsProperty, ?pr], [?pr, core:newBuildKind, ?k] .
+[?app, pol:caseTopic, ?k] :- [?app, core:concernsProperty, ?pr], [?pr, core:hasPurchaseSolution, ?k] .
+[?app, pol:caseTopic, ?k] :- [?app, core:hasExplainRequest, ?x], [?x, core:hasExplainReason, ?k] .
+[?app, pol:caseTopic, ?k] :- [?app, core:usesSolution, ?k] .
+[?app, pol:caseTopic, ?k] :- [?app, core:requestsChange, ?k] .
+
+# The rows that give the period of a document in the case (DL-D7): rows of its type for a topic of the case; if none, all rows of its type
+[?d, pol:topicRow, ?r] :- [?app, core:hasDocument, ?d], [?d, core:ofDocumentType, ?t], [?r, pol:requiresDocument, ?t],
+    [?r, pol:documentValidity, ?per], [?r, pol:topic, ?k], [?app, pol:caseTopic, ?k] .
+[?d, pol:periodRow, ?r] :- [?d, pol:topicRow, ?r] .
+[?d, pol:periodRow, ?r] :- [?app, core:hasDocument, ?d], [?d, core:ofDocumentType, ?t], [?r, pol:requiresDocument, ?t],
+    [?r, pol:documentValidity, ?per], NOT EXISTS ?x IN [?d, pol:topicRow, ?x] .
+[?app, pol:expiredDocumentExplain, true] :- [?app, core:hasExplainRequest, ?x], [?x, core:hasExplainReason, ?r],
+    [pol:DocumentValidity, pol:explainReason, ?r] .
+
+# DL2 (BIJ-B3.1, AB-6.2.1.4): documents are valid on the offer date
+[?app, pol:checked, pol:DocumentValidity] :- [?app, core:hasDocument, ?d] .
+[?d, pol:validUntil, ?end] :- [?d, pol:periodRow, ?r], [?r, pol:documentValidity, ?per], [?d, core:documentDate, ?dd],
+    NOT [?d, core:ofDocumentType, core:DocPayslip], BIND(?dd + ?per AS ?end) .
+[?d, pol:notValid, true] :- [?app, core:hasDocument, ?d], [?d, pol:validUntil, ?end], [?app, core:offerDate, ?o], FILTER(?o >= ?end) .
+[?d, pol:notValid, true] :- [?app, core:hasDocument, ?d], [?d, pol:validUntil, ?end], [?d, core:documentDate, ?dd],
+    [?app, core:offerDate, ?o], FILTER(?o < ?dd) .
+[?f, pol:because, pol:DocValid_Expired], [?f, pol:findingOn, ?app], [?f, pol:about, ?d], [?f, pol:detail, ?t] :-
+    [?app, core:hasDocument, ?d], [?d, pol:notValid, true], [?d, core:ofDocumentType, ?t], NOT [?d, core:ofDocumentType, core:DocPayslip],
+    NOT [?app, pol:expiredDocumentExplain, true], SKOLEM("finding", ?app, pol:DocValid_Expired, ?d, ?f) .
+[?f, pol:because, pol:DocValid_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?d], [?f, pol:detail, ?t] :-
+    [?app, core:hasDocument, ?d], [?d, pol:notValid, true], [?d, core:ofDocumentType, ?t], NOT [?d, core:ofDocumentType, core:DocPayslip],
+    [?app, pol:expiredDocumentExplain, true], SKOLEM("finding", ?app, pol:DocValid_Explain, ?d, ?f) .
+[?f, pol:because, pol:DocValid_NoDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?d], [?f, pol:detail, ?t] :-
+    [?app, core:hasDocument, ?d], [?d, pol:periodRow, ?r], [?d, core:ofDocumentType, ?t], NOT [?d, core:ofDocumentType, core:DocPayslip],
+    NOT EXISTS ?dd IN [?d, core:documentDate, ?dd], SKOLEM("finding", ?app, pol:DocValid_NoDate, ?d, ?f) .
+[?f, pol:because, pol:DocValid_NoOfferDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:hasDocument, ?d], [?d, pol:periodRow, ?r], NOT EXISTS ?o IN [?app, core:offerDate, ?o],
+    SKOLEM("finding", ?app, pol:DocValid_NoOfferDate, ?f) .
+
+# DL3 (BIJ-B3.1): payslips, counted from the end of the pay period
+[?app, pol:checked, pol:PayslipValidity] :- [?app, core:hasDocument, ?d], [?d, core:ofDocumentType, core:DocPayslip] .
+[?d, pol:validUntil, ?end] :- [?d, pol:periodRow, ?r], [?r, pol:documentValidity, ?per], [?d, core:ofDocumentType, core:DocPayslip],
+    [?d, core:payFrequency, core:FourWeeklyPay], [?d, core:payPeriodEnd, ?e], BIND(?e + ?per AS ?end) .
+[?d, pol:validUntil, ?end] :- [?d, pol:periodRow, ?r], [?r, pol:documentValidity, ?per], [?d, core:ofDocumentType, core:DocPayslip],
+    [?d, core:payFrequency, core:MonthlyPay], [?d, core:payPeriodEnd, ?e], BIND(?e + ?per + "P1D"^^xsd:dayTimeDuration AS ?end) .
+[?d, pol:payslipNotValid, true] :- [?app, core:hasDocument, ?d], [?d, core:ofDocumentType, core:DocPayslip], [?d, pol:validUntil, ?end],
+    [?app, core:offerDate, ?o], FILTER(?o >= ?end) .
+[?f, pol:because, pol:Payslip_Expired], [?f, pol:findingOn, ?app], [?f, pol:about, ?d] :-
+    [?app, core:hasDocument, ?d], [?d, pol:payslipNotValid, true], NOT [?app, pol:expiredDocumentExplain, true],
+    SKOLEM("finding", ?app, pol:Payslip_Expired, ?d, ?f) .
+[?f, pol:because, pol:Payslip_Explain], [?f, pol:findingOn, ?app], [?f, pol:about, ?d] :-
+    [?app, core:hasDocument, ?d], [?d, pol:payslipNotValid, true], [?app, pol:expiredDocumentExplain, true],
+    SKOLEM("finding", ?app, pol:Payslip_Explain, ?d, ?f) .
+[?f, pol:because, pol:Payslip_NoPeriod], [?f, pol:findingOn, ?app], [?f, pol:about, ?d] :-
+    [?app, core:hasDocument, ?d], [?d, core:ofDocumentType, core:DocPayslip], NOT EXISTS ?e IN [?d, core:payPeriodEnd, ?e],
+    SKOLEM("finding", ?app, pol:Payslip_NoPeriod, ?d, ?f) .
+[?f, pol:because, pol:Payslip_NoPeriod], [?f, pol:findingOn, ?app], [?f, pol:about, ?d] :-
+    [?app, core:hasDocument, ?d], [?d, core:ofDocumentType, core:DocPayslip], NOT EXISTS ?q IN [?d, core:payFrequency, ?q],
+    SKOLEM("finding", ?app, pol:Payslip_NoPeriod, ?d, ?f) .
+[?f, pol:because, pol:DocValid_NoOfferDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:hasDocument, ?d], [?d, core:ofDocumentType, core:DocPayslip], NOT EXISTS ?o IN [?app, core:offerDate, ?o],
+    SKOLEM("finding", ?app, pol:DocValid_NoOfferDate, ?f) .
+
+# DL5 (BIJ-B3.1): a missing or deviating document
+[?app, pol:checked, pol:DocumentDeviationAllowed] :- [?app, core:hasDocumentDeviation, ?v] .
+[?v, pol:deviationAllowed, true] :- [?v, core:otherDocumentSameInformation, true] .
+[?v, pol:deviationAllowed, true] :- [?v, core:deviationStated, true], [?v, core:replacementPresentOrExplained, true],
+    [?v, core:noImpactOnTests, true], [?v, core:noImpactElsewhere, true] .
+[?v, pol:conditionFails, true] :- [?v, core:deviationStated, false] .
+[?v, pol:conditionFails, true] :- [?v, core:replacementPresentOrExplained, false] .
+[?v, pol:conditionFails, true] :- [?v, core:noImpactOnTests, false] .
+[?v, pol:conditionFails, true] :- [?v, core:noImpactElsewhere, false] .
+[?f, pol:because, pol:Deviation_NotAllowed], [?f, pol:findingOn, ?app], [?f, pol:about, ?v], [?f, pol:detail, ?t] :-
+    [?app, core:hasDocumentDeviation, ?v], [?v, core:otherDocumentSameInformation, false], [?v, pol:conditionFails, true],
+    [?v, core:concernsDocument, ?t], SKOLEM("finding", ?app, pol:Deviation_NotAllowed, ?v, ?f) .
+[?f, pol:because, pol:Deviation_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?v], [?f, pol:detail, core:otherDocumentSameInformation] :-
+    [?app, core:hasDocumentDeviation, ?v], NOT [?v, pol:deviationAllowed, true], NOT EXISTS ?b IN [?v, core:otherDocumentSameInformation, ?b],
+    SKOLEM("finding", ?app, pol:Deviation_Unknown, ?v, core:otherDocumentSameInformation, ?f) .
+[?f, pol:because, pol:Deviation_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?v], [?f, pol:detail, core:deviationStated] :-
+    [?app, core:hasDocumentDeviation, ?v], NOT [?v, pol:deviationAllowed, true], NOT [?v, pol:conditionFails, true], NOT EXISTS ?b IN [?v, core:deviationStated, ?b],
+    SKOLEM("finding", ?app, pol:Deviation_Unknown, ?v, core:deviationStated, ?f) .
+[?f, pol:because, pol:Deviation_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?v], [?f, pol:detail, core:replacementPresentOrExplained] :-
+    [?app, core:hasDocumentDeviation, ?v], NOT [?v, pol:deviationAllowed, true], NOT [?v, pol:conditionFails, true], NOT EXISTS ?b IN [?v, core:replacementPresentOrExplained, ?b],
+    SKOLEM("finding", ?app, pol:Deviation_Unknown, ?v, core:replacementPresentOrExplained, ?f) .
+[?f, pol:because, pol:Deviation_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?v], [?f, pol:detail, core:noImpactOnTests] :-
+    [?app, core:hasDocumentDeviation, ?v], NOT [?v, pol:deviationAllowed, true], NOT [?v, pol:conditionFails, true], NOT EXISTS ?b IN [?v, core:noImpactOnTests, ?b],
+    SKOLEM("finding", ?app, pol:Deviation_Unknown, ?v, core:noImpactOnTests, ?f) .
+[?f, pol:because, pol:Deviation_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?v], [?f, pol:detail, core:noImpactElsewhere] :-
+    [?app, core:hasDocumentDeviation, ?v], NOT [?v, pol:deviationAllowed, true], NOT [?v, pol:conditionFails, true], NOT EXISTS ?b IN [?v, core:noImpactElsewhere, ?b],
+    SKOLEM("finding", ?app, pol:Deviation_Unknown, ?v, core:noImpactElsewhere, ?f) .
+
+# DL6-DL10 (BIJ-B3.4-B3.8): the documents needed for the kinds of the case (a lookup on the rows, DL-D9)
+[?app, pol:checked, pol:IncomeDocuments] :- [?app, core:hasApplicant, ?p] .
+[?f, pol:because, pol:IncDocs_Needed], [?f, pol:findingOn, ?app], [?f, pol:about, ?k], [?f, pol:detail, ?r] :-
+    [?app, pol:caseTopic, ?k], [?r, pol:topic, ?k], [?r, pol:listedUnder, pol:IncomeDocuments], SKOLEM("finding", ?app, pol:IncDocs_Needed, ?r, ?f) .
+[?app, pol:checked, pol:ObligationDocuments] :- [?app, core:hasApplicant, ?p] .
+[?f, pol:because, pol:OblDocs_Needed], [?f, pol:findingOn, ?app], [?f, pol:about, ?k], [?f, pol:detail, ?r] :-
+    [?app, pol:caseTopic, ?k], [?r, pol:topic, ?k], [?r, pol:listedUnder, pol:ObligationDocuments], SKOLEM("finding", ?app, pol:OblDocs_Needed, ?r, ?f) .
+[?app, pol:checked, pol:CollateralDocuments] :- [?app, core:concernsProperty, ?pr] .
+[?f, pol:because, pol:ColDocs_Needed], [?f, pol:findingOn, ?app], [?f, pol:about, ?k], [?f, pol:detail, ?r] :-
+    [?app, pol:caseTopic, ?k], [?r, pol:topic, ?k], [?r, pol:listedUnder, pol:CollateralDocuments], SKOLEM("finding", ?app, pol:ColDocs_Needed, ?r, ?f) .
+[?app, pol:checked, pol:ExplainDocuments] :- [?app, pol:caseTopic, ?k], [?r, pol:topic, ?k], [?r, pol:listedUnder, pol:ExplainDocuments] .
+[?f, pol:because, pol:ExpDocs_Needed], [?f, pol:findingOn, ?app], [?f, pol:about, ?k], [?f, pol:detail, ?r] :-
+    [?app, pol:caseTopic, ?k], [?r, pol:topic, ?k], [?r, pol:listedUnder, pol:ExplainDocuments], SKOLEM("finding", ?app, pol:ExpDocs_Needed, ?r, ?f) .
+[?app, pol:checked, pol:ChangeDocuments] :- [?app, core:requestsChange, ?c] .
+[?f, pol:because, pol:ChgDocs_Needed], [?f, pol:findingOn, ?app], [?f, pol:about, ?k], [?f, pol:detail, ?r] :-
+    [?app, pol:caseTopic, ?k], [?r, pol:topic, ?k], [?r, pol:listedUnder, pol:ChangeDocuments], SKOLEM("finding", ?app, pol:ChgDocs_Needed, ?r, ?f) .

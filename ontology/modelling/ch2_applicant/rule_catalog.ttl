@@ -1,0 +1,309 @@
+# =====================================================================================
+# Rule catalog, chapter 2 (DRAFT): per rule the quote, source, LIMITS, plain-language logic
+# (skos:scopeNote) and our own choices (skos:editorialNote). The logic itself is in rules.dlog.
+# Shared terms (Rule, Finding, Reason, outcomes) are in ../shared/findings.ttl: load both.
+# Readable version: RULES.md (scripts/export_rules_ch2.py). Source: Acceptatiebeleid, 14 September 2026.
+# =====================================================================================
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix country: <https://linq.example.org/ontology/country#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix loc:  <https://www.omg.org/spec/Commons/Locations/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://linq.example.org/ontology/rabo-policy> a owl:Ontology ; rdfs:label "Rabobank rule catalog, chapter 2 (draft)"@en .
+
+
+# ---------------------------------------------------------------- limits
+pol:minAge a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:maxDebtors a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:maxDebtorsAnyChannel a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:channelAboveThat a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range core:Channel .
+pol:conditionsAboveThat a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range core:ConditionSet .
+pol:appliesToUse a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range core:IntendedUse .
+
+pol:MinAge a pol:Rule ; dct:source "AB-2.1" ; pol:minAge 18 ;
+    dct:identifier "CQ1" ;
+    skos:scopeNote "Violated if an applicant is younger than the minimum age on the application date. Missing if an applicant's date of birth or the application date is unknown."@en ;
+    skos:editorialNote "The age is measured on the application date; the policy does not say on which date."@en ,
+        "That the applicant is a natural person is checked as data (SHACL), not here."@en ;
+    skos:prefLabel "Every applicant is at least 18"@en, "Elke aanvrager is minimaal 18 jaar"@nl ;
+    pol:policyQuote "Een aanvrager is een natuurlijk persoon en is minimaal 18 jaar."@nl .
+pol:OwnersAreDebtors a pol:Rule ; dct:source "AB-2.2" ;
+    pol:appliesToUse core:MainResidence, core:Letting, core:Recreation ;
+    dct:identifier "CQ3" ;
+    skos:scopeNote "Violated if someone who holds ownership of the property is not a debtor of the requested loan. Missing if no owner, no debtor, or (without usufruct or use and habitation) no intended use is known."@en ;
+    skos:editorialNote "We read it as: owners after the loan is granted (D4)."@en ,
+        "All owners must be listed; an owner who was not entered cannot be found."@en ,
+        "If an application has several loans, being debtor on one of them is enough."@en ,
+        "If no debtor is known at all, we report a missing fact instead of a violation."@en ;
+    skos:prefLabel "All owners are debtors of the loan"@en, "Alle eigenaren zijn debiteur van de lening"@nl ;
+    pol:policyQuote "Bij een eigen woning als hoofdverblijf is of wordt de aanvrager eigenaar en bewoner. Daarnaast zijn alle eigenaren debiteur van de lening. Is er sprake van een woning voor verhuur of recreatie? Of is er sprake van vruchtgebruik of het zakelijk recht van gebruik en bewoning? Dan zijn alle eigenaren debiteur van de lening."@nl ;
+    rdfs:comment "Also applies when there is usufruct or a right of use and habitation."@en .
+pol:NumberOfDebtors a pol:Rule ; dct:source "AB-2.2" ;
+    pol:maxDebtors 5 ; pol:maxDebtorsAnyChannel 2 ;
+    pol:channelAboveThat core:ChannelIntermediary ; pol:conditionsAboveThat core:PlusConditions ;
+    dct:identifier "CQ4" ;
+    skos:scopeNote "Violated if there are more debtors than the maximum, or if there are more than the any-channel maximum and the channel or the conditions are not the required ones. Missing if no debtor is known, or if the channel or conditions are needed but unknown."@en ;
+    skos:editorialNote "Debtors are counted once per application, over all its requested loans."@en ,
+        "We count debtors, not applicants (expert question 1)."@en ;
+    skos:prefLabel "1-2 debtors; 3-5 only via the Intermediair with Plus conditions"@en, "1-2 debiteuren; 3-5 alleen via het Intermediair met Plusvoorwaarden"@nl ;
+    pol:policyQuote "Een aanvraag is met 1 of 2 debiteuren. Een aanvraag met 3 tot 5 debiteuren kan alleen door een adviseur van het Intermediair worden ingediend en alleen met Plusvoorwaarden."@nl .
+
+# ---------------------------------------------------------------- outcomes (derived by the rules)
+pol:underageApplicant a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:ownerNotDebtor a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:hasOwner a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:applicationDebtor a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:numberOfDebtors a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:integer .
+pol:needsChannelAndConditions a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean .
+
+# ================================================================ CQ2, CQ5-CQ10
+pol:eligibleNationality a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range loc:Country .
+pol:requiredCountry a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range loc:Country .
+pol:requiredIssuer a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:string .
+pol:maxRatingAccepted a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:foreignCheckCountry a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range loc:Country .
+pol:ckpCountry a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range loc:Country .
+pol:conditionsAfterHit a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range core:ConditionSet .
+pol:DocumentEffect a owl:Class ; skos:prefLabel "effect of a residence document"@en .
+pol:Always a pol:DocumentEffect . pol:OnlyNonTemporary a pol:DocumentEffect . pol:Never a pol:DocumentEffect .
+pol:TableRow a owl:Class ; skos:prefLabel "row of the BKR table"@en, "regel van de BKR-tabel"@nl .
+pol:debtorAllowed a owl:ObjectProperty ; rdfs:domain core:ResidenceDocumentType ; rdfs:range pol:DocumentEffect .
+pol:incomeAllowed a owl:ObjectProperty ; rdfs:domain core:ResidenceDocumentType ; rdfs:range pol:DocumentEffect .
+
+# AB-2.3, table "Type verblijfsvergunning"
+core:TypeI pol:debtorAllowed pol:Always ; pol:incomeAllowed pol:OnlyNonTemporary .
+core:TypeII pol:debtorAllowed pol:Always ; pol:incomeAllowed pol:Always .
+core:TypeIII pol:debtorAllowed pol:Always ; pol:incomeAllowed pol:Never .
+core:TypeIV pol:debtorAllowed pol:Always ; pol:incomeAllowed pol:Always .
+core:TypeV pol:debtorAllowed pol:Always ; pol:incomeAllowed pol:Always .
+core:TypeEUEER pol:debtorAllowed pol:Always ; pol:incomeAllowed pol:Always .
+core:TypeFamilyEUEER pol:debtorAllowed pol:Always ; pol:incomeAllowed pol:OnlyNonTemporary .
+core:TypeArticle50Permanent pol:debtorAllowed pol:Always ; pol:incomeAllowed pol:Always .
+core:TypeArticle50Residence pol:debtorAllowed pol:OnlyNonTemporary ; pol:incomeAllowed pol:OnlyNonTemporary .
+
+# AB-2.4.3, table "Codering of achterstandsmelding" (row HY only refers to the rows A/A1 and A2/2/3)
+pol:Row_A_A1 a pol:TableRow ; skos:prefLabel "A or A1"@en, "A of A1"@nl .
+pol:Row_1 a pol:TableRow ; skos:prefLabel "code 1 without arrears (not in the table)"@en, "code 1 zonder achterstand (niet in de tabel)"@nl .
+pol:Row_2_3 a pol:TableRow ; skos:prefLabel "A2, 2 or 3"@en, "A2, 2 of 3"@nl .
+pol:Row_4_5 a pol:TableRow ; skos:prefLabel "4 or 5"@en, "4 of 5"@nl .
+pol:Row_RN3 a pol:TableRow ; skos:prefLabel "RN-3"@en, "RN-3"@nl .
+pol:Row_RO a pol:TableRow ; skos:prefLabel "RO"@en, "RO"@nl .
+pol:Row_SH_SK_ZO a pol:TableRow ; skos:prefLabel "SH, SK or ZO"@en, "SH, SK of ZO"@nl .
+
+pol:ApplicantOwnerAndResident a pol:Rule ; dct:identifier "CQ2" ; dct:source "AB-2.2", "AB-6.2.1.1" ;
+    pol:appliesToUse core:MainResidence ; pol:explainReason core:PermanentCareStay ;
+    skos:prefLabel "For a main residence, the applicant is owner and resident"@en, "Bij een hoofdverblijf is de aanvrager eigenaar en bewoner"@nl ;
+    pol:policyQuote "Bij een eigen woning als hoofdverblijf is of wordt de aanvrager eigenaar en bewoner."@nl ;
+    skos:scopeNote "Violated if the home is a main residence and an applicant is not an owner, or is not a resident without a care-home Explain request. With that request: only via Explain. Violated if more than one applicant needs it. Missing if no owner, no resident or no intended use is known."@en ;
+    skos:editorialNote "The exception is AB-6.2.1.1 (Bewoningsplicht), for one of the applicants."@en ;
+    pol:assumption "We read it as: every applicant must be owner and resident. (Question 9)"@en ;
+    pol:assumption "All residents must be listed; if at least one is known, an applicant who is not listed is treated as not resident."@en .
+pol:ResidenceAndNationality a pol:Rule ; dct:identifier "CQ5" ; dct:source "AB-2.3" ;
+    pol:requiredCountry country:NL ; pol:requiredIssuer "IND" ; pol:eligibleNationality country:AT, country:BE, country:BG, country:HR, country:CY, country:CZ, country:DK, country:EE, country:FI, country:FR, country:DE, country:GR, country:HU, country:IE, country:IT, country:LV, country:LT, country:LU, country:MT, country:NL, country:PL, country:PT, country:RO, country:SK, country:SI, country:ES, country:SE, country:IS, country:LI, country:NO, country:CH ;
+    skos:prefLabel "Applicant lives or will live in the Netherlands, and has an eligible nationality or valid residence document"@en, "Aanvrager woont of gaat wonen in Nederland en heeft een toegestane nationaliteit of geldig vreemdelingendocument"@nl ;
+    pol:policyQuote "Een lening kan worden aangevraagd als de aanvrager in Nederland woont of in Nederland gaat wonen"@nl ;
+    skos:scopeNote "Violated if an applicant does not live and will not live in the Netherlands, or has no eligible nationality and only documents that are expired on the offer date or not issued by the IND. Missing if the residence, the nationality or the needed document (or its issuer, type or end date, or the offer date) is unknown."@en ;
+    skos:editorialNote "One eligible nationality is enough if a person has several."@en ;
+    skos:editorialNote "The EU list is our own (27 states), see shared/countries.ttl."@en ;
+    pol:assumption "Every applicant must meet this. (Question 4)"@en ;
+    pol:assumption "The residence document must be valid on the offer date: BIJ-B3.1 says so for requested documents; we assume it also holds here. (Question 10)"@en .
+pol:DebtorDocument a pol:Rule ; dct:identifier "CQ6" ; dct:source "AB-2.3" ;
+    skos:prefLabel "The residence document allows the debtor, and decides whether the income counts"@en, "Het vreemdelingendocument staat de debiteur toe en bepaalt of het inkomen meetelt"@nl ;
+    pol:policyQuote "Toegestaan als debiteur op de lening?"@nl ;
+    skos:scopeNote "For a debtor without an eligible nationality. Violated if no valid document allows a debtor. Otherwise it says whether the income is not counted. Missing if the nationality, the document or a needed purpose of stay is unknown."@en ;
+    skos:editorialNote "The quote is the table heading; the values per document type are in the table below and in rule_catalog.ttl."@en ;
+    skos:editorialNote "If a person has several valid documents, the most favourable one counts (our choice)."@en ;
+    pol:assumption "Type I and Family members: debtor allowed in both cases, income only with a non-temporary purpose of stay. (Question 3)"@en ;
+    pol:assumption "Article 50 Residence Document: we also let income depend on the non-temporary purpose, as the debtor is only allowed then."@en ;
+    pol:assumption "A debtor must meet this even when not an applicant. (Question 4)"@en .
+pol:RegisterHit a pol:Rule ; dct:identifier "CQ7" ; dct:source "AB-2.4.1" ;
+    pol:conditionsAfterHit core:PlusConditions ;
+    skos:prefLabel "EVA and SFH are checked; a hit needs an investigation and Plus conditions"@en, "EVA en SFH worden getoetst; een melding vraagt onderzoek en Plusvoorwaarden"@nl ;
+    pol:policyQuote "De aanvrager wordt getoetst in het register van EVA en SFH. Komt de aanvrager in een register voor? Dan wordt de melding onderzocht. Mag er met de uitkomst van het onderzoek gefinancierd worden? Dan kan de aanvraag alleen met Plusvoorwaarden worden ingediend."@nl ;
+    skos:scopeNote "Violated if the investigation of a hit does not allow financing, or allows it and the conditions are not Plus. Missing if the EVA or SFH check, the investigation outcome, or (after a hit) the conditions are unknown."@en ;
+    skos:editorialNote "A recorded check without a hit counts as: no hit."@en ;
+    pol:assumption "If the investigation does not allow financing, the application is not allowed; the policy does not say it. (Question 5)"@en .
+pol:RiskRating a pol:Rule ; dct:identifier "CQ8" ; dct:source "AB-2.4.2", "AB-6.2.1.1" ;
+    pol:maxRatingAccepted 16 ;
+    skos:prefLabel "Rabo Risk Rating 1-16; higher only via Explain"@en, "Rabo Risk Rating 1-16; hoger alleen via Explain"@nl ;
+    pol:policyQuote "Aanvragen met een RRR 1 t/m 16 mogen geaccepteerd worden."@nl ;
+    skos:scopeNote "Accepted up to the maximum rating. Above it, or with an unjustified default rating: only via Explain. A default rating that is not unjustified: violated. Missing if there is no rating, or it is unknown whether a default rating is unjustified."@en ;
+    skos:editorialNote "A number outside 1-20 is a data error (SHACL), not a policy violation."@en ;
+    skos:editorialNote "We do not check the Explain situation itself: the document Kapitaalmodel Hypotheken is not available."@en ;
+    pol:assumption "A default rating that is not unjustified is not allowed. (Question 6)"@en .
+pol:CreditChecks a pol:Rule ; dct:identifier "CQ9" ; dct:source "AB-2.4.3" ;
+    pol:foreignCheckCountry country:DE, country:AT, country:IT ; pol:ckpCountry country:BE ;
+    skos:prefLabel "The required credit checks are done for each applicant"@en, "De vereiste krediettoetsen zijn voor elke aanvrager gedaan"@nl ;
+    pol:policyQuote "De aanvrager wordt getoetst bij BKR."@nl ;
+    skos:scopeNote "BKR for every applicant; also a foreign check via BKR for the foreign-check countries, and CKP for the CKP country, by residence at application or nationality. Missing if a required check is not recorded, or the nationality or residence at application is unknown."@en ;
+    skos:editorialNote "A check that is not done is reported as missing, not as violated."@en .
+pol:CreditCodes a pol:Rule ; dct:identifier "CQ10" ; dct:source "AB-2.4.3" ;
+    skos:prefLabel "A BKR arrears report, special code or agreement type blocks the application unless its exception applies"@en, "Een BKR-achterstand, bijzonderheidscode of soort overeenkomst blokkeert de aanvraag, tenzij de uitzondering geldt"@nl ;
+    pol:policyQuote "Heeft de aanvrager een codering of achterstandsmelding in BKR? Dan is een financiering niet mogelijk, tenzij anders aangegeven in onderstaande tabel."@nl ;
+    skos:scopeNote "Each table row that applies to a registration must pass its own exception. A or A1 (arrears, with or without code 1): contract repaid, recovery code H, or lender statement. Code 2 or 3, with or without A: only for a home mortgage (HY) with a practical last repayment date and an NHG letter. Code 3 on a residual debt with NHG (RN-3): code date equals the practical last repayment date, and an NHG letter. Codes 4 and 5, code 1 without arrears, and types SH, SK and ZO: never. Type RO: repaid or H, and no code 2, 3, 4 or 5. A registration without arrears, code or such a type (e.g. an ordinary loan) does not block. Missing if the report, the type of agreement, whether the contract is repaid (when needed) or the RN-3 dates are unknown, or if an HY registration has neither arrears nor a code."@en ;
+    skos:editorialNote "Types and codes follow BKR, Algemeen Reglement CKI, 20 November 2026, art. 13 and 15; NHG 2026 page 40 writes them the same way (HY A2, RN 3)."@en ,
+        "Only registrations from the BKR check are judged; CKP and foreign results are not."@en ,
+        "Codes belong together when they are on the same registration (our choice)."@en ,
+        "If arrears are not stated in a registration, we take it that there are none."@en ,
+        "BKR registers HY only when there is negative information (art. 19), so HY without arrears or code is reported as incomplete data."@en ;
+    pol:assumption "Each row must pass its own exception. (Question 7)"@en ,
+        "A2, 2 of 3 means special code 2 or 3, with or without arrears; A3 is read like A2. (Question 13)"@en ,
+        "HY in row A2, 2 of 3 means: the agreement is a home mortgage. (Question 13)"@en ,
+        "Code 1 without arrears is not in the table, so it blocks. (Question 13)"@en ,
+        "For RO, the codes are looked for on the same registration. (Question 8)"@en .
+
+# derived by the rules
+pol:applicationConditions a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:ConditionSet .
+pol:conditionsUnknown a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean .
+pol:incomeNotCounted a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:incomeCounted a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:resident a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:applicantNotOwner a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:applicantNotResident a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:careExplain a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:meetsResidence a owl:DatatypeProperty ; rdfs:domain people:Person ; rdfs:range xsd:boolean .
+pol:hasEligibleNationality a owl:DatatypeProperty ; rdfs:domain people:Person ; rdfs:range xsd:boolean .
+pol:documentPerson a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:needsDocument a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:validDocument a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:ResidenceDocument .
+pol:rejectedDocument a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:ResidenceDocument .
+pol:unclearDocument a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:ResidenceDocument .
+pol:hasValidDocument a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:documentUnclear a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:debtorOK a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:purposeUnclear a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:hit a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:RegisterHit .
+pol:rating a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:RiskRating .
+pol:requiresForeignBKR a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:requiresCKP a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:doneEVA a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:doneSFH a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:doneBKR a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:doneForeignBKR a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:doneCKP a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:bkrRegistration a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:CreditRegistration .
+pol:settled a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:boolean .
+pol:settledUnknown a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:boolean .
+
+# ================================================================ CQ11-CQ13
+pol:validityPeriod a owl:DatatypeProperty ; rdfs:domain core:CheckType ; rdfs:range xsd:duration ;
+    rdfs:comment "How long a check result is valid (BIJ-B3.3). Valid if: check date <= offer date < check date + period."@en .
+core:EVACheck pol:validityPeriod "P60D"^^xsd:dayTimeDuration .
+core:SFHCheck pol:validityPeriod "P60D"^^xsd:dayTimeDuration .
+core:BKRCheck pol:validityPeriod "P1M"^^xsd:yearMonthDuration .
+core:ForeignCheckViaBKR pol:validityPeriod "P1M"^^xsd:yearMonthDuration .
+core:CKPCheck pol:validityPeriod "P3M"^^xsd:yearMonthDuration .
+
+pol:CheckValidity a pol:Rule ; dct:identifier "CQ11" ; dct:source "BIJ-B3.1", "BIJ-B3.3", "AB-6.2.1.4" ;
+    pol:explainReason core:ExpiredDocument ;
+    skos:prefLabel "Check results are valid on the offer date"@en, "Toetsresultaten zijn geldig op de offertedatum"@nl ;
+    pol:policyQuote "Op het moment van uitbrengen van de offerte zijn de documenten geldig."@nl ;
+    skos:scopeNote "For each applicant and each required check that is recorded: violated if no result is valid on the offer date, or only via Explain if that is requested. Missing if the offer date or the date of the check is unknown. A check that is not recorded is reported by CQ7 or CQ9."@en ;
+    skos:editorialNote "The end date follows the policy example: 15 March + 3 months is valid up to and including 14 June."@en ,
+        "One valid result per check is enough."@en ;
+    pol:assumption "The period starts on the date of the check, and days are counted like months in the example. (Question 11)"@en ,
+        "A result that is not valid, without an Explain request, is a violation. (Question 11)"@en .
+pol:RequiredDocuments a pol:Rule ; dct:identifier "CQ12" ; dct:source "BIJ-B3.3" ;
+    skos:prefLabel "Documents needed for the applicant"@en, "Benodigde documenten voor de aanvrager"@nl ;
+    pol:policyQuote "EVA/SFH-toets uitgevoerd met de volgende gegevens: geslachtsnaam en geboortedatum"@nl ;
+    skos:scopeNote "Lists the needed documents per applicant: EVA/SFH result and BKR result always, the foreign BKR result and the CKP result when that check is required, and the NHG letter when a code exception depends on it. Missing if nationality or residence is unknown, because the list may then be incomplete."@en ;
+    skos:editorialNote "It lists what is needed; it does not check whether the document is in the file."@en ,
+        "Only the documents of chapter 2 in Bijlage 3. The residence document is not in that list."@en ;
+    pol:assumption "The NHG letter is needed for code 2 or 3 on a home mortgage (HY), and for RN-3. (Question 12)"@en .
+
+# findings: why an outcome was given (CQ13)
+pol:MinAge_TooYoung a pol:Reason ; pol:reasonOf pol:MinAge ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Applicant is younger than the minimum age"@en, "Aanvrager is jonger dan de minimumleeftijd"@nl .
+pol:MinAge_NoBirthDate a pol:Reason ; pol:reasonOf pol:MinAge ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Date of birth is unknown"@en, "Geboortedatum is onbekend"@nl .
+pol:MinAge_NoApplicationDate a pol:Reason ; pol:reasonOf pol:MinAge ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Application date is unknown"@en, "Aanvraagdatum is onbekend"@nl .
+pol:Owners_NotDebtor a pol:Reason ; pol:reasonOf pol:OwnersAreDebtors ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Owner is not a debtor"@en, "Eigenaar is geen debiteur"@nl .
+pol:Owners_NoOwner a pol:Reason ; pol:reasonOf pol:OwnersAreDebtors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "No owner is known"@en, "Er is geen eigenaar bekend"@nl .
+pol:Owners_NoDebtor a pol:Reason ; pol:reasonOf pol:OwnersAreDebtors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "No debtor is known"@en, "Er is geen debiteur bekend"@nl .
+pol:Owners_NoUse a pol:Reason ; pol:reasonOf pol:OwnersAreDebtors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Intended use is unknown"@en, "Beoogd gebruik is onbekend"@nl .
+pol:Debtors_None a pol:Reason ; pol:reasonOf pol:NumberOfDebtors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "No debtor is known"@en, "Er is geen debiteur bekend"@nl .
+pol:Debtors_TooMany a pol:Reason ; pol:reasonOf pol:NumberOfDebtors ; pol:reasonOutcome pol:Violated ; skos:prefLabel "More debtors than the maximum"@en, "Meer debiteuren dan het maximum"@nl .
+pol:Debtors_Channel a pol:Reason ; pol:reasonOf pol:NumberOfDebtors ; pol:reasonOutcome pol:Violated ; skos:prefLabel "This number of debtors needs the Intermediair"@en, "Dit aantal debiteuren kan alleen via het Intermediair"@nl .
+pol:Debtors_Conditions a pol:Reason ; pol:reasonOf pol:NumberOfDebtors ; pol:reasonOutcome pol:Violated ; skos:prefLabel "This number of debtors needs Plus conditions"@en, "Dit aantal debiteuren kan alleen met Plusvoorwaarden"@nl .
+pol:Debtors_NoChannel a pol:Reason ; pol:reasonOf pol:NumberOfDebtors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Channel is unknown"@en, "Kanaal is onbekend"@nl .
+pol:Debtors_NoConditions a pol:Reason ; pol:reasonOf pol:NumberOfDebtors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Conditions are unknown"@en, "Voorwaarden zijn onbekend"@nl .
+pol:Resident_Care a pol:Reason ; pol:reasonOf pol:ApplicantOwnerAndResident ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "Applicant is not a resident: permanent care"@en, "Aanvrager is geen bewoner: permanent verblijf in zorg"@nl .
+pol:Resident_NotOwner a pol:Reason ; pol:reasonOf pol:ApplicantOwnerAndResident ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Applicant is not an owner"@en, "Aanvrager is geen eigenaar"@nl .
+pol:Resident_NotResident a pol:Reason ; pol:reasonOf pol:ApplicantOwnerAndResident ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Applicant is not a resident"@en, "Aanvrager is geen bewoner"@nl .
+pol:Resident_MoreThanOne a pol:Reason ; pol:reasonOf pol:ApplicantOwnerAndResident ; pol:reasonOutcome pol:Violated ; skos:prefLabel "More than one applicant is not a resident"@en, "Meer dan een aanvrager is geen bewoner"@nl .
+pol:Resident_NoOwner a pol:Reason ; pol:reasonOf pol:ApplicantOwnerAndResident ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "No owner is known"@en, "Er is geen eigenaar bekend"@nl .
+pol:Resident_NoResident a pol:Reason ; pol:reasonOf pol:ApplicantOwnerAndResident ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "No resident is known"@en, "Er is geen bewoner bekend"@nl .
+pol:Resident_NoUse a pol:Reason ; pol:reasonOf pol:ApplicantOwnerAndResident ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Intended use is unknown"@en, "Beoogd gebruik is onbekend"@nl .
+pol:Residence_Abroad a pol:Reason ; pol:reasonOf pol:ResidenceAndNationality ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Applicant does not and will not live in the Netherlands"@en, "Aanvrager woont niet en gaat niet wonen in Nederland"@nl .
+pol:Residence_NoCurrent a pol:Reason ; pol:reasonOf pol:ResidenceAndNationality ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Country of residence is unknown"@en, "Woonland is onbekend"@nl .
+pol:Residence_NoIntended a pol:Reason ; pol:reasonOf pol:ResidenceAndNationality ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Intended country of residence is unknown"@en, "Beoogd woonland is onbekend"@nl .
+pol:Residence_NoNationality a pol:Reason ; pol:reasonOf pol:ResidenceAndNationality ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Nationality is unknown"@en, "Nationaliteit is onbekend"@nl .
+pol:Residence_NoValidDocument a pol:Reason ; pol:reasonOf pol:ResidenceAndNationality ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Applicant has no valid residence document"@en, "Aanvrager heeft geen geldig vreemdelingendocument"@nl .
+pol:Residence_DocumentUnclear a pol:Reason ; pol:reasonOf pol:ResidenceAndNationality ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Residence document, or a fact about it or the offer date, is unknown"@en, "Vreemdelingendocument, of een gegeven daarover of de offertedatum, is onbekend"@nl .
+pol:Debtor_NotAllowed a pol:Reason ; pol:reasonOf pol:DebtorDocument ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Residence document does not allow a debtor"@en, "Vreemdelingendocument staat geen debiteur toe"@nl .
+pol:Debtor_NoValidDocument a pol:Reason ; pol:reasonOf pol:DebtorDocument ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Debtor has no valid residence document"@en, "Debiteur heeft geen geldig vreemdelingendocument"@nl .
+pol:Debtor_DocumentUnclear a pol:Reason ; pol:reasonOf pol:DebtorDocument ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Residence document, or a fact about it or the offer date, is unknown"@en, "Vreemdelingendocument, of een gegeven daarover of de offertedatum, is onbekend"@nl .
+pol:Debtor_NoPurpose a pol:Reason ; pol:reasonOf pol:DebtorDocument ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Purpose of stay is unknown"@en, "Verblijfsdoel is onbekend"@nl .
+pol:Debtor_NoNationality a pol:Reason ; pol:reasonOf pol:DebtorDocument ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Nationality is unknown"@en, "Nationaliteit is onbekend"@nl .
+pol:Register_NoEVA a pol:Reason ; pol:reasonOf pol:RegisterHit ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "EVA check is not recorded"@en, "EVA-toets is niet vastgelegd"@nl .
+pol:Register_NoSFH a pol:Reason ; pol:reasonOf pol:RegisterHit ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "SFH check is not recorded"@en, "SFH-toets is niet vastgelegd"@nl .
+pol:Register_NotAllowed a pol:Reason ; pol:reasonOf pol:RegisterHit ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Investigation does not allow financing"@en, "Onderzoek staat financieren niet toe"@nl .
+pol:Register_Conditions a pol:Reason ; pol:reasonOf pol:RegisterHit ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Register hit needs Plus conditions"@en, "Melding kan alleen met Plusvoorwaarden"@nl .
+pol:Register_NoConditions a pol:Reason ; pol:reasonOf pol:RegisterHit ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Conditions are unknown"@en, "Voorwaarden zijn onbekend"@nl .
+pol:Register_NoOutcome a pol:Reason ; pol:reasonOf pol:RegisterHit ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Investigation outcome is unknown"@en, "Uitkomst van het onderzoek is onbekend"@nl .
+pol:Rating_High a pol:Reason ; pol:reasonOf pol:RiskRating ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "Rating is above the maximum"@en, "Rating is hoger dan het maximum"@nl .
+pol:Rating_UnjustifiedDefault a pol:Reason ; pol:reasonOf pol:RiskRating ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "Unjustified default rating"@en, "Onterechte Default rating"@nl .
+pol:Rating_Default a pol:Reason ; pol:reasonOf pol:RiskRating ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Default rating that is not unjustified"@en, "Default rating die niet onterecht is"@nl .
+pol:Rating_DefaultUnknown a pol:Reason ; pol:reasonOf pol:RiskRating ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the default rating is unjustified"@en, "Onbekend of de Default rating onterecht is"@nl .
+pol:Rating_None a pol:Reason ; pol:reasonOf pol:RiskRating ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "No rating is known"@en, "Er is geen rating bekend"@nl .
+pol:Rating_NoValue a pol:Reason ; pol:reasonOf pol:RiskRating ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Rating value is unknown"@en, "Ratingwaarde is onbekend"@nl .
+pol:Checks_NoBKR a pol:Reason ; pol:reasonOf pol:CreditChecks ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "BKR check is not recorded"@en, "BKR-toets is niet vastgelegd"@nl .
+pol:Checks_NoForeign a pol:Reason ; pol:reasonOf pol:CreditChecks ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Foreign check via BKR is not recorded"@en, "Buitenlandse toets via BKR is niet vastgelegd"@nl .
+pol:Checks_NoCKP a pol:Reason ; pol:reasonOf pol:CreditChecks ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "CKP check is not recorded"@en, "CKP-toets is niet vastgelegd"@nl .
+pol:Checks_NoResidence a pol:Reason ; pol:reasonOf pol:CreditChecks ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Country of residence is unknown"@en, "Woonland is onbekend"@nl .
+pol:Checks_NoNationality a pol:Reason ; pol:reasonOf pol:CreditChecks ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Nationality is unknown"@en, "Nationaliteit is onbekend"@nl .
+pol:Codes_NoReport a pol:Reason ; pol:reasonOf pol:CreditCodes ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "BKR report is unknown"@en, "BKR-uitkomst is onbekend"@nl .
+pol:Validity_NoOfferDate a pol:Reason ; pol:reasonOf pol:CheckValidity ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Offer date is unknown"@en, "Offertedatum is onbekend"@nl .
+pol:Validity_Expired a pol:Reason ; pol:reasonOf pol:CheckValidity ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Check result is not valid on the offer date"@en, "Toetsresultaat is niet geldig op de offertedatum"@nl .
+pol:Validity_Explain a pol:Reason ; pol:reasonOf pol:CheckValidity ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "Check result is not valid on the offer date; Explain requested"@en, "Toetsresultaat is niet geldig op de offertedatum; Explain aangevraagd"@nl .
+pol:Validity_NoCheckDate a pol:Reason ; pol:reasonOf pol:CheckValidity ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Check date is unknown"@en, "Toetsdatum is onbekend"@nl .
+pol:Doc_EVA_SFH a pol:Reason ; pol:reasonOf pol:RequiredDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "EVA/SFH result"@en, "EVA/SFH-resultaat"@nl .
+pol:Doc_BKR a pol:Reason ; pol:reasonOf pol:RequiredDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "BKR result"@en, "BKR-resultaat"@nl .
+pol:Doc_BKRForeign a pol:Reason ; pol:reasonOf pol:RequiredDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "BKR result of the foreign check"@en, "BKR-resultaat van de buitenlandse toets"@nl .
+pol:Doc_CKP a pol:Reason ; pol:reasonOf pol:RequiredDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "CKP result Belgium"@en, "CKP-resultaat België"@nl .
+pol:Doc_NHGLetter a pol:Reason ; pol:reasonOf pol:RequiredDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "NHG letter confirming the remission"@en, "Bevestigingsbrief van NHG over de kwijtschelding"@nl .
+pol:Doc_NoResidence a pol:Reason ; pol:reasonOf pol:RequiredDocuments ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Country of residence is unknown, so the list may be incomplete"@en, "Woonland is onbekend, dus de lijst kan onvolledig zijn"@nl .
+pol:Doc_NoNationality a pol:Reason ; pol:reasonOf pol:RequiredDocuments ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Nationality is unknown, so the list may be incomplete"@en, "Nationaliteit is onbekend, dus de lijst kan onvolledig zijn"@nl .
+
+# derived by the rules
+pol:validCheck a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:Check .
+pol:undatedCheck a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:Check .
+pol:documentExplain a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:validEVA a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:validSFH a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:validBKR a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:validForeignBKR a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:validCKP a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:undatedEVA a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:undatedSFH a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:undatedBKR a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:undatedForeignBKR a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+pol:undatedCKP a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person .
+
+# CQ10
+pol:hasRow a owl:ObjectProperty ; rdfs:domain core:CreditRegistration ; rdfs:range pol:TableRow .
+pol:passesRow a owl:ObjectProperty ; rdfs:domain core:CreditRegistration ; rdfs:range pol:TableRow .
+pol:unclearRow a owl:ObjectProperty ; rdfs:domain core:CreditRegistration ; rdfs:range pol:TableRow .
+pol:typeKnown a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:boolean .
+pol:isHY a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:boolean .
+pol:isRN a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:boolean .
+pol:isRO a owl:DatatypeProperty ; rdfs:domain core:CreditRegistration ; rdfs:range xsd:boolean .
+pol:Codes_Blocked a pol:Reason ; pol:reasonOf pol:CreditCodes ; pol:reasonOutcome pol:Violated ; skos:prefLabel "No exception applies for this table row"@en, "Geen uitzondering van toepassing voor deze tabelregel"@nl .
+pol:Codes_Unclear a pol:Reason ; pol:reasonOf pol:CreditCodes ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "A fact needed for the exception is unknown"@en, "Een gegeven voor de uitzondering is onbekend"@nl .
+pol:Codes_NoType a pol:Reason ; pol:reasonOf pol:CreditCodes ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Type of agreement is unknown"@en, "Soort overeenkomst is onbekend"@nl .
+pol:Codes_HYWithoutCode a pol:Reason ; pol:reasonOf pol:CreditCodes ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Home mortgage (HY) without arrears or code: data incomplete"@en, "Hypotheek (HY) zonder achterstand of code: gegevens onvolledig"@nl .

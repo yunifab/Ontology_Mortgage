@@ -1,0 +1,261 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+
+# Beheerbeleid rules (DRAFT): B1-B15. Data (testing schema per change, conditions, limits): rule_catalog.ttl.
+# Uses chapter 1 (pol:grossLoan, pol:currentValue, pol:interestOnlyTotal, pol:requestedPart, pol:valueOf), chapter 2
+# (risk rating), chapter 5 (pol:collateral, pol:policyType, pol:valuationMethod) and chapter 6 (pol:keepShareOffered, pol:keepUntil, facts).
+
+# Helpers
+[?app, pol:changeApp, true] :- [?app, core:requestsChange, ?c] .
+
+# B1 (BB-2): the schema of each change
+[?app, pol:checked, pol:ChangeSchema] :- [?app, pol:changeApp, true] .
+[?f, pol:because, pol:Chg_TypeUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?c] :-
+    [?app, core:requestsChange, ?c], NOT EXISTS ?v IN [?c, pol:applicantTest, ?v], NOT [?c, pol:allowedDuringUnauthorisedLetting, true],
+    SKOLEM("finding", ?app, pol:Chg_TypeUnknown, ?c, ?f) .
+
+# B2 (BB, BB-2): the heaviest test of the changes
+[?app, pol:requiredApplicantTestRank, ?m] :- AGGREGATE([?app, core:requestsChange, ?c], [?c, pol:applicantTest, ?v], [?v, pol:rank, ?r] ON ?app BIND MAX(?r) AS ?m) .
+[?app, pol:requiredApplicantTest, ?v] :- [?app, pol:requiredApplicantTestRank, ?m], [?app, core:requestsChange, ?c], [?c, pol:applicantTest, ?v], [?v, pol:rank, ?m] .
+[?app, pol:requiredAffordabilityTestRank, ?m] :- AGGREGATE([?app, core:requestsChange, ?c], [?c, pol:affordabilityTest, ?v], [?v, pol:rank, ?r] ON ?app BIND MAX(?r) AS ?m) .
+[?app, pol:requiredAffordabilityTest, ?v] :- [?app, pol:requiredAffordabilityTestRank, ?m], [?app, core:requestsChange, ?c], [?c, pol:affordabilityTest, ?v], [?v, pol:rank, ?m] .
+[?app, pol:requiredCollateralTestRank, ?m] :- AGGREGATE([?app, core:requestsChange, ?c], [?c, pol:collateralTest, ?v], [?v, pol:rank, ?r] ON ?app BIND MAX(?r) AS ?m) .
+[?app, pol:requiredCollateralTest, ?v] :- [?app, pol:requiredCollateralTestRank, ?m], [?app, core:requestsChange, ?c], [?c, pol:collateralTest, ?v], [?v, pol:rank, ?m] .
+[?app, pol:requiredAdviceRank, ?m] :- AGGREGATE([?app, core:requestsChange, ?c], [?c, pol:advice, ?v], [?v, pol:rank, ?r] ON ?app BIND MAX(?r) AS ?m) .
+[?app, pol:requiredAdvice, ?v] :- [?app, pol:requiredAdviceRank, ?m], [?app, core:requestsChange, ?c], [?c, pol:advice, ?v], [?v, pol:rank, ?m] .
+[?app, pol:checked, pol:HeaviestTest] :- [?app, pol:changeApp, true] .
+
+# B3 (BB-1.1): NHG
+[?app, pol:checked, pol:ServicingNHG] :- [?app, pol:changeApp, true], [?app, core:withNHG, true] .
+
+# B4 (BB-1.2): level of the applicant test; living abroad
+[?app, pol:checked, pol:ApplicantTestLevel] :- [?app, pol:changeApp, true] .
+[?f, pol:because, pol:Chg_LivingAbroad], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:changeApp, true], [?app, core:livesAbroad, true],
+    SKOLEM("finding", ?app, pol:Chg_LivingAbroad, ?app, ?f) .
+[?f, pol:because, pol:Chg_RatingExplain], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:requiredApplicantTest, pol:LimitedTest], [?app, pol:requiredAffordabilityTest, ?t], FILTER(?t != pol:NoAffordabilityTest), [?app, core:hasCheck, ?k], [?k, core:resultsInRating, ?r], [?r, core:ratingValue, ?n], [pol:ApplicantTestLevel, pol:maxRating, ?x], FILTER(?n > ?x),
+    SKOLEM("finding", ?app, pol:Chg_RatingExplain, ?app, ?f) .
+
+# B7 (BB-1.5): WOZ value
+[?app, pol:wozUsed, ?h] :- [?app, pol:changeApp, true], [?app, pol:collateral, ?h], [?h, pol:valuationMethod, core:ByWOZ] .
+[?app, pol:checked, pol:WOZValue] :- [?app, pol:wozUsed, ?h] .
+[?f, pol:because, pol:Chg_WOZNotMainResidence], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:wozUsed, ?h], [?h, core:hasIntendedUse, ?u], FILTER(?u != core:MainResidence),
+    SKOLEM("finding", ?app, pol:Chg_WOZNotMainResidence, ?h, ?f) .
+[?f, pol:because, pol:Chg_WOZLandRight], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:wozUsed, ?h], [?r, core:rightOn, ?h], [?r, a, core:Leasehold],
+    SKOLEM("finding", ?app, pol:Chg_WOZLandRight, ?h, ?f) .
+[?f, pol:because, pol:Chg_WOZLandRight], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:wozUsed, ?h], [?r, core:rightOn, ?h], [?r, a, core:RightOfSuperficies],
+    SKOLEM("finding", ?app, pol:Chg_WOZLandRight, ?h, ?f) .
+[?f, pol:because, pol:Chg_WOZMixed], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:wozUsed, ?h], [?h, pol:policyType, ?t], FILTER(?t = core:ShopHouse || ?t = core:PracticeHouse || ?t = core:BusinessDwellingMixed),
+    SKOLEM("finding", ?app, pol:Chg_WOZMixed, ?h, ?f) .
+[?c, pol:wozAllowed, true] :- [?c, pol:collateralTest, ?t], FILTER(?t = pol:WOZUnlessRateOrIO || ?t = pol:WOZOrRecent5y || ?t = pol:WOZIfNoRateChange) .
+[?f, pol:because, pol:Chg_WOZNotForChange], [?f, pol:findingOn, ?app], [?f, pol:about, ?c] :-
+    [?app, pol:wozUsed, ?h], [?app, core:requestsChange, ?c], [?c, pol:collateralTest, ?t], FILTER(?t != pol:NoCollateralTest), NOT [?c, pol:wozAllowed, true],
+    SKOLEM("finding", ?app, pol:Chg_WOZNotForChange, ?c, ?f) .
+[?f, pol:because, pol:Chg_WOZRateOrIO], [?f, pol:findingOn, ?app], [?f, pol:about, ?c] :-
+    [?app, pol:wozUsed, ?h], [?app, core:requestsChange, ?c], [?c, pol:collateralTest, ?t], FILTER(?t = pol:WOZUnlessRateOrIO || ?t = pol:WOZOrRecent5y || ?t = pol:WOZIfNoRateChange), [?app, core:rateContractChanges, true],
+    SKOLEM("finding", ?app, pol:Chg_WOZRateOrIO, ?c, ?f) .
+[?f, pol:because, pol:Chg_WOZRateOrIO], [?f, pol:findingOn, ?app], [?f, pol:about, ?c] :-
+    [?app, pol:wozUsed, ?h], [?app, core:requestsChange, ?c], [?c, pol:collateralTest, pol:WOZUnlessRateOrIO], [?h, pol:interestOnlyTotal, ?n], FILTER(?n > 0),
+    SKOLEM("finding", ?app, pol:Chg_WOZRateOrIO, ?c, ?f) .
+
+# B8 (BB-1.6): revaluation above EUR 3 million
+[?h, pol:bigLoan, true] :- [?app, pol:changeApp, true], [?app, pol:collateral, ?h], [?h, pol:grossLoan, ?g], [pol:Revaluation, pol:loanThreshold, ?x], FILTER(?g > ?x) .
+[?h, pol:recentReport, true] :- [?h, pol:valueOf, ?pv], [?pv, core:byMethod, core:ByReport], [?pv, core:valuationAgeMonths, ?m], [pol:Revaluation, pol:everyYears, ?y], FILTER(?m <= ?y * 12) .
+[?app, pol:checked, pol:Revaluation] :- [?app, pol:collateral, ?h], [?h, pol:bigLoan, true] .
+[?f, pol:because, pol:Chg_RevaluationNeeded], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:bigLoan, true], NOT [?h, pol:recentReport, true],
+    SKOLEM("finding", ?app, pol:Chg_RevaluationNeeded, ?h, ?f) .
+
+# B9 (BB-1.7): interest-only on a change; 50% through chapter 6's KeepInterestOnly
+[?h, pol:keepShareOffered, ?k] :- [?app, core:requestsChange, ?c], [?c, pol:changeKeepsInterestOnlyUpTo, ?k], [?app, pol:collateral, ?h] .
+[?h, pol:keepUntilDate, ?u] :- [?app, core:requestsChange, ?c], [?c, pol:keepUntil, ?u], [?app, pol:collateral, ?h] .
+[?app, pol:needsEndDate, true] :- [?app, core:requestsChange, ?c], [?c, pol:ioEndDate, ?e], FILTER(?e = pol:EndDateAllParts || ?e = pol:EndDateChangedPart) .
+[?app, pol:checked, pol:ChangeInterestOnly] :- [?app, pol:changeApp, true] .
+[?f, pol:because, pol:Chg_EndDateNeeded], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:needsEndDate, true], [?app, pol:requestedPart, ?x], [?x, core:ofProduct, core:InterestOnlyMortgage], NOT EXISTS ?d IN [?x, core:endDate, ?d],
+    SKOLEM("finding", ?app, pol:Chg_EndDateNeeded, ?x, ?f) .
+[?f, pol:because, pol:Chg_InterestOnlyNotAllowed], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, core:requestsChange, ?c], [?c, pol:ioEndDate, pol:InterestOnlyNotAllowed], [?app, pol:requestedPart, ?x], [?x, core:ofProduct, core:InterestOnlyMortgage],
+    SKOLEM("finding", ?app, pol:Chg_InterestOnlyNotAllowed, ?x, ?f) .
+
+# Conditions (generated from the condition table)
+[?f, pol:because, pol:BCond_RemainingOwnerResident_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_RemainingOwnerResident, pol:appliesToChange, ?c], [pol:BCond_RemainingOwnerResident, pol:changeMustBe, ?r], [?app, core:remainingDebtorOwnerResident, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_RemainingOwnerResident_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_RemainingOwnerResident_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_RemainingOwnerResident, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:remainingDebtorOwnerResident, ?x],
+    SKOLEM("finding", ?app, pol:BCond_RemainingOwnerResident_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_CoDebtorDischarged_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_CoDebtorDischarged, pol:appliesToChange, ?c], [pol:BCond_CoDebtorDischarged, pol:changeMustBe, ?r], [?app, core:coDebtorDischarged, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_CoDebtorDischarged_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_CoDebtorDischarged_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_CoDebtorDischarged, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:coDebtorDischarged, ?x],
+    SKOLEM("finding", ?app, pol:BCond_CoDebtorDischarged_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoArrearsAtTest_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoArrearsAtTest, pol:appliesToChange, ?c], [pol:BCond_NoArrearsAtTest, pol:changeMustBe, ?r], [?app, core:currentArrears, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_NoArrearsAtTest_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoArrearsAtTest_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoArrearsAtTest, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:currentArrears, ?x],
+    SKOLEM("finding", ?app, pol:BCond_NoArrearsAtTest_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoBKRRemarks_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoBKRRemarks, pol:appliesToChange, ?c], [pol:BCond_NoBKRRemarks, pol:changeMustBe, ?r], [?app, core:bkrRemarks, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_NoBKRRemarks_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoBKRRemarks_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoBKRRemarks, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:bkrRemarks, ?x],
+    SKOLEM("finding", ?app, pol:BCond_NoBKRRemarks_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_NewDebtorOwnerResident_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NewDebtorOwnerResident, pol:appliesToChange, ?c], [pol:BCond_NewDebtorOwnerResident, pol:changeMustBe, ?r], [?app, core:newDebtorOwnerResident, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_NewDebtorOwnerResident_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_NewDebtorOwnerResident_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NewDebtorOwnerResident, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:newDebtorOwnerResident, ?x],
+    SKOLEM("finding", ?app, pol:BCond_NewDebtorOwnerResident_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_PartnerCoOwnerDebtor_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_PartnerCoOwnerDebtor, pol:appliesToChange, ?c], [pol:BCond_PartnerCoOwnerDebtor, pol:changeMustBe, ?r], [?app, core:partnerCoOwnerDebtor, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_PartnerCoOwnerDebtor_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_PartnerCoOwnerDebtor_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_PartnerCoOwnerDebtor, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:partnerCoOwnerDebtor, ?x],
+    SKOLEM("finding", ?app, pol:BCond_PartnerCoOwnerDebtor_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_PartnerSoleHeir_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_PartnerSoleHeir, pol:appliesToChange, ?c], [pol:BCond_PartnerSoleHeir, pol:changeMustBe, ?r], [?app, core:partnerSoleHeirOrDivision, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_PartnerSoleHeir_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_PartnerSoleHeir_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_PartnerSoleHeir, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:partnerSoleHeirOrDivision, ?x],
+    SKOLEM("finding", ?app, pol:BCond_PartnerSoleHeir_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoCreditRoom_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoCreditRoom, pol:appliesToChange, ?c], [pol:BCond_NoCreditRoom, pol:changeMustBe, ?r], [?app, core:creditRoomLeft, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_NoCreditRoom_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoCreditRoom_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoCreditRoom, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:creditRoomLeft, ?x],
+    SKOLEM("finding", ?app, pol:BCond_NoCreditRoom_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoPartnerAcquires_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoPartnerAcquires, pol:appliesToChange, ?c], [pol:BCond_NoPartnerAcquires, pol:changeMustBe, ?r], [?app, core:partnerAcquiresHome, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_NoPartnerAcquires_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoPartnerAcquires_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoPartnerAcquires, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:partnerAcquiresHome, ?x],
+    SKOLEM("finding", ?app, pol:BCond_NoPartnerAcquires_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_AbroadForWork_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_AbroadForWork, pol:appliesToChange, ?c], [pol:BCond_AbroadForWork, pol:changeMustBe, ?r], [?app, core:abroadForWorkDutchEmployer, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_AbroadForWork_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_AbroadForWork_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_AbroadForWork, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:abroadForWorkDutchEmployer, ?x],
+    SKOLEM("finding", ?app, pol:BCond_AbroadForWork_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_ReturnsHome_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_ReturnsHome, pol:appliesToChange, ?c], [pol:BCond_ReturnsHome, pol:changeMustBe, ?r], [?app, core:returnsToHome, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_ReturnsHome_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_ReturnsHome_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_ReturnsHome, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:returnsToHome, ?x],
+    SKOLEM("finding", ?app, pol:BCond_ReturnsHome_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_NotToUK_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NotToUK, pol:appliesToChange, ?c], [pol:BCond_NotToUK, pol:changeMustBe, ?r], [?app, core:movesToUK, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_NotToUK_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_NotToUK_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NotToUK, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:movesToUK, ?x],
+    SKOLEM("finding", ?app, pol:BCond_NotToUK_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_EvictionClause_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_EvictionClause, pol:appliesToChange, ?c], [pol:BCond_EvictionClause, pol:changeMustBe, ?r], [?app, core:evictionClause, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_EvictionClause_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_EvictionClause_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_EvictionClause, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:evictionClause, ?x],
+    SKOLEM("finding", ?app, pol:BCond_EvictionClause_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_VacancyPermit_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_VacancyPermit, pol:appliesToChange, ?c], [pol:BCond_VacancyPermit, pol:changeMustBe, ?r], [?app, core:vacancyPermit, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_VacancyPermit_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_VacancyPermit_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_VacancyPermit, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:vacancyPermit, ?x],
+    SKOLEM("finding", ?app, pol:BCond_VacancyPermit_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_HomeForSale_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_HomeForSale, pol:appliesToChange, ?c], [pol:BCond_HomeForSale, pol:changeMustBe, ?r], [?app, core:homeForSale, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_HomeForSale_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_HomeForSale_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_HomeForSale, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:homeForSale, ?x],
+    SKOLEM("finding", ?app, pol:BCond_HomeForSale_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_RentStated_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_RentStated, pol:appliesToChange, ?c], [pol:BCond_RentStated, pol:changeMustBe, ?r], [?app, core:rentStated, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_RentStated_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_RentStated_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_RentStated, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:rentStated, ?x],
+    SKOLEM("finding", ?app, pol:BCond_RentStated_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_RentPledged_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_RentPledged, pol:appliesToChange, ?c], [pol:BCond_RentPledged, pol:changeMustBe, ?r], [?app, core:rentPledged, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_RentPledged_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_RentPledged_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_RentPledged, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:rentPledged, ?x],
+    SKOLEM("finding", ?app, pol:BCond_RentPledged_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_LoanInBox3_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_LoanInBox3, pol:appliesToChange, ?c], [pol:BCond_LoanInBox3, pol:changeMustBe, ?r], [?app, core:loanInBox3, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_LoanInBox3_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_LoanInBox3_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_LoanInBox3, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:loanInBox3, ?x],
+    SKOLEM("finding", ?app, pol:BCond_LoanInBox3_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoRateSurcharge_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoRateSurcharge, pol:appliesToChange, ?c], [pol:BCond_NoRateSurcharge, pol:changeMustBe, ?r], [?app, core:noRateSurcharge, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_NoRateSurcharge_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoRateSurcharge_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoRateSurcharge, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:noRateSurcharge, ?x],
+    SKOLEM("finding", ?app, pol:BCond_NoRateSurcharge_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_ContractWithDates_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_ContractWithDates, pol:appliesToChange, ?c], [pol:BCond_ContractWithDates, pol:changeMustBe, ?r], [?app, core:contractWithDates, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_ContractWithDates_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_ContractWithDates_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_ContractWithDates, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:contractWithDates, ?x],
+    SKOLEM("finding", ?app, pol:BCond_ContractWithDates_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_LegalBasis_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_LegalBasis, pol:appliesToChange, ?c], [pol:BCond_LegalBasis, pol:changeMustBe, ?r], [?app, core:contractRefersToLaw, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_LegalBasis_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_LegalBasis_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_LegalBasis, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:contractRefersToLaw, ?x],
+    SKOLEM("finding", ?app, pol:BCond_LegalBasis_Unknown, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoSubletting_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoSubletting, pol:appliesToChange, ?c], [pol:BCond_NoSubletting, pol:changeMustBe, ?r], [?app, core:noSubletting, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:BCond_NoSubletting_Fails, ?app, ?f) .
+[?f, pol:because, pol:BCond_NoSubletting_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, ?c], [pol:BCond_NoSubletting, pol:appliesToChange, ?c], NOT EXISTS ?x IN [?app, core:noSubletting, ?x],
+    SKOLEM("finding", ?app, pol:BCond_NoSubletting_Unknown, ?app, ?f) .
+
+# B10 (BB-3.1): discharge of joint liability
+[?app, pol:checked, pol:DischargeServicing] :- [?app, core:requestsChange, core:ChgDischargeJointLiability] .
+[?f, pol:because, pol:Chg_PurchaseSolutionConsent], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, core:ChgDischargeJointLiability], [?app, pol:collateral, ?h], [?h, core:hasPurchaseSolution, ?s], NOT [?app, core:purchaseSolutionConsent, true],
+    SKOLEM("finding", ?app, pol:Chg_PurchaseSolutionConsent, ?app, ?f) .
+
+# B11 (BB-3.2): death
+[?app, pol:deathChange, true] :- [?app, core:requestsChange, ?c], FILTER(?c = core:ChgDeathCreditRoom || ?c = core:ChgDeathPartnerDebtor || ?c = core:ChgDeathPartnerNotDebtor || ?c = core:ChgDeathOtherHeirs) .
+[?app, pol:checked, pol:DeathContinuation] :- [?app, pol:deathChange, true] .
+[?f, pol:because, pol:Chg_HeirsDocument], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:deathChange, true], NOT [?app, core:heirsDocumentPresent, true],
+    SKOLEM("finding", ?app, pol:Chg_HeirsDocument, ?app, ?f) .
+
+# B12 (BB-4.1.1): diplomat clause
+[?app, pol:checked, pol:DiplomatClause] :- [?app, core:requestsChange, core:ChgDiplomatLetting] .
+[?f, pol:because, pol:Chg_LettingTooLong], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, core:ChgDiplomatLetting], [?app, core:lettingMonths, ?m], [pol:DiplomatClause, pol:maxLettingMonths, ?x], FILTER(?m > ?x),
+    SKOLEM("finding", ?app, pol:Chg_LettingTooLong, ?app, ?f) .
+[?f, pol:because, pol:Chg_NewRequestTooSoon], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, core:ChgDiplomatLetting], [?app, core:previousDiplomatLetting, true], [?app, core:monthsLivedSincePrevious, ?m], [pol:DiplomatClause, pol:minMonthsLivedBeforeNew, ?x], FILTER(?m < ?x),
+    SKOLEM("finding", ?app, pol:Chg_NewRequestTooSoon, ?app, ?f) .
+[?f, pol:because, pol:Chg_LettingUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, core:ChgDiplomatLetting], NOT EXISTS ?m IN [?app, core:lettingMonths, ?m],
+    SKOLEM("finding", ?app, pol:Chg_LettingUnknown, ?app, ?f) .
+[?f, pol:because, pol:Chg_LettingUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, core:ChgDiplomatLetting], [?app, core:previousDiplomatLetting, true], NOT EXISTS ?m IN [?app, core:monthsLivedSincePrevious, ?m],
+    SKOLEM("finding", ?app, pol:Chg_LettingUnknown, ?app, ?f) .
+
+# B13 (BB-4.1.2): Vacancy Act
+[?app, pol:checked, pol:VacancyAct] :- [?app, core:requestsChange, core:ChgVacancyActLetting] .
+[?f, pol:because, pol:Chg_PermitTooLong], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsChange, core:ChgVacancyActLetting], [?app, core:permitYears, ?y], [pol:VacancyAct, pol:maxPermitYears, ?x], FILTER(?y > ?x),
+    SKOLEM("finding", ?app, pol:Chg_PermitTooLong, ?app, ?f) .
+
+# B14 (BB-4.2): unauthorised letting
+[?app, pol:checked, pol:UnauthorisedLetting] :- [?app, core:unauthorisedLetting, true] .
+[?f, pol:because, pol:Chg_NoChangesWhileUnauthorised], [?f, pol:findingOn, ?app], [?f, pol:about, ?c] :-
+    [?app, core:unauthorisedLetting, true], [?app, core:requestsChange, ?c], NOT [?c, pol:allowedDuringUnauthorisedLetting, true],
+    SKOLEM("finding", ?app, pol:Chg_NoChangesWhileUnauthorised, ?c, ?f) .
+
+# B15 (BB-5): construction deposit
+[?app, pol:checked, pol:ConstructionDepositEnd] :- [?app, core:requestsChange, core:ChgDepositPayout] .

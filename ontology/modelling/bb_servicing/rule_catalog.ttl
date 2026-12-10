@@ -1,0 +1,491 @@
+# Rule catalogue: Beheerbeleid (DRAFT). Limits, quotes, assumptions, the testing schema per change and the conditions.
+# Logic: rules.dlog. Findings: ../shared/findings.dlog. Choices CD1-CD7 are proposed, not agreed (conceptual_model.md).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://linq.example.org/ontology/rabo-policy-bb> a owl:Ontology ; rdfs:label "Rabobank rule catalog, Beheerbeleid (draft)"@en .
+
+# ---------------------------------------------------------------- the testing schema (data on each type of change)
+pol:SchemaValue a owl:Class ; skos:prefLabel "value in a testing schema"@en, "waarde in een toetsingsschema"@nl .
+pol:rank a owl:DatatypeProperty ; rdfs:domain pol:SchemaValue ; rdfs:range xsd:integer ; skos:prefLabel "weight (heavier is higher)"@en, "zwaarte (zwaarder is hoger)"@nl .
+pol:applicantTest a owl:ObjectProperty ; rdfs:domain core:ChangeType ; rdfs:range pol:SchemaValue ; skos:prefLabel "applicant test"@en, "toetsing aanvrager"@nl .
+pol:FullTest a pol:SchemaValue ; skos:prefLabel "full applicant test"@en, "volledige toetsing aanvrager"@nl ; pol:rank 3 .
+pol:LimitedTest a pol:SchemaValue ; skos:prefLabel "limited applicant test (BKR, RRR)"@en, "beperkte toetsing aanvrager (BKR, RRR)"@nl ; pol:rank 2 .
+pol:NoApplicantTest a pol:SchemaValue ; skos:prefLabel "no applicant test"@en, "geen toetsing aanvrager"@nl ; pol:rank 1 .
+pol:affordabilityTest a owl:ObjectProperty ; rdfs:domain core:ChangeType ; rdfs:range pol:SchemaValue ; skos:prefLabel "affordability test"@en, "inkomens-/lastentoets"@nl .
+pol:AnnuityTestRequired a pol:SchemaValue ; skos:prefLabel "annuity affordability test"@en, "annuïtaire I/L-toets"@nl ; pol:rank 4 .
+pol:AnnuityIfHigherCosts a pol:SchemaValue ; skos:prefLabel "annuity test if the monthly costs rise"@en, "annuïtaire I/L-toets als de maandlast hoger wordt"@nl ; pol:rank 3 .
+pol:AnnuityIfBox3OrHigherCosts a pol:SchemaValue ; skos:prefLabel "annuity test if a loan moves to box 3 or the monthly costs rise"@en, "annuïtaire I/L-toets als de lening naar box 3 verschuift of de maandlast hoger wordt"@nl ; pol:rank 3 .
+pol:DoubleCostsTool a pol:SchemaValue ; skos:prefLabel "the double costs tool"@en, "de rekentool dubbele lasten"@nl ; pol:rank 2 .
+pol:NoAffordabilityTest a pol:SchemaValue ; skos:prefLabel "no affordability test"@en, "geen inkomens-/lastentoets"@nl ; pol:rank 1 .
+pol:collateralTest a owl:ObjectProperty ; rdfs:domain core:ChangeType ; rdfs:range pol:SchemaValue ; skos:prefLabel "collateral test"@en, "toetsing onderpand"@nl .
+pol:CollateralTest a pol:SchemaValue ; skos:prefLabel "collateral test by the Acceptatiebeleid"@en, "toetsing onderpand volgens het Acceptatiebeleid"@nl ; pol:rank 4 .
+pol:ReportOnly a pol:SchemaValue ; skos:prefLabel "only a valuation report"@en, "alleen een taxatierapport"@nl ; pol:rank 4 .
+pol:ReportOrDesktop5y a pol:SchemaValue ; skos:prefLabel "a report or desktop valuation at most 5 years old"@en, "een taxatierapport of desktoptaxatie niet ouder dan 5 jaar"@nl ; pol:rank 3 .
+pol:WOZUnlessRateOrIO a pol:SchemaValue ; skos:prefLabel "WOZ value allowed, unless the rate contract changes or there is interest-only"@en, "WOZ-waarde toegestaan, tenzij het rentecontract wijzigt of er aflossingsvrij is"@nl ; pol:rank 2 .
+pol:WOZOrRecent5y a pol:SchemaValue ; skos:prefLabel "WOZ value, or a report or desktop at most 5 years old, if the rate contract does not change"@en, "WOZ-waarde, of taxatie niet ouder dan 5 jaar, als het rentecontract niet wijzigt"@nl ; pol:rank 2 .
+pol:WOZIfNoRateChange a pol:SchemaValue ; skos:prefLabel "WOZ value allowed if the rate contract does not change"@en, "WOZ-waarde toegestaan als het rentecontract niet wijzigt"@nl ; pol:rank 2 .
+pol:NoCollateralTest a pol:SchemaValue ; skos:prefLabel "no collateral test"@en, "geen toetsing onderpand"@nl ; pol:rank 1 .
+pol:advice a owl:ObjectProperty ; rdfs:domain core:ChangeType ; rdfs:range pol:SchemaValue ; skos:prefLabel "advice"@en, "advies"@nl .
+pol:AdviceYes a pol:SchemaValue ; skos:prefLabel "advice"@en, "advies"@nl ; pol:rank 3 .
+pol:AdviceConditional a pol:SchemaValue ; skos:prefLabel "advice only when converting KEW to ROH or shortening with higher costs"@en, "advies alleen bij omzetting KEW naar ROH of looptijdverkorting met hogere maandlast"@nl ; pol:rank 2 .
+pol:AdviceNo a pol:SchemaValue ; skos:prefLabel "no advice"@en, "geen advies"@nl ; pol:rank 1 .
+pol:costs a owl:ObjectProperty ; rdfs:domain core:ChangeType ; rdfs:range pol:SchemaValue ; skos:prefLabel "change or closing costs"@en, "wijzigings- of afsluitkosten"@nl .
+pol:ClosingCosts a pol:SchemaValue ; skos:prefLabel "closing costs"@en, "afsluitkosten"@nl .
+pol:ChangeCosts a pol:SchemaValue ; skos:prefLabel "change costs"@en, "wijzigingskosten"@nl .
+pol:ChangeCostsExceptToFixed a pol:SchemaValue ; skos:prefLabel "change costs; none from variable to fixed"@en, "wijzigingskosten; geen bij variabel naar vast"@nl .
+pol:NoCosts a pol:SchemaValue ; skos:prefLabel "no costs"@en, "geen kosten"@nl .
+pol:ioEndDate a owl:ObjectProperty ; rdfs:domain core:ChangeType ; rdfs:range pol:SchemaValue ; skos:prefLabel "interest-only: end date required"@en, "aflossingsvrij: einddatum verplicht"@nl .
+pol:EndDateAllParts a pol:SchemaValue ; skos:prefLabel "interest-only gets an end date: all loan parts"@en, "aflossingsvrij krijgt een einddatum: alle leningdelen"@nl .
+pol:EndDateChangedPart a pol:SchemaValue ; skos:prefLabel "interest-only gets an end date: the changed loan"@en, "aflossingsvrij krijgt een einddatum: de gewijzigde lening"@nl .
+pol:EndDateNewOnly a pol:SchemaValue ; skos:prefLabel "an end date only for the new interest-only mortgage"@en, "een einddatum alleen voor de nieuwe Aflossingsvrije hypotheek"@nl .
+pol:NoEndDateRequired a pol:SchemaValue ; skos:prefLabel "no end date required"@en, "geen einddatum verplicht"@nl .
+pol:EndDateNotApplicable a pol:SchemaValue ; skos:prefLabel "not applicable"@en, "niet van toepassing"@nl .
+pol:InterestOnlyNotAllowed a pol:SchemaValue ; skos:prefLabel "interest-only is not allowed"@en, "aflossingsvrij lenen is niet toegestaan"@nl .
+pol:ioMaximum a owl:ObjectProperty ; rdfs:domain core:ChangeType ; rdfs:range pol:SchemaValue ; skos:prefLabel "interest-only: maximum 30% / EUR 150,000"@en, "aflossingsvrij: maximaal 30% LTV / EUR 150.000"@nl .
+pol:MaxForExtension a pol:SchemaValue ; skos:prefLabel "30% / EUR 150,000 for an extension; the existing interest-only may stay"@en, "30% / EUR 150.000 voor een uitbreiding; het bestaande aflossingsvrije bedrag mag blijven"@nl .
+pol:KeepExisting a pol:SchemaValue ; skos:prefLabel "the existing interest-only may stay"@en, "het bestaande aflossingsvrije bedrag mag blijven"@nl .
+pol:KeepUpTo50 a pol:SchemaValue ; skos:prefLabel "the existing interest-only may stay up to 50% of the value"@en, "het bestaande aflossingsvrije bedrag mag blijven tot maximaal 50% van de marktwaarde"@nl .
+pol:MaxAlways a pol:SchemaValue ; skos:prefLabel "30% / EUR 150,000 applies"@en, "30% / EUR 150.000 geldt"@nl .
+pol:MaxForCreditRoom a pol:SchemaValue ; skos:prefLabel "30% / EUR 150,000 for using the open credit room; the drawn interest-only may stay"@en, "30% / EUR 150.000 voor het benutten van de openstaande ruimte; het opgenomen bedrag mag blijven"@nl .
+pol:MaxForMovedLoan a pol:SchemaValue ; skos:prefLabel "the loan moved to the other collateral is an increase; the other may keep its interest-only"@en, "de lening naar het andere onderpand is een verhoging; de andere mag het bestaande bedrag houden"@nl .
+pol:MaxNotApplicable a pol:SchemaValue ; skos:prefLabel "not applicable"@en, "niet van toepassing"@nl .
+pol:MaxNoInterestOnly a pol:SchemaValue ; skos:prefLabel "interest-only is not allowed"@en, "aflossingsvrij lenen is niet toegestaan"@nl .
+pol:changeKeepsInterestOnlyUpTo a owl:DatatypeProperty ; rdfs:domain core:ChangeType ; rdfs:range xsd:decimal ; skos:prefLabel "existing interest-only may stay up to (share of the value)"@en, "bestaand aflossingsvrij mag blijven tot (deel van de waarde)"@nl .
+pol:nonAnnuityAllowed a owl:DatatypeProperty ; rdfs:domain core:ChangeType ; rdfs:range xsd:boolean ; skos:prefLabel "the non-annuity test is also allowed"@en, "de niet-annuïtaire I/L-toets is ook toegestaan"@nl .
+pol:allowedDuringUnauthorisedLetting a owl:DatatypeProperty ; rdfs:domain core:ChangeType ; rdfs:range xsd:boolean ; skos:prefLabel "possible during unauthorised letting"@en, "mogelijk bij ongeoorloofde verhuur"@nl .
+core:ChgIncreaseNetFinancing pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ClosingCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:MaxForExtension ;
+    pol:tableSource "BB-2.1.1" .
+core:ChgSameOrMoreRepayment pol:applicantTest pol:LimitedTest ;
+    pol:affordabilityTest pol:AnnuityIfHigherCosts ;
+    pol:collateralTest pol:NoCollateralTest ;
+    pol:advice pol:AdviceConditional ;
+    pol:costs pol:ChangeCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.1.2" .
+core:ChgLessRepayment pol:applicantTest pol:LimitedTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ChangeCosts ;
+    pol:ioEndDate pol:EndDateChangedPart ;
+    pol:ioMaximum pol:MaxForExtension ;
+    pol:tableSource "BB-2.1.3" .
+core:ChgRefinanceBridging pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ChangeCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:MaxForExtension ;
+    pol:tableSource "BB-2.1.4" .
+core:ChgShortenTerm pol:applicantTest pol:LimitedTest ;
+    pol:affordabilityTest pol:AnnuityIfHigherCosts ;
+    pol:collateralTest pol:NoCollateralTest ;
+    pol:advice pol:AdviceConditional ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.2.1" .
+core:ChgExtendTerm pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ChangeCosts ;
+    pol:ioEndDate pol:EndDateChangedPart ;
+    pol:ioMaximum pol:KeepUpTo50 ;
+    pol:changeKeepsInterestOnlyUpTo 0.50 ;
+    pol:keepUntil "2030-01-01"^^xsd:date ;
+    pol:tableSource "BB-2.2.2" .
+core:ChgExtendBridging pol:applicantTest pol:LimitedTest ;
+    pol:affordabilityTest pol:DoubleCostsTool ;
+    pol:collateralTest pol:ReportOrDesktop5y ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.2.3" .
+core:ChgConditions pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ChangeCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.3" .
+core:ChgAddDebtor pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:WOZUnlessRateOrIO ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ChangeCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:nonAnnuityAllowed true ;
+    pol:tableSource "BB-2.4.1" .
+core:ChgGenerationDischarge pol:applicantTest pol:LimitedTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:WOZUnlessRateOrIO ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.4.2" .
+core:ChgConvertLimitPartly pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:NoAffordabilityTest ;
+    pol:collateralTest pol:NoCollateralTest ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:EndDateNewOnly ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.5.1" .
+core:ChgConvertLimitFully pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:EndDateNewOnly ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.5.2" .
+core:ChgRateContract pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:NoAffordabilityTest ;
+    pol:collateralTest pol:NoCollateralTest ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:ChangeCostsExceptToFixed ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.6.1" .
+core:ChgLowerSurcharge pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:NoAffordabilityTest ;
+    pol:collateralTest pol:WOZOrRecent5y ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.6.2" .
+core:ChgFullRelease pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:NoAffordabilityTest ;
+    pol:collateralTest pol:NoCollateralTest ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:EndDateNotApplicable ;
+    pol:ioMaximum pol:MaxNotApplicable ;
+    pol:tableSource "BB-2.7.1" .
+core:ChgPartialRelease pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:AnnuityIfBox3OrHigherCosts ;
+    pol:collateralTest pol:ReportOnly ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepUpTo50 ;
+    pol:changeKeepsInterestOnlyUpTo 0.50 ;
+    pol:tableSource "BB-2.7.2" .
+core:ChgReleaseAndContinue pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ClosingCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:MaxForMovedLoan ;
+    pol:tableSource "BB-2.7.3" .
+core:ChgLeaseholdRenewal pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:NoAffordabilityTest ;
+    pol:collateralTest pol:NoCollateralTest ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-2.7.4" .
+core:ChgDischargeJointLiability pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ClosingCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:KeepUpTo50 ;
+    pol:changeKeepsInterestOnlyUpTo 0.50 ;
+    pol:keepUntil "2030-01-01"^^xsd:date ;
+    pol:tableSource "BB-3.1" .
+core:ChgDeathCreditRoom pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:MaxForCreditRoom ;
+    pol:tableSource "BB-3.2.1" .
+core:ChgDeathPartnerDebtor pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:NoAffordabilityTest ;
+    pol:collateralTest pol:NoCollateralTest ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-3.2.2" .
+core:ChgDeathPartnerNotDebtor pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:WOZUnlessRateOrIO ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:nonAnnuityAllowed true ;
+    pol:tableSource "BB-3.2.3" .
+core:ChgDeathOtherHeirs pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ClosingCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:MaxAlways ;
+    pol:tableSource "BB-3.2.4" .
+core:ChgDiplomatLetting pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:NoAffordabilityTest ;
+    pol:collateralTest pol:WOZIfNoRateChange ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-4.1.1" .
+core:ChgVacancyActLetting pol:applicantTest pol:NoApplicantTest ;
+    pol:affordabilityTest pol:NoAffordabilityTest ;
+    pol:collateralTest pol:NoCollateralTest ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-4.1.2" .
+core:ChgLetMortgage pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:advice pol:AdviceYes ;
+    pol:costs pol:ClosingCosts ;
+    pol:ioEndDate pol:InterestOnlyNotAllowed ;
+    pol:ioMaximum pol:MaxNoInterestOnly ;
+    pol:tableSource "BB-4.3" .
+core:ChgDepositPayout pol:applicantTest pol:FullTest ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:collateralTest pol:WOZIfNoRateChange ;
+    pol:advice pol:AdviceNo ;
+    pol:costs pol:NoCosts ;
+    pol:ioEndDate pol:NoEndDateRequired ;
+    pol:ioMaximum pol:KeepExisting ;
+    pol:tableSource "BB-5.1" .
+core:ChgCollectionAccount pol:allowedDuringUnauthorisedLetting true ; pol:tableSource "BB-4.2" .
+core:ChgRateByRabobank pol:allowedDuringUnauthorisedLetting true ; pol:tableSource "BB-4.2" .
+
+# ---------------------------------------------------------------- yes/no conditions (data; the rules are generated)
+pol:ChangeCondition a owl:Class ; skos:prefLabel "condition of a type of change"@en, "voorwaarde bij een type wijziging"@nl .
+pol:appliesToChange a owl:ObjectProperty ; rdfs:domain pol:ChangeCondition ; rdfs:range core:ChangeType ; skos:prefLabel "applies to"@en, "geldt voor"@nl .
+pol:changeFact a owl:ObjectProperty ; rdfs:domain pol:ChangeCondition ; skos:prefLabel "on fact"@en, "op kenmerk"@nl .
+pol:changeMustBe a owl:DatatypeProperty ; rdfs:domain pol:ChangeCondition ; rdfs:range xsd:boolean ; skos:prefLabel "must be"@en, "moet zijn"@nl .
+pol:BCond_RemainingOwnerResident a pol:ChangeCondition ; pol:appliesToChange core:ChgDischargeJointLiability ; pol:changeFact core:remainingDebtorOwnerResident ; pol:changeMustBe true ;
+    skos:prefLabel "The remaining debtor is owner and resident (or will live in the new-build home)"@en, "De achterblijvende debiteur is eigenaar en bewoner (of wordt bewoner van de nieuwbouwwoning)"@nl .
+pol:BCond_CoDebtorDischarged a pol:ChangeCondition ; pol:appliesToChange core:ChgDischargeJointLiability ; pol:changeFact core:coDebtorDischarged ; pol:changeMustBe true ;
+    skos:prefLabel "The co-debtor is discharged from joint liability"@en, "De mededebiteur wordt ontslagen van zijn hoofdelijke aansprakelijkheid"@nl .
+pol:BCond_NoArrearsAtTest a pol:ChangeCondition ; pol:appliesToChange core:ChgDischargeJointLiability ; pol:changeFact core:currentArrears ; pol:changeMustBe false ;
+    skos:prefLabel "No current payment arrears at the time of testing"@en, "Geen actuele betalingsachterstanden op het moment van toetsen"@nl .
+pol:BCond_NoBKRRemarks a pol:ChangeCondition ; pol:appliesToChange core:ChgDischargeJointLiability ; pol:changeFact core:bkrRemarks ; pol:changeMustBe false ;
+    skos:prefLabel "No remarks in BKR at the time of testing"@en, "Geen bijzonderheden in BKR op het moment van toetsen"@nl .
+pol:BCond_NewDebtorOwnerResident a pol:ChangeCondition ; pol:appliesToChange core:ChgAddDebtor, core:ChgDeathOtherHeirs ; pol:changeFact core:newDebtorOwnerResident ; pol:changeMustBe true ;
+    skos:prefLabel "Every new debtor is or becomes owner and resident"@en, "Iedere nieuwe debiteur is of wordt eigenaar en bewoner"@nl .
+pol:BCond_PartnerCoOwnerDebtor a pol:ChangeCondition ; pol:appliesToChange core:ChgDeathPartnerDebtor, core:ChgDeathCreditRoom ; pol:changeFact core:partnerCoOwnerDebtor ; pol:changeMustBe true ;
+    skos:prefLabel "The legal or tax partner is already co-owner and co-debtor"@en, "De wettelijk of fiscaal partner is al (mede-)eigenaar en (mede-)debiteur"@nl .
+pol:BCond_PartnerSoleHeir a pol:ChangeCondition ; pol:appliesToChange core:ChgDeathPartnerDebtor, core:ChgDeathPartnerNotDebtor, core:ChgDeathCreditRoom ; pol:changeFact core:partnerSoleHeirOrDivision ; pol:changeMustBe true ;
+    skos:prefLabel "The partner is the sole heir, or there is a parental or legal division"@en, "De partner is enig erfgenaam, of er is een ouderlijke boedelverdeling of wettelijke verdeling"@nl .
+pol:BCond_NoCreditRoom a pol:ChangeCondition ; pol:appliesToChange core:ChgDeathPartnerDebtor ; pol:changeFact core:creditRoomLeft ; pol:changeMustBe false ;
+    skos:prefLabel "No credit mortgage with room to draw"@en, "Geen krediethypotheek met opnameruimte"@nl .
+pol:BCond_NoPartnerAcquires a pol:ChangeCondition ; pol:appliesToChange core:ChgDeathOtherHeirs ; pol:changeFact core:partnerAcquiresHome ; pol:changeMustBe false ;
+    skos:prefLabel "No legal or tax partner acquires the home"@en, "Er is geen wettelijk of fiscaal partner die de woning verkrijgt"@nl .
+pol:BCond_AbroadForWork a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting ; pol:changeFact core:abroadForWorkDutchEmployer ; pol:changeMustBe true ;
+    skos:prefLabel "Abroad for work, staying employed by the current Dutch employer"@en, "Voor werk naar het buitenland, in loondienst bij de huidige werkgever in Nederland"@nl .
+pol:BCond_ReturnsHome a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting ; pol:changeFact core:returnsToHome ; pol:changeMustBe true ;
+    skos:prefLabel "Returns to live in the home"@en, "Gaat bij terugkomst weer in de woning wonen"@nl .
+pol:BCond_NotToUK a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting ; pol:changeFact core:movesToUK ; pol:changeMustBe false ;
+    skos:prefLabel "Not moving to the United Kingdom"@en, "Verhuist niet naar het Verenigd Koninkrijk"@nl .
+pol:BCond_EvictionClause a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting ; pol:changeFact core:evictionClause ; pol:changeMustBe true ;
+    skos:prefLabel "The contract has an eviction clause"@en, "De overeenkomst bevat een ontruimingsverklaring"@nl .
+pol:BCond_VacancyPermit a pol:ChangeCondition ; pol:appliesToChange core:ChgVacancyActLetting ; pol:changeFact core:vacancyPermit ; pol:changeMustBe true ;
+    skos:prefLabel "A municipal permit under the Vacancy Act"@en, "Een vergunning van de gemeente op basis van de Leegstandwet"@nl .
+pol:BCond_HomeForSale a pol:ChangeCondition ; pol:appliesToChange core:ChgVacancyActLetting ; pol:changeFact core:homeForSale ; pol:changeMustBe true ;
+    skos:prefLabel "The home stays for sale"@en, "De woning blijft actief in de verkoop"@nl .
+pol:BCond_RentStated a pol:ChangeCondition ; pol:appliesToChange core:ChgVacancyActLetting ; pol:changeFact core:rentStated ; pol:changeMustBe true ;
+    skos:prefLabel "The rent is stated in the contract"@en, "De huurprijs is vermeld"@nl .
+pol:BCond_RentPledged a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting, core:ChgVacancyActLetting ; pol:changeFact core:rentPledged ; pol:changeMustBe true ;
+    skos:prefLabel "The rent is pledged by a deed of pledge"@en, "De huurpenningen worden verpand met een akte van verpanding"@nl .
+pol:BCond_LoanInBox3 a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting, core:ChgVacancyActLetting ; pol:changeFact core:loanInBox3 ; pol:changeMustBe true ;
+    skos:prefLabel "The loan is placed in box 3"@en, "De lening wordt in box 3 geplaatst"@nl .
+pol:BCond_NoRateSurcharge a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting, core:ChgVacancyActLetting ; pol:changeFact core:noRateSurcharge ; pol:changeMustBe true ;
+    skos:prefLabel "No rate surcharge"@en, "Geen renteopslag"@nl .
+pol:BCond_ContractWithDates a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting, core:ChgVacancyActLetting ; pol:changeFact core:contractWithDates ; pol:changeMustBe true ;
+    skos:prefLabel "A signed contract stating the start and end date"@en, "Een ondertekende huurovereenkomst met start- en einddatum"@nl .
+pol:BCond_LegalBasis a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting, core:ChgVacancyActLetting ; pol:changeFact core:contractRefersToLaw ; pol:changeMustBe true ;
+    skos:prefLabel "The contract refers to its legal basis"@en, "De overeenkomst verwijst naar de wettelijke grondslag"@nl .
+pol:BCond_NoSubletting a pol:ChangeCondition ; pol:appliesToChange core:ChgDiplomatLetting, core:ChgVacancyActLetting ; pol:changeFact core:noSubletting ; pol:changeMustBe true ;
+    skos:prefLabel "The tenant may not sublet"@en, "De huurder mag niet onderverhuren"@nl .
+
+# ---------------------------------------------------------------- derived and limits
+pol:requiredApplicantTest a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:SchemaValue ; skos:prefLabel "applicant test of the application (heaviest, derived)"@en, "toetsing aanvrager van de aanvraag (zwaarste, afgeleid)"@nl .
+pol:requiredAffordabilityTest a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:SchemaValue ; skos:prefLabel "affordability test of the application (heaviest, derived)"@en, "inkomens-/lastentoets van de aanvraag (zwaarste, afgeleid)"@nl .
+pol:requiredCollateralTest a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:SchemaValue ; skos:prefLabel "collateral test of the application (heaviest, derived)"@en, "toetsing onderpand van de aanvraag (zwaarste, afgeleid)"@nl .
+pol:requiredAdvice a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:SchemaValue ; skos:prefLabel "advice of the application (heaviest, derived)"@en, "advies van de aanvraag (zwaarste, afgeleid)"@nl .
+pol:maxRating a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:loanThreshold a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:everyYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxEndDateYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:maxLettingMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minMonthsLivedBeforeNew a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxPermitYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minNoticeMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:extensionAfterYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+
+# ---------------------------------------------------------------- rules and reasons
+pol:ChangeSchema a pol:Rule ; dct:identifier "B1" ; dct:source "BB-beheerbeleid", "BB-2" ;
+    skos:prefLabel "Each change follows its testing schema"@en, "Elke wijziging volgt het toetsingsschema"@nl ;
+    pol:policyQuote "Per type wijziging is aangegeven welke toetsingen gelden."@nl ;
+    skos:scopeNote "The schema of each type of change is data (applicant test, affordability test, collateral test, advice, costs, interest-only end date and maximum). Missing if the application names no type of change it can be checked against."@en ;
+    skos:editorialNote "Only an extra payment that shortens the term: no test and no advice (BB-2.1.2, 2.2.1). Annuity or linear shorter than 10 years: test and advice required (BB-2.2.1)."@en ;
+    skos:editorialNote "Changes 2.4.1 and 3.2.3 may be accepted on the non-annuity test if the annuity test fails (BB-1.3): not checked, the affordability outcome is not modelled."@en ;
+    skos:editorialNote "Land swap needs a new mortgage deed, and with NHG the NHG rules also apply (BB-2.7.2): not checked."@en .
+pol:Chg_TypeUnknown a pol:Reason ; pol:reasonOf pol:ChangeSchema ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The type of change is unknown"@en, "Het type wijziging is onbekend"@nl .
+pol:BCond_NewDebtorOwnerResident_Fails a pol:Reason ; pol:reasonOf pol:ChangeSchema ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: every new debtor is or becomes owner and resident"@en, "Niet voldaan: iedere nieuwe debiteur is of wordt eigenaar en bewoner"@nl .
+pol:BCond_NewDebtorOwnerResident_Unknown a pol:Reason ; pol:reasonOf pol:ChangeSchema ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: every new debtor is or becomes owner and resident"@en, "Onbekend: iedere nieuwe debiteur is of wordt eigenaar en bewoner"@nl .
+pol:HeaviestTest a pol:Rule ; dct:identifier "B2" ; dct:source "BB-beheerbeleid", "BB-2" ;
+    skos:prefLabel "With several changes, the heaviest test applies"@en, "Bij meerdere wijzigingen geldt de zwaarste toetsing"@nl ;
+    pol:policyQuote "Vinden er meerdere wijzigingen tegelijkertijd plaats? Dan geldt de zwaarste toetsing."@nl ;
+    skos:scopeNote "The applicant test, affordability test, collateral test and advice of the application are the heaviest of its changes (ranked)."@en ;
+    pol:assumption "Ranking: full > limited > none; annuity test > conditional annuity test > double costs tool > none; collateral test or report only > recent report or desktop > WOZ > none (B-E2)."@en .
+pol:ServicingNHG a pol:Rule ; dct:identifier "B3" ; dct:source "BB-1.1" ;
+    skos:prefLabel "With NHG both rule sets apply"@en, "Met NHG gelden beide regelsets"@nl ;
+    pol:policyQuote "Als de regels uit het Acceptatie- of Beheerbeleid strenger zijn dan de voorwaarden en normen van NHG, dan gelden de regels uit het Acceptatie- of Beheerbeleid."@nl ;
+    skos:scopeNote "With NHG the servicing policy and the NHG conditions both apply; the stricter policy rule wins. The NHG conditions themselves are not modelled."@en .
+pol:ApplicantTestLevel a pol:Rule ; dct:identifier "B4" ; dct:source "BB-1.2", "BB-1.2.2" ;
+    pol:maxRating 16 ;
+    skos:prefLabel "The applicant is tested at the level of the change"@en, "De aanvrager wordt getoetst op het niveau van de wijziging"@nl ;
+    pol:policyQuote "Aanvragen met een RRR 1 t/m 16 mogen geaccepteerd worden."@nl ;
+    skos:scopeNote "Limited test with a required affordability test: BKR and RRR; arrears or special codes do not lead to refusal; RRR 17-20 only via Explain. Living abroad: not all changes allowed (missing which)."@en ;
+    skos:editorialNote "Which changes are allowed when living abroad is on the website, not in the policy (B-E1)."@en .
+pol:Chg_LivingAbroad a pol:Reason ; pol:reasonOf pol:ApplicantTestLevel ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The applicant lives abroad: which changes are allowed is not in the policy"@en, "De aanvrager woont in het buitenland: welke wijzigingen zijn toegestaan staat niet in het beleid"@nl .
+pol:Chg_RatingExplain a pol:Reason ; pol:reasonOf pol:ApplicantTestLevel ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "RRR above 16 in a limited test: only via Explain"@en, "RRR hoger dan 16 bij een beperkte toetsing: alleen via Explain"@nl .
+pol:WOZValue a pol:Rule ; dct:identifier "B7" ; dct:source "BB-1.5" ;
+    skos:prefLabel "The WOZ value is used only where allowed"@en, "De WOZ-waarde wordt alleen gebruikt waar het mag"@nl ;
+    pol:policyQuote "Het gebruik van de WOZ-waarde is alleen mogelijk voor een eigen woning als hoofdverblijf en is niet toegestaan als er sprake is van het recht van erfpacht/opstal of een gedeeld zakelijk en privé onderpand."@nl ;
+    skos:scopeNote "Violated if a WOZ value is used for a home that is not the main residence, with leasehold or superficies, or a shared business and private collateral; or for a change whose schema does not allow it; or with a rate contract change or interest-only where the schema forbids that."@en .
+pol:Chg_WOZNotMainResidence a pol:Reason ; pol:reasonOf pol:WOZValue ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The WOZ value is only for the own home as main residence"@en, "De WOZ-waarde is alleen voor de eigen woning als hoofdverblijf"@nl .
+pol:Chg_WOZLandRight a pol:Reason ; pol:reasonOf pol:WOZValue ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The WOZ value is not allowed with leasehold or superficies"@en, "De WOZ-waarde is niet toegestaan bij erfpacht of opstal"@nl .
+pol:Chg_WOZMixed a pol:Reason ; pol:reasonOf pol:WOZValue ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The WOZ value is not allowed for a shared business and private collateral"@en, "De WOZ-waarde is niet toegestaan bij een gedeeld zakelijk en privé onderpand"@nl .
+pol:Chg_WOZNotForChange a pol:Reason ; pol:reasonOf pol:WOZValue ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The schema of this change does not allow the WOZ value"@en, "Het schema van deze wijziging staat de WOZ-waarde niet toe"@nl .
+pol:Chg_WOZRateOrIO a pol:Reason ; pol:reasonOf pol:WOZValue ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The WOZ value is not allowed with a rate contract change or interest-only"@en, "De WOZ-waarde is niet toegestaan bij een wijziging van het rentecontract of aflossingsvrij"@nl .
+pol:Revaluation a pol:Rule ; dct:identifier "B8" ; dct:source "BB-1.6" ;
+    pol:loanThreshold 3000000.0 ;
+    pol:everyYears 3 ;
+    skos:prefLabel "A loan above EUR 3 million is revalued every 3 years"@en, "Een lening boven EUR 3 miljoen wordt elke 3 jaar geherwaardeerd"@nl ;
+    pol:policyQuote "Onderpanden waarbij de totale lening van de aanvrager meer dan € 3 miljoen is, worden elke 3 jaar met een taxatierapport geherwaardeerd."@nl ;
+    skos:scopeNote "Document needed: a new valuation report if the total loan is above EUR 3 million and the value is older than 3 years or not from a report."@en ;
+    pol:assumption "The total loan is the gross loan on the collateral; loans at other lenders are not added (B-E3)."@en .
+pol:Chg_RevaluationNeeded a pol:Reason ; pol:reasonOf pol:Revaluation ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Loan above EUR 3 million: a valuation report of at most 3 years old is needed"@en, "Lening boven EUR 3 miljoen: een taxatierapport van maximaal 3 jaar oud is nodig"@nl .
+pol:ChangeInterestOnly a pol:Rule ; dct:identifier "B9" ; dct:source "BB-1.7", "BB-1.7.1", "BB-1.7.2" ;
+    pol:maxEndDateYears 30 ;
+    skos:prefLabel "Interest-only on a change follows the schema"@en, "Aflossingsvrij bij een wijziging volgt het schema"@nl ;
+    pol:policyQuote "Het aflossingsvrije bedrag kan alleen worden uitgebreid tot maximaal 30% van de marktwaarde van de woning en niet meer dan € 150.000."@nl ;
+    skos:scopeNote "Missing: an interest-only loan part without an end date where the schema requires one (the end date is the loan's end date, or at most 30 years). Violated: interest-only with a change that does not allow it. Where the schema keeps interest-only up to 50%, chapter 6's KeepInterestOnly checks it."@en ;
+    pol:assumption "An end date 'for the changed loan' is checked on every interest-only part of the application."@en .
+pol:Chg_EndDateNeeded a pol:Reason ; pol:reasonOf pol:ChangeInterestOnly ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The interest-only mortgage must get an end date"@en, "De Aflossingsvrije hypotheek moet een einddatum krijgen"@nl .
+pol:Chg_InterestOnlyNotAllowed a pol:Reason ; pol:reasonOf pol:ChangeInterestOnly ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Interest-only is not allowed with this change"@en, "Aflossingsvrij lenen is bij deze wijziging niet toegestaan"@nl .
+pol:DischargeServicing a pol:Rule ; dct:identifier "B10" ; dct:source "BB-3.1" ;
+    skos:prefLabel "A discharge of joint liability meets the servicing conditions"@en, "Ontslag hoofdelijke aansprakelijkheid voldoet aan de voorwaarden van het Beheerbeleid"@nl ;
+    pol:policyQuote "Als er sprake is van een Aflossingsvrije hypotheek dan krijgt deze altijd een einddatum."@nl ;
+    skos:scopeNote "Remaining debtor owner and resident, co-debtor discharged, no current arrears or BKR remarks at the time of testing (condition table); with a purchase solution the issuer agrees (missing if unknown). Interest-only always gets an end date (schema)."@en ;
+    skos:editorialNote "With a generation mortgage, BB-2.4.2 applies instead."@en .
+pol:Chg_PurchaseSolutionConsent a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The issuer of the purchase solution must agree"@en, "De uitgever van de koopoplossing moet akkoord gaan"@nl .
+pol:BCond_RemainingOwnerResident_Fails a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the remaining debtor is owner and resident (or will live in the new-build home)"@en, "Niet voldaan: de achterblijvende debiteur is eigenaar en bewoner (of wordt bewoner van de nieuwbouwwoning)"@nl .
+pol:BCond_RemainingOwnerResident_Unknown a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the remaining debtor is owner and resident (or will live in the new-build home)"@en, "Onbekend: de achterblijvende debiteur is eigenaar en bewoner (of wordt bewoner van de nieuwbouwwoning)"@nl .
+pol:BCond_CoDebtorDischarged_Fails a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the co-debtor is discharged from joint liability"@en, "Niet voldaan: de mededebiteur wordt ontslagen van zijn hoofdelijke aansprakelijkheid"@nl .
+pol:BCond_CoDebtorDischarged_Unknown a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the co-debtor is discharged from joint liability"@en, "Onbekend: de mededebiteur wordt ontslagen van zijn hoofdelijke aansprakelijkheid"@nl .
+pol:BCond_NoArrearsAtTest_Fails a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: no current payment arrears at the time of testing"@en, "Niet voldaan: geen actuele betalingsachterstanden op het moment van toetsen"@nl .
+pol:BCond_NoArrearsAtTest_Unknown a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: no current payment arrears at the time of testing"@en, "Onbekend: geen actuele betalingsachterstanden op het moment van toetsen"@nl .
+pol:BCond_NoBKRRemarks_Fails a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: no remarks in BKR at the time of testing"@en, "Niet voldaan: geen bijzonderheden in BKR op het moment van toetsen"@nl .
+pol:BCond_NoBKRRemarks_Unknown a pol:Reason ; pol:reasonOf pol:DischargeServicing ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: no remarks in BKR at the time of testing"@en, "Onbekend: geen bijzonderheden in BKR op het moment van toetsen"@nl .
+pol:DeathContinuation a pol:Rule ; dct:identifier "B11" ; dct:source "BB-3.2", "BB-3.2.1", "BB-3.2.2", "BB-3.2.3", "BB-3.2.4" ;
+    skos:prefLabel "After a death the loan is continued under the conditions"@en, "Na overlijden wordt de lening onder de voorwaarden voortgezet"@nl ;
+    pol:policyQuote "De volgende documenten zijn verplicht om te bepalen wie de erfgenamen zijn:"@nl ;
+    skos:scopeNote "Document needed: with a testament a certificate of inheritance or other notarial deed; without a testament and with a legal partner a death certificate and a CTR extract; otherwise a certificate of inheritance. The conditions per way of continuing are in the condition table."@en ;
+    skos:editorialNote "Usufruct, a partner with other heirs, a legacy and other situations follow other rules (the acceptant): not modelled."@en ;
+    skos:editorialNote "A new debtor cannot be added to a credit mortgage, and a product from the inactive range is converted to the active range (BB-3.2.1, 3.2.3, 3.2.4): not checked."@en ;
+    skos:editorialNote "A withdrawal for funeral costs within the credit limit has extra conditions from the acceptant (BB-3.2.1): not modelled."@en .
+pol:Chg_HeirsDocument a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "A document showing the heirs is needed"@en, "Een document waaruit de erfgenamen blijken is nodig"@nl .
+pol:BCond_PartnerCoOwnerDebtor_Fails a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the legal or tax partner is already co-owner and co-debtor"@en, "Niet voldaan: de wettelijk of fiscaal partner is al (mede-)eigenaar en (mede-)debiteur"@nl .
+pol:BCond_PartnerCoOwnerDebtor_Unknown a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the legal or tax partner is already co-owner and co-debtor"@en, "Onbekend: de wettelijk of fiscaal partner is al (mede-)eigenaar en (mede-)debiteur"@nl .
+pol:BCond_PartnerSoleHeir_Fails a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the partner is the sole heir, or there is a parental or legal division"@en, "Niet voldaan: de partner is enig erfgenaam, of er is een ouderlijke boedelverdeling of wettelijke verdeling"@nl .
+pol:BCond_PartnerSoleHeir_Unknown a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the partner is the sole heir, or there is a parental or legal division"@en, "Onbekend: de partner is enig erfgenaam, of er is een ouderlijke boedelverdeling of wettelijke verdeling"@nl .
+pol:BCond_NoCreditRoom_Fails a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: no credit mortgage with room to draw"@en, "Niet voldaan: geen krediethypotheek met opnameruimte"@nl .
+pol:BCond_NoCreditRoom_Unknown a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: no credit mortgage with room to draw"@en, "Onbekend: geen krediethypotheek met opnameruimte"@nl .
+pol:BCond_NoPartnerAcquires_Fails a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: no legal or tax partner acquires the home"@en, "Niet voldaan: er is geen wettelijk of fiscaal partner die de woning verkrijgt"@nl .
+pol:BCond_NoPartnerAcquires_Unknown a pol:Reason ; pol:reasonOf pol:DeathContinuation ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: no legal or tax partner acquires the home"@en, "Onbekend: er is geen wettelijk of fiscaal partner die de woning verkrijgt"@nl .
+pol:DiplomatClause a pol:Rule ; dct:identifier "B12" ; dct:source "BB-4.1", "BB-4.1.1" ;
+    pol:maxLettingMonths 36 ;
+    pol:minMonthsLivedBeforeNew 12 ;
+    skos:prefLabel "Letting on the diplomat clause meets its conditions"@en, "Verhuur op basis van de diplomatenclausule voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "De goedkeuring is voor maximaal 3 jaar."@nl ;
+    skos:scopeNote "Violated: a letting period above 3 years; a new request before living in the home again for 1 year; a condition of the table not met. Missing if unknown."@en ;
+    skos:editorialNote "Legal notice periods (tenant renting less than 1 year: 3 months; more than 1 year: 4 months; more than 2 years: 5 months) are data on the rule, not checked."@en ;
+    pol:assumption "'1 year' is counted from the end of the previous letting (B-E4)."@en ;
+    skos:editorialNote "After 3 years the home becomes an investment property: the rules of the mortgage for a rented home apply, otherwise it is unauthorised letting (BB-4.1.1): not checked."@en .
+pol:Chg_LettingTooLong a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Letting on the diplomat clause is possible for at most 3 years"@en, "Verhuur op basis van de diplomatenclausule is voor maximaal 3 jaar"@nl .
+pol:Chg_NewRequestTooSoon a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A new request only after living in the home again for at least 1 year"@en, "Een nieuw verzoek kan pas als de aanvrager weer minimaal 1 jaar in de woning heeft gewoond"@nl .
+pol:Chg_LettingUnknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The letting period or the time lived in the home is unknown"@en, "De verhuurperiode of de woonduur sinds de vorige verhuur is onbekend"@nl .
+pol:BCond_AbroadForWork_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: abroad for work, staying employed by the current Dutch employer"@en, "Niet voldaan: voor werk naar het buitenland, in loondienst bij de huidige werkgever in Nederland"@nl .
+pol:BCond_AbroadForWork_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: abroad for work, staying employed by the current Dutch employer"@en, "Onbekend: voor werk naar het buitenland, in loondienst bij de huidige werkgever in Nederland"@nl .
+pol:BCond_ReturnsHome_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: returns to live in the home"@en, "Niet voldaan: gaat bij terugkomst weer in de woning wonen"@nl .
+pol:BCond_ReturnsHome_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: returns to live in the home"@en, "Onbekend: gaat bij terugkomst weer in de woning wonen"@nl .
+pol:BCond_NotToUK_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: not moving to the United Kingdom"@en, "Niet voldaan: verhuist niet naar het Verenigd Koninkrijk"@nl .
+pol:BCond_NotToUK_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: not moving to the United Kingdom"@en, "Onbekend: verhuist niet naar het Verenigd Koninkrijk"@nl .
+pol:BCond_EvictionClause_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the contract has an eviction clause"@en, "Niet voldaan: de overeenkomst bevat een ontruimingsverklaring"@nl .
+pol:BCond_EvictionClause_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the contract has an eviction clause"@en, "Onbekend: de overeenkomst bevat een ontruimingsverklaring"@nl .
+pol:BCond_RentPledged_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the rent is pledged by a deed of pledge"@en, "Niet voldaan: de huurpenningen worden verpand met een akte van verpanding"@nl .
+pol:BCond_RentPledged_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the rent is pledged by a deed of pledge"@en, "Onbekend: de huurpenningen worden verpand met een akte van verpanding"@nl .
+pol:BCond_LoanInBox3_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the loan is placed in box 3"@en, "Niet voldaan: de lening wordt in box 3 geplaatst"@nl .
+pol:BCond_LoanInBox3_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the loan is placed in box 3"@en, "Onbekend: de lening wordt in box 3 geplaatst"@nl .
+pol:BCond_NoRateSurcharge_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: no rate surcharge"@en, "Niet voldaan: geen renteopslag"@nl .
+pol:BCond_NoRateSurcharge_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: no rate surcharge"@en, "Onbekend: geen renteopslag"@nl .
+pol:BCond_ContractWithDates_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: a signed contract stating the start and end date"@en, "Niet voldaan: een ondertekende huurovereenkomst met start- en einddatum"@nl .
+pol:BCond_ContractWithDates_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: a signed contract stating the start and end date"@en, "Onbekend: een ondertekende huurovereenkomst met start- en einddatum"@nl .
+pol:BCond_LegalBasis_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the contract refers to its legal basis"@en, "Niet voldaan: de overeenkomst verwijst naar de wettelijke grondslag"@nl .
+pol:BCond_LegalBasis_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the contract refers to its legal basis"@en, "Onbekend: de overeenkomst verwijst naar de wettelijke grondslag"@nl .
+pol:BCond_NoSubletting_Fails a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the tenant may not sublet"@en, "Niet voldaan: de huurder mag niet onderverhuren"@nl .
+pol:BCond_NoSubletting_Unknown a pol:Reason ; pol:reasonOf pol:DiplomatClause ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the tenant may not sublet"@en, "Onbekend: de huurder mag niet onderverhuren"@nl .
+pol:VacancyAct a pol:Rule ; dct:identifier "B13" ; dct:source "BB-4.1.2" ;
+    pol:maxPermitYears 5 ;
+    pol:minNoticeMonths 3 ;
+    skos:prefLabel "Letting on the Vacancy Act meets its conditions"@en, "Verhuur op basis van de Leegstandwet voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "Deze vergunning is verleend voor maximaal 5 jaar."@nl ;
+    skos:scopeNote "Violated: a permit or letting period above 5 years; a condition of the table not met. Missing if unknown. Notice at least 3 months."@en .
+pol:Chg_PermitTooLong a pol:Reason ; pol:reasonOf pol:VacancyAct ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The Vacancy Act permit or letting is for at most 5 years"@en, "De vergunning of verhuur op basis van de Leegstandwet is voor maximaal 5 jaar"@nl .
+pol:BCond_VacancyPermit_Fails a pol:Reason ; pol:reasonOf pol:VacancyAct ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: a municipal permit under the Vacancy Act"@en, "Niet voldaan: een vergunning van de gemeente op basis van de Leegstandwet"@nl .
+pol:BCond_VacancyPermit_Unknown a pol:Reason ; pol:reasonOf pol:VacancyAct ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: a municipal permit under the Vacancy Act"@en, "Onbekend: een vergunning van de gemeente op basis van de Leegstandwet"@nl .
+pol:BCond_HomeForSale_Fails a pol:Reason ; pol:reasonOf pol:VacancyAct ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the home stays for sale"@en, "Niet voldaan: de woning blijft actief in de verkoop"@nl .
+pol:BCond_HomeForSale_Unknown a pol:Reason ; pol:reasonOf pol:VacancyAct ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the home stays for sale"@en, "Onbekend: de woning blijft actief in de verkoop"@nl .
+pol:BCond_RentStated_Fails a pol:Reason ; pol:reasonOf pol:VacancyAct ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the rent is stated in the contract"@en, "Niet voldaan: de huurprijs is vermeld"@nl .
+pol:BCond_RentStated_Unknown a pol:Reason ; pol:reasonOf pol:VacancyAct ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the rent is stated in the contract"@en, "Onbekend: de huurprijs is vermeld"@nl .
+pol:UnauthorisedLetting a pol:Rule ; dct:identifier "B14" ; dct:source "BB-4.2" ;
+    skos:prefLabel "With unauthorised letting no changes are made"@en, "Bij ongeoorloofde verhuur worden geen wijzigingen gedaan"@nl ;
+    pol:policyQuote "De situatie van ongeoorloofde verhuur wordt eerst opgelost, voordat er wijzigingen worden gedaan."@nl ;
+    skos:scopeNote "Violated: a change requested while the home is let without consent, other than changing the collection account or a rate change by Rabobank."@en .
+pol:Chg_NoChangesWhileUnauthorised a pol:Reason ; pol:reasonOf pol:UnauthorisedLetting ; pol:reasonOutcome pol:Violated ; skos:prefLabel "No changes while the home is let without consent"@en, "Geen wijzigingen zolang er sprake is van ongeoorloofde verhuur"@nl .
+pol:ConstructionDepositEnd a pol:Rule ; dct:identifier "B15" ; dct:source "BB-5.1", "BB-5.2" ;
+    pol:extensionAfterYears 2 ;
+    skos:prefLabel "The rest of the construction deposit is repaid, or paid out under the schema"@en, "Het restant bouwdepot wordt afgelost, of uitbetaald volgens het schema"@nl ;
+    pol:policyQuote "In bepaalde situaties kan een bouwdepot na 2 jaar verlengd worden."@nl ;
+    skos:scopeNote "The rest is repaid on the loan without a test; paid out on the current account: the schema of that change. Extension after 2 years only in some situations (not stated)."@en ;
+    skos:editorialNote "The situations for extending the deposit are not in the policy (B-E5)."@en .

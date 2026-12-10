@@ -1,0 +1,375 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+
+# Chapter 3 rules (DRAFT): I1-I17. Data (income table, grossing-up table, conditions, limits): rule_catalog.ttl.
+# Uses chapter 2 (pol:applicationDebtor) and chapter 6 (core:yearsUntilPensionAge). An unknown fact gives missingFact.
+# Amounts: pol:baseAmount (all but rental), pol:rentalAmount (rental, needs the other income for the 50% cap),
+# pol:assessmentAmount (both), pol:countedAmount (no condition violated).
+
+# Helpers
+[?app, pol:applicantPerson, ?p] :- [?app, core:hasApplicant, ?p] .
+[?app, pol:applicantPerson, ?p] :- [?app, pol:applicationDebtor, ?p] .
+[?app, pol:applicantIncome, ?i] :- [?app, pol:applicantPerson, ?p], [?i, core:incomeOf, ?p] .
+[?i, pol:method, ?m] :- [?i, core:ofIncomeKind, ?k], [?k, pol:determinedBy, ?m] .
+[?i, pol:overtimeOr0, ?x] :- [?i, core:overtime, ?x] .
+[?i, pol:overtimeOr0, 0.0] :- [?i, core:fixedComponents, ?fc], NOT EXISTS ?x IN [?i, core:overtime, ?x] .
+[?i, pol:commissionOr0, ?x] :- [?i, core:commission, ?x] .
+[?i, pol:commissionOr0, 0.0] :- [?i, core:fixedComponents, ?fc], NOT EXISTS ?x IN [?i, core:commission, ?x] .
+[?i, pol:allowancesOr0, ?x] :- [?i, core:allowances, ?x] .
+[?i, pol:allowancesOr0, 0.0] :- [?i, core:fixedComponents, ?fc], NOT EXISTS ?x IN [?i, core:allowances, ?x] .
+[?i, pol:threeYearAverage, ?a] :- [?i, core:incomeYear1, ?y1], [?i, core:incomeYear2, ?y2], [?i, core:incomeYear3, ?y3],
+    BIND((?y1 + ?y2 + ?y3) / 3 AS ?m), BIND(IF(?m > ?y3, ?y3, ?m) AS ?a) .
+[?i, pol:plainAverage, ?m] :- [?i, core:incomeYear1, ?y1], [?i, core:incomeYear2, ?y2], [?i, core:incomeYear3, ?y3], BIND((?y1 + ?y2 + ?y3) / 3 AS ?m) .
+[?i, pol:lowestOfThree, ?a] :- [?i, core:incomeYear1, ?y1], [?i, core:incomeYear2, ?y2], [?i, core:incomeYear3, ?y3],
+    BIND(IF(?y1 < ?y2, IF(?y1 < ?y3, ?y1, ?y3), IF(?y2 < ?y3, ?y2, ?y3)) AS ?a) .
+
+# I1 (AB-3): the kind of every income
+[?app, pol:checked, pol:IncomeKindKnown] :- [?app, pol:applicantIncome, ?i] .
+[?f, pol:because, pol:Inc_KindUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], NOT EXISTS ?k IN [?i, core:ofIncomeKind, ?k],
+    SKOLEM("finding", ?app, pol:Inc_KindUnknown, ?i, ?f) .
+
+# I2 (AB-3): income in euros
+[?app, pol:checked, pol:IncomeInEuro] :- [?app, pol:applicantIncome, ?i] .
+[?i, pol:notCounted, true] :- [?i, core:inEuro, false] .
+[?f, pol:because, pol:Inc_NotEuro], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:inEuro, false],
+    SKOLEM("finding", ?app, pol:Inc_NotEuro, ?i, ?f) .
+
+# I3 (AB-3): the AOW date; within 5 years the definitive date
+[?app, pol:checked, pol:PensionDate] :- [?app, pol:applicationDebtor, ?p], [?p, core:yearsUntilPensionAge, ?y] .
+[?f, pol:because, pol:Inc_DefinitivePensionDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:applicationDebtor, ?p], [?p, core:yearsUntilPensionAge, ?y], [pol:PensionDate, pol:definitiveWithinYears, ?w], FILTER(?y > 0 && ?y <= ?w), NOT [?p, core:definitivePensionDateKnown, true],
+    SKOLEM("finding", ?app, pol:Inc_DefinitivePensionDate, ?p, ?f) .
+
+# I5 (AB-3.1.1): IBL
+[?i, pol:iblNotAllowed, true] :- [?i, core:leftPermanentJob, true] .
+[?i, pol:iblNotAllowed, true] :- [?i, core:earlyLeaveTemporary, true] .
+[?i, pol:iblNotAllowed, true] :- [?i, core:employerMismatch, true] .
+[?i, pol:iblUsable, ?v] :- [?i, core:iblOutcome, ?v], NOT [?i, pol:iblNotAllowed, true] .
+[?app, pol:checked, pol:IBLUse] :- [?app, pol:applicantIncome, ?i], [?i, core:iblOutcome, ?v] .
+[?f, pol:because, pol:Inc_IBLNotAllowed], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:iblOutcome, ?v], [?i, pol:iblNotAllowed, true],
+    SKOLEM("finding", ?app, pol:Inc_IBLNotAllowed, ?i, ?f) .
+
+# I6 (AB-3.1.2): income from the employer statement
+[?i, pol:otCounted, ?c] :- [?i, core:fixedComponents, ?fc], [?i, pol:overtimeOr0, ?o], [?i, pol:commissionOr0, ?k], [pol:EmployerStatementIncome, pol:maxShareOvertimeCommission, ?s],
+    BIND(?o + ?k AS ?t), BIND(?fc * ?s AS ?cap), BIND(IF(?t > ?cap, ?cap, ?t) AS ?c) .
+[?i, pol:bonusCounted, ?b] :- [?i, core:fixedComponents, ?fc], [?i, core:bonusEveryYear, true], [?i, core:bonusAverage, ?a], [?i, core:bonusLastYear, ?l], [pol:EmployerStatementIncome, pol:maxShareBonus, ?s],
+    BIND(?fc * ?s AS ?h), BIND(IF(?a < ?l, IF(?a < ?h, ?a, ?h), IF(?l < ?h, ?l, ?h)) AS ?b) .
+[?i, pol:bonusCounted, 0.0] :- [?i, core:fixedComponents, ?fc], NOT [?i, core:bonusEveryYear, true] .
+[?i, pol:employerStatementIncome, ?e] :- [?i, core:fixedComponents, ?fc], [?i, pol:otCounted, ?c], [?i, pol:bonusCounted, ?b], [?i, pol:allowancesOr0, ?al], BIND(?fc + ?c + ?b + ?al AS ?e) .
+[?app, pol:checked, pol:EmployerStatementIncome] :- [?app, pol:applicantIncome, ?i], [?i, core:fixedComponents, ?fc] .
+
+# I7 (AB-3.1, AB-3.1.3): contract type
+[?i, pol:specialPermanent, true] :- [?i, core:specialAppointment, true], [?i, core:probationEnded, true] .
+[?i, pol:treatedAs, core:IncPermanent] :- [?i, core:ofIncomeKind, core:IncPermanent], [?i, core:probationEnded, true], NOT [?i, core:endingAnnounced, true] .
+[?i, pol:treatedAs, core:IncTemporaryNoIntent] :- [?i, core:ofIncomeKind, core:IncPermanent], [?i, core:probationEnded, false] .
+[?i, pol:treatedAs, core:IncTemporaryWithIntent] :- [?i, core:ofIncomeKind, core:IncTemporaryWithIntent], [?i, core:probationEnded, true], NOT [?i, pol:specialPermanent, true] .
+[?i, pol:treatedAs, core:IncTemporaryNoIntent] :- [?i, core:ofIncomeKind, core:IncTemporaryWithIntent], [?i, core:probationEnded, false] .
+[?i, pol:treatedAs, core:IncPermanent] :- [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncTemporaryWithIntent || ?k = core:IncTemporaryNoIntent), [?i, pol:specialPermanent, true] .
+[?i, pol:treatedAs, core:IncTemporaryNoIntent] :- [?i, core:ofIncomeKind, core:IncTemporaryNoIntent], NOT [?i, pol:specialPermanent, true] .
+[?i, pol:treatedAs, core:IncFlexWithPerspective] :- [?i, core:ofIncomeKind, core:IncFlexWithPerspective] .
+[?i, pol:treatedAs, core:IncPermanent] :- [?i, core:ofIncomeKind, core:IncFlexNoPerspective], [?i, core:agencyPhaseC, true] .
+[?i, pol:treatedAs, core:IncFlexNoPerspective] :- [?i, core:ofIncomeKind, core:IncFlexNoPerspective], NOT [?i, core:agencyPhaseC, true] .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, core:IncPermanent], [?i, core:endingAnnounced, true] .
+[?i, pol:employmentBase, ?t] :- [?i, pol:treatedAs, ?t], NOT [?i, core:useLabourMarketScan, true], NOT [?i, core:taxExemptEmployer, true] .
+[?i, pol:baseAmount, ?v] :- [?i, pol:employmentBase, ?t], FILTER(?t = core:IncPermanent || ?t = core:IncTemporaryWithIntent || ?t = core:IncTemporaryNoIntent || ?t = core:IncFlexNoPerspective), [?i, pol:iblUsable, ?v] .
+[?i, pol:baseAmount, ?e] :- [?i, pol:employmentBase, ?t], FILTER(?t = core:IncPermanent || ?t = core:IncTemporaryWithIntent || ?t = core:IncFlexWithPerspective), NOT EXISTS ?v IN [?i, pol:iblUsable, ?v], [?i, pol:employerStatementIncome, ?e] .
+[?i, pol:baseAmount, ?e] :- [?i, pol:employmentBase, core:IncFlexWithPerspective], [?i, pol:iblUsable, ?v], [?i, pol:employerStatementIncome, ?e] .
+[?i, pol:baseAmount, ?m] :- [?i, pol:employmentBase, core:IncTemporaryNoIntent], NOT EXISTS ?v IN [?i, pol:iblUsable, ?v], [?i, pol:threeYearAverage, ?a], [?i, pol:employerStatementIncome, ?e], BIND(IF(?a < ?e, ?a, ?e) AS ?m) .
+[?i, pol:baseAmount, ?a] :- [?i, pol:employmentBase, core:IncTemporaryNoIntent], NOT EXISTS ?v IN [?i, pol:iblUsable, ?v], [?i, pol:threeYearAverage, ?a], NOT EXISTS ?e IN [?i, pol:employerStatementIncome, ?e] .
+[?i, pol:baseAmount, ?a] :- [?i, pol:employmentBase, core:IncFlexNoPerspective], NOT EXISTS ?v IN [?i, pol:iblUsable, ?v], [?i, pol:threeYearAverage, ?a] .
+[?app, pol:checked, pol:ContractType] :- [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncPermanent || ?k = core:IncTemporaryWithIntent || ?k = core:IncTemporaryNoIntent || ?k = core:IncFlexWithPerspective || ?k = core:IncFlexNoPerspective) .
+[?f, pol:because, pol:Inc_ContractEnding], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, core:IncPermanent], [?i, core:endingAnnounced, true],
+    SKOLEM("finding", ?app, pol:Inc_ContractEnding, ?i, ?f) .
+[?f, pol:because, pol:Inc_ProbationUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncPermanent || ?k = core:IncTemporaryWithIntent), NOT EXISTS ?x IN [?i, core:probationEnded, ?x], NOT [?i, core:withoutProbation, true],
+    SKOLEM("finding", ?app, pol:Inc_ProbationUnknown, ?i, ?f) .
+
+# I8 (AB-3.1.3): labour market scan
+[?app, pol:checked, pol:LabourMarketScan] :- [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true] .
+[?i, pol:scanFails, true] :- [?i, core:useLabourMarketScan, true], [?i, core:employedByAgency, true] .
+[?i, pol:scanFails, true] :- [?i, core:useLabourMarketScan, true], [?i, core:monthsWorkedLast14, ?m], [pol:LabourMarketScan, pol:minMonthsWorked, ?x], FILTER(?m < ?x) .
+[?i, pol:scanFails, true] :- [?i, core:useLabourMarketScan, true], [?i, core:labourMarketScore, ?s], [pol:LabourMarketScan, pol:minScore, ?x], FILTER(?s < ?x) .
+[?i, pol:scanFails, true] :- [?i, core:useLabourMarketScan, true], [?i, core:hoursMatch, false] .
+[?i, pol:notCounted, true] :- [?i, pol:scanFails, true] .
+[?f, pol:because, pol:Inc_ScanAgency], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], [?i, core:employedByAgency, true],
+    SKOLEM("finding", ?app, pol:Inc_ScanAgency, ?i, ?f) .
+[?f, pol:because, pol:Inc_ScanMonths], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], [?i, core:monthsWorkedLast14, ?m], [pol:LabourMarketScan, pol:minMonthsWorked, ?x], FILTER(?m < ?x),
+    SKOLEM("finding", ?app, pol:Inc_ScanMonths, ?i, ?f) .
+[?f, pol:because, pol:Inc_ScanScore], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], [?i, core:labourMarketScore, ?s], [pol:LabourMarketScan, pol:minScore, ?x], FILTER(?s < ?x),
+    SKOLEM("finding", ?app, pol:Inc_ScanScore, ?i, ?f) .
+[?f, pol:because, pol:Inc_ScanHours], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], [?i, core:hoursMatch, false],
+    SKOLEM("finding", ?app, pol:Inc_ScanHours, ?i, ?f) .
+[?f, pol:because, pol:Inc_ScanUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], NOT EXISTS ?x IN [?i, core:employedByAgency, ?x],
+    SKOLEM("finding", ?app, pol:Inc_ScanUnknown, ?i, ?f) .
+[?f, pol:because, pol:Inc_ScanUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], NOT EXISTS ?x IN [?i, core:monthsWorkedLast14, ?x],
+    SKOLEM("finding", ?app, pol:Inc_ScanUnknown, ?i, ?f) .
+[?f, pol:because, pol:Inc_ScanUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], NOT EXISTS ?x IN [?i, core:labourMarketScore, ?x],
+    SKOLEM("finding", ?app, pol:Inc_ScanUnknown, ?i, ?f) .
+[?f, pol:because, pol:Inc_ScanUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], NOT EXISTS ?x IN [?i, core:hoursMatch, ?x],
+    SKOLEM("finding", ?app, pol:Inc_ScanUnknown, ?i, ?f) .
+[?f, pol:because, pol:Inc_ScanUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:useLabourMarketScan, true], NOT EXISTS ?x IN [?i, core:earningCapacity, ?x],
+    SKOLEM("finding", ?app, pol:Inc_ScanUnknown, ?i, ?f) .
+[?i, pol:baseAmount, ?m] :- [?i, core:useLabourMarketScan, true], NOT [?i, core:taxExemptEmployer, true], [?i, pol:employerStatementIncome, ?e], [?i, core:earningCapacity, ?c], BIND(IF(?e < ?c, ?e, ?c) AS ?m) .
+
+# I9 (AB-3.1.4.3): untaxed income, grossed up by the table
+[?i, pol:grossUpFactor, ?x] :- [?i, core:taxExemptEmployer, true], [?i, pol:employerStatementIncome, ?e], [?b, a, pol:GrossUpBracket], [?b, pol:fromAmount, ?lo], [?b, pol:belowAmount, ?hi], FILTER(?e >= ?lo && ?e < ?hi), [?b, pol:factor, ?x] .
+[?i, pol:baseAmount, ?v] :- [?i, pol:grossUpFactor, ?x], [?i, pol:employerStatementIncome, ?e], BIND(?e * ?x AS ?v) .
+[?app, pol:checked, pol:UntaxedIncome] :- [?app, pol:applicantIncome, ?i], [?i, core:taxExemptEmployer, true] .
+
+# I12-I15 and I16 (other real estate): the amount by the method of the kind (income table)
+[?i, pol:baseAmount, ?v] :- [?i, pol:method, pol:ByIncomeStatement], [?i, core:incomeStatementAmount, ?v] .
+[?i, pol:baseAmount, ?e] :- [?i, pol:method, pol:ByEmployerStatement], [?i, pol:employerStatementIncome, ?e] .
+[?i, pol:baseAmount, ?a] :- [?i, pol:method, pol:ByLowestOfThreeYears], [?i, pol:lowestOfThree, ?a] .
+[?i, pol:baseAmount, ?a] :- [?i, pol:method, pol:ByThreeYearAverage], [?i, pol:threeYearAverage, ?a] .
+[?i, pol:baseAmount, ?v] :- [?i, pol:method, pol:ByGrossYearAmount], [?i, core:grossYearAmount, ?v] .
+[?i, pol:baseAmount, ?v] :- [?i, pol:method, pol:ByCapitalOver20], [?i, core:guaranteedCapital, ?c], [pol:PensionIncome, pol:payoutYears, ?n], BIND(?c / ?n AS ?v) .
+[?app, pol:checked, pol:BusinessIncome] :- [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncSoleTrader || ?k = core:IncDirectorMajor || ?k = core:IncDirectorMinor || ?k = core:IncDividendMinor || ?k = core:IncPartnerRemuneration) .
+[?app, pol:checked, pol:OtherWorkAndPGB] :- [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncOtherWork || ?k = core:IncPGBRegistered || ?k = core:IncPGBMultiple) .
+[?app, pol:checked, pol:PensionIncome] :- [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncAOW || ?k = core:IncEmployerPension || ?k = core:IncAnnuity || ?k = core:IncAnnuityFuture || ?k = core:IncPEB || ?k = core:IncODV || ?k = core:IncODVFuture || ?k = core:IncPartnerAlimony) .
+[?app, pol:checked, pol:BenefitIncome] :- [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncAnw || ?k = core:IncSurvivorPension || ?k = core:IncWAO || ?k = core:IncIVA || ?k = core:IncDisabilitySupplement || ?k = core:IncWajong || ?k = core:IncGovernmentBenefit) .
+
+# I11 (AB-3.1.5, AB-3.6.5): future income within 6 months
+[?app, pol:checked, pol:FutureIncome] :- [?app, pol:applicantIncome, ?i], [?i, core:startsWithinMonths, ?m] .
+[?i, pol:notCounted, true] :- [?i, core:startsWithinMonths, ?m], [pol:FutureIncome, pol:maxMonths, ?x], FILTER(?m > ?x) .
+[?f, pol:because, pol:Inc_FutureTooLate], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:startsWithinMonths, ?m], [pol:FutureIncome, pol:maxMonths, ?x], FILTER(?m > ?x),
+    SKOLEM("finding", ?app, pol:Inc_FutureTooLate, ?i, ?f) .
+[?i, pol:raiseOK, true] :- [?i, core:futureRaise, true], [?i, core:noExtraConditions, true], [?i, pol:treatedAs, ?t], FILTER(?t = core:IncPermanent || ?t = core:IncTemporaryWithIntent) .
+[?i, pol:notCounted, true] :- [?i, core:startsWithinMonths, ?m], [?i, core:futureRaise, true], NOT [?i, pol:raiseOK, true] .
+[?f, pol:because, pol:Inc_FutureRaise], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:startsWithinMonths, ?m], [?i, core:futureRaise, true], NOT [?i, pol:raiseOK, true],
+    SKOLEM("finding", ?app, pol:Inc_FutureRaise, ?i, ?f) .
+[?i, pol:newEmployerOK, true] :- [?i, core:newEmployer, true], [?i, core:ofIncomeKind, core:IncPermanent], [?i, core:withoutProbation, true] .
+[?i, pol:notCounted, true] :- [?i, core:startsWithinMonths, ?m], [?i, core:newEmployer, true], NOT [?i, pol:newEmployerOK, true] .
+[?f, pol:because, pol:Inc_FutureNewEmployer], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:startsWithinMonths, ?m], [?i, core:newEmployer, true], NOT [?i, pol:newEmployerOK, true],
+    SKOLEM("finding", ?app, pol:Inc_FutureNewEmployer, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:startsWithinMonths, ?m], [?i, core:specialAppointment, true] .
+[?f, pol:because, pol:Inc_FutureSpecial], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:startsWithinMonths, ?m], [?i, core:specialAppointment, true],
+    SKOLEM("finding", ?app, pol:Inc_FutureSpecial, ?i, ?f) .
+[?f, pol:because, pol:Inc_FutureStatement], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:startsWithinMonths, ?m], [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncPermanent || ?k = core:IncTemporaryWithIntent || ?k = core:IncTemporaryNoIntent || ?k = core:IncFlexWithPerspective || ?k = core:IncFlexNoPerspective), NOT [?i, core:employerDeclaresFuture, true],
+    SKOLEM("finding", ?app, pol:Inc_FutureStatement, ?i, ?f) .
+[?i, pol:treatedAs, core:IncPermanent] :- [?i, core:newEmployer, true], [?i, core:ofIncomeKind, core:IncPermanent], [?i, core:withoutProbation, true], NOT EXISTS ?x IN [?i, core:probationEnded, ?x] .
+
+# I16 (AB-3.10): rental income and the 50% cap
+[?i, pol:rentalCandidate, ?v] :- [?i, core:ofIncomeKind, core:IncRentalHome], [?i, core:basicRent, ?v] .
+[?i, pol:rentalCandidate, ?v] :- [?i, core:ofIncomeKind, core:IncRentalRecreation], [?i, core:rentalYears, ?y], [pol:RentalIncome, pol:minRentalYears, ?n], FILTER(?y < ?n), [?i, core:expectedRent, ?r], [pol:RentalIncome, pol:recreationShare, ?s], BIND(?r * ?s AS ?v) .
+[?i, pol:rentalCandidate, ?v] :- [?i, core:ofIncomeKind, core:IncRentalRecreation], [?i, core:rentalYears, ?y], [pol:RentalIncome, pol:minRentalYears, ?n], FILTER(?y >= ?n), [?i, pol:plainAverage, ?a], [pol:RentalIncome, pol:recreationShare, ?s], BIND(?a * ?s AS ?v) .
+[?app, pol:rentalTotal, ?t] :- AGGREGATE([?app, pol:applicantIncome, ?i], [?i, pol:rentalCandidate, ?v] ON ?app BIND SUM(?v) AS ?t) .
+[?i, pol:countedBase, ?v] :- [?i, pol:baseAmount, ?v], NOT [?i, pol:notCounted, true] .
+[?app, pol:nonRentalTotal, ?t] :- AGGREGATE([?app, pol:applicantIncome, ?i], [?i, pol:countedBase, ?v] ON ?app BIND SUM(?v) AS ?t) .
+[?app, pol:nonRentalOr0, ?t] :- [?app, pol:nonRentalTotal, ?t] .
+[?app, pol:nonRentalOr0, 0.0] :- [?app, pol:rentalTotal, ?r], NOT EXISTS ?t IN [?app, pol:nonRentalTotal, ?t] .
+[?app, pol:rentalNeedsStatement, true] :- [?app, pol:rentalTotal, ?r], [?app, pol:nonRentalOr0, ?n], [pol:RentalIncome, pol:maxShare, ?s], FILTER(?r > ?n * ?s) .
+[?app, pol:rentalNeedsStatement, true] :- [?app, pol:applicantIncome, ?i], [?i, core:rentalUnits, ?u], [pol:RentalIncome, pol:maxUnits, ?x], FILTER(?u >= ?x) .
+[?i, pol:rentalAmount, ?v] :- [?i, pol:rentalCandidate, ?c], [?i, core:incomeStatementAmount, ?v] .
+[?i, pol:rentalAmount, ?c] :- [?app, pol:applicantIncome, ?i], [?i, pol:rentalCandidate, ?c], NOT EXISTS ?v IN [?i, core:incomeStatementAmount, ?v], NOT [?app, pol:rentalNeedsStatement, true] .
+[?app, pol:checked, pol:RentalIncome] :- [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], FILTER(?k = core:IncRentalHome || ?k = core:IncRentalRecreation || ?k = core:IncRentalOther) .
+[?f, pol:because, pol:Inc_RentalStatementNeeded], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, pol:rentalCandidate, ?c], [?app, pol:rentalNeedsStatement, true], NOT EXISTS ?v IN [?i, core:incomeStatementAmount, ?v],
+    SKOLEM("finding", ?app, pol:Inc_RentalStatementNeeded, ?i, ?f) .
+
+# Conditions (generated from the condition table): a condition not met means the income does not count
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_NoWageGarnishment, pol:appliesToKind, ?k], [pol:ICond_NoWageGarnishment, pol:incomeMustBe, ?r], [?i, core:wageGarnishment, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_NoWageGarnishment_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_NoWageGarnishment, pol:appliesToKind, ?k], [pol:ICond_NoWageGarnishment, pol:incomeMustBe, ?r], [?i, core:wageGarnishment, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_NoWageGarnishment_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_NoWageGarnishment_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_NoWageGarnishment, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:wageGarnishment, ?x],
+    SKOLEM("finding", ?app, pol:ICond_NoWageGarnishment_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_PerspectiveRegistered, pol:appliesToKind, ?k], [pol:ICond_PerspectiveRegistered, pol:incomeMustBe, ?r], [?i, core:perspectiveRegistered, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_PerspectiveRegistered_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PerspectiveRegistered, pol:appliesToKind, ?k], [pol:ICond_PerspectiveRegistered, pol:incomeMustBe, ?r], [?i, core:perspectiveRegistered, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_PerspectiveRegistered_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_PerspectiveRegistered_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PerspectiveRegistered, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:perspectiveRegistered, ?x],
+    SKOLEM("finding", ?app, pol:ICond_PerspectiveRegistered_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_DividendThreeYears, pol:appliesToKind, ?k], [pol:ICond_DividendThreeYears, pol:incomeMustBe, ?r], [?i, core:receivedThreeYears, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_DividendThreeYears_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_DividendThreeYears, pol:appliesToKind, ?k], [pol:ICond_DividendThreeYears, pol:incomeMustBe, ?r], [?i, core:receivedThreeYears, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_DividendThreeYears_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_DividendThreeYears_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_DividendThreeYears, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:receivedThreeYears, ?x],
+    SKOLEM("finding", ?app, pol:ICond_DividendThreeYears_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBRegistered, pol:appliesToKind, ?k], [pol:ICond_PGBRegistered, pol:incomeMustBe, ?r], [?i, core:chamberRegistered, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_PGBRegistered_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBRegistered, pol:appliesToKind, ?k], [pol:ICond_PGBRegistered, pol:incomeMustBe, ?r], [?i, core:chamberRegistered, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_PGBRegistered_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_PGBRegistered_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBRegistered, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:chamberRegistered, ?x],
+    SKOLEM("finding", ?app, pol:ICond_PGBRegistered_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBMultiple, pol:appliesToKind, ?k], [pol:ICond_PGBMultiple, pol:incomeMustBe, ?r], [?i, core:multipleBudgetHolders, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_PGBMultiple_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBMultiple, pol:appliesToKind, ?k], [pol:ICond_PGBMultiple, pol:incomeMustBe, ?r], [?i, core:multipleBudgetHolders, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_PGBMultiple_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_PGBMultiple_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBMultiple, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:multipleBudgetHolders, ?x],
+    SKOLEM("finding", ?app, pol:ICond_PGBMultiple_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBNotFamily, pol:appliesToKind, ?k], [pol:ICond_PGBNotFamily, pol:incomeMustBe, ?r], [?i, core:budgetHoldersNotFamily, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_PGBNotFamily_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBNotFamily, pol:appliesToKind, ?k], [pol:ICond_PGBNotFamily, pol:incomeMustBe, ?r], [?i, core:budgetHoldersNotFamily, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_PGBNotFamily_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_PGBNotFamily_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PGBNotFamily, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:budgetHoldersNotFamily, ?x],
+    SKOLEM("finding", ?app, pol:ICond_PGBNotFamily_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_DutchPension, pol:appliesToKind, ?k], [pol:ICond_DutchPension, pol:incomeMustBe, ?r], [?i, core:fromDutchInstitution, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_DutchPension_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_DutchPension, pol:appliesToKind, ?k], [pol:ICond_DutchPension, pol:incomeMustBe, ?r], [?i, core:fromDutchInstitution, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_DutchPension_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_DutchPension_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_DutchPension, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:fromDutchInstitution, ?x],
+    SKOLEM("finding", ?app, pol:ICond_DutchPension_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_GuaranteeProduct, pol:appliesToKind, ?k], [pol:ICond_GuaranteeProduct, pol:incomeMustBe, ?r], [?i, core:guaranteeProduct, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_GuaranteeProduct_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_GuaranteeProduct, pol:appliesToKind, ?k], [pol:ICond_GuaranteeProduct, pol:incomeMustBe, ?r], [?i, core:guaranteeProduct, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_GuaranteeProduct_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_GuaranteeProduct_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_GuaranteeProduct, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:guaranteeProduct, ?x],
+    SKOLEM("finding", ?app, pol:ICond_GuaranteeProduct_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_NonActiveCompany, pol:appliesToKind, ?k], [pol:ICond_NonActiveCompany, pol:incomeMustBe, ?r], [?i, core:nonActiveCompany, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_NonActiveCompany_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_NonActiveCompany, pol:appliesToKind, ?k], [pol:ICond_NonActiveCompany, pol:incomeMustBe, ?r], [?i, core:nonActiveCompany, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_NonActiveCompany_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_NonActiveCompany_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_NonActiveCompany, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:nonActiveCompany, ?x],
+    SKOLEM("finding", ?app, pol:ICond_NonActiveCompany_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_FullOwnership, pol:appliesToKind, ?k], [pol:ICond_FullOwnership, pol:incomeMustBe, ?r], [?i, core:fullOwnership, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_FullOwnership_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_FullOwnership, pol:appliesToKind, ?k], [pol:ICond_FullOwnership, pol:incomeMustBe, ?r], [?i, core:fullOwnership, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_FullOwnership_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_FullOwnership_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_FullOwnership, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:fullOwnership, ?x],
+    SKOLEM("finding", ?app, pol:ICond_FullOwnership_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_AccountantStatement, pol:appliesToKind, ?k], [pol:ICond_AccountantStatement, pol:incomeMustBe, ?r], [?i, core:accountantStatement, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_AccountantStatement_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_AccountantStatement, pol:appliesToKind, ?k], [pol:ICond_AccountantStatement, pol:incomeMustBe, ?r], [?i, core:accountantStatement, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_AccountantStatement_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_AccountantStatement_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_AccountantStatement, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:accountantStatement, ?x],
+    SKOLEM("finding", ?app, pol:ICond_AccountantStatement_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_UntilPensionAge, pol:appliesToKind, ?k], [pol:ICond_UntilPensionAge, pol:incomeMustBe, ?r], [?i, core:untilPensionAge, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_UntilPensionAge_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_UntilPensionAge, pol:appliesToKind, ?k], [pol:ICond_UntilPensionAge, pol:incomeMustBe, ?r], [?i, core:untilPensionAge, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_UntilPensionAge_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_UntilPensionAge_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_UntilPensionAge, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:untilPensionAge, ?x],
+    SKOLEM("finding", ?app, pol:ICond_UntilPensionAge_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_PrivateReceipt, pol:appliesToKind, ?k], [pol:ICond_PrivateReceipt, pol:incomeMustBe, ?r], [?i, core:privateReceipt, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_PrivateReceipt_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PrivateReceipt, pol:appliesToKind, ?k], [pol:ICond_PrivateReceipt, pol:incomeMustBe, ?r], [?i, core:privateReceipt, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_PrivateReceipt_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_PrivateReceipt_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_PrivateReceipt, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:privateReceipt, ?x],
+    SKOLEM("finding", ?app, pol:ICond_PrivateReceipt_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_IndependentHomeNL, pol:appliesToKind, ?k], [pol:ICond_IndependentHomeNL, pol:incomeMustBe, ?r], [?i, core:independentHomeNL, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_IndependentHomeNL_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_IndependentHomeNL, pol:appliesToKind, ?k], [pol:ICond_IndependentHomeNL, pol:incomeMustBe, ?r], [?i, core:independentHomeNL, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_IndependentHomeNL_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_IndependentHomeNL_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_IndependentHomeNL, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:independentHomeNL, ?x],
+    SKOLEM("finding", ?app, pol:ICond_IndependentHomeNL_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_MortgageeConsent, pol:appliesToKind, ?k], [pol:ICond_MortgageeConsent, pol:incomeMustBe, ?r], [?i, core:mortgageeConsent, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_MortgageeConsent_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_MortgageeConsent, pol:appliesToKind, ?k], [pol:ICond_MortgageeConsent, pol:incomeMustBe, ?r], [?i, core:mortgageeConsent, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_MortgageeConsent_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_MortgageeConsent_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_MortgageeConsent, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:mortgageeConsent, ?x],
+    SKOLEM("finding", ?app, pol:ICond_MortgageeConsent_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_CurrentContract, pol:appliesToKind, ?k], [pol:ICond_CurrentContract, pol:incomeMustBe, ?r], [?i, core:currentContract, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_CurrentContract_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_CurrentContract, pol:appliesToKind, ?k], [pol:ICond_CurrentContract, pol:incomeMustBe, ?r], [?i, core:currentContract, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_CurrentContract_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_CurrentContract_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_CurrentContract, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:currentContract, ?x],
+    SKOLEM("finding", ?app, pol:ICond_CurrentContract_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_RentSixMonths, pol:appliesToKind, ?k], [pol:ICond_RentSixMonths, pol:incomeMustBe, ?r], [?i, core:rentSixMonths, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_RentSixMonths_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_RentSixMonths, pol:appliesToKind, ?k], [pol:ICond_RentSixMonths, pol:incomeMustBe, ?r], [?i, core:rentSixMonths, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_RentSixMonths_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_RentSixMonths_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_RentSixMonths, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:rentSixMonths, ?x],
+    SKOLEM("finding", ?app, pol:ICond_RentSixMonths_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_NotTemporaryLetting, pol:appliesToKind, ?k], [pol:ICond_NotTemporaryLetting, pol:incomeMustBe, ?r], [?i, core:notTemporaryLetting, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_NotTemporaryLetting_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_NotTemporaryLetting, pol:appliesToKind, ?k], [pol:ICond_NotTemporaryLetting, pol:incomeMustBe, ?r], [?i, core:notTemporaryLetting, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_NotTemporaryLetting_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_NotTemporaryLetting_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_NotTemporaryLetting, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:notTemporaryLetting, ?x],
+    SKOLEM("finding", ?app, pol:ICond_NotTemporaryLetting_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_EUAccount, pol:appliesToKind, ?k], [pol:ICond_EUAccount, pol:incomeMustBe, ?r], [?i, core:paidToEUAccount, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_EUAccount_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_EUAccount, pol:appliesToKind, ?k], [pol:ICond_EUAccount, pol:incomeMustBe, ?r], [?i, core:paidToEUAccount, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_EUAccount_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_EUAccount_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_EUAccount, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:paidToEUAccount, ?x],
+    SKOLEM("finding", ?app, pol:ICond_EUAccount_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_IndependentRecreationNL, pol:appliesToKind, ?k], [pol:ICond_IndependentRecreationNL, pol:incomeMustBe, ?r], [?i, core:independentRecreationNL, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_IndependentRecreationNL_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_IndependentRecreationNL, pol:appliesToKind, ?k], [pol:ICond_IndependentRecreationNL, pol:incomeMustBe, ?r], [?i, core:independentRecreationNL, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_IndependentRecreationNL_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_IndependentRecreationNL_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_IndependentRecreationNL, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:independentRecreationNL, ?x],
+    SKOLEM("finding", ?app, pol:ICond_IndependentRecreationNL_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_RealEstateInNL, pol:appliesToKind, ?k], [pol:ICond_RealEstateInNL, pol:incomeMustBe, ?r], [?i, core:realEstateInNL, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_RealEstateInNL_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_RealEstateInNL, pol:appliesToKind, ?k], [pol:ICond_RealEstateInNL, pol:incomeMustBe, ?r], [?i, core:realEstateInNL, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_RealEstateInNL_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_RealEstateInNL_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_RealEstateInNL, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:realEstateInNL, ?x],
+    SKOLEM("finding", ?app, pol:ICond_RealEstateInNL_Unknown, ?i, ?f) .
+[?i, pol:notCounted, true] :- [?i, core:ofIncomeKind, ?k], [pol:ICond_StatementByRabobank, pol:appliesToKind, ?k], [pol:ICond_StatementByRabobank, pol:incomeMustBe, ?r], [?i, core:statementByRabobank, ?x], FILTER(?x != ?r) .
+[?f, pol:because, pol:ICond_StatementByRabobank_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_StatementByRabobank, pol:appliesToKind, ?k], [pol:ICond_StatementByRabobank, pol:incomeMustBe, ?r], [?i, core:statementByRabobank, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:ICond_StatementByRabobank_Fails, ?i, ?f) .
+[?f, pol:because, pol:ICond_StatementByRabobank_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], [pol:ICond_StatementByRabobank, pol:appliesToKind, ?k], NOT EXISTS ?x IN [?i, core:statementByRabobank, ?x],
+    SKOLEM("finding", ?app, pol:ICond_StatementByRabobank_Unknown, ?i, ?f) .
+
+# I17 (AB-3): the assessment income per applicant and of the application
+[?i, pol:assessmentAmount, ?v] :- [?i, pol:baseAmount, ?v] .
+[?i, pol:assessmentAmount, ?v] :- [?i, pol:rentalAmount, ?v] .
+[?i, pol:countedAmount, ?v] :- [?i, pol:assessmentAmount, ?v], NOT [?i, pol:notCounted, true] .
+[?p, pol:personAssessmentIncome, ?t] :- AGGREGATE([?i, core:incomeOf, ?p], [?i, pol:countedAmount, ?v] ON ?p BIND SUM(?v) AS ?t) .
+[?app, pol:applicationAssessmentIncome, ?t] :- AGGREGATE([?app, pol:applicantIncome, ?i], [?i, pol:countedAmount, ?v] ON ?app BIND SUM(?v) AS ?t) .
+[?app, pol:checked, pol:TotalAssessmentIncome] :- [?app, pol:applicantIncome, ?i] .
+[?f, pol:because, pol:Inc_AmountUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?i] :-
+    [?app, pol:applicantIncome, ?i], [?i, core:ofIncomeKind, ?k], NOT EXISTS ?v IN [?i, pol:assessmentAmount, ?v], NOT [?i, pol:notCounted, true], NOT EXISTS ?c0 IN [?i, pol:rentalCandidate, ?c0],
+    SKOLEM("finding", ?app, pol:Inc_AmountUnknown, ?i, ?f) .
+
+# I10 (AB-3.1.4.4): box 1 or box 3, from the applicant with the highest and the lowest income
+[?p, pol:personOrigin, ?o] :- [?i, core:incomeOf, ?p], [?i, core:incomeOrigin, ?o] .
+[?p, pol:untaxed, true] :- [?i, core:incomeOf, ?p], [?i, core:taxExemptEmployer, true] .
+[?p, pol:adviser, true] :- [?i, core:incomeOf, ?p], [?i, core:taxAdviserStatement, true] .
+[?p, pol:box1Origin, true] :- [?p, pol:personOrigin, core:OriginNetherlands], NOT [?p, pol:untaxed, true], NOT [?p, pol:personOrigin, core:OriginOther] .
+[?p, pol:box1Origin, true] :- [?p, pol:personOrigin, core:OriginBelgium], NOT [?p, pol:untaxed, true], NOT [?p, pol:personOrigin, core:OriginOther] .
+[?p, pol:box1Origin, true] :- [?p, pol:personOrigin, core:OriginGermany], [?p, pol:adviser, true], NOT [?p, pol:untaxed, true], NOT [?p, pol:personOrigin, core:OriginOther] .
+[?app, pol:foreignOrUntaxed, true] :- [?app, pol:applicantIncome, ?i], [?i, core:incomeOrigin, ?o], FILTER(?o != core:OriginNetherlands) .
+[?app, pol:foreignOrUntaxed, true] :- [?app, pol:applicantIncome, ?i], [?i, core:taxExemptEmployer, true] .
+[?app, pol:highestIncome, ?m] :- AGGREGATE([?app, pol:applicantPerson, ?p], [?p, pol:personAssessmentIncome, ?x] ON ?app BIND MAX(?x) AS ?m) .
+[?app, pol:lowestIncome, ?m] :- AGGREGATE([?app, pol:applicantPerson, ?p], [?p, pol:personAssessmentIncome, ?x] ON ?app BIND MIN(?x) AS ?m) .
+[?app, pol:highestPerson, ?p] :- [?app, pol:applicantPerson, ?p], [?p, pol:personAssessmentIncome, ?x], [?app, pol:highestIncome, ?m], FILTER(?x = ?m) .
+[?app, pol:lowestPerson, ?p] :- [?app, pol:applicantPerson, ?p], [?p, pol:personAssessmentIncome, ?x], [?app, pol:lowestIncome, ?m], FILTER(?x = ?m) .
+[?app, pol:box1, true] :- [?app, pol:highestPerson, ?p], [?p, pol:box1Origin, true] .
+[?app, pol:box1, true] :- [?app, pol:lowestPerson, ?q], [?q, pol:box1Origin, true], [?app, pol:lowestIncome, ?lo], [?app, core:deductibleInterest, ?d], [pol:TaxBox, pol:thresholdAmount, ?t], FILTER(?lo >= ?d + ?t) .
+[?app, pol:testBox, core:Box1] :- [?app, pol:box1, true] .
+[?app, pol:testBox, core:Box3] :- [?app, pol:foreignOrUntaxed, true], [?app, pol:highestPerson, ?p], NOT [?app, pol:box1, true] .
+[?app, pol:checked, pol:TaxBox] :- [?app, pol:foreignOrUntaxed, true] .
+[?f, pol:because, pol:Inc_OriginUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:foreignOrUntaxed, true], [?app, pol:highestPerson, ?p], NOT EXISTS ?o IN [?p, pol:personOrigin, ?o],
+    SKOLEM("finding", ?app, pol:Inc_OriginUnknown, ?p, ?f) .

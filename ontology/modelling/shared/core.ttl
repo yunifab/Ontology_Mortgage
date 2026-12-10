@@ -1,0 +1,233 @@
+# =====================================================================================
+# Mortgage core model: concepts shared by all chapters (DRAFT, not reviewed by an expert)
+#
+# Moved out of ch2_applicant/core.ttl without changes. Load this file together with a chapter's core.ttl.
+# - Definitions are our own drafts; the vocabulary of the chapter has the improved drafts.
+# - Policy limits are NOT here. Owner, resident and debtor describe the situation after the loan is granted (D4).
+# - has debtor / secured by are only linked to FIBO, never sub-properties (F3).
+# =====================================================================================
+
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix app:    <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/LoanApplications/> .
+@prefix loans:  <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/Loans/> .
+@prefix own:    <https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Ownership/> .
+@prefix debt:   <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix rep:    <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> .
+@prefix realp:  <https://spec.edmcouncil.org/fibo/ontology/FND/Places/RealProperty/> .
+@prefix loc:    <https://www.omg.org/spec/Commons/Locations/> .
+
+<https://linq.example.org/ontology/mortgage-core-shared> a owl:Ontology ;
+    rdfs:label "Mortgage core model, shared (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-11-25), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty . skos:relatedMatch a owl:AnnotationProperty .
+
+people:Person a owl:Class ; rdfs:label "person"@en ; skos:prefLabel "person"@en, "persoon"@nl ;
+    skos:definition "individual human being, with consciousness of self"@en .
+app:LoanApplication a owl:Class ; rdfs:label "loan application"@en .
+loc:Country a owl:Class ; rdfs:label "country"@en .
+people:hasCitizenship a owl:ObjectProperty ; rdfs:label "has citizenship"@en ;
+    rdfs:domain people:Person ; rdfs:range loc:Country .
+core:Application a owl:Class ; rdfs:subClassOf app:LoanApplication ;
+    skos:prefLabel "mortgage application"@en, "hypotheekaanvraag"@nl ;
+    skos:definition "A request to the bank for a mortgage loan, made by one or more applicants."@en,
+        "Een verzoek aan de bank om een hypotheek, gedaan door een of meer aanvragers."@nl ;
+    dct:source "AB-2.2" .
+core:Loan a owl:Class ;
+    skos:prefLabel "loan"@en, "lening"@nl ;
+    skos:definition "All loans that concern the application: the loans for the financing and the loans that are taken into account in the application."@en,
+        "Alle leningen die betrekking hebben op de aanvraag, zowel de leningen voor de financiering als de leningen die gecorrigeerd worden in de aanvraag."@nl ;
+    dct:source "BIJ-B2" ;
+    skos:relatedMatch loans:Loan .
+core:RequestedLoan a owl:Class ; rdfs:subClassOf core:Loan ;
+    skos:prefLabel "requested loan"@en, "aangevraagde lening"@nl ;
+    skos:definition "The loan that is asked for in an application; not yet a contract."@en,
+        "De lening die met een aanvraag wordt gevraagd; nog geen overeenkomst."@nl ;
+    dct:source "AB-2.2" ;
+    skos:relatedMatch loans:Loan .
+core:Property a owl:Class ;
+    skos:prefLabel "property"@en, "woning of object"@nl ;
+    skos:definition "A home or other object that an application concerns, on land or on water, whether or not it secures a loan."@en,
+        "Een woning of ander object waar een aanvraag over gaat, op land of op water, ongeacht of het een lening zekert."@nl ;
+    skos:relatedMatch realp:RealProperty .
+core:IntendedUse a owl:Class ;
+    skos:prefLabel "intended use"@en, "beoogd gebruik"@nl ;
+    skos:definition "The way a property will be used after the loan is granted."@en,
+        "De manier waarop een woning wordt gebruikt nadat de lening is verstrekt."@nl ;
+    dct:source "AB-2.2" .
+core:PropertyRight a owl:Class ;
+    skos:prefLabel "property right"@en, "recht op een woning"@nl ;
+    skos:definition "A legal right that a person holds on a property."@en,
+        "Een recht dat een persoon op een woning heeft."@nl ;
+    dct:source "AB-2.2" ;
+    skos:relatedMatch loans:OwnershipInterest .
+core:Ownership a owl:Class ; rdfs:subClassOf core:PropertyRight ;
+    skos:prefLabel "ownership"@en, "eigendom"@nl ;
+    skos:definition "The property right of the owner of a property."@en,
+        "Het recht op een woning dat de eigenaar heeft."@nl ;
+    dct:source "AB-2.2" ;
+    skos:closeMatch own:Ownership .
+core:Usufruct a owl:Class ; rdfs:subClassOf core:PropertyRight ;
+    skos:prefLabel "usufruct"@en, "vruchtgebruik"@nl ;
+    skos:definition "A property right to use a property owned by another and enjoy its benefits."@en,
+        "Een recht om een woning van een ander te gebruiken en daarvan de vruchten te genieten."@nl ;
+    dct:source "AB-2.2" .
+core:RightOfUseAndHabitation a owl:Class ; rdfs:subClassOf core:PropertyRight ;
+    skos:prefLabel "right of use and habitation"@en, "zakelijk recht van gebruik en bewoning"@nl ;
+    skos:definition "A property right to use and live in a property owned by another."@en,
+        "Een recht om een woning van een ander te gebruiken en te bewonen."@nl ;
+    dct:source "AB-2.2" .
+core:Advisor a owl:Class ;
+    skos:prefLabel "advisor"@en, "adviseur"@nl ;
+    skos:definition "A person or firm that submits an application for the applicants."@en,
+        "Een persoon of kantoor dat een aanvraag voor de aanvragers indient."@nl ;
+    dct:source "AB-2.2" .
+core:Channel a owl:Class ;
+    skos:prefLabel "channel"@en, "kanaal"@nl ;
+    skos:definition "The distribution route through which an advisor works."@en,
+        "De distributieroute waarlangs een adviseur werkt."@nl ;
+    dct:source "AB-2.2" .
+core:ConditionSet a owl:Class ;
+    skos:prefLabel "condition set"@en, "voorwaarden"@nl ;
+    skos:definition "A named set of bank conditions under which a loan is asked for."@en,
+        "Een benoemde set bankvoorwaarden waaronder een lening wordt gevraagd."@nl ;
+    dct:source "AB-1.1.1" .
+core:ExplainRequest a owl:Class ;
+    skos:prefLabel "Explain request"@en, "Explain-verzoek"@nl ;
+    skos:definition "A request to accept an application that deviates from the standard policy."@en,
+        "Een verzoek om een aanvraag te accepteren die afwijkt van het standaardbeleid."@nl ;
+    dct:source "AB-6" .
+core:hasApplicant a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range people:Person ;
+    skos:prefLabel "has applicant"@en, "heeft aanvrager"@nl ;
+    skos:definition "Relates an application to a person who takes part in it as applicant."@en,
+        "Verbindt een aanvraag met een persoon die daarin aanvrager is."@nl ;
+    dct:source "AB-2.1" .
+core:requestsLoan a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:RequestedLoan ;
+    skos:prefLabel "requests loan"@en, "vraagt lening aan"@nl ;
+    skos:definition "Relates an application to the loan it asks for."@en,
+        "Verbindt een aanvraag met de gevraagde lening."@nl .
+core:concernsProperty a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:Property ;
+    skos:prefLabel "concerns property"@en, "betreft woning"@nl ;
+    skos:definition "Relates an application to the property it is about."@en,
+        "Verbindt een aanvraag met de woning waar die over gaat."@nl .
+core:submittedBy a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:Advisor ;
+    skos:prefLabel "submitted by"@en, "ingediend door"@nl ;
+    skos:definition "Relates an application to the advisor who submits it."@en,
+        "Verbindt een aanvraag met de adviseur die deze indient."@nl ;
+    dct:source "AB-2.2" ;
+    skos:relatedMatch rep:isSubmittedBy .
+core:worksThrough a owl:ObjectProperty ; rdfs:domain core:Advisor ; rdfs:range core:Channel ;
+    skos:prefLabel "works through"@en, "werkt via"@nl ;
+    skos:definition "Relates an advisor to their channel."@en,
+        "Verbindt een adviseur met het kanaal."@nl ;
+    dct:source "AB-2.2" .
+core:underConditions a owl:ObjectProperty ; rdfs:domain core:RequestedLoan ; rdfs:range core:ConditionSet ;
+    skos:prefLabel "under conditions"@en, "onder voorwaarden"@nl ;
+    skos:definition "Relates a requested loan to its condition set."@en,
+        "Verbindt een aangevraagde lening met de voorwaarden."@nl ;
+    dct:source "AB-2.2" .
+core:hasExplainRequest a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:ExplainRequest ;
+    skos:prefLabel "has Explain request"@en, "heeft Explain-verzoek"@nl ;
+    skos:definition "Relates an application to an Explain request."@en,
+        "Verbindt een aanvraag met een Explain-verzoek."@nl ;
+    dct:source "AB-6" .
+core:explainConcerns a owl:ObjectProperty ; rdfs:domain core:ExplainRequest ; rdfs:range people:Person ;
+    skos:prefLabel "Explain request concerns"@en, "Explain-verzoek betreft"@nl ;
+    skos:definition "Relates an Explain request to the person it is about."@en,
+        "Verbindt een Explain-verzoek met de persoon waar het over gaat."@nl ;
+    dct:source "AB-6.2.1.1" .
+core:applicationDate a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:date ;
+    skos:prefLabel "application date"@en, "aanvraagdatum"@nl ;
+    skos:definition "The date on which the application is made."@en,
+        "De datum waarop de aanvraag wordt gedaan."@nl ;
+    skos:relatedMatch app:hasApplicationDate .
+core:hasDebtor a owl:ObjectProperty ; rdfs:domain core:RequestedLoan ; rdfs:range people:Person ;
+    skos:prefLabel "has debtor"@en, "heeft debiteur"@nl ;
+    skos:definition "Relates a requested loan to a person who will owe it."@en,
+        "Verbindt een aangevraagde lening met een persoon die deze verschuldigd zal zijn."@nl ;
+    dct:source "AB-2.2" ;
+    skos:relatedMatch debt:hasBorrower .
+core:securedBy a owl:ObjectProperty ; rdfs:domain core:Loan ; rdfs:range core:Property ;
+    skos:prefLabel "secured by"@en, "gezekerd door"@nl ;
+    skos:definition "Relates a loan to the property that secures, or will secure, it."@en,
+        "Verbindt een lening met de woning die deze zekert of zal zekeren."@nl ;
+    skos:relatedMatch debt:isCollateralizedBy .
+core:hasResident a owl:ObjectProperty ; rdfs:domain core:Property ; rdfs:range people:Person ;
+    skos:prefLabel "has resident"@en, "heeft bewoner"@nl ;
+    skos:definition "Relates a property to a person who will live in it."@en,
+        "Verbindt een woning met een persoon die er zal wonen."@nl ;
+    dct:source "AB-2.2" ;
+    skos:relatedMatch people:hasPrimaryResidence .
+core:hasIntendedUse a owl:ObjectProperty ; rdfs:domain core:Property ; rdfs:range core:IntendedUse ;
+    skos:prefLabel "has intended use"@en, "heeft beoogd gebruik"@nl ;
+    skos:definition "Relates a property to its intended use."@en,
+        "Verbindt een woning met het beoogde gebruik."@nl ;
+    dct:source "AB-2.2" .
+core:rightHeldBy a owl:ObjectProperty ; rdfs:domain core:PropertyRight ; rdfs:range people:Person ;
+    skos:prefLabel "right held by"@en, "recht van"@nl ;
+    skos:definition "Relates a property right to the person who will hold it."@en,
+        "Verbindt een recht met de persoon die het zal hebben."@nl ;
+    dct:source "AB-2.2" .
+core:rightOn a owl:ObjectProperty ; rdfs:domain core:PropertyRight ; rdfs:range core:Property ;
+    skos:prefLabel "right on"@en, "recht op"@nl ;
+    skos:definition "Relates a property right to the property."@en,
+        "Verbindt een recht met de woning."@nl ;
+    dct:source "AB-2.2" .
+core:dateOfBirth a owl:DatatypeProperty ; rdfs:domain people:Person ; rdfs:range xsd:date ;
+    skos:prefLabel "date of birth"@en, "geboortedatum"@nl ;
+    skos:definition "The date on which a person was born."@en,
+        "De datum waarop een persoon is geboren."@nl ;
+    dct:source "AB-2.1" ;
+    skos:relatedMatch people:hasDateOfBirth .
+core:MainResidence a core:IntendedUse ; skos:prefLabel "own home as main residence"@en, "eigen woning als hoofdverblijf"@nl ; dct:source "AB-2.2" .
+core:Letting a core:IntendedUse ; skos:prefLabel "home for letting"@en, "woning voor verhuur"@nl ; dct:source "AB-2.2" .
+core:Recreation a core:IntendedUse ; skos:prefLabel "home for recreation"@en, "woning voor recreatie"@nl ; dct:source "AB-2.2" .
+core:ChannelRabobank a core:Channel ; skos:prefLabel "Rabobank advisor"@en, "adviseur van Rabobank"@nl .
+core:ChannelIntermediary a core:Channel ; skos:prefLabel "intermediary"@en, "Intermediair"@nl ; dct:source "AB-2.2" .
+core:BasisConditions a core:ConditionSet ; skos:prefLabel "Basis conditions"@en, "Basisvoorwaarden"@nl ; dct:source "AB-1.1.1" .
+core:PlusConditions a core:ConditionSet ; skos:prefLabel "Plus conditions"@en, "Plusvoorwaarden"@nl ; dct:source "AB-2.2" .
+core:ExplainReason a owl:Class ;
+    skos:prefLabel "Explain reason"@en, "reden voor Explain"@nl ;
+    skos:definition "A situation in which the policy allows an Explain request."@en,
+        "Een situatie waarin het beleid een Explain-verzoek toestaat."@nl ;
+    dct:source "AB-6.2.1.1" .
+core:hasExplainReason a owl:ObjectProperty ; rdfs:domain core:ExplainRequest ; rdfs:range core:ExplainReason ;
+    skos:prefLabel "has Explain reason"@en, "heeft reden voor Explain"@nl ;
+    skos:definition "Relates an Explain request to its reason."@en, "Verbindt een Explain-verzoek met de reden."@nl ;
+    dct:source "AB-6.2.1.1" .
+core:offerDate a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:date ;
+    skos:prefLabel "offer date"@en, "offertedatum"@nl ;
+    skos:definition "The date on which the binding offer is, or is expected to be, made."@en,
+        "De datum waarop het bindend aanbod wordt gedaan of naar verwachting wordt gedaan."@nl ;
+    dct:source "BIJ-B3.1" .
+core:ExpiredDocument a core:ExplainReason ; dct:source "AB-6.2.1.4" ;
+    skos:prefLabel "document whose validity has expired"@en, "document waarvan de geldigheidsduur is verlopen"@nl .
+core:Document a owl:Class ;
+    skos:prefLabel "document"@en, "document"@nl ;
+    skos:definition "Recorded information used in the assessment of an application."@en,
+        "Vastgelegde informatie die bij de beoordeling van een aanvraag wordt gebruikt."@nl ;
+    dct:source "BIJ-B3.1" .
+core:Application rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:hasApplicant ; owl:someValuesFrom people:Person ] ,
+    [ a owl:Restriction ; owl:onProperty core:requestsLoan ; owl:someValuesFrom core:RequestedLoan ] ,
+    [ a owl:Restriction ; owl:onProperty core:concernsProperty ; owl:someValuesFrom core:Property ] ,
+    [ a owl:Restriction ; owl:onProperty core:applicationDate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:offerDate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:submittedBy ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:RequestedLoan rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:underConditions ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:PropertyRight rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:rightHeldBy ; owl:someValuesFrom people:Person ] ,
+    [ a owl:Restriction ; owl:onProperty core:rightOn ; owl:someValuesFrom core:Property ] ,
+    [ a owl:Restriction ; owl:onProperty core:rightOn ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:Advisor rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:worksThrough ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:dateOfBirth a owl:FunctionalProperty .

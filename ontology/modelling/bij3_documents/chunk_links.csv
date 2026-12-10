@@ -1,0 +1,104 @@
+rule,chunk_id,basis,part,note
+DocumentValidity,56a37c6a2b59092e:00109,quote,,
+DocumentValidity,69ec6e3ca84c53de:00272,section,,BIJ-B3.1 validity on the offer date (AB copy)
+DocumentValidity,56a37c6a2b59092e:00107,section,,BIJ-B3 introduction of the document list (BB copy)
+DocumentValidity,69ec6e3ca84c53de:00270,section,,BIJ-B3 introduction of the document list (AB copy)
+DocumentValidity,56a37c6a2b59092e:00108,section,,BIJ-B3.1 general requirements of every document (BB copy)
+DocumentValidity,69ec6e3ca84c53de:00271,section,,BIJ-B3.1 general requirements of every document (AB copy)
+DocumentValidity,56a37c6a2b59092e:00111,section,core:ExpiredDocument,BIJ-B3.1 deviating from the validity via Explain (BB copy)
+DocumentValidity,69ec6e3ca84c53de:00274,section,core:ExpiredDocument,BIJ-B3.1 deviating from the validity via Explain (AB copy)
+PayslipValidity,56a37c6a2b59092e:00110,quote,,
+PayslipValidity,69ec6e3ca84c53de:00273,section,,BIJ-B3.1 payslip validity by pay frequency (AB copy)
+PayslipValidity,56a37c6a2b59092e:00109,section,,BIJ-B3.1 payslip standard 3 months (BB copy)
+PayslipValidity,69ec6e3ca84c53de:00272,section,,BIJ-B3.1 payslip standard 3 months (AB copy)
+DocumentDeviationAllowed,56a37c6a2b59092e:00112,quote,,
+DocumentDeviationAllowed,69ec6e3ca84c53de:00275,section,,BIJ-B3.1 missing or deviating document (AB copy)
+IncomeDocuments,69ec6e3ca84c53de:00284,quote,,
+ObligationDocuments,69ec6e3ca84c53de:00316,quote,,
+CollateralDocuments,69ec6e3ca84c53de:00331,quote,,
+ExplainDocuments,69ec6e3ca84c53de:00356,quote,,
+ChangeDocuments,56a37c6a2b59092e:00115,quote,,
+ChangeDocuments,56a37c6a2b59092e:00113,table,,document list rows: Taxatie onderpand
+ChangeDocuments,56a37c6a2b59092e:00114,table,core:ChgDischargeJointLiability,document list rows: Ontslag hoofdelijke aansprakelijkheid
+ChangeDocuments,56a37c6a2b59092e:00116,table,core:ChgDiplomatLetting,document list rows: Tijdelijke verhuur
+ChangeDocuments,56a37c6a2b59092e:00117,table,core:ChgVacancyActLetting,document list rows: Tijdelijke verhuur
+IncomeDocuments,69ec6e3ca84c53de:00283,table,,document list rows: Inkomen uit werkgeversverklaring
+IncomeDocuments,69ec6e3ca84c53de:00285,table,core:IncPermanent; core:IncTemporaryWithIntent,document list rows: Dienstverband onbepaalde tijd
+IncomeDocuments,69ec6e3ca84c53de:00286,table,core:IncTemporaryWithIntent,document list rows: Dienstverband bepaalde tijd met intentieverklaring
+IncomeDocuments,69ec6e3ca84c53de:00287,table,core:IncTemporaryNoIntent; core:IncTemporaryWithIntent,document list rows: Dienstverband bepaalde tijd met intentieverklaring
+IncomeDocuments,69ec6e3ca84c53de:00288,table,core:IncTemporaryNoIntent,document list rows: Dienstverband bepaalde tijd zonder intentieverklaring
+IncomeDocuments,69ec6e3ca84c53de:00289,table,core:IncTemporaryNoIntent,document list rows: Dienstverband bepaalde tijd zonder intentieverklaring
+IncomeDocuments,69ec6e3ca84c53de:00290,table,core:IncTemporaryNoIntent,document list rows: Dienstverband bepaalde tijd zonder intentieverklaring
+IncomeDocuments,69ec6e3ca84c53de:00291,table,core:IncFlexWithPerspective,document list rows: Flexibel dienstverband met perspectiefverklaring
+IncomeDocuments,69ec6e3ca84c53de:00292,table,core:IncFlexNoPerspective,document list rows: Flexibel dienstverband zonder perspectiefverklaring
+IncomeDocuments,69ec6e3ca84c53de:00293,table,core:IncFlexNoPerspective; core:IncTemporaryNoIntent,document list rows: Flexibel dienstverband zonder perspectiefverklaring
+IncomeDocuments,69ec6e3ca84c53de:00294,table,core:IncFlexNoPerspective; core:IncTemporaryNoIntent,document list rows: Dienstverband bepaalde tijd of flexibel dienstverband met Arbeidsmarkt
+IncomeDocuments,69ec6e3ca84c53de:00295,table,,document list rows: Toetsing bij inkomen uit het buitenland of onbelast inkomen
+IncomeDocuments,69ec6e3ca84c53de:00296,table,,document list rows: Toekomstig inkomen binnen 6 maanden
+IncomeDocuments,69ec6e3ca84c53de:00297,table,core:IncDirectorMajor; core:IncDirectorMinor; core:IncSoleTrader,document list rows: IB-onderneming
+IncomeDocuments,69ec6e3ca84c53de:00298,table,core:IncDirectorMinor,document list rows: Directeur/aandeelhouder voor 25% of minder
+IncomeDocuments,69ec6e3ca84c53de:00299,table,core:IncDirectorMinor; core:IncOtherWork; core:IncPartnerRemuneration,document list rows: Directeur/aandeelhouder voor 25% of minder
+IncomeDocuments,69ec6e3ca84c53de:00300,table,core:IncOtherWork; core:IncPGBRegistered,document list rows: Inkomen uit resultaat overige werkzaamheden
+IncomeDocuments,69ec6e3ca84c53de:00301,table,core:IncPGBMultiple,document list rows: Inkomen uit een PGB
+IncomeDocuments,69ec6e3ca84c53de:00302,table,core:IncPartnerAlimony,document list rows: Partneralimentatie
+IncomeDocuments,69ec6e3ca84c53de:00303,table,core:IncAOW; core:IncEmployerPension,document list rows: AOW
+IncomeDocuments,69ec6e3ca84c53de:00304,table,core:IncAnnuity; core:IncEmployerPension,document list rows: Inkomen uit werkgeverspensioen
+IncomeDocuments,69ec6e3ca84c53de:00305,table,core:IncAnnuityFuture,document list rows: Inkomen uit lijfrente
+IncomeDocuments,69ec6e3ca84c53de:00306,table,core:IncODV; core:IncPEB,document list rows: Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedags
+IncomeDocuments,69ec6e3ca84c53de:00307,table,core:IncODV; core:IncODVFuture; core:IncPEB,document list rows: Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedags
+IncomeDocuments,69ec6e3ca84c53de:00308,table,core:IncAnw; core:IncODVFuture,document list rows: Inkomen uit pensioen in eigen beheer (PEB) of inkomen uit een oudedags
+IncomeDocuments,69ec6e3ca84c53de:00309,table,core:IncSurvivorPension,document list rows: Inkomen uit een nabestaandenpensioen
+IncomeDocuments,69ec6e3ca84c53de:00310,table,core:IncDisabilitySupplement; core:IncIVA; core:IncWAO; core:IncWajong,document list rows: WAO IVA en Wajong
+IncomeDocuments,69ec6e3ca84c53de:00311,table,core:IncGovernmentBenefit; core:IncRentalHome,document list rows: Inkomen uit overheidsuitkering
+IncomeDocuments,69ec6e3ca84c53de:00312,table,core:IncRentalHome,document list rows: Inkomen uit verhuur < 50% van het overige toetsinkomen
+IncomeDocuments,69ec6e3ca84c53de:00313,table,core:IncRentalRecreation,document list rows: Inkomen uit verhuur van recreatiewoningen
+IncomeDocuments,69ec6e3ca84c53de:00314,table,core:IncRentalRecreation,document list rows: Inkomen uit verhuur van recreatiewoningen
+IncomeDocuments,69ec6e3ca84c53de:00315,table,core:IncRentalHome; core:IncRentalOther,document list rows: Inkomen uit verhuur met 5 of meer zelfstandige woningen of
+ObligationDocuments,69ec6e3ca84c53de:00317,table,core:ObOwnHomeLoan; core:ObSmallOverdraft,document list rows: Krediet op de betaalrekening
+ObligationDocuments,69ec6e3ca84c53de:00318,table,core:ObFamilyLoan; core:ObOwnHomeLoan,document list rows: Lening met betrekking tot de eigen woning
+ObligationDocuments,69ec6e3ca84c53de:00319,table,core:ObOtherHomeLoan; core:ObOwnCompany,document list rows: Lening voor andere onderpanden
+ObligationDocuments,69ec6e3ca84c53de:00320,table,core:ObOwnCompany,document list rows: Financiële verplichting aan de eigen onderneming
+ObligationDocuments,69ec6e3ca84c53de:00321,table,core:ObOtherLoan; core:ObStudentLoan,document list rows: Overige leningen niet BKR geregistreerd
+ObligationDocuments,69ec6e3ca84c53de:00322,table,core:ObAlimonyPaid,document list rows: Partneralimentatie
+ObligationDocuments,69ec6e3ca84c53de:00323,table,core:ObAlimonyPaid; core:ObGroundRent; core:ObMooringRights,document list rows: Partneralimentatie
+ObligationDocuments,69ec6e3ca84c53de:00324,table,core:ObGroundRent; core:ObMooringRights,document list rows: Erfpachtcanon retributie en ligrechten
+ObligationDocuments,69ec6e3ca84c53de:00325,table,core:ObLivingIn; core:ObRent,document list rows: Lasten huurwoning
+CollateralDocuments,69ec6e3ca84c53de:00326,table,,document list rows: Recht van erfpacht/opstal (bij beoordeling door een specialist)
+CollateralDocuments,69ec6e3ca84c53de:00327,table,,document list rows: Recht van erfpacht/opstal (bij beoordeling door een specialist)
+CollateralDocuments,69ec6e3ca84c53de:00328,table,,document list rows: Verbouwing woning
+CollateralDocuments,69ec6e3ca84c53de:00329,table,core:DemolitionBuild; core:ProjectBuild; core:TransformationBuild,document list rows: Nieuwbouwwoning
+CollateralDocuments,69ec6e3ca84c53de:00330,table,core:TurnkeyBuild,document list rows: Nieuwbouwwoning
+CollateralDocuments,69ec6e3ca84c53de:00332,table,core:CPOBuild; core:DemolitionBuild; core:SelfBuild,document list rows: Nieuwbouwwoning
+CollateralDocuments,69ec6e3ca84c53de:00333,table,core:CPOBuild; core:DemolitionBuild; core:SelfBuild,document list rows: Nieuwbouwwoning
+CollateralDocuments,69ec6e3ca84c53de:00334,table,core:SelfBuild,document list rows: Nieuwbouwwoning
+CollateralDocuments,69ec6e3ca84c53de:00335,table,core:SelfBuild,document list rows: Nieuwbouwwoning
+CollateralDocuments,69ec6e3ca84c53de:00336,table,,document list rows: Nieuwbouwwoning
+CollateralDocuments,69ec6e3ca84c53de:00337,table,,document list rows: Nieuwbouwwoning
+CollateralDocuments,69ec6e3ca84c53de:00338,table,core:Apartment; core:FarmhouseResidential; core:PracticeHouse; core:RegularHome; core:ShopHouse,document list rows: Reguliere woning appartement woonboerderij bestemming wonen of functie
+CollateralDocuments,69ec6e3ca84c53de:00339,table,core:Apartment; core:FarmhouseResidential; core:PracticeHouse; core:RegularHome; core:ShopHouse,document list rows: Reguliere woning appartement woonboerderij bestemming wonen of functie
+CollateralDocuments,69ec6e3ca84c53de:00340,table,,document list rows: Reguliere woning appartement woonboerderij bestemming wonen of functie
+CollateralDocuments,69ec6e3ca84c53de:00341,table,core:FarmhouseAgricultural,document list rows: Woonboerderij bestemming agrarisch en <3 HA
+CollateralDocuments,69ec6e3ca84c53de:00342,table,core:BusinessDwellingMixed; core:BusinessDwellingPrivate; core:OtherBusinessBuilding,document list rows: Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden. En ove
+CollateralDocuments,69ec6e3ca84c53de:00343,table,core:BusinessDwellingMixed; core:BusinessDwellingPrivate,document list rows: Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden. En ove
+CollateralDocuments,69ec6e3ca84c53de:00344,table,core:MobileHome; core:OtherBusinessBuilding,document list rows: Bedrijfswoning met bijbehorende (bedrijfs)opstallen en gronden. En ove
+CollateralDocuments,69ec6e3ca84c53de:00345,table,core:MobileHome; core:WaterHome,document list rows: Woonwagen met vaste standplaats
+CollateralDocuments,69ec6e3ca84c53de:00346,table,core:WaterHome,document list rows: Waterwoning
+CollateralDocuments,69ec6e3ca84c53de:00347,table,core:Houseboat,document list rows: Woonboot met vaste ligplaats
+CollateralDocuments,69ec6e3ca84c53de:00348,table,core:Houseboat,document list rows: Woonboot met vaste ligplaats
+CollateralDocuments,69ec6e3ca84c53de:00349,table,core:Houseboat,document list rows: Woonboot met vaste ligplaats
+CollateralDocuments,69ec6e3ca84c53de:00350,table,core:RecreationHome,document list rows: Recreatiewoning
+CollateralDocuments,69ec6e3ca84c53de:00351,table,core:GarageBox; core:RecreationHome,document list rows: Recreatiewoning
+CollateralDocuments,69ec6e3ca84c53de:00352,table,core:GarageBox,document list rows: Losse garagebox
+CollateralDocuments,69ec6e3ca84c53de:00353,table,core:LetHome,document list rows: Woning voor (gedeeltelijke) verhuur
+CollateralDocuments,69ec6e3ca84c53de:00354,table,core:LetHome,document list rows: Woning voor (gedeeltelijke) verhuur
+CollateralDocuments,69ec6e3ca84c53de:00355,table,,document list rows: Verpanding spaar- of depositorekening
+ExplainDocuments,69ec6e3ca84c53de:00357,table,core:PermanentCareStay; core:SolCheaperLivingSeniors,document list rows: Maatwerk
+ExplainDocuments,69ec6e3ca84c53de:00358,table,core:ExcTopAthlete; core:PermanentCareStay,document list rows: Bewoningsplicht
+ExplainDocuments,69ec6e3ca84c53de:00359,table,core:ExcFootballer,document list rows: Profvoetballer
+ExplainDocuments,69ec6e3ca84c53de:00360,table,core:ExcFootballer; core:ExcForeignPension,document list rows: Profvoetballer
+ExplainDocuments,69ec6e3ca84c53de:00361,table,core:ExcForeignPension,document list rows: Buitenlands pensioen
+ExplainDocuments,69ec6e3ca84c53de:00362,table,core:ExcEarlyPension; core:ExcForeignPension; core:ExcOtherBenefit,document list rows: Buitenlands pensioen
+ExplainDocuments,69ec6e3ca84c53de:00363,table,core:ExcDividend; core:ExcOtherBenefit,document list rows: Inkomen uit overige uitkeringen of inkomenscomponenten
+ExplainDocuments,69ec6e3ca84c53de:00364,table,core:ExcWealthReturn; core:ExcZoning,document list rows: Rendement uit vermogen
+ExplainDocuments,69ec6e3ca84c53de:00365,table,core:ExcLegacyCollateral; core:ExcMembershipRight; core:ExcNoCompletionGuarantee,document list rows: Afbouwgarantie ontbreekt
+ExplainDocuments,69ec6e3ca84c53de:00366,table,core:ExcMembershipRight,document list rows: Aankoop of verhoging van een lidmaatschapsrecht

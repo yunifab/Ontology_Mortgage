@@ -1,0 +1,225 @@
+# Mortgage core model: chapter 3, income (DRAFT). Load together with ../shared/core.ttl and ../ch1_loan/core.ttl.
+# Built from conceptual_model.md: choices CD1-CD10 are PROPOSED, not agreed. Not reviewed by an expert.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix pas:  <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/> .
+@prefix pp:   <https://spec.edmcouncil.org/fibo/ontology/SEC/Funds/PensionPlans/> .
+@prefix emp:  <https://spec.edmcouncil.org/fibo/ontology/BE/Corporations/Corporations/> .
+
+<https://linq.example.org/ontology/mortgage-core-ch3> a owl:Ontology ; rdfs:label "Mortgage core model, chapter 3 (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-11-30), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty . skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty . skos:broader a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------- classes
+core:Income a owl:Class ;
+    skos:prefLabel "income"@en, "inkomen"@nl ;
+    skos:definition "Money that an applicant receives regularly and that may count for the affordability test."@en, "Geld dat een aanvrager regelmatig ontvangt en dat mee kan tellen voor de betaalbaarheidstoets."@nl ;
+    dct:source "AB-3" .
+core:IncomeKind a owl:Class ;
+    skos:prefLabel "kind of income"@en, "soort inkomen"@nl ;
+    skos:definition "The kind of an income; it decides how its assessment income is determined and until when it counts."@en, "De soort van een inkomen; deze bepaalt hoe het toetsinkomen wordt vastgesteld en tot wanneer het meetelt."@nl ;
+    dct:source "AB-3" .
+core:IncomeOrigin a owl:Class ;
+    skos:prefLabel "origin of the income"@en, "herkomst van het inkomen"@nl ;
+    skos:definition "Where the income comes from: the Netherlands, Belgium, Germany or another country."@en, "Waar het inkomen vandaan komt: Nederland, België, Duitsland of een ander land."@nl ;
+    dct:source "AB-3.1.4" .
+core:TaxBox a owl:Class ;
+    skos:prefLabel "tax box"@en, "box"@nl ;
+    skos:definition "The tax box in which the affordability test is done: box 1 (interest deductible) or box 3."@en, "De box waarin wordt getoetst: box 1 (rente aftrekbaar) of box 3."@nl ;
+    dct:source "AB-3.1.4.4" .
+core:IncomeGroup a owl:Class ; skos:prefLabel "group of income kinds"@en, "groep van inkomenssoorten"@nl ; dct:source "AB-3" .
+
+# ---------------------------------------------------------------- fixed values
+core:IncGroupEmployment a core:IncomeGroup ; skos:prefLabel "income from employment"@en, "inkomen uit loondienst"@nl .
+core:IncGroupBusiness a core:IncomeGroup ; skos:prefLabel "income from business"@en, "inkomen uit onderneming"@nl .
+core:IncGroupOther a core:IncomeGroup ; skos:prefLabel "income from other work, PGB and alimony"@en, "inkomen uit overige werkzaamheden, PGB en alimentatie"@nl .
+core:IncGroupPension a core:IncomeGroup ; skos:prefLabel "income from pension"@en, "inkomen uit pensioen"@nl .
+core:IncGroupBenefit a core:IncomeGroup ; skos:prefLabel "income from benefits"@en, "inkomen uit uitkeringen"@nl .
+core:IncGroupRental a core:IncomeGroup ; skos:prefLabel "income from rental"@en, "inkomen uit verhuur"@nl .
+core:IncPermanent a core:IncomeKind ; skos:prefLabel "permanent employment"@en, "dienstverband onbepaalde tijd"@nl ; skos:broader core:IncGroupEmployment ; dct:source "AB-3.1.3" .
+core:IncTemporaryWithIntent a core:IncomeKind ; skos:prefLabel "temporary employment with a statement of intent"@en, "dienstverband bepaalde tijd met intentieverklaring"@nl ; skos:broader core:IncGroupEmployment ; dct:source "AB-3.1.3" .
+core:IncTemporaryNoIntent a core:IncomeKind ; skos:prefLabel "temporary employment without a statement of intent"@en, "dienstverband bepaalde tijd zonder intentieverklaring"@nl ; skos:broader core:IncGroupEmployment ; dct:source "AB-3.1.3" .
+core:IncFlexWithPerspective a core:IncomeKind ; skos:prefLabel "flexible employment with a perspective statement"@en, "flexibel dienstverband met perspectiefverklaring"@nl ; skos:broader core:IncGroupEmployment ; dct:source "AB-3.1.3" .
+core:IncFlexNoPerspective a core:IncomeKind ; skos:prefLabel "flexible employment without a perspective statement"@en, "flexibel dienstverband zonder perspectiefverklaring"@nl ; skos:broader core:IncGroupEmployment ; dct:source "AB-3.1.3" .
+core:IncSoleTrader a core:IncomeKind ; skos:prefLabel "income from a sole proprietorship (IB)"@en, "inkomen uit een IB-onderneming"@nl ; skos:broader core:IncGroupBusiness ; dct:source "AB-3.2" .
+core:IncDirectorMajor a core:IncomeKind ; skos:prefLabel "director-shareholder with more than 25%"@en, "directeur/aandeelhouder voor meer dan 25%"@nl ; skos:broader core:IncGroupBusiness ; dct:source "AB-3.2" .
+core:IncDirectorMinor a core:IncomeKind ; skos:prefLabel "director-shareholder with 25% or less"@en, "directeur/aandeelhouder voor 25% of minder"@nl ; skos:broader core:IncGroupBusiness ; dct:source "AB-3.2" .
+core:IncDividendMinor a core:IncomeKind ; skos:prefLabel "dividend with 25% or less"@en, "dividend bij een aandelenbelang van 25% of minder"@nl ; skos:broader core:IncGroupBusiness ; dct:source "AB-3.2" .
+core:IncPartnerRemuneration a core:IncomeKind ; skos:prefLabel "remuneration for working in the partner's business"@en, "meewerkbeloning"@nl ; skos:broader core:IncGroupBusiness ; dct:source "AB-3.2" .
+core:IncOtherWork a core:IncomeKind ; skos:prefLabel "result from other work"@en, "resultaat overige werkzaamheden"@nl ; skos:broader core:IncGroupOther ; dct:source "AB-3.3" .
+core:IncPGBRegistered a core:IncomeKind ; skos:prefLabel "personal budget (PGB), registered at the Chamber of Commerce"@en, "persoonsgebonden budget (PGB), ingeschreven bij de Kamer van Koophandel"@nl ; skos:broader core:IncGroupOther ; dct:source "AB-3.4" .
+core:IncPGBMultiple a core:IncomeKind ; skos:prefLabel "personal budget (PGB) from several budget holders"@en, "persoonsgebonden budget (PGB) van meerdere budgethouders"@nl ; skos:broader core:IncGroupOther ; dct:source "AB-3.4" .
+core:IncPartnerAlimony a core:IncomeKind ; skos:prefLabel "partner alimony"@en, "partneralimentatie"@nl ; skos:broader core:IncGroupOther ; dct:source "AB-3.5" .
+core:IncAOW a core:IncomeKind ; skos:prefLabel "state pension (AOW)"@en, "AOW"@nl ; skos:broader core:IncGroupPension ; dct:source "AB-3.6.1" .
+core:IncEmployerPension a core:IncomeKind ; skos:prefLabel "employer pension"@en, "werkgeverspensioen"@nl ; skos:broader core:IncGroupPension ; dct:source "AB-3.6.2" .
+core:IncAnnuity a core:IncomeKind ; skos:prefLabel "annuity (lijfrente) in payment"@en, "lijfrente-uitkering"@nl ; skos:broader core:IncGroupPension ; dct:source "AB-3.6.3" .
+core:IncAnnuityFuture a core:IncomeKind ; skos:prefLabel "future annuity"@en, "toekomstige lijfrente-uitkering"@nl ; skos:broader core:IncGroupPension ; dct:source "AB-3.6.3" .
+core:IncPEB a core:IncomeKind ; skos:prefLabel "pension in own management (PEB)"@en, "pensioen in eigen beheer (PEB)"@nl ; skos:broader core:IncGroupPension ; dct:source "AB-3.6.4" .
+core:IncODV a core:IncomeKind ; skos:prefLabel "old-age obligation (ODV) in payment"@en, "oudedagsverplichting (ODV)"@nl ; skos:broader core:IncGroupPension ; dct:source "AB-3.6.4" .
+core:IncODVFuture a core:IncomeKind ; skos:prefLabel "old-age obligation (ODV) with future payments"@en, "oudedagsverplichting (ODV) met toekomstige uitkeringen"@nl ; skos:broader core:IncGroupPension ; dct:source "AB-3.6.4" .
+core:IncAnw a core:IncomeKind ; skos:prefLabel "survivor benefit (Anw)"@en, "Anw-uitkering"@nl ; skos:broader core:IncGroupBenefit ; dct:source "AB-3.7" .
+core:IncSurvivorPension a core:IncomeKind ; skos:prefLabel "survivor pension"@en, "nabestaandenpensioen"@nl ; skos:broader core:IncGroupBenefit ; dct:source "AB-3.7" .
+core:IncWAO a core:IncomeKind ; skos:prefLabel "disability benefit (WAO)"@en, "WAO-uitkering"@nl ; skos:broader core:IncGroupBenefit ; dct:source "AB-3.8" .
+core:IncIVA a core:IncomeKind ; skos:prefLabel "full disability benefit (IVA)"@en, "IVA-uitkering"@nl ; skos:broader core:IncGroupBenefit ; dct:source "AB-3.8" .
+core:IncDisabilitySupplement a core:IncomeKind ; skos:prefLabel "supplement to a disability benefit"@en, "aanvullende uitkering bij arbeidsongeschiktheid"@nl ; skos:broader core:IncGroupBenefit ; dct:source "AB-3.8" .
+core:IncWajong a core:IncomeKind ; skos:prefLabel "Wajong benefit"@en, "Wajong-uitkering"@nl ; skos:broader core:IncGroupBenefit ; dct:source "AB-3.8" .
+core:IncGovernmentBenefit a core:IncomeKind ; skos:prefLabel "other government benefit"@en, "andere overheidsuitkering"@nl ; skos:broader core:IncGroupBenefit ; dct:source "AB-3.9" .
+core:IncRentalHome a core:IncomeKind ; skos:prefLabel "rental of homes"@en, "verhuur van woningen"@nl ; skos:broader core:IncGroupRental ; dct:source "AB-3.10.1" .
+core:IncRentalRecreation a core:IncomeKind ; skos:prefLabel "rental of recreation homes"@en, "verhuur van recreatiewoningen"@nl ; skos:broader core:IncGroupRental ; dct:source "AB-3.10.2" .
+core:IncRentalOther a core:IncomeKind ; skos:prefLabel "rental of other real estate"@en, "verhuur van overig onroerend goed"@nl ; skos:broader core:IncGroupRental ; dct:source "AB-3.10.3" .
+core:OriginNetherlands a core:IncomeOrigin ; skos:prefLabel "the Netherlands"@en, "Nederland"@nl ; dct:source "AB-3.1.4" .
+core:OriginBelgium a core:IncomeOrigin ; skos:prefLabel "Belgium (employment)"@en, "België (loondienst)"@nl ; dct:source "AB-3.1.4" .
+core:OriginGermany a core:IncomeOrigin ; skos:prefLabel "Germany (employment)"@en, "Duitsland (loondienst)"@nl ; dct:source "AB-3.1.4" .
+core:OriginOther a core:IncomeOrigin ; skos:prefLabel "another country"@en, "overig buitenland"@nl ; dct:source "AB-3.1.4" .
+core:Box1 a core:TaxBox ; skos:prefLabel "box 1"@en, "box 1"@nl ; dct:source "AB-3.1.4.4" .
+core:Box3 a core:TaxBox ; skos:prefLabel "box 3"@en, "box 3"@nl ; dct:source "AB-3.1.4.4" .
+
+# ---------------------------------------------------------------- properties
+core:incomeOf a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range people:Person ;
+    skos:prefLabel "income of"@en, "inkomen van"@nl ; dct:source "AB-3" .
+core:ofIncomeKind a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range core:IncomeKind ;
+    skos:prefLabel "kind of income"@en, "soort inkomen"@nl ; dct:source "AB-3" .
+core:inEuro a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the income is in euros"@en, "het inkomen is in euro's"@nl ; dct:source "AB-3" .
+core:definitivePensionDateKnown a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain people:Person ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the definitive AOW date is known and used"@en, "de definitief vastgestelde ingangsdatum AOW is bekend en gebruikt"@nl ; dct:source "AB-3" .
+core:wageGarnishment a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there is a wage garnishment or wage assignment"@en, "er is sprake van loonbeslag of looncessie"@nl ; dct:source "AB-3.1" .
+core:iblOutcome a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "outcome of the IBL tool"@en, "uitkomst van de IBL-rekentool"@nl ; dct:source "AB-3.1.1" .
+core:leftPermanentJob a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "leaving a permanent job"@en, "uitdiensttreding bij een dienstverband voor onbepaalde tijd"@nl ; dct:source "AB-3.1.1" .
+core:earlyLeaveTemporary a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "leaving a temporary job early"@en, "voortijdige uitdiensttreding bij een dienstverband voor bepaalde tijd"@nl ; dct:source "AB-3.1.1" .
+core:employerMismatch a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the current employer does not match the pay slip and the UWV statement"@en, "de huidige werkgever komt niet overeen met het salarisoverzicht en het UWV-verzekeringsbericht"@nl ; dct:source "AB-3.1.1" .
+core:fixedComponents a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "fixed income components (salary, holiday pay, 13th month, end-of-year, irregularity allowance, flexible budget)"@en, "vaste inkomensbestanddelen (bruto jaarsalaris, vakantietoeslag, vaste 13e maand, vaste eindejaarsuitkering, onregelmatigheidstoeslag, flexibel budget)"@nl ; dct:source "AB-3.1.2" .
+core:overtime a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "structural overtime, last 12 months"@en, "structureel overwerk, laatste 12 maanden"@nl ; dct:source "AB-3.1.2" .
+core:commission a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "structural commission, last 12 months"@en, "structurele provisie, laatste 12 maanden"@nl ; dct:source "AB-3.1.2" .
+core:allowances a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "expat allowances that are fixed, lasting, unconditional and freely spendable"@en, "allowances bij expats die vast, bestendig, onvoorwaardelijk en vrij besteedbaar zijn"@nl ; dct:source "AB-3.1.2" .
+core:bonusEveryYear a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a result-dependent bonus in euros was received each of the last 3 years at the current employer"@en, "een bedrijfsresultaat afhankelijke bonus in euro's is de afgelopen 3 jaar elk jaar bij de huidige werkgever ontvangen"@nl ; dct:source "AB-3.1.2" .
+core:bonusAverage a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "average bonus of the last 3 years"@en, "gemiddelde bonus van de afgelopen 3 jaar"@nl ; dct:source "AB-3.1.2" .
+core:bonusLastYear a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "bonus of the last year"@en, "bonus van het laatste jaar"@nl ; dct:source "AB-3.1.2" .
+core:incomeYear1 a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "income of the third-last full calendar year"@en, "inkomen van het derde laatste volledige kalenderjaar"@nl ; dct:source "AB-3.1.3" .
+core:incomeYear2 a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "income of the second-last full calendar year"@en, "inkomen van het voorlaatste volledige kalenderjaar"@nl ; dct:source "AB-3.1.3" .
+core:incomeYear3 a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "income of the last full calendar year"@en, "inkomen van het laatste volledige kalenderjaar"@nl ; dct:source "AB-3.1.3" .
+core:probationEnded a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the probation period has ended"@en, "de proeftijd is verstreken"@nl ; dct:source "AB-3.1.3" .
+core:endingAnnounced a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the employer statement says the contract ends soon"@en, "op de werkgeversverklaring staat dat het dienstverband binnenkort wordt beëindigd"@nl ; dct:source "AB-3.1.3" .
+core:specialAppointment a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "temporary appointment as AIOS, researcher or PhD student, or at a listed non-commercial international organisation"@en, "tijdelijke aanstelling als AIOS, wetenschappelijk onderzoeker of promovendus, of bij een niet-commerciële Internationale Organisatie uit de lijst"@nl ; dct:source "AB-3.1.3" .
+core:agencyPhaseC a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "agency contract in phase C"@en, "uitzendcontract in fase C"@nl ; dct:source "AB-3.1.3" .
+core:perspectiveRegistered a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the issuer of the perspective statement is in the register of the Stichting Perspectiefverklaring"@en, "de afgever van de perspectiefverklaring staat in het register van de Stichting Perspectiefverklaring"@nl ; dct:source "AB-3.1.3" .
+core:useLabourMarketScan a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the income is determined with the labour market scan"@en, "het inkomen wordt vastgesteld met de Arbeidsmarktscan"@nl ; dct:source "AB-3.1.3" .
+core:employedByAgency a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "employed by the employment agency"@en, "in dienst van het uitzendbureau"@nl ; dct:source "AB-3.1.3" .
+core:monthsWorkedLast14 a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "months with income from work in the last 14 months (UWV)"@en, "maanden met inkomen uit arbeid in de afgelopen 14 maanden (UWV)"@nl ; dct:source "AB-3.1.3" .
+core:labourMarketScore a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "labour market score"@en, "arbeidsmarktscore"@nl ; dct:source "AB-3.1.3" .
+core:hoursMatch a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the hours on the scan match the pay slip"@en, "het aantal uren op de Arbeidsmarktscan komt overeen met het salarisoverzicht"@nl ; dct:source "AB-3.1.3" .
+core:earningCapacity a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "earning capacity from the labour market scan"@en, "verdiencapaciteit uit de Arbeidsmarktscan"@nl ; dct:source "AB-3.1.3" .
+core:incomeOrigin a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range core:IncomeOrigin ;
+    skos:prefLabel "where the income comes from"@en, "herkomst van het inkomen"@nl ; dct:source "AB-3.1.4" .
+core:taxExemptEmployer a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the employer is exempt by law from withholding wage tax (untaxed income)"@en, "de werkgever is bij wet vrijgesteld van het inhouden van loonbelasting (onbelast inkomen)"@nl ; dct:source "AB-3.1.4.3" .
+core:taxAdviserStatement a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a tax adviser states the right to interest deduction in box 1"@en, "een fiscalist verklaart dat er recht is op renteaftrek in box 1"@nl ; dct:source "AB-3.1.4.4" .
+core:deductibleInterest a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "yearly deductible mortgage interest in box 1"@en, "jaarlijks verschuldigde aftrekbare hypotheekrente in box 1"@nl ; dct:source "AB-3.1.4.4" .
+core:startsWithinMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "the (future) income starts within this many months"@en, "het (toekomstige) inkomen gaat in binnen dit aantal maanden"@nl ; dct:source "AB-3.1.5" .
+core:futureRaise a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a raise at the current employer"@en, "een inkomensstijging bij de huidige werkgever"@nl ; dct:source "AB-3.1.5" .
+core:noExtraConditions a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the raise has no additional conditions"@en, "de inkomensstijging heeft geen aanvullende voorwaarden"@nl ; dct:source "AB-3.1.5" .
+core:newEmployer a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a new employer"@en, "een nieuwe werkgever"@nl ; dct:source "AB-3.1.5" .
+core:withoutProbation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the new contract has no probation period"@en, "het nieuwe dienstverband heeft geen proeftijd"@nl ; dct:source "AB-3.1.5" .
+core:employerDeclaresFuture a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "an employer's statement of the future income is present"@en, "er is een verklaring van de werkgever over het toekomstige inkomen"@nl ; dct:source "AB-3.1.5" .
+core:incomeStatementAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "amount from the income statement or zero statement"@en, "bedrag uit de inkomensverklaring of nulverklaring"@nl ; dct:source "AB-3.2" .
+core:receivedThreeYears a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "received in each of the last 3 years at the current employer"@en, "de afgelopen 3 jaar bij de huidige werkgever ontvangen"@nl ; dct:source "AB-3.2" .
+core:chamberRegistered a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "registered as care provider at the Chamber of Commerce"@en, "ingeschreven als zorgverlener bij de Kamer van Koophandel"@nl ; dct:source "AB-3.4" .
+core:multipleBudgetHolders a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "PGB from several budget holders"@en, "PGB van meerdere budgethouders"@nl ; dct:source "AB-3.4" .
+core:budgetHoldersNotFamily a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the budget holders are not family in the first or second degree"@en, "de budgethouders zijn geen familie in de eerste of tweede graad"@nl ; dct:source "AB-3.4" .
+core:grossYearAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "gross yearly amount (with holiday pay where it applies)"@en, "bruto jaarbedrag (inclusief vakantiegeld waar dat geldt)"@nl ; dct:source "AB-3.5" .
+core:fromDutchInstitution a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "paid by a Dutch pension institution"@en, "ontvangen van een pensioen uitkerende instantie uit Nederland"@nl ; dct:source "AB-3.6.2" .
+core:guaranteeProduct a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a guarantee annuity insurance or guarantee annuity savings product"@en, "een garantie lijfrenteverzekering of garantie lijfrentespaarproduct"@nl ; dct:source "AB-3.6.3" .
+core:guaranteedCapital a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "current guaranteed or built-up capital"@en, "actueel opgebouwd gegarandeerd kapitaal"@nl ; dct:source "AB-3.6.3" .
+core:nonActiveCompany a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a non-active material company (holding or pension company)"@en, "een niet-actieve materiële onderneming (holding of pensioen-B.V.)"@nl ; dct:source "AB-3.6.4" .
+core:fullOwnership a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicant (with the tax partner) holds 100% of the shares"@en, "de aanvrager (samen met de fiscaal partner) heeft 100% van de aandelen"@nl ; dct:source "AB-3.6.4" .
+core:accountantStatement a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a statement of the bookkeeper or accountant that the payments are and can stay withdrawn"@en, "een verklaring van de boekhouder/accountant dat de uitkeringen worden en kunnen blijven onttrokken"@nl ; dct:source "AB-3.6.4" .
+core:untilPensionAge a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the benefit pays until at least the AOW age or the old-age pension date"@en, "de uitkering keert uit tot minimaal de AOW-leeftijd of de ingangsdatum ouderdomspensioen"@nl ; dct:source "AB-3.9" .
+core:privateReceipt a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the rent is received privately"@en, "de huurinkomsten worden in privé ontvangen"@nl ; dct:source "AB-3.10" .
+core:independentHomeNL a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a permanently let independent home in the Netherlands, with its own entrance, kitchen and toilet"@en, "een permanent verhuurde zelfstandige woning met eigen toegang, keuken en toilet in Nederland"@nl ; dct:source "AB-3.10.1" .
+core:mortgageeConsent a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the mortgagee consents to the letting"@en, "de hypotheekhouder geeft toestemming voor verhuur"@nl ; dct:source "AB-3.10.1" .
+core:currentContract a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there is a current rental contract"@en, "er is een actueel huurcontract"@nl ; dct:source "AB-3.10.1" .
+core:rentSixMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the rent started 6 months ago or more and was received without breaks"@en, "de huurinkomsten zijn 6 maanden of langer geleden ingegaan en zonder onderbrekingen ontvangen"@nl ; dct:source "AB-3.10.1" .
+core:notTemporaryLetting a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the rent is not from temporary letting (such as a bed and breakfast)"@en, "de huurinkomsten komen niet uit tijdelijke verhuur (zoals een bed & breakfast)"@nl ; dct:source "AB-3.10.1" .
+core:paidToEUAccount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the rent is paid to the applicant's account at a Dutch or EU bank"@en, "de huurinkomsten worden overgemaakt op de betaalrekening van de aanvrager bij een Nederlandse bank of een bank uit de EU"@nl ; dct:source "AB-3.10" .
+core:independentRecreationNL a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "an independent recreation home in the Netherlands, zoned and used for recreation, with its own entrance, kitchen and toilet"@en, "een zelfstandige recreatiewoning in Nederland met bestemming en gebruik recreatie, met eigen toegang, keuken en toilet"@nl ; dct:source "AB-3.10.2" .
+core:realEstateInNL a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the real estate is in the Netherlands"@en, "het onroerend goed ligt in Nederland"@nl ; dct:source "AB-3.10.3" .
+core:statementByRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the income statement is made by Rabobank"@en, "de inkomensverklaring is opgesteld door Rabobank"@nl ; dct:source "AB-3.10" .
+core:rentalUnits a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:integer ;
+    skos:prefLabel "number of independent (recreation) homes let"@en, "aantal verhuurde zelfstandige (recreatie)woningen"@nl ; dct:source "AB-3.10.1" .
+core:basicRent a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "current yearly basic rent (without service costs)"@en, "actueel jaarbedrag aan kale huur (exclusief servicekosten)"@nl ; dct:source "AB-3.10.1" .
+core:rentalYears a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "years the applicant has let the recreation home"@en, "jaren dat de aanvrager de recreatiewoning verhuurt"@nl ; dct:source "AB-3.10.2" .
+core:expectedRent a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ;
+    skos:prefLabel "expected yearly basic rent from the valuation report"@en, "te verwachten kale huurprijs per jaar uit het taxatierapport"@nl ; dct:source "AB-3.10.2" .
+
+# ---------------------------------------------------------------- FIBO links (see fibo_mapping.md)
+core:IncAOW skos:relatedMatch pp:PublicPensionPlan .
+core:IncEmployerPension skos:relatedMatch pp:OccupationalPensionPlan .
+core:IncAnnuityFuture skos:relatedMatch pp:PersonalPensionPlan .
+core:IncPEB skos:relatedMatch pp:BookReservedPensionPlan .

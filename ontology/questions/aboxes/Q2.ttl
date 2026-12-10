@@ -1,0 +1,14 @@
+# Q2: a customer extends the term in 2031 and has EUR 180,000 interest-only on a home of EUR 800,000. May the customer keep it?
+# Curated A-box (written by an AI assistant, Claude, with the project owner): only what the question says. The change is an extension of the term (Beheerbeleid 2.2.2).
+# Only the year is given; any date in 2031 gives the same outcome, so 1 January 2031 is used.
+# Not given and left out: the rest of the loan, the end date, the valuation method.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/Q2#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:woning ; core:requestsLoan c:lening ;
+    core:requestsChange core:ChgExtendTerm ; core:applicationDate "2031-01-01"^^xsd:date .
+c:lening a core:RequestedLoan ; core:securedBy c:woning ; core:hasPart c:deel1 .
+c:woning a core:Property ; core:hasValue c:waarde .
+c:waarde a core:PropertyValue ; core:valueAmount 800000.0 ; core:inSituation core:CurrentSituation .
+c:deel1 a core:LoanPart ; core:partAmount 180000.0 ; core:ofProduct core:InterestOnlyMortgage ; core:repaidBy core:RepaymentAtOnce .

@@ -1,0 +1,41 @@
+# Rules, reasons, findings and outcomes: shared by the rule catalogs of all chapters (DRAFT).
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix country: <https://linq.example.org/ontology/country#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix loc:  <https://www.omg.org/spec/Commons/Locations/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://linq.example.org/ontology/rabo-policy-shared> a owl:Ontology ; rdfs:label "Rabobank rule catalog, shared terms (draft)"@en .
+
+pol:Rule a owl:Class ; skos:prefLabel "policy rule"@en, "beleidsregel"@nl .
+pol:assumption a owl:AnnotationProperty ; rdfs:comment "Our reading where the policy is unclear; an expert must confirm. The number is the question in competency_questions.md."@en .
+pol:policyQuote a owl:AnnotationProperty ; rdfs:comment "Text copied from the policy section in dct:source."@en .
+pol:Finding a owl:Class ; skos:prefLabel "finding"@en, "bevinding"@nl .
+pol:Outcome a owl:Class ; skos:prefLabel "outcome"@en, "uitkomst"@nl .
+pol:Violated a pol:Outcome ; skos:prefLabel "violated"@en, "niet toegestaan"@nl .
+pol:NeedsExplain a pol:Outcome ; skos:prefLabel "only via Explain"@en, "alleen via Explain"@nl .
+pol:MissingFact a pol:Outcome ; skos:prefLabel "missing fact"@en, "gegeven ontbreekt"@nl .
+pol:DocumentNeeded a pol:Outcome ; skos:prefLabel "document needed"@en, "document nodig"@nl .
+pol:Reason a owl:Class ; skos:prefLabel "reason"@en, "reden"@nl .
+pol:reasonOf a owl:ObjectProperty ; rdfs:domain pol:Reason ; rdfs:range pol:Rule .
+pol:reasonOutcome a owl:ObjectProperty ; rdfs:domain pol:Reason ; rdfs:range pol:Outcome .
+pol:because a owl:ObjectProperty ; rdfs:domain pol:Finding ; rdfs:range pol:Reason .
+pol:findingOn a owl:ObjectProperty ; rdfs:domain pol:Finding ; rdfs:range core:Application .
+pol:findingRule a owl:ObjectProperty ; rdfs:domain pol:Finding ; rdfs:range pol:Rule .
+pol:outcome a owl:ObjectProperty ; rdfs:domain pol:Finding ; rdfs:range pol:Outcome .
+pol:about a owl:ObjectProperty ; rdfs:domain pol:Finding ;
+    rdfs:comment "The person, property, hit, rating, registration or check it is about; otherwise the application."@en .
+pol:detail a rdf:Property ; rdfs:domain pol:Finding ; rdfs:comment "The table row or check type, if any."@en .
+pol:checked a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:Rule ;
+    rdfs:comment "The rule was relevant for this application."@en .
+pol:violates a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:Rule .
+pol:missingFact a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:Rule .
+pol:needsExplain a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:Rule .
+pol:documentNeeded a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range pol:Reason .
+pol:explainReason a owl:ObjectProperty ; rdfs:domain pol:Rule ; rdfs:range core:ExplainReason .

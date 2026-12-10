@@ -1,0 +1,19 @@
+# Q25 (UC1-01): houseboat with a fixed mooring rented from the municipality. Boat valued at EUR 300,000, mooring at
+# EUR 50,000; expected life span 25 years (valuation report). Requested EUR 320,000, of which EUR 80,000 interest-only, 30 years.
+# Choices: the report is by an E.M.C.I. valuer (it gives the life span and split values, as only that report does);
+# the loan has two parts: 80,000 interest-only and 240,000 annuity, both 360 months. Which part finances the boat or the
+# mooring is not given, so no forValuePart. Not given: ship register, shore connection (left out).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/UC1-01#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:boot ; core:requestsLoan c:lening .
+c:lening a core:RequestedLoan ; core:securedBy c:boot ; core:hasPart c:deel1, c:deel2 .
+c:deel1 a core:LoanPart ; core:partAmount 80000.0 ; core:ofProduct core:InterestOnlyMortgage ; core:repaidBy core:RepaymentAtOnce ; core:termMonths 360 .
+c:deel2 a core:LoanPart ; core:partAmount 240000.0 ; core:ofProduct core:AnnuityMortgage ; core:repaidBy core:PeriodicRepayment ; core:termMonths 360 .
+c:boot a core:Property ; core:hasCollateralType core:Houseboat ; core:mooringSecured true ; core:expectedLifespanYears 25 ;
+    core:hasValue c:waardeBoot, c:waardeLigplaats .
+c:waardeBoot a core:PropertyValue ; core:ofPart core:BoatPart ; core:valueAmount 300000.0 ; core:inSituation core:CurrentSituation ;
+    core:byMethod core:ByReport ; core:byValuer core:ValuerEMCI .
+c:waardeLigplaats a core:PropertyValue ; core:ofPart core:MooringPart ; core:valueAmount 50000.0 .

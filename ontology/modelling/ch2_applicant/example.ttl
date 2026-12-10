@@ -1,0 +1,41 @@
+# Invented example case, only to test that the model can hold what the questions need.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix country: <https://linq.example.org/ontology/country#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <https://linq.example.org/example/ch2#> .
+
+
+ex:app a core:Application ; core:applicationDate "2026-11-25"^^xsd:date ; core:offerDate "2026-12-10"^^xsd:date ;
+    core:hasApplicant ex:anna, ex:bilal ; core:requestsLoan ex:loan ; core:concernsProperty ex:home ;
+    core:submittedBy ex:advisor ; core:hasExplainRequest ex:explain ;
+    core:hasCheck ex:register, ex:credit, ex:rrr .
+ex:advisor a core:Advisor ; core:worksThrough core:ChannelIntermediary .
+ex:explain a core:ExplainRequest ; core:explainConcerns ex:bilal ;
+    core:hasExplainReason core:PermanentCareStay .
+
+# Anna and Carla own the home; Carla is not an applicant and not a debtor (the CQ3 problem case).
+ex:anna a people:Person ; core:dateOfBirth "1990-05-01"^^xsd:date ; people:hasCitizenship country:IT ;
+    core:residesInCountryAtApplication country:NL ; core:intendsToResideInCountry country:NL .
+ex:bilal a people:Person ; core:dateOfBirth "1988-02-03"^^xsd:date ; people:hasCitizenship country:SY ;
+    core:residesInCountryAtApplication country:NL ; core:intendsToResideInCountry country:NL ; core:holdsDocument ex:doc .
+ex:carla a people:Person .
+ex:doc a core:ResidenceDocument ; core:hasDocumentType core:TypeIII ; core:hasPurposeOfStay core:TemporaryStay ;
+    core:issuedBy "IND" ; core:validUntil "2029-01-01"^^xsd:date .
+
+ex:loan a core:RequestedLoan ; core:underConditions core:PlusConditions ; core:hasDebtor ex:anna, ex:bilal ; core:securedBy ex:home .
+ex:home a core:Property ; core:hasIntendedUse core:MainResidence ; core:hasResident ex:anna .
+ex:right1 a core:Ownership ; core:rightHeldBy ex:anna ; core:rightOn ex:home .
+ex:right2 a core:Ownership ; core:rightHeldBy ex:carla ; core:rightOn ex:home .
+
+ex:register a core:RegisterCheck ; core:checksPerson ex:anna ; core:hasCheckType core:EVACheck ; core:checkDate "2026-12-01"^^xsd:date ; core:findsHit ex:hit .
+ex:hit a core:RegisterHit ; core:investigatedIn ex:investigation .
+ex:investigation a core:Investigation ; core:financingAllowed true .
+ex:rrr a core:RiskRatingCheck ; core:resultsInRating ex:rating .
+ex:rating a core:RiskRating ; core:ratingValue 12 .
+ex:credit a core:CreditCheck ; core:checksPerson ex:anna ; core:hasCheckType core:BKRCheck ; core:checkDate "2026-12-01"^^xsd:date ; core:resultsInReport ex:report .
+ex:report a core:CreditCheckReport ; core:containsRegistration ex:reg .
+ex:reg a core:CreditRegistration ; core:arrearsReported true ; core:hasSpecialCode core:SpecialCode1 ; core:recoveryCode "H" ;
+    core:registrationConcerns ex:contract ; core:supportedBy ex:evidence .
+ex:contract a core:CreditContract ; core:hasAgreementType core:AgreementAK ; core:repaid false .
+ex:evidence a core:Evidence ; core:hasEvidenceKind core:LenderStatement .

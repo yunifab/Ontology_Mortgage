@@ -1,0 +1,307 @@
+# Rule catalogue: chapter 3, income (DRAFT). Limits, quotes, assumptions, the income table and the conditions.
+# Logic: rules.dlog. Findings: ../shared/findings.dlog. Choices CD1-CD10 are proposed, not agreed (conceptual_model.md).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://linq.example.org/ontology/rabo-policy-ch3> a owl:Ontology ; rdfs:label "Rabobank rule catalog, chapter 3 (draft)"@en .
+
+# ---------------------------------------------------------------- the income table (data on the kinds of income)
+pol:DeterminationMethod a owl:Class ; skos:prefLabel "how the assessment income is determined"@en, "vaststelling toetsinkomen"@nl .
+pol:CountsMoment a owl:Class ; skos:prefLabel "until or from when an income counts"@en, "tot of vanaf wanneer een inkomen meetelt"@nl .
+pol:determinedBy a owl:ObjectProperty ; rdfs:domain core:IncomeKind ; rdfs:range pol:DeterminationMethod ; skos:prefLabel "assessment income determined by"@en, "toetsinkomen vastgesteld met"@nl .
+pol:countsUntil a owl:ObjectProperty ; rdfs:domain core:IncomeKind ; rdfs:range pol:CountsMoment ; skos:prefLabel "counts"@en, "telt mee"@nl .
+pol:ByEmploymentRules a pol:DeterminationMethod ; skos:prefLabel "by the rules of the contract type (IBL, employer statement or 3-year average)"@en, "volgens de regels van het type dienstverband (IBL, werkgeversverklaring of gemiddelde van 3 jaar)"@nl .
+pol:ByIncomeStatement a pol:DeterminationMethod ; skos:prefLabel "the amount from the income statement or zero statement"@en, "het bedrag uit de inkomensverklaring of nulverklaring"@nl .
+pol:ByEmployerStatement a pol:DeterminationMethod ; skos:prefLabel "the income from the employer statement"@en, "het inkomen vastgesteld met de werkgeversverklaring"@nl .
+pol:ByLowestOfThreeYears a pol:DeterminationMethod ; skos:prefLabel "the lowest yearly amount of the last 3 years"@en, "het laagste jaarbedrag van de afgelopen 3 jaar"@nl .
+pol:ByThreeYearAverage a pol:DeterminationMethod ; skos:prefLabel "the average of the last 3 full calendar years, at most the last year"@en, "het gemiddelde van de laatste 3 volledige kalenderjaren, tot maximaal het laatste kalenderjaar"@nl .
+pol:ByGrossYearAmount a pol:DeterminationMethod ; skos:prefLabel "the gross yearly amount (with holiday pay where it applies)"@en, "het bruto jaarbedrag (inclusief vakantiegeld waar dat geldt)"@nl .
+pol:ByCapitalOver20 a pol:DeterminationMethod ; skos:prefLabel "the guaranteed or built-up capital divided by 20"@en, "het gegarandeerde of opgebouwde kapitaal gedeeld door 20"@nl .
+pol:ByRentalRules a pol:DeterminationMethod ; skos:prefLabel "by the rental rules (basic rent, or 50% for recreation homes; an income statement by Rabobank above 50%)"@en, "volgens de regels voor verhuur (kale huur, of 50% bij recreatiewoningen; boven 50% een inkomensverklaring van Rabobank)"@nl .
+pol:UntilPensionAge a pol:CountsMoment ; skos:prefLabel "counts until the AOW age"@en, "telt mee tot de AOW-leeftijd"@nl .
+pol:WhileReceived a pol:CountsMoment ; skos:prefLabel "counts while it is received"@en, "telt mee zolang het wordt ontvangen"@nl .
+pol:FromPensionAge a pol:CountsMoment ; skos:prefLabel "counts from the AOW age (or an earlier start)"@en, "telt mee vanaf de AOW-leeftijd (of een eerdere ingangsdatum)"@nl .
+core:IncPermanent pol:determinedBy pol:ByEmploymentRules ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.1.3" .
+core:IncTemporaryWithIntent pol:determinedBy pol:ByEmploymentRules ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.1.3" .
+core:IncTemporaryNoIntent pol:determinedBy pol:ByEmploymentRules ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.1.3" .
+core:IncFlexWithPerspective pol:determinedBy pol:ByEmploymentRules ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.1.3" .
+core:IncFlexNoPerspective pol:determinedBy pol:ByEmploymentRules ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.1.3" .
+core:IncSoleTrader pol:determinedBy pol:ByIncomeStatement ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.2" .
+core:IncDirectorMajor pol:determinedBy pol:ByIncomeStatement ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.2" .
+core:IncDirectorMinor pol:determinedBy pol:ByEmployerStatement ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.2" .
+core:IncDividendMinor pol:determinedBy pol:ByLowestOfThreeYears ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.2" .
+core:IncPartnerRemuneration pol:determinedBy pol:ByIncomeStatement ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.2" .
+core:IncOtherWork pol:determinedBy pol:ByThreeYearAverage ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.3" .
+core:IncPGBRegistered pol:determinedBy pol:ByIncomeStatement ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.4" .
+core:IncPGBMultiple pol:determinedBy pol:ByThreeYearAverage ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.4" .
+core:IncPartnerAlimony pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.5" .
+core:IncAOW pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:FromPensionAge ; pol:tableSource "AB-3.6.1" .
+core:IncEmployerPension pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:FromPensionAge ; pol:tableSource "AB-3.6.2" .
+core:IncAnnuity pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.6.3" .
+core:IncAnnuityFuture pol:determinedBy pol:ByCapitalOver20 ; pol:countsUntil pol:FromPensionAge ; pol:tableSource "AB-3.6.3" .
+core:IncPEB pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.6.4" .
+core:IncODV pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.6.4" .
+core:IncODVFuture pol:determinedBy pol:ByCapitalOver20 ; pol:countsUntil pol:FromPensionAge ; pol:tableSource "AB-3.6.4" .
+core:IncAnw pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.7" .
+core:IncSurvivorPension pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.7" .
+core:IncWAO pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.8" .
+core:IncIVA pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.8" .
+core:IncDisabilitySupplement pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.8" .
+core:IncWajong pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.8" .
+core:IncGovernmentBenefit pol:determinedBy pol:ByGrossYearAmount ; pol:countsUntil pol:UntilPensionAge ; pol:tableSource "AB-3.9" .
+core:IncRentalHome pol:determinedBy pol:ByRentalRules ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.10.1" .
+core:IncRentalRecreation pol:determinedBy pol:ByRentalRules ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.10.2" .
+core:IncRentalOther pol:determinedBy pol:ByIncomeStatement ; pol:countsUntil pol:WhileReceived ; pol:tableSource "AB-3.10.3" .
+
+# ---------------------------------------------------------------- grossing-up table (AB-3.1.4.3)
+pol:GrossUpBracket a owl:Class ; skos:prefLabel "bracket of the grossing-up table"@en, "klasse van de bruteringstabel"@nl .
+pol:fromAmount a owl:DatatypeProperty ; rdfs:domain pol:GrossUpBracket ; rdfs:range xsd:decimal ; skos:prefLabel "from (income, inclusive)"@en, "vanaf (inkomen)"@nl .
+pol:belowAmount a owl:DatatypeProperty ; rdfs:domain pol:GrossUpBracket ; rdfs:range xsd:decimal ; skos:prefLabel "below (income, exclusive)"@en, "lager dan (inkomen)"@nl .
+pol:factor a owl:DatatypeProperty ; rdfs:domain pol:GrossUpBracket ; rdfs:range xsd:decimal ; skos:prefLabel "grossing-up factor"@en, "bruteringsfactor"@nl .
+pol:GrossUp0 a pol:GrossUpBracket ; pol:fromAmount 0.0 ; pol:belowAmount 46000.0 ; pol:factor 1.0 ; dct:source "AB-3.1.4.3" .
+pol:GrossUp1 a pol:GrossUpBracket ; pol:fromAmount 46000.0 ; pol:belowAmount 55000.0 ; pol:factor 1.4 ; dct:source "AB-3.1.4.3" .
+pol:GrossUp2 a pol:GrossUpBracket ; pol:fromAmount 55000.0 ; pol:belowAmount 61500.0 ; pol:factor 1.5 ; dct:source "AB-3.1.4.3" .
+pol:GrossUp3 a pol:GrossUpBracket ; pol:fromAmount 61500.0 ; pol:belowAmount 72000.0 ; pol:factor 1.6 ; dct:source "AB-3.1.4.3" .
+pol:GrossUp4 a pol:GrossUpBracket ; pol:fromAmount 72000.0 ; pol:belowAmount 120000.0 ; pol:factor 1.7 ; dct:source "AB-3.1.4.3" .
+pol:GrossUp5 a pol:GrossUpBracket ; pol:fromAmount 120000.0 ; pol:belowAmount 1000000000.0 ; pol:factor 1.8 ; dct:source "AB-3.1.4.3" .
+
+# ---------------------------------------------------------------- yes/no conditions on an income (data; the rules are generated)
+pol:IncomeCondition a owl:Class ; skos:prefLabel "condition of a kind of income"@en, "voorwaarde bij een soort inkomen"@nl ;
+    skos:definition "A fact of an income that must have a given value for the kinds the condition applies to; if not, the income does not count."@en .
+pol:appliesToKind a owl:ObjectProperty ; rdfs:domain pol:IncomeCondition ; rdfs:range core:IncomeKind ; skos:prefLabel "applies to"@en, "geldt voor"@nl .
+pol:incomeFact a owl:ObjectProperty ; rdfs:domain pol:IncomeCondition ; skos:prefLabel "on fact"@en, "op kenmerk"@nl .
+pol:incomeMustBe a owl:DatatypeProperty ; rdfs:domain pol:IncomeCondition ; rdfs:range xsd:boolean ; skos:prefLabel "must be"@en, "moet zijn"@nl .
+pol:ICond_NoWageGarnishment a pol:IncomeCondition ; pol:appliesToKind core:IncPermanent, core:IncTemporaryWithIntent, core:IncTemporaryNoIntent, core:IncFlexWithPerspective, core:IncFlexNoPerspective, core:IncDirectorMinor ; pol:incomeFact core:wageGarnishment ; pol:incomeMustBe false ;
+    skos:prefLabel "No wage garnishment or wage assignment"@en, "Geen loonbeslag of looncessie"@nl .
+pol:ICond_PerspectiveRegistered a pol:IncomeCondition ; pol:appliesToKind core:IncFlexWithPerspective ; pol:incomeFact core:perspectiveRegistered ; pol:incomeMustBe true ;
+    skos:prefLabel "The perspective statement is from a registered issuer"@en, "De perspectiefverklaring is van een geregistreerde afgever"@nl .
+pol:ICond_DividendThreeYears a pol:IncomeCondition ; pol:appliesToKind core:IncDividendMinor ; pol:incomeFact core:receivedThreeYears ; pol:incomeMustBe true ;
+    skos:prefLabel "The dividend was received in each of the last 3 years"@en, "Het dividend is de afgelopen 3 jaar ontvangen"@nl .
+pol:ICond_PGBRegistered a pol:IncomeCondition ; pol:appliesToKind core:IncPGBRegistered ; pol:incomeFact core:chamberRegistered ; pol:incomeMustBe true ;
+    skos:prefLabel "Registered as care provider at the Chamber of Commerce"@en, "Ingeschreven als zorgverlener bij de Kamer van Koophandel"@nl .
+pol:ICond_PGBMultiple a pol:IncomeCondition ; pol:appliesToKind core:IncPGBMultiple ; pol:incomeFact core:multipleBudgetHolders ; pol:incomeMustBe true ;
+    skos:prefLabel "PGB from several budget holders"@en, "PGB van meerdere budgethouders"@nl .
+pol:ICond_PGBNotFamily a pol:IncomeCondition ; pol:appliesToKind core:IncPGBMultiple ; pol:incomeFact core:budgetHoldersNotFamily ; pol:incomeMustBe true ;
+    skos:prefLabel "The budget holders are not family"@en, "De budgethouders zijn geen familie"@nl .
+pol:ICond_DutchPension a pol:IncomeCondition ; pol:appliesToKind core:IncEmployerPension, core:IncSurvivorPension ; pol:incomeFact core:fromDutchInstitution ; pol:incomeMustBe true ;
+    skos:prefLabel "Paid by a Dutch pension institution"@en, "Ontvangen van een pensioen uitkerende instantie uit Nederland"@nl .
+pol:ICond_GuaranteeProduct a pol:IncomeCondition ; pol:appliesToKind core:IncAnnuityFuture ; pol:incomeFact core:guaranteeProduct ; pol:incomeMustBe true ;
+    skos:prefLabel "A guarantee annuity product"@en, "Een garantie lijfrenteproduct"@nl .
+pol:ICond_NonActiveCompany a pol:IncomeCondition ; pol:appliesToKind core:IncPEB, core:IncODV, core:IncODVFuture ; pol:incomeFact core:nonActiveCompany ; pol:incomeMustBe true ;
+    skos:prefLabel "A non-active material company"@en, "Een niet-actieve materiële onderneming"@nl .
+pol:ICond_FullOwnership a pol:IncomeCondition ; pol:appliesToKind core:IncPEB, core:IncODV, core:IncODVFuture ; pol:incomeFact core:fullOwnership ; pol:incomeMustBe true ;
+    skos:prefLabel "100% of the shares"@en, "100% van de aandelen"@nl .
+pol:ICond_AccountantStatement a pol:IncomeCondition ; pol:appliesToKind core:IncPEB, core:IncODV, core:IncODVFuture ; pol:incomeFact core:accountantStatement ; pol:incomeMustBe true ;
+    skos:prefLabel "An accountant's statement on the payments"@en, "Een verklaring van de accountant over de uitkeringen"@nl .
+pol:ICond_UntilPensionAge a pol:IncomeCondition ; pol:appliesToKind core:IncGovernmentBenefit ; pol:incomeFact core:untilPensionAge ; pol:incomeMustBe true ;
+    skos:prefLabel "The benefit pays until at least the AOW age"@en, "De uitkering keert uit tot minimaal de AOW-leeftijd"@nl .
+pol:ICond_PrivateReceipt a pol:IncomeCondition ; pol:appliesToKind core:IncRentalHome, core:IncRentalRecreation, core:IncRentalOther ; pol:incomeFact core:privateReceipt ; pol:incomeMustBe true ;
+    skos:prefLabel "The rent is received privately"@en, "De huur wordt in privé ontvangen"@nl .
+pol:ICond_IndependentHomeNL a pol:IncomeCondition ; pol:appliesToKind core:IncRentalHome ; pol:incomeFact core:independentHomeNL ; pol:incomeMustBe true ;
+    skos:prefLabel "A permanently let independent home in the Netherlands"@en, "Een permanent verhuurde zelfstandige woning in Nederland"@nl .
+pol:ICond_MortgageeConsent a pol:IncomeCondition ; pol:appliesToKind core:IncRentalHome ; pol:incomeFact core:mortgageeConsent ; pol:incomeMustBe true ;
+    skos:prefLabel "The mortgagee consents to the letting"@en, "De hypotheekhouder geeft toestemming voor verhuur"@nl .
+pol:ICond_CurrentContract a pol:IncomeCondition ; pol:appliesToKind core:IncRentalHome ; pol:incomeFact core:currentContract ; pol:incomeMustBe true ;
+    skos:prefLabel "A current rental contract"@en, "Een actueel huurcontract"@nl .
+pol:ICond_RentSixMonths a pol:IncomeCondition ; pol:appliesToKind core:IncRentalHome ; pol:incomeFact core:rentSixMonths ; pol:incomeMustBe true ;
+    skos:prefLabel "Rent received for 6 months or more without breaks"@en, "Huur 6 maanden of langer zonder onderbrekingen ontvangen"@nl .
+pol:ICond_NotTemporaryLetting a pol:IncomeCondition ; pol:appliesToKind core:IncRentalHome ; pol:incomeFact core:notTemporaryLetting ; pol:incomeMustBe true ;
+    skos:prefLabel "Not temporary letting"@en, "Geen tijdelijke verhuur"@nl .
+pol:ICond_EUAccount a pol:IncomeCondition ; pol:appliesToKind core:IncRentalHome, core:IncRentalRecreation, core:IncRentalOther ; pol:incomeFact core:paidToEUAccount ; pol:incomeMustBe true ;
+    skos:prefLabel "Paid to an account at a Dutch or EU bank"@en, "Overgemaakt naar een rekening bij een Nederlandse of EU-bank"@nl .
+pol:ICond_IndependentRecreationNL a pol:IncomeCondition ; pol:appliesToKind core:IncRentalRecreation ; pol:incomeFact core:independentRecreationNL ; pol:incomeMustBe true ;
+    skos:prefLabel "An independent recreation home in the Netherlands"@en, "Een zelfstandige recreatiewoning in Nederland"@nl .
+pol:ICond_RealEstateInNL a pol:IncomeCondition ; pol:appliesToKind core:IncRentalOther ; pol:incomeFact core:realEstateInNL ; pol:incomeMustBe true ;
+    skos:prefLabel "The real estate is in the Netherlands"@en, "Het onroerend goed ligt in Nederland"@nl .
+pol:ICond_StatementByRabobank a pol:IncomeCondition ; pol:appliesToKind core:IncRentalOther ; pol:incomeFact core:statementByRabobank ; pol:incomeMustBe true ;
+    skos:prefLabel "An income statement made by Rabobank"@en, "Een inkomensverklaring opgesteld door Rabobank"@nl .
+
+# ---------------------------------------------------------------- derived by the rules (declared for readers and the vocabulary)
+pol:assessmentAmount a owl:DatatypeProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ; skos:prefLabel "assessment income of this income (derived)"@en, "toetsinkomen van dit inkomen (afgeleid)"@nl .
+pol:employerStatementIncome a owl:DatatypeProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ; skos:prefLabel "income from the employer statement (derived)"@en, "inkomen uit de werkgeversverklaring (afgeleid)"@nl .
+pol:threeYearAverage a owl:DatatypeProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ; skos:prefLabel "average of the last 3 years, at most the last year (derived)"@en, "gemiddelde van de laatste 3 jaar, tot maximaal het laatste jaar (afgeleid)"@nl .
+pol:grossUpFactor a owl:DatatypeProperty ; rdfs:domain core:Income ; rdfs:range xsd:decimal ; skos:prefLabel "grossing-up factor (derived)"@en, "bruteringsfactor (afgeleid)"@nl .
+pol:personAssessmentIncome a owl:DatatypeProperty ; rdfs:domain people:Person ; rdfs:range xsd:decimal ; skos:prefLabel "assessment income of the applicant (derived)"@en, "toetsinkomen van de aanvrager (afgeleid)"@nl .
+pol:applicationAssessmentIncome a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ; skos:prefLabel "assessment income of the application (derived)"@en, "toetsinkomen van de aanvraag (afgeleid)"@nl .
+pol:testBox a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:TaxBox ; skos:prefLabel "the affordability test is in (derived)"@en, "er wordt getoetst in (afgeleid)"@nl .
+pol:treatedAs a owl:ObjectProperty ; rdfs:domain core:Income ; rdfs:range core:IncomeKind ; skos:prefLabel "treated as contract type (derived)"@en, "behandeld als type dienstverband (afgeleid)"@nl .
+
+# ---------------------------------------------------------------- limits
+pol:standardPensionAgeYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:standardPensionAgeExtraMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:definitiveWithinYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxShareOvertimeCommission a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxShareBonus a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minMonthsWorked a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minScore a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:thresholdAmount a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:directorShareLimit a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:payoutYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxUnits a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:recreationShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minRentalYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+
+# ---------------------------------------------------------------- rules and reasons
+pol:IncomeKindKnown a pol:Rule ; dct:identifier "I1" ; dct:source "AB-3" ;
+    skos:prefLabel "The kind of every income is known"@en, "De soort van elk inkomen is bekend"@nl ;
+    pol:policyQuote "In dit hoofdstuk is beschreven welke soorten inkomsten van de aanvrager worden geaccepteerd en hoe het toetsinkomen wordt vastgesteld."@nl ;
+    skos:scopeNote "Missing if an income has no kind. How each kind is determined and until when it counts is data on the kind (the income table)."@en .
+pol:Inc_KindUnknown a pol:Reason ; pol:reasonOf pol:IncomeKindKnown ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The kind of an income is unknown"@en, "De soort van een inkomen is onbekend"@nl .
+pol:IncomeInEuro a pol:Rule ; dct:identifier "I2" ; dct:source "AB-3" ;
+    skos:prefLabel "The income is in euros"@en, "Het inkomen is in euro's"@nl ;
+    pol:policyQuote "Voor iedere aanvraag geldt dat het inkomen in euro’s is."@nl ;
+    skos:scopeNote "Violated if an income is not in euros; such an income does not count."@en ;
+    pol:assumption "An unknown currency is not reported: euros is the normal case."@en ;
+    pol:assumption "Foreign currency in the 3-year average (AB-3.1.3) is entered already converted at the InforEuro rate of December."@en .
+pol:Inc_NotEuro a pol:Reason ; pol:reasonOf pol:IncomeInEuro ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The income is not in euros"@en, "Het inkomen is niet in euro's"@nl .
+pol:PensionDate a pol:Rule ; dct:identifier "I3" ; dct:source "AB-3" ;
+    pol:standardPensionAgeYears 67 ;
+    pol:standardPensionAgeExtraMonths 3 ;
+    pol:definitiveWithinYears 5 ;
+    skos:prefLabel "The right AOW date is used"@en, "De juiste ingangsdatum AOW wordt gebruikt"@nl ;
+    pol:policyQuote "De huidige maximale AOW-leeftijd is 67 jaar en 3 maanden."@nl ;
+    skos:scopeNote "Standard: the AOW age of 67 years and 3 months. Missing for a debtor who reaches the AOW age within 5 years, until the definitive AOW date is used."@en ;
+    pol:assumption "The years until the AOW age are the fact of chapter 6 (core:yearsUntilPensionAge)."@en .
+pol:Inc_DefinitivePensionDate a pol:Reason ; pol:reasonOf pol:PensionDate ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The AOW age is within 5 years: the definitive AOW date is needed"@en, "De AOW-leeftijd is binnen 5 jaar: de definitief vastgestelde ingangsdatum AOW is nodig"@nl .
+pol:IBLUse a pol:Rule ; dct:identifier "I5" ; dct:source "AB-3.1.1" ;
+    skos:prefLabel "IBL is used only where it is allowed"@en, "IBL wordt alleen gebruikt waar het mag"@nl ;
+    pol:policyQuote "IBL wordt geaccepteerd als de aanvrager op het moment van de aanvraag in loondienst is."@nl ;
+    skos:scopeNote "Violated if an IBL outcome is used while leaving a permanent job, leaving a temporary job early, or the employer does not match; the IBL outcome then does not count."@en .
+pol:Inc_IBLNotAllowed a pol:Reason ; pol:reasonOf pol:IBLUse ; pol:reasonOutcome pol:Violated ; skos:prefLabel "IBL is not allowed here"@en, "IBL is hier niet toegestaan"@nl .
+pol:EmployerStatementIncome a pol:Rule ; dct:identifier "I6" ; dct:source "AB-3.1.2" ;
+    pol:maxShareOvertimeCommission 0.30 ;
+    pol:maxShareBonus 0.50 ;
+    skos:prefLabel "The employer statement counts only the allowed components"@en, "De werkgeversverklaring telt alleen de toegestane bestanddelen"@nl ;
+    pol:policyQuote "Overwerk en provisie is samen niet meer dan 30% van de vaste inkomensbestanddelen"@nl ;
+    skos:scopeNote "Income from the employer statement = fixed components + overtime and commission (together at most 30% of the fixed components) + bonus (only if received each of the last 3 years: the lowest of the average, the last year and 50% of the fixed components) + qualifying expat allowances. Expense allowances do not count."@en ;
+    pol:assumption "Overtime and commission above 30% are left out, not refused (I-E3)."@en .
+pol:ContractType a pol:Rule ; dct:identifier "I7" ; dct:source "AB-3.1", "AB-3.1.3" ;
+    skos:prefLabel "The assessment income follows the contract type"@en, "Het toetsinkomen volgt het type dienstverband"@nl ;
+    pol:policyQuote "Bij het type dienstverband is aangegeven hoe het inkomen wordt vastgesteld."@nl ;
+    skos:scopeNote "Permanent or temporary with intent (probation ended): IBL, else the employer statement. Probation not ended: as temporary without intent. Temporary without intent: IBL, else the 3-year average up to the last year and at most the employer statement. Flexible with perspective: the employer statement. Flexible without perspective: IBL, else the 3-year average up to the last year. AIOS, researchers, PhD students, international organisations (probation ended) and agency phase C: as permanent. Violated: a permanent contract that ends soon. Missing: probation unknown."@en ;
+    pol:assumption "When IBL and the 3-year average are both possible, IBL is taken if it is allowed (I-E2)."@en ;
+    pol:assumption "A permanent contract that ends soon is refused, not treated as temporary (I-E5)."@en ;
+    pol:assumption "A year without income is entered as 0."@en .
+pol:Inc_ContractEnding a pol:Reason ; pol:reasonOf pol:ContractType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The permanent contract ends soon"@en, "Het vaste dienstverband wordt binnenkort beëindigd"@nl .
+pol:Inc_ProbationUnknown a pol:Reason ; pol:reasonOf pol:ContractType ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the probation period has ended"@en, "Onbekend of de proeftijd is verstreken"@nl .
+pol:ICond_NoWageGarnishment_Fails a pol:Reason ; pol:reasonOf pol:ContractType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: no wage garnishment or wage assignment"@en, "Niet voldaan: geen loonbeslag of looncessie"@nl .
+pol:ICond_NoWageGarnishment_Unknown a pol:Reason ; pol:reasonOf pol:ContractType ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: no wage garnishment or wage assignment"@en, "Onbekend: geen loonbeslag of looncessie"@nl .
+pol:ICond_PerspectiveRegistered_Fails a pol:Reason ; pol:reasonOf pol:ContractType ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the perspective statement is from a registered issuer"@en, "Niet voldaan: de perspectiefverklaring is van een geregistreerde afgever"@nl .
+pol:ICond_PerspectiveRegistered_Unknown a pol:Reason ; pol:reasonOf pol:ContractType ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the perspective statement is from a registered issuer"@en, "Onbekend: de perspectiefverklaring is van een geregistreerde afgever"@nl .
+pol:LabourMarketScan a pol:Rule ; dct:identifier "I8" ; dct:source "AB-3.1.3" ;
+    pol:minMonthsWorked 12 ;
+    pol:minScore 70 ;
+    skos:prefLabel "The labour market scan is used only under its conditions"@en, "De Arbeidsmarktscan wordt alleen onder de voorwaarden gebruikt"@nl ;
+    pol:policyQuote "De arbeidsmarktscore is minimaal 70 punten."@nl ;
+    skos:scopeNote "With the scan: violated if employed by the agency, fewer than 12 months of work in the last 14, a score below 70, or the hours do not match; missing if unknown. Assessment income: the lowest of the employer statement and the earning capacity."@en .
+pol:Inc_ScanAgency a pol:Reason ; pol:reasonOf pol:LabourMarketScan ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The labour market scan is not possible when employed by the agency"@en, "De Arbeidsmarktscan is niet mogelijk bij een dienstverband bij het uitzendbureau"@nl .
+pol:Inc_ScanMonths a pol:Reason ; pol:reasonOf pol:LabourMarketScan ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Fewer than 12 months of income from work in the last 14 months"@en, "Minder dan 12 maanden inkomen uit arbeid in de afgelopen 14 maanden"@nl .
+pol:Inc_ScanScore a pol:Reason ; pol:reasonOf pol:LabourMarketScan ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The labour market score is below 70"@en, "De arbeidsmarktscore is lager dan 70"@nl .
+pol:Inc_ScanHours a pol:Reason ; pol:reasonOf pol:LabourMarketScan ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The hours on the scan do not match the pay slip"@en, "De uren op de Arbeidsmarktscan komen niet overeen met het salarisoverzicht"@nl .
+pol:Inc_ScanUnknown a pol:Reason ; pol:reasonOf pol:LabourMarketScan ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "A condition of the labour market scan is unknown"@en, "Een voorwaarde van de Arbeidsmarktscan is onbekend"@nl .
+pol:UntaxedIncome a pol:Rule ; dct:identifier "I9" ; dct:source "AB-3.1.4.3" ;
+    skos:prefLabel "Untaxed income is grossed up by the table"@en, "Onbelast inkomen wordt gebruteerd volgens de tabel"@nl ;
+    pol:policyQuote "Toetsinkomen: het inkomen vastgesteld met werkgeversverklaring (3.1.2) keer de bruteringsfactor."@nl ;
+    skos:scopeNote "With an employer exempt from wage tax: the income from the employer statement times the grossing-up factor of its bracket (table as data)."@en ;
+    pol:assumption "Below EUR 46,000 the table shows '-': no grossing up, factor 1.0 (I-E1)."@en .
+pol:TaxBox a pol:Rule ; dct:identifier "I10" ; dct:source "AB-3.1.4.4" ;
+    pol:thresholdAmount 15000.0 ;
+    skos:prefLabel "The test is in box 1 or box 3"@en, "Er wordt getoetst in box 1 of box 3"@nl ;
+    pol:policyQuote "Ontvangt een aanvrager inkomen uit het buitenland of is het inkomen onbelast?"@nl ;
+    skos:scopeNote "Box 1 if the applicant with the highest income has Dutch income, Belgian employment income, or German employment income with a tax adviser's statement. Also box 1 if the lowest income is at least the deductible interest plus EUR 15,000 and is of such an origin. Otherwise box 3. Missing if the origin of the highest income is unknown."@en ;
+    pol:assumption "With equal incomes either applicant counts as the highest (I-E4)."@en ;
+    pol:assumption "Belgian and German income is taken as employment income; other Belgian or German income is entered as foreign."@en .
+pol:Inc_OriginUnknown a pol:Reason ; pol:reasonOf pol:TaxBox ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The origin of the highest income is unknown"@en, "De herkomst van het hoogste inkomen is onbekend"@nl .
+pol:FutureIncome a pol:Rule ; dct:identifier "I11" ; dct:source "AB-3.1.5", "AB-3.6.5" ;
+    pol:maxMonths 6 ;
+    skos:prefLabel "Future income within 6 months meets the conditions"@en, "Toekomstig inkomen binnen 6 maanden voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "Voor het bepalen van het inkomen is een verklaring van de werkgever nodig."@nl ;
+    skos:scopeNote "Violated: the income starts after more than 6 months; a raise without a permanent contract or contract with intent, or with additional conditions; a new employer without a permanent contract without probation; a special appointment (AIOS, international organisation). Document needed: the employer's statement. AOW or employer pension within 6 months counts as current income."@en ;
+    skos:editorialNote "Parental leave ending within 6 months: the income without the leave is entered as the amount."@en .
+pol:Inc_FutureTooLate a pol:Reason ; pol:reasonOf pol:FutureIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The future income starts after more than 6 months"@en, "Het toekomstige inkomen gaat later dan over 6 maanden in"@nl .
+pol:Inc_FutureRaise a pol:Reason ; pol:reasonOf pol:FutureIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A raise counts only with a permanent contract or with intent, and without additional conditions"@en, "Een inkomensstijging telt alleen bij een vast dienstverband of met intentie, en zonder aanvullende voorwaarden"@nl .
+pol:Inc_FutureNewEmployer a pol:Reason ; pol:reasonOf pol:FutureIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A new employer counts only with a permanent contract without probation"@en, "Een nieuwe werkgever telt alleen bij een dienstverband voor onbepaalde tijd zonder proeftijd"@nl .
+pol:Inc_FutureSpecial a pol:Reason ; pol:reasonOf pol:FutureIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "No future income with a special appointment (AIOS, research, international organisation)"@en, "Geen toekomstig inkomen bij een bijzondere aanstelling (AIOS, onderzoek, internationale organisatie)"@nl .
+pol:Inc_FutureStatement a pol:Reason ; pol:reasonOf pol:FutureIncome ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "An employer's statement of the future income is needed"@en, "Een verklaring van de werkgever over het toekomstige inkomen is nodig"@nl .
+pol:BusinessIncome a pol:Rule ; dct:identifier "I12" ; dct:source "AB-3.2" ;
+    pol:directorShareLimit 0.25 ;
+    skos:prefLabel "Business income is determined by its kind"@en, "Inkomen uit onderneming wordt vastgesteld per soort"@nl ;
+    pol:policyQuote "Toetsinkomen: laagste jaarbedrag aan ontvangen bruto dividend van de afgelopen 3 jaar."@nl ;
+    skos:scopeNote "Sole proprietor, director with more than 25% and partner's remuneration: the income statement. Director with 25% or less: the employer statement. Dividend with 25% or less: the lowest of the last 3 years, if received each year. All until the AOW age."@en .
+pol:ICond_DividendThreeYears_Fails a pol:Reason ; pol:reasonOf pol:BusinessIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the dividend was received in each of the last 3 years"@en, "Niet voldaan: het dividend is de afgelopen 3 jaar ontvangen"@nl .
+pol:ICond_DividendThreeYears_Unknown a pol:Reason ; pol:reasonOf pol:BusinessIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the dividend was received in each of the last 3 years"@en, "Onbekend: het dividend is de afgelopen 3 jaar ontvangen"@nl .
+pol:OtherWorkAndPGB a pol:Rule ; dct:identifier "I13" ; dct:source "AB-3.3", "AB-3.4" ;
+    skos:prefLabel "Other work and PGB are determined by their kind"@en, "Overige werkzaamheden en PGB worden vastgesteld per soort"@nl ;
+    pol:policyQuote "Inkomen uit PGB wordt meegenomen als:"@nl ;
+    skos:scopeNote "Result from other work and PGB from several budget holders (not family): the 3-year average up to the last year. PGB with Chamber of Commerce registration: the income statement."@en .
+pol:ICond_PGBRegistered_Fails a pol:Reason ; pol:reasonOf pol:OtherWorkAndPGB ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: registered as care provider at the Chamber of Commerce"@en, "Niet voldaan: ingeschreven als zorgverlener bij de Kamer van Koophandel"@nl .
+pol:ICond_PGBRegistered_Unknown a pol:Reason ; pol:reasonOf pol:OtherWorkAndPGB ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: registered as care provider at the Chamber of Commerce"@en, "Onbekend: ingeschreven als zorgverlener bij de Kamer van Koophandel"@nl .
+pol:ICond_PGBMultiple_Fails a pol:Reason ; pol:reasonOf pol:OtherWorkAndPGB ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: pGB from several budget holders"@en, "Niet voldaan: pGB van meerdere budgethouders"@nl .
+pol:ICond_PGBMultiple_Unknown a pol:Reason ; pol:reasonOf pol:OtherWorkAndPGB ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: pGB from several budget holders"@en, "Onbekend: pGB van meerdere budgethouders"@nl .
+pol:ICond_PGBNotFamily_Fails a pol:Reason ; pol:reasonOf pol:OtherWorkAndPGB ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the budget holders are not family"@en, "Niet voldaan: de budgethouders zijn geen familie"@nl .
+pol:ICond_PGBNotFamily_Unknown a pol:Reason ; pol:reasonOf pol:OtherWorkAndPGB ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the budget holders are not family"@en, "Onbekend: de budgethouders zijn geen familie"@nl .
+pol:PensionIncome a pol:Rule ; dct:identifier "I14" ; dct:source "AB-3.5", "AB-3.6", "AB-3.6.1", "AB-3.6.2", "AB-3.6.3", "AB-3.6.4" ;
+    pol:payoutYears 20 ;
+    skos:prefLabel "Alimony and pensions are determined by their kind"@en, "Alimentatie en pensioenen worden vastgesteld per soort"@nl ;
+    pol:policyQuote "Toetsinkomen: het actuele opgebouwde gegarandeerde kapitaal gedeeld door 20."@nl ;
+    skos:scopeNote "Alimony, AOW, employer pension (Dutch institution), annuity, PEB and ODV: the gross yearly amount. Future annuity (guarantee product) and future ODV: the capital divided by 20, from the AOW age. PEB and ODV need a non-active company, 100% of the shares and an accountant's statement."@en .
+pol:ICond_DutchPension_Fails a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: paid by a Dutch pension institution"@en, "Niet voldaan: ontvangen van een pensioen uitkerende instantie uit Nederland"@nl .
+pol:ICond_DutchPension_Unknown a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: paid by a Dutch pension institution"@en, "Onbekend: ontvangen van een pensioen uitkerende instantie uit Nederland"@nl .
+pol:ICond_GuaranteeProduct_Fails a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: a guarantee annuity product"@en, "Niet voldaan: een garantie lijfrenteproduct"@nl .
+pol:ICond_GuaranteeProduct_Unknown a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: a guarantee annuity product"@en, "Onbekend: een garantie lijfrenteproduct"@nl .
+pol:ICond_NonActiveCompany_Fails a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: a non-active material company"@en, "Niet voldaan: een niet-actieve materiële onderneming"@nl .
+pol:ICond_NonActiveCompany_Unknown a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: a non-active material company"@en, "Onbekend: een niet-actieve materiële onderneming"@nl .
+pol:ICond_FullOwnership_Fails a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: 100% of the shares"@en, "Niet voldaan: 100% van de aandelen"@nl .
+pol:ICond_FullOwnership_Unknown a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: 100% of the shares"@en, "Onbekend: 100% van de aandelen"@nl .
+pol:ICond_AccountantStatement_Fails a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: an accountant's statement on the payments"@en, "Niet voldaan: een verklaring van de accountant over de uitkeringen"@nl .
+pol:ICond_AccountantStatement_Unknown a pol:Reason ; pol:reasonOf pol:PensionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: an accountant's statement on the payments"@en, "Onbekend: een verklaring van de accountant over de uitkeringen"@nl .
+pol:BenefitIncome a pol:Rule ; dct:identifier "I15" ; dct:source "AB-3.7", "AB-3.8", "AB-3.9" ;
+    skos:prefLabel "Benefits are counted under their conditions"@en, "Uitkeringen tellen mee onder hun voorwaarden"@nl ;
+    pol:policyQuote "Andere overheidsuitkeringen worden meegenomen als deze uitkeert tot minimaal de AOW-leeftijd of ingangsdatum ouderdomspensioen."@nl ;
+    skos:scopeNote "Anw, survivor pension (Dutch institution), WAO, IVA, Wajong and a disability supplement: the gross yearly amount. Other government benefits only if they pay until at least the AOW age."@en .
+pol:ICond_UntilPensionAge_Fails a pol:Reason ; pol:reasonOf pol:BenefitIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the benefit pays until at least the AOW age"@en, "Niet voldaan: de uitkering keert uit tot minimaal de AOW-leeftijd"@nl .
+pol:ICond_UntilPensionAge_Unknown a pol:Reason ; pol:reasonOf pol:BenefitIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the benefit pays until at least the AOW age"@en, "Onbekend: de uitkering keert uit tot minimaal de AOW-leeftijd"@nl .
+pol:RentalIncome a pol:Rule ; dct:identifier "I16" ; dct:source "AB-3.10", "AB-3.10.1", "AB-3.10.2", "AB-3.10.3" ;
+    pol:maxShare 0.50 ;
+    pol:maxUnits 5 ;
+    pol:recreationShare 0.50 ;
+    pol:minRentalYears 3 ;
+    skos:prefLabel "Rental income meets its conditions and the 50% cap"@en, "Inkomen uit verhuur voldoet aan de voorwaarden en de grens van 50%"@nl ;
+    pol:policyQuote "Er is toestemming van de hypotheekhouder dat verhuur is toegestaan."@nl ;
+    skos:scopeNote "Homes: the yearly basic rent. Recreation homes: 50% of the expected rent if let less than 3 years, else 50% of the 3-year average. Above 50% of the other assessment income, or with 5 or more homes: only the income statement by Rabobank counts (document needed). Other real estate: the income statement by Rabobank."@en ;
+    skos:editorialNote "The headings 'Het inkomen uit verhuur is niet meer dan 50% van het toetsinkomen' and '5 of meer zelfstandige woningen' are in the team's chunks only as section ids, not as text."@en ;
+    pol:assumption "Without the needed income statement the rental income does not count (I-E6)."@en .
+pol:Inc_RentalStatementNeeded a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Rental income above 50% or 5 homes or more: an income statement by Rabobank is needed"@en, "Huurinkomsten boven 50% of 5 of meer woningen: een inkomensverklaring van Rabobank is nodig"@nl .
+pol:ICond_PrivateReceipt_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the rent is received privately"@en, "Niet voldaan: de huur wordt in privé ontvangen"@nl .
+pol:ICond_PrivateReceipt_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the rent is received privately"@en, "Onbekend: de huur wordt in privé ontvangen"@nl .
+pol:ICond_IndependentHomeNL_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: a permanently let independent home in the Netherlands"@en, "Niet voldaan: een permanent verhuurde zelfstandige woning in Nederland"@nl .
+pol:ICond_IndependentHomeNL_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: a permanently let independent home in the Netherlands"@en, "Onbekend: een permanent verhuurde zelfstandige woning in Nederland"@nl .
+pol:ICond_MortgageeConsent_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the mortgagee consents to the letting"@en, "Niet voldaan: de hypotheekhouder geeft toestemming voor verhuur"@nl .
+pol:ICond_MortgageeConsent_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the mortgagee consents to the letting"@en, "Onbekend: de hypotheekhouder geeft toestemming voor verhuur"@nl .
+pol:ICond_CurrentContract_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: a current rental contract"@en, "Niet voldaan: een actueel huurcontract"@nl .
+pol:ICond_CurrentContract_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: a current rental contract"@en, "Onbekend: een actueel huurcontract"@nl .
+pol:ICond_RentSixMonths_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: rent received for 6 months or more without breaks"@en, "Niet voldaan: huur 6 maanden of langer zonder onderbrekingen ontvangen"@nl .
+pol:ICond_RentSixMonths_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: rent received for 6 months or more without breaks"@en, "Onbekend: huur 6 maanden of langer zonder onderbrekingen ontvangen"@nl .
+pol:ICond_NotTemporaryLetting_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: not temporary letting"@en, "Niet voldaan: geen tijdelijke verhuur"@nl .
+pol:ICond_NotTemporaryLetting_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: not temporary letting"@en, "Onbekend: geen tijdelijke verhuur"@nl .
+pol:ICond_EUAccount_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: paid to an account at a Dutch or EU bank"@en, "Niet voldaan: overgemaakt naar een rekening bij een Nederlandse of EU-bank"@nl .
+pol:ICond_EUAccount_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: paid to an account at a Dutch or EU bank"@en, "Onbekend: overgemaakt naar een rekening bij een Nederlandse of EU-bank"@nl .
+pol:ICond_IndependentRecreationNL_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: an independent recreation home in the Netherlands"@en, "Niet voldaan: een zelfstandige recreatiewoning in Nederland"@nl .
+pol:ICond_IndependentRecreationNL_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: an independent recreation home in the Netherlands"@en, "Onbekend: een zelfstandige recreatiewoning in Nederland"@nl .
+pol:ICond_RealEstateInNL_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the real estate is in the Netherlands"@en, "Niet voldaan: het onroerend goed ligt in Nederland"@nl .
+pol:ICond_RealEstateInNL_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the real estate is in the Netherlands"@en, "Onbekend: het onroerend goed ligt in Nederland"@nl .
+pol:ICond_StatementByRabobank_Fails a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: an income statement made by Rabobank"@en, "Niet voldaan: een inkomensverklaring opgesteld door Rabobank"@nl .
+pol:ICond_StatementByRabobank_Unknown a pol:Reason ; pol:reasonOf pol:RentalIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: an income statement made by Rabobank"@en, "Onbekend: een inkomensverklaring opgesteld door Rabobank"@nl .
+pol:TotalAssessmentIncome a pol:Rule ; dct:identifier "I17" ; dct:source "AB-3" ;
+    skos:prefLabel "The assessment income of the application is the sum of the counted incomes"@en, "Het toetsinkomen van de aanvraag is de som van de meegetelde inkomens"@nl ;
+    pol:policyQuote "In dit hoofdstuk is beschreven welke soorten inkomsten van de aanvrager worden geaccepteerd en hoe het toetsinkomen wordt vastgesteld."@nl ;
+    skos:scopeNote "Per applicant and for the application: the sum of the assessment income of each income that counts (no condition violated). Missing if the amount of an income cannot be determined."@en ;
+    pol:assumption "The total is the income now; incomes that count only until or from the AOW age are marked in the income table, not split by moment."@en .
+pol:Inc_AmountUnknown a pol:Reason ; pol:reasonOf pol:TotalAssessmentIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The assessment income of an income cannot be determined"@en, "Het toetsinkomen van een inkomen kan niet worden bepaald"@nl .

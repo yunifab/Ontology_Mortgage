@@ -1,0 +1,64 @@
+id,type,expected_verdict,question
+UC1-02,single_rule,,Mag een deel van een hypotheek op een woonboot aflossingsvrij zijn?
+UC1-03,calculation,,Een woonboot is getaxeerd op € 300.000 en de ligplaats op € 50.000. Wat is de maximale lening?
+UC1-04,one_fact_change,reject,"Dezelfde woonboot (boot € 300.000, ligplaats € 50.000, verwachte levensduur 25 jaar, E.M.C.I.-taxatie, ingeschreven in het scheepsregister, walaansluiting, ligplaats van de gemeente). De klant vraagt nu € 315.000, volledig annuïtair, met een looptijd van 25 jaar. Is het nu acceptabel?"
+UC1-05,boundary,accept,"Dezelfde woonboot (boot € 300.000, ligplaats € 50.000, verwachte levensduur 25 jaar, E.M.C.I.-taxatie, ingeschreven in het scheepsregister, walaansluiting, ligplaats van de gemeente). Lening € 315.000, volledig annuïtair, looptijd 20 jaar. Voldoet dit aan de regels voor een woonboot?"
+UC1-07,single_rule,,Mag de adviseur voor een woonboot een Calcasa Desktop Taxatie gebruiken om tijd te besparen?
+UC2-02,single_rule,,Een spaarhypotheekdeel heeft een spaarproduct dat niet is verpand. Hoeveel van dat leningdeel telt als aflossingsvrij?
+UC2-03,one_fact_change,accept,"Dezelfde casus (woning € 600.000 met gevalideerd rapport; € 100.000 aflossingsvrij, € 200.000 spaarhypotheek, € 150.000 annuïtair, 30 jaar), maar nu IS het spaarproduct verpand en dekt het doelkapitaal de € 200.000. Wordt de grens voor aflossingsvrij gehaald?"
+UC2-05,boundary,accept,Woning € 600.000 (gevalideerd rapport). Lening € 450.000 met een looptijd van 30 jaar: € 150.000 aflossingsvrij en € 300.000 annuïtair. Is het aflossingsvrije deel toegestaan?
+UC2-06,single_rule,,Een klant wil een aflossingsvrij deel. Mag de woning worden getaxeerd met de standaard Rabobank Desktop Taxatie van Calcasa?
+UC2-07,fact_lookup,,Tellen hypotheken die de klant bij een andere geldverstrekker heeft mee voor het maximale aflossingsvrije bedrag?
+UC2-08,unanswerable,unanswerable,Een klant heeft € 120.000 aflossingsvrij en een spaarhypotheek van € 100.000. Past dit binnen de grens voor aflossingsvrij lenen?
+UC3-01,case_check,reject,"Vrijstaande woning met een marktwaarde van € 400.000 volgens een Rabobank Desktop Taxatie van Calcasa. De klant heeft een hypotheek van € 380.000 nodig. Past dat binnen de maximale verstrekkingsnorm, en zo niet, wat kan de adviseur doen?"
+UC3-02,list_compare,,Noem alle situaties waarin een Rabobank Desktop Taxatie (Plus) van Calcasa niet kan worden gebruikt.
+UC3-03,one_fact_change,accept,"Vrijstaande woning, marktwaarde € 400.000, nu volgens een door NWWI gevalideerd taxatierapport. Hypotheek € 380.000, 30 jaar. Past dat binnen de maximale verstrekkingsnorm?"
+UC3-04,boundary,accept,"Vrijstaande woning, € 400.000 volgens een Rabobank Desktop Taxatie van Calcasa. Hypotheek € 360.000, 30 jaar, niet aflossingsvrij. Is dit toegestaan?"
+UC3-05,calculation,,Een appartement is getaxeerd op € 250.000 met een Calcasa desktoptaxatie. Wat is de maximale hypotheek?
+UC3-06,one_fact_change,reject,"Vrijstaande woning getaxeerd op € 1.200.000 met een Rabobank Desktop Taxatie van Calcasa. Hypotheek € 900.000 (75%), 30 jaar. Mag deze desktoptaxatie worden gebruikt?"
+UC3-07,one_fact_change,reject,"Vrijstaande woning, € 400.000 volgens een (standaard) Rabobank Desktop Taxatie van Calcasa. Hypotheek € 350.000 met een looptijd van 30 jaar, waarvan € 50.000 aflossingsvrij. Is dit in orde?"
+UC3-08,unanswerable,unanswerable,Wat kost een Rabobank Desktop Taxatie van Calcasa voor de klant?
+UC4-02,boundary,amount,"Dezelfde woning (€ 300.000 voor en € 320.000 na verbouwing, gevalideerd taxatierapport), maar de energiebesparende maatregelen kosten nu € 45.000. Wat is de maximale hypotheek?"
+UC4-03,one_fact_change,amount,Een klant heeft een recreatiewoning van € 200.000 (taxatierapport NRVT) en investeert € 20.000 in energiebesparende maatregelen. Kan de klant via de regel voor energiebesparende voorzieningen tot 106% van de waarde na verbouwing lenen?
+UC4-04,single_rule,,"Als een klant alleen investeert in energiebesparende voorzieningen, wat is dan de bovengrens van de hypotheek?"
+UC4-05,calculation,,"Een woning is nu € 300.000 waard. De klant besteedt € 25.000 aan energiebesparende maatregelen en verbouwt ook de keuken, waardoor de waarde stijgt naar € 320.000 (zonder de energiemaatregelen) en € 335.000 inclusief die maatregelen. Wat is de maximale hypotheek?"
+UC4-06,fact_lookup,,Tellen een warmtepomp en zonnepanelen in het beleid als energiebesparende maatregelen?
+UC4-07,single_rule,,"Een klant wil extra ruimte voor energiebesparende maatregelen, maar weet nog niet welke. Kan dat worden gefinancierd, en tot welk niveau?"
+UC4-08,unanswerable,unanswerable,Hoeveel subsidie van de overheid kan de klant krijgen voor de zonnepanelen?
+UC5-01,case_check,reject,De klant wil maatwerk door inzet van vermogen en heeft daarnaast een uitzondering nodig voor zijn inkomen als profvoetballer. Is deze combinatie toegestaan?
+UC5-02,one_fact_change,explain,De klant wil maatwerk op basis van de niet-annuïtaire I/L-toets en een uitzondering voor zijn inkomen als profvoetballer. Is deze combinatie toegestaan?
+UC5-03,one_fact_change,reject,Mag een klant maatwerk op basis van de niet-annuïtaire I/L-toets combineren met maatwerk door inzet van vermogen?
+UC5-04,one_fact_change,explain,"Mag een aanvraag twee Explain-uitzonderingen tegelijk gebruiken, bijvoorbeeld één op inkomen en één op het onderpand?"
+UC5-05,list_compare,,"Welke combinaties van maatwerkoplossingen en uitzonderingen zijn binnen Explain toegestaan, en welke niet?"
+UC5-06,fact_lookup,,Hoe wordt het toetsinkomen bepaald voor een profvoetballer van wie de looptijd van de lening langer is dan zijn arbeidsovereenkomst?
+UC5-07,case_check,reject,"Een profvoetballer wil maatwerk door onttrekken uit privévermogen, wil zijn inkomen laten toetsen met de uitzondering voor profvoetballers, en wil daarnaast de niet-annuïtaire I/L-toets toepassen. Welke delen van dit verzoek zijn toegestaan?"
+UC5-08,unanswerable,unanswerable,Hoeveel werkdagen heeft Rabobank nodig om over een Explain-aanvraag te beslissen?
+UC6-01,case_check,reject,"Een klant gaat 2 jaar in het Verenigd Koninkrijk werken, blijft in dienst van zijn Nederlandse werkgever en wil zijn woning verhuren op basis van de diplomatenclausule. Hij deed dit al eens eerder en kwam 6 maanden geleden terug. Kan dat?"
+UC6-02,one_fact_change,accept,"Een klant gaat 2 jaar in Duitsland werken, blijft in dienst van zijn Nederlandse werkgever, gaat daarna weer in zijn woning wonen en heeft de diplomatenclausule nog nooit gebruikt. Kan hij zijn woning verhuren op basis van de diplomatenclausule?"
+UC6-03,boundary,reject,Een klant gaat 4 jaar in Duitsland werken voor zijn Nederlandse werkgever en keert daarna terug naar zijn woning. Kan hij die 4 jaar verhuren op basis van de diplomatenclausule?
+UC6-04,boundary,accept,Een klant gebruikte de diplomatenclausule eerder en woont nu precies 12 maanden weer in zijn woning. Hij gaat 2 jaar in België werken voor zijn Nederlandse werkgever en keert daarna terug. Kan hij een nieuw verzoek doen?
+UC6-05,fact_lookup,,In welke box wordt de lening geplaatst als de woning op basis van de diplomatenclausule wordt verhuurd?
+UC6-06,one_fact_change,reject,Een klant verhuist 2 jaar naar de Verenigde Staten en gaat werken voor een Amerikaanse werkgever. Daarna keert hij terug naar zijn woning. Kan hij die verhuren op basis van de diplomatenclausule?
+UC6-07,single_rule,,"Na de 3 jaar op basis van de diplomatenclausule wil de klant zijn woning blijven verhuren. Wat gebeurt er met de hypotheek, en wat betekent dat voor aflossingsvrij en de maximale lening?"
+UC6-08,unanswerable,unanswerable,Hoeveel huur mag de klant onder de diplomatenclausule aan zijn huurder vragen?
+UC7-02,single_rule,,Kan iemand van 17 medeaanvrager zijn van een hypotheek?
+UC7-03,boundary,reject,"Dezelfde aanvraag, maar de zoon is nu 18 en de vriend van de familie is 50: vader, zoon en vriend als debiteuren, ingediend door een Rabobank-adviseur met Basisvoorwaarden; woning € 350.000 (gevalideerd rapport), lening € 340.000 waarvan € 60.000 aflossingsvrij, 30 jaar, RRR 12. Is alles nu in orde?"
+UC7-04,one_fact_change,accept,"Vader (45), zoon (18) en een vriend van de familie (50) vragen samen aan via een adviseur van het Intermediair met Plusvoorwaarden. Woning € 350.000 (gevalideerd rapport), lening € 340.000 waarvan € 60.000 aflossingsvrij, 30 jaar, RRR 12. Is alles in orde?"
+UC7-05,one_fact_change,accept,"Alleen de vader (45) en zijn zoon (18) vragen aan, via een Rabobank-adviseur met Basisvoorwaarden. Woning € 350.000 (gevalideerd rapport), lening € 340.000 waarvan € 60.000 aflossingsvrij, 30 jaar, RRR 12. Is alles in orde?"
+UC7-06,calculation,,Wat is voor een tussenwoning van € 350.000 het maximale aflossingsvrije deel?
+UC7-07,single_rule,,"Kan de adviseur, om een derde debiteur mogelijk te maken, een deel van de lening onder Plusvoorwaarden brengen en de rest onder Basisvoorwaarden laten?"
+UC7-08,unanswerable,unanswerable,"Mag in de aanvraag van vader (45), zoon (17) en een vriend van de familie de vriend aanvrager zijn?"
+UC8-01,case_check,reject,"Controleer deze aanvraag. De klant koopt een chalet op een vakantiepark (bestemming: alleen recreatie), € 200.000 volgens een NRVT-taxatierapport. Lening € 180.000 waarvan € 50.000 aflossingsvrij, 25 jaar. De klant verkoopt zijn appartement en gaat permanent in het chalet wonen. De verkoper is geen Rabobank-klant. Is alles in orde?"
+UC8-02,one_fact_change,accept,"Hetzelfde chalet (bestemming recreatie, € 200.000, NRVT-rapport), maar de klant gebruikt het alleen voor vakanties en leent € 180.000 volledig annuïtair in 25 jaar. Is het in orde?"
+UC8-03,one_fact_change,accept,"De klant koopt een chalet met alleen de bestemming recreatie (€ 200.000, NRVT-rapport) en wil er permanent wonen. De verkoper woont er al permanent en is een bestaande hypotheekklant van Rabobank. Lening € 180.000, volledig annuïtair, 25 jaar. Is dit mogelijk?"
+UC8-04,boundary,reject,"Een chalet met bestemming recreatie is getaxeerd op € 200.000 (NRVT-rapport). De klant gebruikt het voor vakanties en wil € 185.000 lenen, volledig annuïtair, 25 jaar. Kan dat?"
+UC8-05,one_fact_change,accept,"De klant koopt een recreatiewoning met een dubbele bestemming (recreatie en wonen) van € 200.000 (NRVT-rapport) en wil er permanent wonen. Lening € 180.000, volledig annuïtair, 25 jaar. Is permanente bewoning toegestaan, en welke normpercentages gelden?"
+UC8-07,single_rule,,Hoe moet een chalet met bestemming recreatie worden getaxeerd? Is een Calcasa desktoptaxatie mogelijk?
+UC8-08,unanswerable,unanswerable,Een klant koopt een chalet voor € 150.000 en leent € 135.000. Hij wil er permanent wonen. Is dat toegestaan?
+UC9-02,single_rule,,Een klant heeft een Rabo Risk Rating van R17. Kan de aanvraag worden geaccepteerd?
+UC9-03,one_fact_change,accept,"Woonark getaxeerd op € 200.000 door een E.M.C.I.-taxateur (verwachte levensduur 30 jaar), ingeschreven in het scheepsregister, vaste ligplaats met walaansluiting gehuurd van de gemeente. Lening € 170.000 (85%), volledig afgelost in 20 jaar. RRR 12. Kan de aanvraag worden geaccepteerd?"
+UC9-04,boundary,reject,"Dezelfde woonark (€ 200.000, alle woonbootvoorwaarden in orde, RRR 12), maar de lening is € 190.000 (95%), afgelost in 20 jaar. Kan dat?"
+UC9-05,list_compare,,"Vergelijk een woonark (woonboot) met een recreatiewoning: maximale lening, aflossingsvrij en taxatie."
+UC9-06,one_fact_change,reject,"Dezelfde woonark (€ 200.000, lening € 170.000, 20 jaar, RRR 12, alle andere voorwaarden in orde), maar de ligplaats wordt gehuurd van een particuliere jachthaven. Is dat acceptabel?"
+UC9-07,one_fact_change,reject,"Dezelfde woonark (€ 200.000, lening € 170.000, 20 jaar, RRR 12, ligplaats van de gemeente), maar de ligplaats heeft geen walaansluiting. Is dat acceptabel?"
+UC9-08,unanswerable,unanswerable,In welke specifieke situaties mag een aanvraag met RRR R18 worden geaccepteerd?

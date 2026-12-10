@@ -1,0 +1,66 @@
+rule,chunk_id,basis,part,note
+DeviationRoute,69ec6e3ca84c53de:00212,quote,,
+ExplainGeneralRules,69ec6e3ca84c53de:00214,quote,,
+ExplainGeneralRules,69ec6e3ca84c53de:00238,section,,section AB-6.2 general rules
+ExplainGeneralRules,69ec6e3ca84c53de:00216,section,,section AB-6.1 purpose of the loan
+ExplainCombination,69ec6e3ca84c53de:00215,quote,,
+ExplainCombination,69ec6e3ca84c53de:00239,section,,section AB-6.2 combination
+CustomSolutionNHG,69ec6e3ca84c53de:00217,quote,,
+CustomSolutionNHG,69ec6e3ca84c53de:00219,section,,section AB-6.1.1 both tests with NHG
+CustomSolutionNHG,69ec6e3ca84c53de:00226,section,core:SolCheaperLivingSeniors,NHG mogelijk
+CustomSolutionNHG,69ec6e3ca84c53de:00228,section,core:SolTemporaryShortfallSeniors,NHG mogelijk
+CustomSolutionNHG,69ec6e3ca84c53de:00229,section,core:SolDischargeJointLiability,NHG mogelijk
+CustomSolutionNHG,69ec6e3ca84c53de:00230,section,core:SolDischargeJointLiability,conditions with NHG
+CustomSolutionNHG,69ec6e3ca84c53de:00233,section,core:SolRateContractSwitch,NHG mogelijk
+CustomSolutionNHG,69ec6e3ca84c53de:00227,section,core:SolHomeImprovementSeniors,not marked NHG mogelijk
+CustomSolutionNHG,69ec6e3ca84c53de:00231,section,core:SolRefinanceResidualDebt,not marked NHG mogelijk
+CustomSolutionNHG,69ec6e3ca84c53de:00232,section,core:SolRefinanceInterestOnlyAtEnd,not marked NHG mogelijk
+NonAnnuityOutcome,69ec6e3ca84c53de:00220,quote,,
+NonAnnuityOutcome,69ec6e3ca84c53de:00218,section,,section AB-6.1.1 standard percentages
+NonAnnuityOutcome,69ec6e3ca84c53de:00213,section,,section AB-6.1 deviating from the annuity test
+CapitalBuffer,69ec6e3ca84c53de:00221,quote,,
+SeniorDefinition,69ec6e3ca84c53de:00223,quote,,
+SeniorDefinition,69ec6e3ca84c53de:00222,section,,section AB-6.1.1 when the senior conditions apply
+SeniorFixedRate,69ec6e3ca84c53de:00224,quote,,
+SeniorLTV,69ec6e3ca84c53de:00225,quote,,
+SolutionConditions,69ec6e3ca84c53de:00214,quote,,
+SolutionConditions,69ec6e3ca84c53de:00226,section,core:SolCheaperLivingSeniors,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolCheaperLivingSeniors
+SolutionConditions,69ec6e3ca84c53de:00227,section,core:SolHomeImprovementSeniors,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolHomeImprovementSeniors
+SolutionConditions,69ec6e3ca84c53de:00229,section,core:SolDischargeJointLiability,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolDischargeJointLiability
+SolutionConditions,69ec6e3ca84c53de:00231,section,core:SolRefinanceResidualDebt,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolRefinanceResidualDebt
+SolutionConditions,69ec6e3ca84c53de:00232,section,core:SolRefinanceInterestOnlyAtEnd,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolRefinanceInterestOnlyAtEnd
+SolutionConditions,69ec6e3ca84c53de:00235,section,core:SolTemporaryWealthWithdrawal,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolTemporaryWealthWithdrawal
+SolutionConditions,69ec6e3ca84c53de:00236,section,core:SolWealthWithdrawal,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolWealthWithdrawal
+CheaperLivingSeniors,69ec6e3ca84c53de:00226,quote,,
+TemporaryShortfallSeniors,69ec6e3ca84c53de:00228,quote,,
+DischargeJointLiability,69ec6e3ca84c53de:00229,quote,,
+DischargeJointLiability,69ec6e3ca84c53de:00230,section,,section AB-6.1.1.2 conditions with NHG
+KeepInterestOnly,69ec6e3ca84c53de:00229,quote,,
+KeepInterestOnly,69ec6e3ca84c53de:00232,section,core:SolRefinanceInterestOnlyAtEnd,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolRefinanceInterestOnlyAtEnd
+RefinanceInterestOnlyAtEnd,69ec6e3ca84c53de:00232,quote,,
+RateContractSwitch,69ec6e3ca84c53de:00233,quote,,
+WealthSolutions,69ec6e3ca84c53de:00236,quote,,
+WealthSolutions,69ec6e3ca84c53de:00234,section,,section AB-6.1.2 no non-annuity test
+WealthSolutions,69ec6e3ca84c53de:00235,section,core:SolTemporaryWealthWithdrawal,section AB-6.1.1.2 or AB-6.1.2: additional conditions of SolTemporaryWealthWithdrawal
+ExceptionZoning,69ec6e3ca84c53de:00252,quote,,
+ExceptionNoCompletionGuarantee,69ec6e3ca84c53de:00253,quote,,
+ExceptionLegacyCollateral,69ec6e3ca84c53de:00257,quote,,
+ExceptionLegacyCollateral,69ec6e3ca84c53de:00254,section,,section AB-6.2.1.3 purchase from an existing customer
+ExceptionLegacyCollateral,69ec6e3ca84c53de:00255,section,,section AB-6.2.1.3 increase or refinancing
+ExceptionLegacyCollateral,69ec6e3ca84c53de:00256,section,,section AB-6.2.1.3 valuation
+ExceptionLegacyCollateral,69ec6e3ca84c53de:00258,section,,section AB-6.2.1.3 no interest-only
+ExceptionMembershipRight,69ec6e3ca84c53de:00261,quote,,
+ExceptionMembershipRight,69ec6e3ca84c53de:00259,section,,section AB-6.2.1.3 conditions
+ExceptionMembershipRight,69ec6e3ca84c53de:00260,section,,section AB-6.2.1.3 valuation
+ExceptionMembershipRight,69ec6e3ca84c53de:00262,section,,section AB-6.2.1.3 no interest-only
+ExceptionIncome,69ec6e3ca84c53de:00242,quote,,
+ExceptionIncome,69ec6e3ca84c53de:00237,section,,section AB-6.2 exceptions
+ExceptionIncome,69ec6e3ca84c53de:00243,section,core:ExcFootballer,section AB-6.2.1.2 footballer
+ExceptionIncome,69ec6e3ca84c53de:00244,section,core:ExcFootballer,section AB-6.2.1.2 footballer; term not longer than the contract
+ExceptionIncome,69ec6e3ca84c53de:00245,section,core:ExcFootballer,section AB-6.2.1.2 footballer; term longer than the contract
+ExceptionIncome,69ec6e3ca84c53de:00246,section,core:ExcForeignPension,section AB-6.2.1.2 foreign pension
+ExceptionIncome,69ec6e3ca84c53de:00247,section,core:ExcForeignPension,section AB-6.2.1.2 foreign pension; box 3
+ExceptionIncome,69ec6e3ca84c53de:00248,section,core:ExcEarlyPension,section AB-6.2.1.2 early pension
+ExceptionIncome,69ec6e3ca84c53de:00249,section,core:ExcOtherBenefit,section AB-6.2.1.2 other benefits
+ExceptionIncome,69ec6e3ca84c53de:00250,section,core:ExcDividend,section AB-6.2.1.2 dividend from an inactive company
+ExceptionIncome,69ec6e3ca84c53de:00251,section,core:ExcWealthReturn,section AB-6.2.1.2 return on wealth

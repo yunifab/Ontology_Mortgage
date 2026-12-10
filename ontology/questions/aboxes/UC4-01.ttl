@@ -1,0 +1,19 @@
+# Q20 (UC4-01): regular home (main residence), EUR 300,000 before and EUR 320,000 after renovation, by a validated
+# valuation report. The customer invests only EUR 25,000 in energy-saving measures. What is the maximum mortgage?
+# The question says: regular home, validated valuation report. The lending limit (100%) follows from chapter 5.
+# Choice: the measures are in the valuation report (core:shownInReport true), since the value after renovation comes
+# from that report. "Only" energy measures: no other works (core:otherWorks false).
+# The loan amount is not given, so the loan has no parts.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/UC4-01#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:woning ; core:requestsLoan c:lening .
+c:lening a core:RequestedLoan ; core:securedBy c:woning ; core:hasPurpose c:doel .
+c:doel a core:FinancingPurpose ; core:ofKind core:EnergyProvisionsPurpose ; core:purposeAmount 25000.0 ;
+    core:otherWorks false ; core:shownInReport true .
+c:woning a core:Property ; core:hasIntendedUse core:MainResidence ; core:hasCollateralType core:RegularHome ;
+    core:hasValue c:waardeNu, c:waardeNa .
+c:waardeNu a core:PropertyValue ; core:valueAmount 300000.0 ; core:inSituation core:CurrentSituation ; core:byMethod core:ByReport ; core:nwwiValidated true .
+c:waardeNa a core:PropertyValue ; core:valueAmount 320000.0 ; core:inSituation core:AfterRenovation ; core:byMethod core:ByReport .

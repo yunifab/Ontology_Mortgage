@@ -1,0 +1,388 @@
+# Rule catalog, chapter 1 (DRAFT): quote, source, limits, logic in words, assumptions. Logic: rules.dlog. Load ../shared/findings.ttl too.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix assess: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Assessments/> .
+@prefix debt: <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix loans: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/Loans/> .
+@prefix orig: <https://spec.edmcouncil.org/fibo/ontology/LOAN/RealEstateLoans/MortgageOrigination/> .
+@prefix app:  <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/LoanApplications/> .
+
+<https://linq.example.org/ontology/rabo-policy-ch1> a owl:Ontology ; rdfs:label "Rabobank rule catalog, chapter 1 (draft)"@en .
+
+pol:maxTermMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:maxShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxAmount a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxShareWithDischarge a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:dischargeUntil a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:date .
+pol:fixedMonthsForCurrentRate a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:InterestOnlyKind a owl:Class ; skos:prefLabel "how a product counts as interest-only"@en, "hoe een product meetelt als aflossingsvrij"@nl .
+pol:Whole a pol:InterestOnlyKind . pol:None a pol:InterestOnlyKind . pol:BuildUp a pol:InterestOnlyKind .
+pol:CreditLimit a pol:InterestOnlyKind . pol:ByRepayment a pol:InterestOnlyKind .
+pol:interestOnlyKind a owl:ObjectProperty ; rdfs:domain core:LoanProduct ; rdfs:range pol:InterestOnlyKind .
+pol:RateKind a owl:Class ; skos:prefLabel "kind of assessment rate"@en, "soort toetsrente"@nl .
+pol:CurrentRate a pol:RateKind ; skos:prefLabel "current interest rate"@en, "huidige rente"@nl .
+pol:AFMRate a pol:RateKind ; skos:prefLabel "AFM assessment rate"@en, "AFM toetsrente"@nl .
+
+# product -> how it counts (glossary, page 63; kinds of credit products and of green and let mortgages are our reading)
+core:AnnuityMortgage pol:interestOnlyKind pol:None .
+core:LinearMortgage pol:interestOnlyKind pol:None .
+core:ResidualDebtLoan pol:interestOnlyKind pol:None .
+core:InterestOnlyMortgage pol:interestOnlyKind pol:Whole .
+core:BridgingMortgage pol:interestOnlyKind pol:Whole .
+core:OpbouwMortgage pol:interestOnlyKind pol:BuildUp .
+core:GreenMortgage pol:interestOnlyKind pol:ByRepayment .
+core:LetMortgage pol:interestOnlyKind pol:ByRepayment .
+core:Hypotheekkrediet pol:interestOnlyKind pol:CreditLimit .
+core:KeuzePlusHypotheek pol:interestOnlyKind pol:CreditLimit .
+core:RaboOverwaardePlan pol:interestOnlyKind pol:CreditLimit .
+core:Opeetconstructie pol:interestOnlyKind pol:CreditLimit .
+core:OpMaatHypotheekA pol:interestOnlyKind pol:BuildUp .
+core:SpaarZekerHypotheek pol:interestOnlyKind pol:BuildUp .
+core:SpaarOptimaalHypotheek pol:interestOnlyKind pol:BuildUp .
+core:OpMaatHypotheekC pol:interestOnlyKind pol:Whole .
+core:Cumulenthypotheek pol:interestOnlyKind pol:Whole .
+core:FlexibeleBeleggingshypotheek pol:interestOnlyKind pol:Whole .
+core:GemengdeVerzekeringLening pol:interestOnlyKind pol:Whole .
+
+pol:MaxTerm a pol:Rule ; dct:identifier "L1" ; dct:source "AB-1.1" ;
+    pol:maxTermMonths 360 ;
+    skos:prefLabel "The term of each loan part is at most 30 years"@en, "De looptijd van elk leningdeel is maximaal 30 jaar"@nl ;
+    pol:policyQuote "De looptijd van een lening is maximaal 30 jaar."@nl ;
+    skos:scopeNote "Violated if a requested loan part has a longer term. Missing if the term is unknown."@en ;
+    skos:editorialNote "Shorter maximum terms per collateral come with chapter 5."@en ;
+    pol:assumption "The policy says lening; we check each loan part. (L-E1)"@en .
+pol:ConditionsPerCollateral a pol:Rule ; dct:identifier "L3" ; dct:source "AB-1.1.1" ;
+    skos:prefLabel "One set of conditions per collateral"@en, "Eén soort voorwaarden per onderpand"@nl ;
+    pol:policyQuote "Een combinatie van voorwaarden op één onderpand is niet mogelijk."@nl ;
+    skos:scopeNote "Violated if two requested loans on the same property have different conditions. Missing if the conditions of a requested loan are unknown."@en ;
+    skos:editorialNote "Two sets of conditions on one loan are a data error (SHACL)."@en ;
+    skos:editorialNote "Conditions of existing loans are not checked."@en ;
+    pol:assumption "Conditions belong to the requested loan; the collateral is the property that secures it. (L-E8)"@en .
+pol:InterestOnlyMaximum a pol:Rule ; dct:identifier "L6" ; dct:source "AB-1.1.3", "BIJ-B2" ;
+    skos:editorialNote "Not reported for interest-only that a custom solution may keep up to 50% (chapter 6, X14)."@en ;
+    pol:maxShare 0.30 ; pol:maxAmount 150000.0 ;
+    skos:prefLabel "Interest-only at most 30% of the market value and EUR 150,000"@en, "Aflossingsvrij maximaal 30% van de marktwaarde en € 150.000"@nl ;
+    pol:policyQuote "Aflossingsvrij lenen is toegestaan tot maximaal 30% van de marktwaarde van de woning en niet meer dan € 150.000."@nl ;
+    skos:scopeNote "Counts the interest-only amount of all requested and existing loan parts on the property, also at other lenders (L5), and compares it with the lower of the two limits. An increase that adds no interest-only is judged by L8. Missing if the amount of a part, or the market value, cannot be determined and the maximum is not already exceeded."@en ;
+    skos:editorialNote "Whether interest-only is allowed for the type of collateral comes with chapter 5."@en ;
+    skos:editorialNote "An unknown pledge is a missing fact (the old rules read it as not pledged)."@en ;
+    skos:editorialNote "Existing loans that will be repaid must not be linked to the application."@en ;
+    pol:assumption "The bridging mortgage counts, because the glossary lists it as interest-only. (L-E2)"@en ;
+    pol:assumption "Pledged build-up product: interest-only is the part minus the target capital. (L-E3)"@en ;
+    pol:assumption "Hypotheekkrediet, KeuzePlus, OverwaardePlan and Opeetconstructie count by credit limit. (L-E12)"@en ;
+    pol:assumption "Green and let mortgages count by their repayment method. (L-E12)"@en .
+pol:InterestOnlyEndDate a pol:Rule ; dct:identifier "L7" ; dct:source "AB-1.1.3" ;
+    skos:prefLabel "Every interest-only mortgage has an end date"@en, "Elke Aflossingsvrije hypotheek heeft een einddatum"@nl ;
+    pol:policyQuote "Voor iedere aanvraag geldt dat een Aflossingsvrije hypotheek wordt afgesloten met een einddatum."@nl ;
+    skos:scopeNote "Missing if a requested interest-only mortgage, or one of a loan that is increased, has no end date recorded."@en ;
+    skos:editorialNote "Reported as missing, not as violated: no date recorded is not the same as no end date."@en .
+pol:InterestOnlyAfterIncrease a pol:Rule ; dct:identifier "L8" ; dct:source "AB-1.1.3" ;
+    skos:editorialNote "Not applied when a custom solution may keep the interest-only up to 50% (chapter 6, X14)."@en ;
+    pol:maxShareWithDischarge 0.50 ; pol:dischargeUntil "2030-01-01"^^xsd:date ;
+    skos:prefLabel "Existing interest-only above the maximum when a loan is increased"@en, "Bestaand aflossingsvrij boven het maximum bij een verhoging"@nl ;
+    pol:policyQuote "Dan mag de aanvrager het bestaande aflossingsvrije bedrag houden."@nl ;
+    skos:scopeNote "If the increase adds no interest-only, the existing amount may stay. With discharge of liability: at most 50% of the market value before 2030-01-01, and the normal maximum from then. Missing if it is unknown whether there is discharge, or the application date is unknown when needed."@en ;
+    skos:editorialNote "Footnote 2: from 1 January 2030 30% and EUR 150,000."@en ;
+    pol:assumption "The date that counts is the application date. (L-E13)"@en ;
+    pol:assumption "More than 30% or EUR 150,000 means above the maximum of L6. (L-E9)"@en .
+pol:AssessmentRate a pol:Rule ; dct:identifier "L9" ; dct:source "AB-1.2", "BIJ-B2" ;
+    pol:fixedMonthsForCurrentRate 120 ;
+    skos:prefLabel "Assessment rate per loan part"@en, "Toetsrente per leningdeel"@nl ;
+    pol:policyQuote "De toetsrente wordt bepaald per leningdeel op basis van de resterende rentevaste periode."@nl ;
+    skos:scopeNote "Says which rate applies: the current rate if the interest is fixed for more than 10 years, or if the part is repaid periodically within 10 years with the interest fixed until the end; otherwise the AFM rate. Missing if this cannot be determined."@en ;
+    skos:editorialNote "The AFM rate itself is not in the model: it changes per quarter."@en ;
+    pol:assumption "Exactly 10 years: the AFM rate. (L-E4)"@en ;
+    pol:assumption "Within 10 years means a term of at most 120 months. (L-E4)"@en .
+pol:FinancingBurden a pol:Rule ; dct:identifier "L10" ; dct:source "AB-1.2", "AB-1.2.1" ;
+    skos:prefLabel "The financing burden is within the permitted burden"@en, "De financieringslast is niet hoger dan toegestaan"@nl ;
+    pol:policyQuote "De totale financieringslasten van de aanvraag mogen niet hoger zijn dan de toegestane financieringslast."@nl ;
+    skos:scopeNote "Per test and moment: an annuity test fails if the burden is higher, a non-annuity test if it is not lower. A failed non-annuity test does not matter if the annuity test passes at that moment. If only the non-annuity test passes at that moment: only via Explain. Missing if there is no annuity test for now, or a test is incomplete."@en ;
+    skos:editorialNote "The amounts are input: income (chapter 3), obligations (chapter 4) and the TRHK tables are not modelled."@en ;
+    skos:editorialNote "Whether a test for a later moment is needed is not checked yet."@en ;
+    pol:assumption "A passed non-annuity test makes the application possible via Explain. Its own conditions (AB-6.1.1) are checked by chapter 6 when the application names its custom solution. (L-E14)"@en .
+
+# reasons
+pol:Term_TooLong a pol:Reason ; pol:reasonOf pol:MaxTerm ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Term is longer than the maximum"@en, "Looptijd is langer dan het maximum"@nl .
+pol:Term_Unknown a pol:Reason ; pol:reasonOf pol:MaxTerm ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Term is unknown"@en, "Looptijd is onbekend"@nl .
+pol:Conditions_Combined a pol:Reason ; pol:reasonOf pol:ConditionsPerCollateral ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Basis and Plus conditions on one collateral"@en, "Basis- en Plusvoorwaarden op één onderpand"@nl .
+pol:Conditions_Unknown a pol:Reason ; pol:reasonOf pol:ConditionsPerCollateral ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Conditions are unknown"@en, "Voorwaarden zijn onbekend"@nl .
+pol:InterestOnly_TooMuch a pol:Reason ; pol:reasonOf pol:InterestOnlyMaximum ; pol:reasonOutcome pol:Violated ; skos:prefLabel "More interest-only than the maximum"@en, "Meer aflossingsvrij dan het maximum"@nl .
+pol:InterestOnly_NewUnclear a pol:Reason ; pol:reasonOf pol:InterestOnlyMaximum ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the increase adds interest-only"@en, "Onbekend of de verhoging aflossingsvrij toevoegt"@nl .
+pol:InterestOnly_PartUnclear a pol:Reason ; pol:reasonOf pol:InterestOnlyMaximum ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Interest-only amount of a loan part cannot be determined"@en, "Aflossingsvrij bedrag van een leningdeel is niet te bepalen"@nl .
+pol:InterestOnly_NoValue a pol:Reason ; pol:reasonOf pol:InterestOnlyMaximum ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Market value is unknown"@en, "Marktwaarde is onbekend"@nl .
+pol:EndDate_Unknown a pol:Reason ; pol:reasonOf pol:InterestOnlyEndDate ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "End date is unknown"@en, "Einddatum is onbekend"@nl .
+pol:Increase_DischargeUnknown a pol:Reason ; pol:reasonOf pol:InterestOnlyAfterIncrease ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the increase is with discharge of liability"@en, "Onbekend of de verhoging met ontslag hoofdelijke aansprakelijkheid is"@nl .
+pol:Increase_DischargeTooMuch a pol:Reason ; pol:reasonOf pol:InterestOnlyAfterIncrease ; pol:reasonOutcome pol:Violated ; skos:prefLabel "More interest-only than allowed with discharge of liability"@en, "Meer aflossingsvrij dan toegestaan bij ontslag hoofdelijke aansprakelijkheid"@nl .
+pol:Increase_NoDate a pol:Reason ; pol:reasonOf pol:InterestOnlyAfterIncrease ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Application date is unknown"@en, "Aanvraagdatum is onbekend"@nl .
+pol:Rate_Unknown a pol:Reason ; pol:reasonOf pol:AssessmentRate ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Fixed-interest period, term or repayment is unknown"@en, "Rentevaste periode, looptijd of aflossing is onbekend"@nl .
+pol:Burden_TooHigh a pol:Reason ; pol:reasonOf pol:FinancingBurden ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Financing burden is higher than permitted"@en, "Financieringslast is hoger dan toegestaan"@nl .
+pol:Burden_OnlyNonAnnuity a pol:Reason ; pol:reasonOf pol:FinancingBurden ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "Only the non-annuity test is passed"@en, "Alleen de niet-annuïtaire I/L-toets is akkoord"@nl .
+pol:Burden_Unknown a pol:Reason ; pol:reasonOf pol:FinancingBurden ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Kind, moment or amount of the test is unknown"@en, "Soort, moment of bedrag van de toets is onbekend"@nl .
+pol:Burden_NoTest a pol:Reason ; pol:reasonOf pol:FinancingBurden ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "No annuity test for now"@en, "Geen annuïtaire I/L-toets voor nu"@nl .
+
+# derived by the rules
+pol:longFixed a owl:DatatypeProperty .
+pol:interestOnlyRequested a owl:DatatypeProperty .
+pol:fixedToEnd a owl:DatatypeProperty .
+pol:unclearPart a owl:ObjectProperty .
+pol:shortFixed a owl:DatatypeProperty .
+pol:requestedPart a owl:ObjectProperty .
+pol:assessmentRateOf a owl:ObjectProperty .
+pol:hasAlternative a owl:DatatypeProperty .
+pol:interestOnlyKindOf a owl:ObjectProperty .
+pol:underIncrease a owl:ObjectProperty .
+pol:loanInScope a owl:ObjectProperty .
+pol:shortTerm a owl:DatatypeProperty .
+pol:partInScope a owl:ObjectProperty .
+pol:newUnclear a owl:DatatypeProperty .
+pol:nonAnnuityPasses a owl:DatatypeProperty .
+pol:securesPart a owl:ObjectProperty .
+pol:isIncrease a owl:DatatypeProperty .
+pol:repaymentKnown a owl:DatatypeProperty .
+pol:aboveCap a owl:DatatypeProperty .
+pol:longTerm a owl:DatatypeProperty .
+pol:needsEndDate a owl:ObjectProperty .
+pol:newInterestOnly a owl:DatatypeProperty .
+pol:currentValue a owl:DatatypeProperty .
+pol:interestOnlyCap a owl:DatatypeProperty .
+pol:annuityFails a owl:DatatypeProperty .
+pol:securesRequestedPart a owl:ObjectProperty .
+pol:interestOnlyTotal a owl:DatatypeProperty .
+pol:interestOnlyAmount a owl:DatatypeProperty .
+pol:nonAnnuityFails a owl:DatatypeProperty .
+pol:annuityPasses a owl:DatatypeProperty .
+pol:notNeeded a owl:DatatypeProperty .
+
+# ================================================================ part 2
+pol:minGuaranteeYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:guaranteeAge a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:duration .
+pol:minIncomeBeforePension a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minIncomeFromPension a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:singleAmount a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:energyCap a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:otherCap a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxResidualDebtMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:salesCostShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:highValueShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:lowValueShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:notSoldMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:maxNewBuildMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:freeMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:maxDepositMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:labelRoom a owl:DatatypeProperty ; rdfs:domain core:EnergyLabelClass ; rdfs:range xsd:decimal .
+pol:measuresRoom a owl:DatatypeProperty ; rdfs:domain core:EnergyLabelClass ; rdfs:range xsd:decimal .
+pol:contributionShare a owl:DatatypeProperty ; rdfs:domain core:BuildUpKind ; rdfs:range xsd:decimal .
+pol:requestable a owl:DatatypeProperty ; rdfs:domain core:LoanProduct ; rdfs:range xsd:boolean .
+core:Savings pol:contributionShare 1.00 .
+core:Investment pol:contributionShare 0.70 .
+# AB-1.2.2, both tables
+core:LabelNone pol:labelRoom 0.0 ; pol:measuresRoom 10000.0 .
+core:LabelG pol:labelRoom 0.0 ; pol:measuresRoom 20000.0 .
+core:LabelF pol:labelRoom 0.0 ; pol:measuresRoom 20000.0 .
+core:LabelE pol:labelRoom 0.0 ; pol:measuresRoom 20000.0 .
+core:LabelD pol:labelRoom 5000.0 ; pol:measuresRoom 15000.0 .
+core:LabelC pol:labelRoom 5000.0 ; pol:measuresRoom 15000.0 .
+core:LabelB pol:labelRoom 10000.0 ; pol:measuresRoom 10000.0 .
+core:LabelA pol:labelRoom 10000.0 ; pol:measuresRoom 10000.0 .
+core:LabelA1 pol:labelRoom 20000.0 ; pol:measuresRoom 10000.0 .
+core:LabelA2 pol:labelRoom 20000.0 ; pol:measuresRoom 10000.0 .
+core:LabelA3 pol:labelRoom 25000.0 ; pol:measuresRoom 0.0 .
+core:LabelA4 pol:labelRoom 30000.0 ; pol:measuresRoom 0.0 .
+core:LabelA4EP pol:labelRoom 40000.0 ; pol:measuresRoom 0.0 .
+# AB-1.4 (Bouwdepot and Bankgarantie are not loan parts, LD8)
+core:AnnuityMortgage pol:requestable true .
+core:LinearMortgage pol:requestable true .
+core:InterestOnlyMortgage pol:requestable true .
+core:OpbouwMortgage pol:requestable true .
+core:BridgingMortgage pol:requestable true .
+core:GreenMortgage pol:requestable true .
+core:ResidualDebtLoan pol:requestable true .
+core:LetMortgage pol:requestable true .
+
+pol:RepaymentMethod a pol:Rule ; dct:identifier "L2" ; dct:source "AB-1.1" ;
+    skos:prefLabel "The repayment method of each loan part is known"@en, "De wijze van aflossing van elk leningdeel is bekend"@nl ;
+    pol:policyQuote "Aflossing vindt plaats door: - periodieke aflossing; of - aflossing met een opbouwproduct; of - aflossing ineens."@nl ;
+    skos:scopeNote "Missing if the repayment method of a requested part is unknown. Another method than the three is a data error (SHACL)."@en .
+pol:NHGRules a pol:Rule ; dct:identifier "L4" ; dct:source "AB-1.1.2" ;
+    pol:stricterRuleWins pol:AcceptancePolicy ;
+    skos:prefLabel "With NHG, the NHG conditions also apply"@en, "Met NHG gelden ook de NHG-voorwaarden"@nl ;
+    pol:policyQuote "Dan gelden zowel de regels uit het Acceptatiebeleid als de voorwaarden en normen van NHG."@nl ;
+    skos:scopeNote "With NHG it reports that the NHG conditions must be checked separately. Missing if it is unknown whether there is NHG."@en ;
+    skos:editorialNote "The NHG conditions are not modelled."@en ;
+    skos:editorialNote "When both sets of rules differ, the stricter one applies; when the Acceptatiebeleid is stricter, its rule applies (pol:stricterRuleWins)."@en .
+pol:stricterRuleWins a owl:ObjectProperty ; rdfs:domain pol:Rule ; skos:prefLabel "the stricter rule of this source applies"@en, "de strengere regel van deze bron geldt"@nl ; dct:source "AB-1.1.2" .
+pol:AcceptancePolicy a owl:NamedIndividual ; skos:prefLabel "Acceptatiebeleid of Rabobank"@en, "Acceptatiebeleid van Rabobank"@nl .
+pol:ExcludedAmounts a pol:Rule ; dct:identifier "L11" ; dct:source "AB-1.2.2" ;
+    pol:minGuaranteeYears 10 ; pol:guaranteeAge "P10Y"^^xsd:yearMonthDuration ; pol:minIncomeBeforePension 30000.0 ; pol:minIncomeFromPension 29000.0 ; pol:singleAmount 17000.0 ;
+    skos:prefLabel "Amounts outside the affordability test are within the maximum"@en, "Bedragen buiten de I/L-toets zijn niet hoger dan het maximum"@nl ;
+    pol:policyQuote "Dit bedrag mag niet hoger zijn dan de werkelijke kosten."@nl ;
+    skos:scopeNote "Violated if an amount left out is higher than its maximum. Single person: EUR 17,000 if the income is above the threshold. Energy label: table, only for a main residence. Energy measures: table, at most the costs of extra measures. Missing if the maximum cannot be determined."@en ;
+    skos:editorialNote "An expired label counts as no label."@en ;
+    skos:editorialNote "The quote is the last limit of the section; the amounts are in the tables."@en ;
+    pol:assumption "The three kinds may be added up. (L-E5)"@en ;
+    pol:assumption "Single is input. (L-E6)"@en ;
+    pol:assumption "The date that counts for a label and guarantee is the application date. (L-E15)"@en ;
+    pol:assumption "Costs of provisions and budget are added up. (L-E7)"@en .
+pol:MaximumMortgage a pol:Rule ; dct:identifier "L12" ; dct:source "AB-1.3" ;
+    pol:energyCap 1.06 ; pol:otherCap 1.15 ;
+    skos:prefLabel "The loan is within the maximum based on the collateral"@en, "De lening is niet hoger dan het maximum op basis van het onderpand"@nl ;
+    pol:policyQuote "De maximale verstrekkingsnorm op basis van de marktwaarde van het onderpand is 100%."@nl ;
+    skos:scopeNote "Adds all requested and continuing loan parts on the home, minus the current value of a Rabobank or Interpolis savings product, and compares it with the highest maximum that applies: the lending limit, or a purpose that raises it (L13). Violated if it is higher and no unknown fact can change that. Missing if the value, limit, an amount, or a fact about a purpose or build-up product is needed and unknown."@en ;
+    skos:editorialNote "The lending limit of the home is an input that wins; without it, chapter 5 derives it from the collateral type (pol:limitOf)."@en ;
+    skos:editorialNote "The current value is used as the value before renovation."@en ;
+    skos:editorialNote "VvE arrears: the current value must be the lower value from the report."@en ;
+    pol:assumption "Only the highest single extension counts; extensions are not added up. (L-E11)"@en ;
+    pol:assumption "The bridging mortgage does not count for the lending limit of the new home. (L-E16)"@en ;
+    pol:assumption "Extensions start from 100% of the value, also where the lending limit is lower and the purpose is not energy. (L-E17)"@en ;
+    pol:assumption "Energy Saving Budget: at most the budget on top of the value. (L-E18)"@en .
+pol:ProductRange a pol:Rule ; dct:identifier "L14" ; dct:source "AB-1.4", "AB-1.3" ;
+    pol:maxResidualDebtMonths 180 ;
+    skos:prefLabel "Products that can be requested"@en, "Producten die kunnen worden aangevraagd"@nl ;
+    pol:policyQuote "De volgende producten kunnen bij een nieuwe financiering bij Rabobank aangevraagd worden."@nl ;
+    skos:scopeNote "Violated if a requested part has a product that is not in the range, or a residual debt loan is longer than 15 years or not repaid periodically. Missing if the product is unknown."@en ;
+    skos:editorialNote "Construction deposit and bank guarantee are in the range but are not loan parts (LD8)."@en .
+pol:BridgingMaximum a pol:Rule ; dct:identifier "L15" ; dct:source "AB-1.4.1", "AB-1.4.1.1" ;
+    pol:salesCostShare 0.02 ; pol:highValueShare 0.95 ; pol:lowValueShare 0.90 ;
+    skos:prefLabel "The bridging mortgage is within the maximum"@en, "De OverbruggingsHypotheek is niet hoger dan het maximum"@nl ;
+    pol:policyQuote "De maximale hoogte van de OverbruggingsHypotheek wordt als volgt berekend:"@nl ;
+    skos:scopeNote "Sold and cooling-off period expired: sale price minus costs (2% if unknown) minus loans on the old home plus contributed build-up (100% savings, 70% investment). Otherwise 95% or 90% of the market value minus loans plus build-up. Violated if the bridging parts are higher, or the old home has only a standard Desktop Taxatie. Missing if it cannot be determined or the security on the old home is not recorded."@en ;
+    skos:editorialNote "The type of home for 95% is input until chapter 5."@en ;
+    skos:editorialNote "All existing loans secured by the old home count."@en ;
+    pol:assumption "Not sold with an expired cooling-off period: the value rule applies. (L-E10)"@en .
+pol:StandaloneBridging a pol:Rule ; dct:identifier "L16" ; dct:source "AB-1.4.1.2" ;
+    skos:prefLabel "A stand-alone bridging mortgage is for existing customers"@en, "Een losse OverbruggingsHypotheek is voor bestaande klanten"@nl ;
+    pol:policyQuote "Een losse OverbruggingsHypotheek kan alleen worden aangevraagd door een bestaande klant."@nl ;
+    skos:scopeNote "If only bridging parts are requested: violated if the applicant is not an existing customer, missing if unknown."@en .
+pol:DoubleCosts a pol:Rule ; dct:identifier "L17" ; dct:source "AB-1.4.1.3" ;
+    pol:notSoldMonths 12 ; pol:maxNewBuildMonths 24 ; pol:freeMonths 3 ;
+    skos:prefLabel "Double costs longer than 3 months are tested"@en, "Dubbele lasten langer dan 3 maanden worden getoetst"@nl ;
+    pol:policyQuote "Als de periode van dubbele lasten langer is dan 3 maanden, dan worden deze lasten meegenomen in de financieringsaanvraag."@nl ;
+    skos:scopeNote "Determines the period from the purchase (existing or new-build) and the old home (not sold, definitively sold, rented). Above 3 months: violated if the costs cannot be paid, missing if this is not tested. Missing if the period cannot be determined."@en ;
+    skos:editorialNote "The months until transfer, completion and end of rent are input (whole months, rounded up)."@en ;
+    skos:editorialNote "Workable days, the interest on the construction deposit, and co-financing (box 3) are not modelled."@en ;
+    pol:assumption "New-build, old home sold: rent counts only if the applicant rents in between. (L-E19)"@en ;
+    skos:editorialNote "The interest on the construction deposit may be corrected for the double costs (term x amount x rate, AB-1.4.1.3): not computed."@en .
+pol:ConstructionDeposit a pol:Rule ; dct:identifier "L18" ; dct:source "AB-1.4.2" ;
+    pol:maxDepositMonths 24 ;
+    skos:prefLabel "A construction deposit lasts at most 24 months"@en, "Een bouwdepot duurt maximaal 24 maanden"@nl ;
+    pol:policyQuote "De looptijd van het bouwdepot is maximaal 24 maanden of eerder, als de bouw, verduurzaming of verbouwing van de woning klaar is."@nl ;
+    skos:scopeNote "Violated if longer, missing if the duration is unknown."@en ;
+    skos:editorialNote "When it is mandatory is in the Productgids (not available)."@en .
+pol:LoanDocuments a pol:Rule ; dct:identifier "L19" ; dct:source "BIJ-B3.2" ;
+    skos:prefLabel "Documents needed for the loan"@en, "Benodigde documenten voor de lening"@nl ;
+    pol:policyQuote "Groenverklaring of screenshot Groenverklaring Register:"@nl ;
+    skos:scopeNote "Lists documents: energy label, Groenverklaring, proof of the old home, own funds and rent, when they are needed."@en ;
+    skos:editorialNote "It lists what is needed; it does not check the file, the requirements or the validity."@en .
+
+# reasons, part 2
+pol:Repayment_Unknown a pol:Reason ; pol:reasonOf pol:RepaymentMethod ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Repayment method is unknown"@en, "Wijze van aflossing is onbekend"@nl .
+pol:NHG_NotModelled a pol:Reason ; pol:reasonOf pol:NHGRules ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "NHG conditions also apply and are not in the model: check them separately"@en, "De NHG-voorwaarden gelden ook en staan niet in het model: toets deze apart"@nl .
+pol:NHG_Unknown a pol:Reason ; pol:reasonOf pol:NHGRules ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the application is with NHG"@en, "Onbekend of de aanvraag met NHG is"@nl .
+pol:Excluded_TooMuch a pol:Reason ; pol:reasonOf pol:ExcludedAmounts ; pol:reasonOutcome pol:Violated ; skos:prefLabel "More is left out of the test than allowed"@en, "Er wordt meer buiten de toets gelaten dan toegestaan"@nl .
+pol:Excluded_Unclear a pol:Reason ; pol:reasonOf pol:ExcludedAmounts ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The amount or its maximum cannot be determined"@en, "Het bedrag of het maximum is niet te bepalen"@nl .
+pol:Mortgage_TooHigh a pol:Reason ; pol:reasonOf pol:MaximumMortgage ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Loan is higher than the maximum based on the collateral"@en, "Lening is hoger dan het maximum op basis van het onderpand"@nl .
+pol:Mortgage_ConditionUnknown a pol:Reason ; pol:reasonOf pol:MaximumMortgage ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "A fact about a purpose, value or build-up product is unknown"@en, "Een gegeven over een doel, waarde of opbouwproduct is onbekend"@nl .
+pol:Mortgage_NoBase a pol:Reason ; pol:reasonOf pol:MaximumMortgage ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Market value or lending limit is unknown"@en, "Marktwaarde of verstrekkingsnorm is onbekend"@nl .
+pol:Mortgage_AmountUnknown a pol:Reason ; pol:reasonOf pol:MaximumMortgage ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Amount of a loan part is unknown"@en, "Bedrag van een leningdeel is onbekend"@nl .
+pol:Product_NotInRange a pol:Reason ; pol:reasonOf pol:ProductRange ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Product cannot be requested for a new financing"@en, "Product kan niet worden aangevraagd bij een nieuwe financiering"@nl .
+pol:Product_Unknown a pol:Reason ; pol:reasonOf pol:ProductRange ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Product is unknown"@en, "Product is onbekend"@nl .
+pol:Product_ResidualDebtTerm a pol:Reason ; pol:reasonOf pol:ProductRange ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Term of the residual debt loan is longer than the maximum"@en, "Looptijd van de Restschuldlening is langer dan het maximum"@nl .
+pol:Product_ResidualDebtRepayment a pol:Reason ; pol:reasonOf pol:ProductRange ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Residual debt loan is not an annuity or linear loan"@en, "Restschuldlening is geen annuïtaire of lineaire lening"@nl .
+pol:Bridging_TooHigh a pol:Reason ; pol:reasonOf pol:BridgingMaximum ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Bridging mortgage is higher than the maximum"@en, "OverbruggingsHypotheek is hoger dan het maximum"@nl .
+pol:Bridging_Desktop a pol:Reason ; pol:reasonOf pol:BridgingMaximum ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A standard Desktop Taxatie is not allowed for the old home"@en, "Een gewone Desktop Taxatie is niet toegestaan voor de oude woning"@nl .
+pol:Bridging_Unclear a pol:Reason ; pol:reasonOf pol:BridgingMaximum ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Maximum bridging mortgage cannot be determined"@en, "Maximale OverbruggingsHypotheek is niet te bepalen"@nl .
+pol:Bridging_NoSecurity a pol:Reason ; pol:reasonOf pol:BridgingMaximum ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Security on the old home is not recorded"@en, "Zekerheid op de oude woning is niet vastgelegd"@nl .
+pol:Standalone_NoCustomer a pol:Reason ; pol:reasonOf pol:StandaloneBridging ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A stand-alone bridging mortgage is only for an existing customer"@en, "Een losse OverbruggingsHypotheek is alleen voor een bestaande klant"@nl .
+pol:Standalone_Unknown a pol:Reason ; pol:reasonOf pol:StandaloneBridging ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the applicant is an existing customer"@en, "Onbekend of de aanvrager een bestaande klant is"@nl .
+pol:Double_PeriodUnknown a pol:Reason ; pol:reasonOf pol:DoubleCosts ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Period of double costs cannot be determined"@en, "Periode van dubbele lasten is niet te bepalen"@nl .
+pol:Double_NotAffordable a pol:Reason ; pol:reasonOf pol:DoubleCosts ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Double costs cannot be paid"@en, "Dubbele lasten kunnen niet worden betaald"@nl .
+pol:Double_NotTested a pol:Reason ; pol:reasonOf pol:DoubleCosts ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Double costs are not tested"@en, "Dubbele lasten zijn niet getoetst"@nl .
+pol:Deposit_TooLong a pol:Reason ; pol:reasonOf pol:ConstructionDeposit ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Construction deposit is longer than the maximum"@en, "Bouwdepot duurt langer dan het maximum"@nl .
+pol:Deposit_Unknown a pol:Reason ; pol:reasonOf pol:ConstructionDeposit ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Duration of the construction deposit is unknown"@en, "Looptijd van het bouwdepot is onbekend"@nl .
+pol:LoanDoc_Label a pol:Reason ; pol:reasonOf pol:LoanDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Energy label, or a valuation that shows it"@en, "Energielabel, of een taxatie waaruit het blijkt"@nl .
+pol:LoanDoc_Green a pol:Reason ; pol:reasonOf pol:LoanDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Groenverklaring"@en, "Groenverklaring"@nl .
+pol:LoanDoc_Sale a pol:Reason ; pol:reasonOf pol:LoanDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Sales agreement of the old home"@en, "Verkoopovereenkomst van de oude woning"@nl .
+pol:LoanDoc_Valuation a pol:Reason ; pol:reasonOf pol:LoanDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Valuation of the old home"@en, "Waardebepaling van de oude woning"@nl .
+pol:LoanDoc_OwnFunds a pol:Reason ; pol:reasonOf pol:LoanDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Account statement of own funds"@en, "Rekeningafschrift van eigen middelen"@nl .
+pol:LoanDoc_Rent a pol:Reason ; pol:reasonOf pol:LoanDocuments ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "Rental agreement or account statement with the rent"@en, "Huurovereenkomst of rekeningafschrift met de huurlast"@nl .
+
+# derived by the rules, part 2
+pol:aboveCertain a owl:DatatypeProperty .
+pol:abovePossible a owl:DatatypeProperty .
+pol:amountUnknown a owl:DatatypeProperty .
+pol:assumedLabel a owl:DatatypeProperty .
+pol:baseKnown a owl:DatatypeProperty .
+pol:basis a owl:DatatypeProperty .
+pol:bridgingDecidable a owl:DatatypeProperty .
+pol:bridgingMax a owl:DatatypeProperty .
+pol:bridgingPart a owl:ObjectProperty .
+pol:bridgingTotal a owl:DatatypeProperty .
+pol:contributedProduct a owl:ObjectProperty .
+pol:contribution a owl:DatatypeProperty .
+pol:contributionUnknown a owl:DatatypeProperty .
+pol:contributions a owl:DatatypeProperty .
+pol:countedBuildUp a owl:ObjectProperty .
+pol:countedPart a owl:ObjectProperty .
+pol:countingLabel a owl:ObjectProperty .
+pol:deductible a owl:ObjectProperty .
+pol:deduction a owl:DatatypeProperty .
+pol:deductionUnclear a owl:DatatypeProperty .
+pol:desktopOld a owl:DatatypeProperty .
+pol:energyCosts a owl:DatatypeProperty .
+pol:energyUnclear a owl:DatatypeProperty .
+pol:existingHome a owl:DatatypeProperty .
+pol:extended a owl:DatatypeProperty .
+pol:flooredPeriod a owl:DatatypeProperty .
+pol:grossLoan a owl:DatatypeProperty .
+pol:guaranteeValid a owl:DatatypeProperty .
+pol:highShare a owl:DatatypeProperty .
+pol:incomeHighEnough a owl:DatatypeProperty .
+pol:isAddition a owl:DatatypeProperty .
+pol:isEnergy a owl:DatatypeProperty .
+pol:labelExpired a owl:DatatypeProperty .
+pol:lowShare a owl:DatatypeProperty .
+pol:maxCertain a owl:DatatypeProperty .
+pol:limitOf a owl:DatatypeProperty ; skos:prefLabel "lending limit that applies"@en, "verstrekkingsnorm die geldt"@nl ;
+    skos:scopeNote "The input lending limit, or (chapter 5) the limit derived from the collateral type and the valuation method."@en .
+pol:maxExcluded a owl:DatatypeProperty .
+pol:maxPossible a owl:DatatypeProperty .
+pol:maximumCertain a owl:DatatypeProperty .
+pol:maximumPossible a owl:DatatypeProperty .
+pol:mayStillFit a owl:DatatypeProperty .
+pol:mustInclude a owl:DatatypeProperty .
+pol:needsOldHomeProof a owl:DatatypeProperty .
+pol:netLoan a owl:DatatypeProperty .
+pol:newHome a owl:DatatypeProperty .
+pol:notSelfBuilt a owl:DatatypeProperty .
+pol:oldLoanPart a owl:ObjectProperty .
+pol:oldLoanUnknown a owl:DatatypeProperty .
+pol:oldLoans a owl:DatatypeProperty .
+pol:oldNotSold a owl:DatatypeProperty .
+pol:oldRented a owl:DatatypeProperty .
+pol:oldSold a owl:DatatypeProperty .
+pol:oldValue a owl:ObjectProperty .
+pol:openCondition a owl:DatatypeProperty .
+pol:otherPart a owl:ObjectProperty .
+pol:ownLabel a owl:ObjectProperty .
+pol:period a owl:DatatypeProperty .
+pol:proceeds a owl:DatatypeProperty .
+pol:purposeOn a owl:ObjectProperty .
+pol:financingPurposeUnclear a owl:DatatypeProperty .
+pol:rawCandidate a owl:DatatypeProperty .
+pol:rawPeriod a owl:DatatypeProperty .
+pol:refinancedAmount a owl:DatatypeProperty .
+pol:refuted a owl:DatatypeProperty .
+pol:saleCounts a owl:DatatypeProperty .
+pol:saleNotYet a owl:DatatypeProperty .
+pol:securedOnOldHome a owl:DatatypeProperty .
+pol:standalone a owl:DatatypeProperty .
+pol:valueAfter a owl:DatatypeProperty .
+pol:valueWithoutEnergy a owl:DatatypeProperty .
+pol:keepsInterestOnly a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "existing interest-only may be kept up to 50%"@en, "bestaand aflossingsvrij mag tot 50% blijven"@nl ;
+    skos:editorialNote "Derived by chapter 6 (X14) for the discharge of joint liability and the refinancing of interest-only at its end date; L6 and L8 do not apply then."@en .

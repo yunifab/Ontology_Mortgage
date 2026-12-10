@@ -1,0 +1,651 @@
+# Mortgage core model: chapter 1, the loan (DRAFT). Load together with ../shared/core.ttl.
+# Built from conceptual_model.md (LD1, LD2, LD3, LD6 agreed on 2026-11-25). Not reviewed by an expert.
+# Properties marked "input until chapter 3/5" are replaced when that chapter is modelled.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix assess: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Assessments/> .
+@prefix debt: <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix loans: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/Loans/> .
+@prefix orig: <https://spec.edmcouncil.org/fibo/ontology/LOAN/RealEstateLoans/MortgageOrigination/> .
+@prefix app:  <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/LoanApplications/> .
+
+<https://linq.example.org/ontology/mortgage-core-ch1> a owl:Ontology ; rdfs:label "Mortgage core model, chapter 1 (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-11-25), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty . skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty . skos:closeMatch a owl:AnnotationProperty .
+
+core:ExistingLoan a owl:Class ; rdfs:subClassOf core:Loan ;
+    skos:prefLabel "existing loan"@en, "bestaande lening"@nl ;
+    skos:definition "A loan that already exists when the application is made, at Rabobank or at another lender."@en,
+        "Een lening die bij de aanvraag al bestaat, bij Rabobank of bij een andere geldverstrekker."@nl ;
+    dct:source "AB-1.2" .
+core:LoanPart a owl:Class ;
+    skos:prefLabel "loan part"@en, "leningdeel"@nl ;
+    skos:definition "A part of a loan with its own product, amount, term and interest."@en,
+        "Een deel van een lening met een eigen product, bedrag, looptijd en rente."@nl ;
+    dct:source "AB-1.2" .
+core:BuildUpProduct a owl:Class ;
+    skos:prefLabel "build-up product"@en, "opbouwproduct"@nl ;
+    skos:definition "A product in which capital is built up to repay a loan."@en,
+        "Een product waarin kapitaal wordt opgebouwd om een lening af te lossen."@nl ;
+    dct:source "AB-1.1.3" .
+core:LoanProduct a owl:Class ;
+    skos:prefLabel "loan product"@en, "leningproduct"@nl ;
+    skos:definition "A product of which a loan part can be."@en,
+        "Een product waar een leningdeel van kan zijn."@nl ;
+    dct:source "AB-1.4" .
+core:RepaymentMethod a owl:Class ;
+    skos:prefLabel "repayment method"@en, "wijze van aflossing"@nl ;
+    skos:definition "A way in which a loan is repaid."@en,
+        "Een manier waarop een lening wordt afgelost."@nl ;
+    dct:source "AB-1.1" ;
+    skos:relatedMatch orig:AmortizationType, debt:PrincipalRepaymentTerms .
+core:PropertyValue a owl:Class ;
+    skos:prefLabel "property value"@en, "waarde van een woning"@nl ;
+    skos:definition "An amount that a property is worth in a given situation."@en,
+        "Een bedrag dat een woning in een bepaalde situatie waard is."@nl ;
+    dct:source "AB-1.3" ;
+    skos:relatedMatch assess:MarketValue .
+core:ValueSituation a owl:Class ;
+    skos:prefLabel "value situation"@en, "waardesituatie"@nl ;
+    skos:definition "The situation to which a property value belongs."@en,
+        "De situatie waar een waarde van een woning bij hoort."@nl ;
+    dct:source "AB-1.3" .
+core:AffordabilityTest a owl:Class ;
+    skos:prefLabel "affordability test"@en, "inkomens-/lastentoets"@nl ;
+    skos:definition "The annuity or the non-annuity test; the annuity test is the starting point."@en,
+        "De inkomens-/lastentoets bestaat uit een annuïtaire I/L-toets of een niet-annuïtaire I/L-toets; de annuïtaire is het uitgangspunt."@nl ;
+    dct:source "AB-1.2" .
+core:AffordabilityTestKind a owl:Class ;
+    skos:prefLabel "kind of affordability test"@en, "soort I/L-toets"@nl ;
+    skos:definition "Annuity or non-annuity."@en,
+        "Annuïtair of niet-annuïtair."@nl ;
+    dct:source "AB-1.2" .
+core:TestMoment a owl:Class ;
+    skos:prefLabel "moment of the test"@en, "moment van de toets"@nl ;
+    skos:definition "The moment to which an affordability test applies."@en,
+        "Het moment waarvoor een I/L-toets geldt."@nl ;
+    dct:source "AB-1.2.1" .
+
+core:takesIntoAccount a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:ExistingLoan ;
+    skos:prefLabel "takes into account"@en, "houdt rekening met"@nl ;
+    skos:definition "Relates an application to an existing loan that continues and counts in it."@en,
+        "Verbindt een aanvraag met een bestaande lening die doorloopt en meetelt."@nl ;
+    dct:source "AB-1.2" .
+core:hasPart a owl:ObjectProperty ; rdfs:domain core:Loan ; rdfs:range core:LoanPart ;
+    skos:prefLabel "has loan part"@en, "heeft leningdeel"@nl ;
+    skos:definition "Relates a loan to one of its parts."@en,
+        "Verbindt een lening met een leningdeel."@nl ;
+    dct:source "AB-1.2" .
+core:increases a owl:ObjectProperty ; rdfs:domain core:RequestedLoan ; rdfs:range core:ExistingLoan ;
+    skos:prefLabel "increases"@en, "verhoogt"@nl ;
+    skos:definition "Relates a requested loan to the existing loan that it increases."@en,
+        "Verbindt een aangevraagde lening met de bestaande lening die wordt verhoogd."@nl ;
+    dct:source "AB-1.1.3" .
+core:withDischarge a owl:DatatypeProperty ; rdfs:domain core:RequestedLoan ; rdfs:range xsd:boolean ;
+    skos:prefLabel "with discharge of liability"@en, "met ontslag hoofdelijke aansprakelijkheid"@nl ;
+    skos:definition "Whether the increase is combined with discharge of joint and several liability."@en,
+        "Of de verhoging samengaat met ontslag hoofdelijke aansprakelijkheid."@nl ;
+    dct:source "AB-1.1.3" .
+core:partAmount a owl:DatatypeProperty ; rdfs:domain core:LoanPart ; rdfs:range xsd:decimal ;
+    skos:prefLabel "amount"@en, "bedrag"@nl ;
+    skos:definition "The amount of a loan part."@en,
+        "Het bedrag van een leningdeel."@nl ;
+    dct:source "AB-1.1.3" ;
+    skos:relatedMatch loans:hasPrincipalAmount .
+core:termMonths a owl:DatatypeProperty ; rdfs:domain core:LoanPart ; rdfs:range xsd:integer ;
+    skos:prefLabel "term in months"@en, "looptijd in maanden"@nl ;
+    skos:definition "The term of a loan part in months."@en,
+        "De looptijd van een leningdeel in maanden."@nl ;
+    dct:source "AB-1.1" .
+core:endDate a owl:DatatypeProperty ; rdfs:domain core:LoanPart ; rdfs:range xsd:date ;
+    skos:prefLabel "end date"@en, "einddatum"@nl ;
+    skos:definition "The date on which a loan part must be repaid."@en,
+        "De datum waarop een leningdeel moet zijn afgelost."@nl ;
+    dct:source "AB-1.1.3" ;
+    skos:relatedMatch debt:hasMaturityDate .
+core:ofProduct a owl:ObjectProperty ; rdfs:domain core:LoanPart ; rdfs:range core:LoanProduct ;
+    skos:prefLabel "of product"@en, "van product"@nl ;
+    skos:definition "Relates a loan part to its product."@en,
+        "Verbindt een leningdeel met het product."@nl ;
+    dct:source "AB-1.4" .
+core:repaidBy a owl:ObjectProperty ; rdfs:domain core:LoanPart ; rdfs:range core:RepaymentMethod ;
+    skos:prefLabel "repaid by"@en, "afgelost door"@nl ;
+    skos:definition "Relates a loan part to its repayment method."@en,
+        "Verbindt een leningdeel met de wijze van aflossing."@nl ;
+    dct:source "AB-1.1" .
+core:linkedTo a owl:ObjectProperty ; rdfs:domain core:LoanPart ; rdfs:range core:BuildUpProduct ;
+    skos:prefLabel "linked to"@en, "gekoppeld aan"@nl ;
+    skos:definition "Relates a loan part to its build-up product."@en,
+        "Verbindt een leningdeel met het opbouwproduct."@nl ;
+    dct:source "AB-1.1.3" .
+core:creditLimit a owl:DatatypeProperty ; rdfs:domain core:LoanPart ; rdfs:range xsd:decimal ;
+    skos:prefLabel "credit limit"@en, "kredietlimiet"@nl ;
+    skos:definition "The limit of a credit mortgage."@en,
+        "De limiet van een krediethypotheek."@nl ;
+    dct:source "AB-1.1.3" .
+core:remainingFixedMonths a owl:DatatypeProperty ; rdfs:domain core:LoanPart ; rdfs:range xsd:integer ;
+    skos:prefLabel "remaining fixed-interest period in months"@en, "resterende rentevaste periode in maanden"@nl ;
+    skos:definition "The months in which the interest rate of a loan part will not change."@en,
+        "De maanden waarin de rente van een leningdeel niet verandert."@nl ;
+    dct:source "AB-1.2" .
+core:pledged a owl:DatatypeProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range xsd:boolean ;
+    skos:prefLabel "pledged"@en, "verpand"@nl ;
+    skos:definition "Whether a build-up product is pledged to the lender."@en,
+        "Of een opbouwproduct aan de geldverstrekker is verpand."@nl ;
+    dct:source "AB-1.1.3" .
+core:targetCapital a owl:DatatypeProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range xsd:decimal ;
+    skos:prefLabel "target capital"@en, "doelkapitaal"@nl ;
+    skos:definition "The capital a build-up product is meant to reach."@en,
+        "Het kapitaal dat een opbouwproduct moet bereiken."@nl ;
+    dct:source "AB-1.1.3" .
+core:hasValue a owl:ObjectProperty ; rdfs:domain core:Property ; rdfs:range core:PropertyValue ;
+    skos:prefLabel "has value"@en, "heeft waarde"@nl ;
+    skos:definition "Relates a property to one of its values."@en,
+        "Verbindt een woning met een waarde."@nl ;
+    dct:source "AB-1.3" .
+core:valueAmount a owl:DatatypeProperty ; rdfs:domain core:PropertyValue ; rdfs:range xsd:decimal ;
+    skos:prefLabel "value amount"@en, "waardebedrag"@nl ;
+    skos:definition "The amount of a property value."@en,
+        "Het bedrag van een waarde van een woning."@nl ;
+    dct:source "AB-1.3" .
+core:inSituation a owl:ObjectProperty ; rdfs:domain core:PropertyValue ; rdfs:range core:ValueSituation ;
+    skos:prefLabel "in situation"@en, "in situatie"@nl ;
+    skos:definition "Relates a property value to its situation."@en,
+        "Verbindt een waarde met de situatie."@nl ;
+    dct:source "AB-1.3" .
+core:hasAffordabilityTest a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:AffordabilityTest ;
+    skos:prefLabel "has affordability test"@en, "heeft I/L-toets"@nl ;
+    skos:definition "Relates an application to an affordability test."@en,
+        "Verbindt een aanvraag met een I/L-toets."@nl ;
+    dct:source "AB-1.2" .
+core:hasTestKind a owl:ObjectProperty ; rdfs:domain core:AffordabilityTest ; rdfs:range core:AffordabilityTestKind ;
+    skos:prefLabel "has kind of test"@en, "heeft soort toets"@nl ;
+    skos:definition "Relates an affordability test to its kind."@en,
+        "Verbindt een I/L-toets met de soort."@nl ;
+    dct:source "AB-1.2" .
+core:atMoment a owl:ObjectProperty ; rdfs:domain core:AffordabilityTest ; rdfs:range core:TestMoment ;
+    skos:prefLabel "at moment"@en, "op moment"@nl ;
+    skos:definition "Relates an affordability test to the moment it applies to."@en,
+        "Verbindt een I/L-toets met het moment."@nl ;
+    dct:source "AB-1.2.1" .
+core:totalFinancingBurden a owl:DatatypeProperty ; rdfs:domain core:AffordabilityTest ; rdfs:range xsd:decimal ;
+    skos:prefLabel "total financing burden"@en, "totale financieringslast"@nl ;
+    skos:definition "The total financing burden in the test; in a non-annuity test the actual mortgage costs and other obligations."@en,
+        "De totale financieringslast in de toets; bij een niet-annuïtaire toets de werkelijke hypotheeklasten en overige verplichtingen."@nl ;
+    dct:source "AB-1.2" .
+core:permittedFinancingBurden a owl:DatatypeProperty ; rdfs:domain core:AffordabilityTest ; rdfs:range xsd:decimal ;
+    skos:prefLabel "permitted financing burden"@en, "toegestane financieringslast"@nl ;
+    skos:definition "The highest financing burden allowed in the test."@en,
+        "De hoogste toegestane financieringslast in de toets."@nl ;
+    dct:source "AB-1.2" .
+
+# fixed values
+core:PeriodicRepayment a core:RepaymentMethod ; skos:prefLabel "periodic repayment"@en, "periodieke aflossing"@nl ; dct:source "AB-1.1" .
+core:RepaymentByBuildUp a core:RepaymentMethod ; skos:prefLabel "repayment with a build-up product"@en, "aflossing met een opbouwproduct"@nl ; dct:source "AB-1.1" .
+core:RepaymentAtOnce a core:RepaymentMethod ; skos:prefLabel "repayment at once"@en, "aflossing ineens"@nl ; dct:source "AB-1.1" .
+core:AnnuityTest a core:AffordabilityTestKind ; skos:prefLabel "annuity affordability test"@en, "annuïtaire I/L-toets"@nl ; dct:source "AB-1.2" .
+core:NonAnnuityTest a core:AffordabilityTestKind ; skos:prefLabel "non-annuity affordability test"@en, "niet-annuïtaire I/L-toets"@nl ; dct:source "AB-1.3" .
+core:TestNow a core:TestMoment ; skos:prefLabel "now"@en, "nu"@nl ; dct:source "AB-1.2.1" .
+core:TestAfterIncomeDrop a core:TestMoment ; skos:prefLabel "after a drop in income"@en, "na inkomensdaling"@nl ; dct:source "AB-1.2.1" .
+core:TestAfterDeductionEnds a core:TestMoment ; skos:prefLabel "after the interest deduction ends"@en, "na vervallen hypotheekrenteaftrek"@nl ; dct:source "AB-1.2.1" .
+core:CurrentSituation a core:ValueSituation ; skos:prefLabel "current"@en, "actueel"@nl ; dct:source "AB-1.3" .
+core:AnnuityMortgage a core:LoanProduct ; skos:prefLabel "annuity mortgage"@en, "Annuïteitenhypotheek"@nl ; dct:source "AB-1.4" .
+core:LinearMortgage a core:LoanProduct ; skos:prefLabel "linear mortgage"@en, "Lineaire hypotheek"@nl ; dct:source "AB-1.4" .
+core:InterestOnlyMortgage a core:LoanProduct ; skos:prefLabel "interest-only mortgage with end date"@en, "Aflossingsvrije hypotheek met einddatum"@nl ; dct:source "AB-1.4" .
+core:OpbouwMortgage a core:LoanProduct ; skos:prefLabel "Rabo Accumulation Mortgage"@en, "Rabo OpbouwHypotheek"@nl ; dct:source "AB-1.4" .
+core:BridgingMortgage a core:LoanProduct ; skos:prefLabel "bridging mortgage"@en, "OverbruggingsHypotheek"@nl ; dct:source "AB-1.4" .
+core:GreenMortgage a core:LoanProduct ; skos:prefLabel "Rabo Green Mortgage"@en, "Rabo GroenHypotheek"@nl ; dct:source "AB-1.4" .
+core:ResidualDebtLoan a core:LoanProduct ; skos:prefLabel "residual debt loan"@en, "Restschuldlening"@nl ; dct:source "AB-1.4" .
+core:LetMortgage a core:LoanProduct ; skos:prefLabel "mortgage for the rented-out home"@en, "Hypotheek voor de verhuurde woning"@nl ; dct:source "AB-1.4" .
+# existing products named in the glossary (Aflossingsvrij lenen (producten), page 63)
+core:Hypotheekkrediet a core:LoanProduct ; skos:prefLabel "Hypotheekkrediet"@en, "Hypotheekkrediet"@nl ; dct:source "BIJ-B2" .
+core:KeuzePlusHypotheek a core:LoanProduct ; skos:prefLabel "KeuzePlus Hypotheek"@en, "KeuzePlus Hypotheek"@nl ; dct:source "BIJ-B2" .
+core:RaboOverwaardePlan a core:LoanProduct ; skos:prefLabel "Rabo OverwaardePlan"@en, "Rabo OverwaardePlan"@nl ; dct:source "BIJ-B2" .
+core:Opeetconstructie a core:LoanProduct ; skos:prefLabel "Opeetconstructie"@en, "Opeetconstructie"@nl ; dct:source "BIJ-B2" .
+core:OpMaatHypotheekA a core:LoanProduct ; skos:prefLabel "OpMaat Hypotheek (A variant)"@en, "OpMaat Hypotheek (A variant)"@nl ; dct:source "BIJ-B2" .
+core:SpaarZekerHypotheek a core:LoanProduct ; skos:prefLabel "SpaarZeker Hypotheek"@en, "SpaarZeker Hypotheek"@nl ; dct:source "BIJ-B2" .
+core:SpaarOptimaalHypotheek a core:LoanProduct ; skos:prefLabel "SpaarOptimaal Hypotheek"@en, "SpaarOptimaal Hypotheek"@nl ; dct:source "BIJ-B2" .
+core:OpMaatHypotheekC a core:LoanProduct ; skos:prefLabel "OpMaat Hypotheek (C variant)"@en, "OpMaat Hypotheek (C variant)"@nl ; dct:source "BIJ-B2" .
+core:Cumulenthypotheek a core:LoanProduct ; skos:prefLabel "Cumulenthypotheek"@en, "Cumulenthypotheek"@nl ; dct:source "BIJ-B2" .
+core:FlexibeleBeleggingshypotheek a core:LoanProduct ; skos:prefLabel "Flexibele Beleggingshypotheek"@en, "Flexibele Beleggingshypotheek"@nl ; dct:source "BIJ-B2" .
+core:GemengdeVerzekeringLening a core:LoanProduct ; skos:prefLabel "Aflossingsvrije lening met gemengde verzekering"@en, "Aflossingsvrije lening met gemengde verzekering"@nl ; dct:source "BIJ-B2" .
+
+# ---------------------------------------------------------------- part 2
+core:FinancingPurpose a owl:Class ;
+    skos:prefLabel "financing purpose"@en, "financieringsdoel"@nl ;
+    skos:definition "A purpose for which part of a loan is asked and that can raise the lending limit."@en,
+        "Een doel waarvoor een deel van een lening wordt gevraagd en dat de verstrekkingsnorm kan verhogen."@nl ;
+    dct:source "AB-1.3" .
+core:PurposeKind a owl:Class ;
+    skos:prefLabel "kind of financing purpose"@en, "soort financieringsdoel"@nl ;
+    skos:definition "A kind of financing purpose named in the policy."@en,
+        "Een in het beleid genoemde soort financieringsdoel."@nl ;
+    dct:source "AB-1.3" .
+core:EnergyLabel a owl:Class ;
+    skos:prefLabel "energy label"@en, "energielabel"@nl ;
+    skos:definition "The label that shows how energy-efficient a home is (A++++ to G)."@en,
+        "Het label dat laat zien hoe energiezuinig een woning is (A++++ tot en met G)."@nl ;
+    dct:source "AB-1.2.2" .
+core:EnergyLabelClass a owl:Class ;
+    skos:prefLabel "energy label class"@en, "energielabelklasse"@nl ;
+    skos:definition "A class of an energy label, or no label."@en,
+        "Een klasse van een energielabel, of geen label."@nl ;
+    dct:source "AB-1.2.2" .
+core:ExcludedAmount a owl:Class ;
+    skos:prefLabel "amount outside the affordability test"@en, "bedrag buiten de I/L-toets"@nl ;
+    skos:definition "An amount that is left out when determining the financing burden."@en,
+        "Een bedrag dat buiten beschouwing wordt gelaten bij het vaststellen van de financieringslast."@nl ;
+    dct:source "AB-1.2.2" .
+core:ExcludedKind a owl:Class ;
+    skos:prefLabel "kind of excluded amount"@en, "soort bedrag buiten de toets"@nl ;
+    skos:definition "A kind of amount outside the affordability test."@en,
+        "Een soort bedrag buiten de I/L-toets."@nl ;
+    dct:source "AB-1.2.2" .
+core:BuildUpKind a owl:Class ;
+    skos:prefLabel "kind of build-up product"@en, "soort opbouwproduct"@nl ;
+    skos:definition "Savings or investment."@en,
+        "Sparen of beleggen."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:HomeSale a owl:Class ;
+    skos:prefLabel "sale of a home"@en, "verkoop van een woning"@nl ;
+    skos:definition "The sale of the old home."@en,
+        "De verkoop van de oude woning."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:ValuationMethod a owl:Class ;
+    skos:prefLabel "valuation method"@en, "wijze van waardebepaling"@nl ;
+    skos:definition "A way in which a property value is determined."@en,
+        "Een manier waarop de waarde van een woning wordt bepaald."@nl ;
+    dct:source "AB-5.4" .
+core:ConstructionDeposit a owl:Class ;
+    skos:prefLabel "construction deposit"@en, "Bouwdepot"@nl ;
+    skos:definition "A deposit to pay the costs of a new-build home, sustainability improvements or renovation."@en,
+        "Een depot om de kosten te betalen van de nieuwbouwwoning en verduurzaming of verbouwing van de woning."@nl ;
+    dct:source "AB-1.4" .
+core:hasPurpose a owl:ObjectProperty ; rdfs:domain core:RequestedLoan ; rdfs:range core:FinancingPurpose ;
+    skos:prefLabel "has purpose"@en, "heeft doel"@nl ;
+    skos:definition "Relates a requested loan to a financing purpose."@en,
+        "Verbindt een aangevraagde lening met een financieringsdoel."@nl ;
+    dct:source "AB-1.3" .
+core:ofKind a owl:ObjectProperty ; rdfs:domain core:FinancingPurpose ; rdfs:range core:PurposeKind ;
+    skos:prefLabel "of kind"@en, "van soort"@nl ;
+    skos:definition "Relates a financing purpose to its kind."@en,
+        "Verbindt een financieringsdoel met de soort."@nl ;
+    dct:source "AB-1.3" .
+core:purposeAmount a owl:DatatypeProperty ; rdfs:domain core:FinancingPurpose ; rdfs:range xsd:decimal ;
+    skos:prefLabel "purpose amount"@en, "bedrag van het doel"@nl ;
+    skos:definition "The actual costs, budget or debt of a financing purpose."@en,
+        "De werkelijke kosten, het budget of de schuld van een financieringsdoel."@nl ;
+    dct:source "AB-1.3" .
+core:otherWorks a owl:DatatypeProperty ; rdfs:domain core:FinancingPurpose ; rdfs:range xsd:boolean ;
+    skos:prefLabel "other works"@en, "andere verbouwingen"@nl ;
+    skos:definition "Whether there are other renovations besides the energy measures."@en,
+        "Of er naast de energiemaatregelen andere verbouwingen zijn."@nl ;
+    dct:source "AB-1.3" .
+core:shownInReport a owl:DatatypeProperty ; rdfs:domain core:FinancingPurpose ; rdfs:range xsd:boolean ;
+    skos:prefLabel "shown in specification or report"@en, "blijkt uit specificatie of taxatierapport"@nl ;
+    skos:definition "Whether the purpose is shown in the renovation specification or the valuation report, as the policy asks for it."@en,
+        "Of het doel blijkt uit de verbouwingsspecificatie of het taxatierapport, zoals het beleid daarvoor vraagt."@nl ;
+    dct:source "AB-1.3" .
+core:municipalScheme a owl:DatatypeProperty ; rdfs:domain core:FinancingPurpose ; rdfs:range xsd:boolean ;
+    skos:prefLabel "municipal scheme"@en, "gemeentelijke regeling"@nl ;
+    skos:definition "Whether a municipal scheme covers the risk of a residual debt."@en,
+        "Of een gemeentelijke regeling het risico op een restschuld opvangt."@nl ;
+    dct:source "AB-1.3" .
+core:debtorUnchanged a owl:DatatypeProperty ; rdfs:domain core:FinancingPurpose ; rdfs:range xsd:boolean ;
+    skos:prefLabel "debtor does not change"@en, "debiteur wijzigt niet"@nl ;
+    skos:definition "Whether the debtor of the loan does not change."@en,
+        "Of de debiteur van de lening niet wijzigt."@nl ;
+    dct:source "AB-1.3" .
+core:applicantStays a owl:DatatypeProperty ; rdfs:domain core:FinancingPurpose ; rdfs:range xsd:boolean ;
+    skos:prefLabel "applicant stays in the home"@en, "aanvrager blijft in de woning wonen"@nl ;
+    skos:definition "Whether the applicant continues to live in the home."@en,
+        "Of de aanvrager in de woning blijft wonen."@nl ;
+    dct:source "AB-1.3" .
+core:extraMeasures a owl:DatatypeProperty ; rdfs:domain core:FinancingPurpose ; rdfs:range xsd:boolean ;
+    skos:prefLabel "extra measures"@en, "extra maatregelen"@nl ;
+    skos:definition "Whether the energy measures are extra, not standard in the new-build home."@en,
+        "Of de energiemaatregelen extra zijn en niet standaard in de nieuwbouwwoning."@nl ;
+    dct:source "AB-1.2.2" .
+core:refinances a owl:ObjectProperty ; rdfs:domain core:RequestedLoan ; rdfs:range core:ExistingLoan ;
+    skos:prefLabel "refinances"@en, "sluit over"@nl ;
+    skos:definition "Relates a requested loan to the existing loan it replaces."@en,
+        "Verbindt een aangevraagde lening met de bestaande lening die wordt overgesloten."@nl ;
+    dct:source "AB-1.3" .
+core:lendingLimit a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:decimal ;
+    skos:prefLabel "lending limit"@en, "verstrekkingsnorm"@nl ;
+    skos:definition "The highest loan as a share of the market value of this property; input until chapter 5 is modelled."@en,
+        "De hoogste lening als deel van de marktwaarde van deze woning; invoer totdat hoofdstuk 5 is gemodelleerd."@nl ;
+    dct:source "AB-1.3" .
+core:newBuild a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "new-build or transformation"@en, "nieuwbouw of transformatiebouw"@nl ;
+    skos:definition "Whether a property is a new-build home or transformation construction."@en,
+        "Of een woning een nieuwbouwwoning of transformatiebouw is."@nl ;
+    dct:source "AB-1.2.2" .
+core:firstResident a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "applicant is first resident"@en, "aanvrager is eerste bewoner"@nl ;
+    skos:definition "Whether the applicant becomes the first resident after completion."@en,
+        "Of de aanvrager de eerste bewoner na oplevering wordt."@nl ;
+    dct:source "AB-1.2.2" .
+core:energyNeutral a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "zero-on-the-meter or energy-neutral"@en, "Nul-op-de-Meter of energieneutraal"@nl ;
+    skos:definition "Whether a home is a zero-on-the-meter or energy-neutral home."@en,
+        "Of een woning een Nul-op-de-Meter woning of energieneutrale woning is."@nl ;
+    dct:source "AB-1.2.2" .
+core:hasEnergyLabel a owl:ObjectProperty ; rdfs:domain core:Property ; rdfs:range core:EnergyLabel ;
+    skos:prefLabel "has energy label"@en, "heeft energielabel"@nl ;
+    skos:definition "Relates a property to its energy label."@en,
+        "Verbindt een woning met het energielabel."@nl ;
+    dct:source "AB-1.2.2" .
+core:ofLabelClass a owl:ObjectProperty ; rdfs:domain core:EnergyLabel ; rdfs:range core:EnergyLabelClass ;
+    skos:prefLabel "of label class"@en, "van labelklasse"@nl ;
+    skos:definition "Relates an energy label to its class."@en,
+        "Verbindt een energielabel met de klasse."@nl ;
+    dct:source "AB-1.2.2" .
+core:labelValidUntil a owl:DatatypeProperty ; rdfs:domain core:EnergyLabel ; rdfs:range xsd:date ;
+    skos:prefLabel "label valid until"@en, "label geldig tot"@nl ;
+    skos:definition "The last date on which an energy label is valid."@en,
+        "De laatste datum waarop een energielabel geldig is."@nl ;
+    dct:source "BIJ-B3.2" .
+core:guaranteeIssued a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:date ;
+    skos:prefLabel "energy performance guarantee issued"@en, "EP-garantie afgegeven"@nl ;
+    skos:definition "The date on which an energy performance guarantee was issued."@en,
+        "De datum waarop een EP-garantie is afgegeven."@nl ;
+    dct:source "AB-1.2.2" .
+core:guaranteeYears a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:integer ;
+    skos:prefLabel "term of the guarantee in years"@en, "looptijd van de garantie in jaren"@nl ;
+    skos:definition "The term of an energy performance guarantee in years."@en,
+        "De looptijd van een EP-garantie in jaren."@nl ;
+    dct:source "AB-1.2.2" .
+core:leavesOut a owl:ObjectProperty ; rdfs:domain core:AffordabilityTest ; rdfs:range core:ExcludedAmount ;
+    skos:prefLabel "leaves out"@en, "laat buiten beschouwing"@nl ;
+    skos:definition "Relates an affordability test to an amount that is left out."@en,
+        "Verbindt een I/L-toets met een bedrag dat buiten beschouwing blijft."@nl ;
+    dct:source "AB-1.2.2" .
+core:ofExcludedKind a owl:ObjectProperty ; rdfs:domain core:ExcludedAmount ; rdfs:range core:ExcludedKind ;
+    skos:prefLabel "of excluded kind"@en, "van soort (buiten toets)"@nl ;
+    skos:definition "Relates an excluded amount to its kind."@en,
+        "Verbindt een bedrag buiten de toets met de soort."@nl ;
+    dct:source "AB-1.2.2" .
+core:excludedAmount a owl:DatatypeProperty ; rdfs:domain core:ExcludedAmount ; rdfs:range xsd:decimal ;
+    skos:prefLabel "excluded amount"@en, "bedrag buiten de toets"@nl ;
+    skos:definition "The amount that is left out."@en,
+        "Het bedrag dat buiten beschouwing blijft."@nl ;
+    dct:source "AB-1.2.2" .
+core:assessmentIncome a owl:DatatypeProperty ; rdfs:domain core:AffordabilityTest ; rdfs:range xsd:decimal ;
+    skos:prefLabel "assessment income"@en, "toetsinkomen"@nl ;
+    skos:definition "The assessment income used in a test; input until chapter 3 is modelled."@en,
+        "Het toetsinkomen in een toets; invoer totdat hoofdstuk 3 is gemodelleerd."@nl ;
+    dct:source "AB-1.2" .
+core:singleApplicant a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "single applicant"@en, "alleenstaande aanvrager"@nl ;
+    skos:definition "Whether the applicant is single."@en,
+        "Of de aanvrager alleenstaand is."@nl ;
+    dct:source "AB-1.2.2" .
+core:reachedPensionAge a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "reached AOW age"@en, "AOW-leeftijd bereikt"@nl ;
+    skos:definition "Whether the applicant has reached the AOW age."@en,
+        "Of de aanvrager de AOW-leeftijd heeft bereikt."@nl ;
+    dct:source "AB-1.2.2" .
+core:withNHG a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "with NHG"@en, "met NHG"@nl ;
+    skos:definition "Whether an application is with NHG."@en,
+        "Of een aanvraag met NHG is."@nl ;
+    dct:source "AB-1.1.2" .
+core:existingCustomer a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "existing customer"@en, "bestaande klant"@nl ;
+    skos:definition "Whether the applicant is an existing customer of Rabobank."@en,
+        "Of de aanvrager een bestaande klant van Rabobank is."@nl ;
+    dct:source "AB-1.4.1.2" .
+core:buildUpKind a owl:ObjectProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range core:BuildUpKind ;
+    skos:prefLabel "kind of build-up"@en, "soort opbouw"@nl ;
+    skos:definition "Relates a build-up product to its kind."@en,
+        "Verbindt een opbouwproduct met de soort."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:atRabobankOrInterpolis a owl:DatatypeProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range xsd:boolean ;
+    skos:prefLabel "at Rabobank or Interpolis"@en, "bij Rabobank of Interpolis"@nl ;
+    skos:definition "Whether a build-up product is of Rabobank or Interpolis."@en,
+        "Of een opbouwproduct van Rabobank of Interpolis is."@nl ;
+    dct:source "AB-1.3" .
+core:currentBuildUpValue a owl:DatatypeProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range xsd:decimal ;
+    skos:prefLabel "current value"@en, "actuele waarde"@nl ;
+    skos:definition "The value of a build-up product now."@en,
+        "De waarde van een opbouwproduct nu."@nl ;
+    dct:source "AB-1.3" .
+core:surrenderValue a owl:DatatypeProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range xsd:decimal ;
+    skos:prefLabel "surrender value"@en, "afkoopwaarde"@nl ;
+    skos:definition "The value paid out when a build-up product is ended."@en,
+        "De waarde die wordt uitgekeerd als een opbouwproduct wordt beëindigd."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:contributed a owl:DatatypeProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range xsd:boolean ;
+    skos:prefLabel "ended and contributed"@en, "beëindigd en ingebracht"@nl ;
+    skos:definition "Whether a build-up product is ended and contributed to the new home."@en,
+        "Of een opbouwproduct wordt beëindigd en ingebracht in de nieuwe woning."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:leavesHome a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:Property ;
+    skos:prefLabel "leaves home"@en, "verlaat woning"@nl ;
+    skos:definition "Relates an application to the old home of the applicant."@en,
+        "Verbindt een aanvraag met de oude woning van de aanvrager."@nl ;
+    dct:source "AB-1.4.1" .
+core:rentedHome a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "rented home"@en, "huurwoning"@nl ;
+    skos:definition "Whether a property is rented by the applicant."@en,
+        "Of een woning door de aanvrager wordt gehuurd."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:soldIn a owl:ObjectProperty ; rdfs:domain core:Property ; rdfs:range core:HomeSale ;
+    skos:prefLabel "sold in"@en, "verkocht in"@nl ;
+    skos:definition "Relates the old home to its sale."@en,
+        "Verbindt de oude woning met de verkoop."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:salePrice a owl:DatatypeProperty ; rdfs:domain core:HomeSale ; rdfs:range xsd:decimal ;
+    skos:prefLabel "sale price"@en, "verkoopprijs"@nl ;
+    skos:definition "The price in the sales agreement."@en,
+        "De prijs uit de verkoopovereenkomst."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:salesCosts a owl:DatatypeProperty ; rdfs:domain core:HomeSale ; rdfs:range xsd:decimal ;
+    skos:prefLabel "sales costs"@en, "verkoopkosten"@nl ;
+    skos:definition "The actual costs of the sale."@en,
+        "De werkelijke kosten van de verkoop."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:coolingOffExpired a owl:DatatypeProperty ; rdfs:domain core:HomeSale ; rdfs:range xsd:boolean ;
+    skos:prefLabel "cooling-off period expired"@en, "bedenktermijn verstreken"@nl ;
+    skos:definition "Whether the statutory cooling-off period has expired."@en,
+        "Of de wettelijke bedenktermijn is verstreken."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:conditionsExpired a owl:DatatypeProperty ; rdfs:domain core:HomeSale ; rdfs:range xsd:boolean ;
+    skos:prefLabel "dissolving conditions expired"@en, "ontbindende voorwaarden verlopen"@nl ;
+    skos:definition "Whether the dissolving conditions have expired (definitively sold)."@en,
+        "Of de ontbindende voorwaarden zijn verlopen (definitief verkocht)."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:byMethod a owl:ObjectProperty ; rdfs:domain core:PropertyValue ; rdfs:range core:ValuationMethod ;
+    skos:prefLabel "by method"@en, "op basis van"@nl ;
+    skos:definition "Relates a property value to the valuation method."@en,
+        "Verbindt een waarde met de wijze van waardebepaling."@nl ;
+    dct:source "AB-5.4" .
+core:typeForHighShare a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "type for the 95% share"@en, "type voor het 95%-deel"@nl ;
+    skos:definition "Whether the property is of a type for which 95% is used (AB-1.4.1.1); input until chapter 5 is modelled."@en,
+        "Of de woning van een type is waarvoor 95% geldt (AB-1.4.1.1); invoer totdat hoofdstuk 5 is gemodelleerd."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:comparableSellInTime a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "comparable homes sell in time"@en, "vergelijkbare woningen op tijd verkocht"@nl ;
+    skos:definition "Whether the report shows that comparable homes are for sale no longer than 6 to 9 months."@en,
+        "Of uit het rapport blijkt dat vergelijkbare woningen niet langer dan 6-9 maanden te koop staan."@nl ;
+    dct:source "AB-1.4.1.1" .
+core:roomInRegistration a owl:DatatypeProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "room in existing registration"@en, "ruimte in bestaande inschrijving"@nl ;
+    skos:definition "Whether an existing registration for Rabobank on the old home has enough room."@en,
+        "Of een bestaande inschrijving voor Rabobank op de oude woning genoeg ruimte heeft."@nl ;
+    dct:source "AB-1.4.1" .
+core:monthsUntilTransfer a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:integer ;
+    skos:prefLabel "months until transfer"@en, "maanden tot overdracht"@nl ;
+    skos:definition "Months until transfer, in whole months, rounded up."@en,
+        "Maanden tot overdracht, in hele maanden, naar boven afgerond."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:monthsUntilRentEnds a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:integer ;
+    skos:prefLabel "months until the rent ends"@en, "maanden tot einde huur"@nl ;
+    skos:definition "Months until the rent ends, in whole months, rounded up."@en,
+        "Maanden tot einde huur, in hele maanden, naar boven afgerond."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:monthsUntilCompletion a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:integer ;
+    skos:prefLabel "months until completion"@en, "maanden tot oplevering"@nl ;
+    skos:definition "Months until completion, in whole months, rounded up."@en,
+        "Maanden tot oplevering, in hele maanden, naar boven afgerond."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:rentsInBetween a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "rents in between"@en, "huurt tussentijds"@nl ;
+    skos:definition "Whether the applicant rents until the new-build home is completed."@en,
+        "Of de aanvrager huurt tot de oplevering van de nieuwbouwwoning."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:buildsThemselves a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "builds themselves"@en, "bouwt zelf"@nl ;
+    skos:definition "Whether the applicant builds the home themselves."@en,
+        "Of de aanvrager de woning zelf bouwt."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:doubleCostsAffordable a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "double costs affordable"@en, "dubbele lasten betaalbaar"@nl ;
+    skos:definition "The outcome of the test whether the double costs can be paid from income, own funds or by co-financing."@en,
+        "De uitkomst van de toets of de dubbele lasten betaald kunnen worden uit inkomen, eigen middelen of door meefinancieren."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:paidFromOwnFunds a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "double costs from own funds"@en, "dubbele lasten uit eigen middelen"@nl ;
+    skos:definition "Whether the double costs are paid from own funds."@en,
+        "Of de dubbele lasten uit eigen middelen worden betaald."@nl ;
+    dct:source "AB-1.4.1.3" .
+core:hasDeposit a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:ConstructionDeposit ;
+    skos:prefLabel "has construction deposit"@en, "heeft bouwdepot"@nl ;
+    skos:definition "Relates an application to a construction deposit."@en,
+        "Verbindt een aanvraag met een bouwdepot."@nl ;
+    dct:source "AB-1.4.2" .
+core:depositMonths a owl:DatatypeProperty ; rdfs:domain core:ConstructionDeposit ; rdfs:range xsd:integer ;
+    skos:prefLabel "duration in months"@en, "looptijd in maanden"@nl ;
+    skos:definition "The duration of a construction deposit in months."@en,
+        "De looptijd van een bouwdepot in maanden."@nl ;
+    dct:source "AB-1.4.2" .
+
+# fixed values, part 2
+core:EnergyProvisionsPurpose a core:PurposeKind ; skos:prefLabel "energy-saving provisions"@en, "energiebesparende voorzieningen"@nl ; dct:source "AB-1.3" .
+core:EnergyBudgetPurpose a core:PurposeKind ; skos:prefLabel "Energy Saving Budget"@en, "Energiebespaarbudget"@nl ; dct:source "AB-1.3" .
+core:ResidualDebtPurpose a core:PurposeKind ; skos:prefLabel "residual debt"@en, "restschuld"@nl ; dct:source "AB-1.3" .
+core:RefinancingCostsPurpose a core:PurposeKind ; skos:prefLabel "refinancing costs"@en, "oversluitkosten"@nl ; dct:source "AB-1.3" .
+core:VvEArrearsPurpose a core:PurposeKind ; skos:prefLabel "overdue payment to the owners’ association"@en, "achterstallige betaling VvE"@nl ; dct:source "AB-1.3" .
+core:NecessaryImprovementPurpose a core:PurposeKind ; skos:prefLabel "necessary home improvement"@en, "noodzakelijke woningverbetering"@nl ; dct:source "AB-1.3" .
+core:LabelNone a core:EnergyLabelClass ; skos:prefLabel "no (valid) energy label"@en, "geen (geldig) energielabel"@nl ; dct:source "AB-1.2.2" .
+core:LabelG a core:EnergyLabelClass ; skos:prefLabel "G"@en, "G"@nl ; dct:source "AB-1.2.2" .
+core:LabelF a core:EnergyLabelClass ; skos:prefLabel "F"@en, "F"@nl ; dct:source "AB-1.2.2" .
+core:LabelE a core:EnergyLabelClass ; skos:prefLabel "E"@en, "E"@nl ; dct:source "AB-1.2.2" .
+core:LabelD a core:EnergyLabelClass ; skos:prefLabel "D"@en, "D"@nl ; dct:source "AB-1.2.2" .
+core:LabelC a core:EnergyLabelClass ; skos:prefLabel "C"@en, "C"@nl ; dct:source "AB-1.2.2" .
+core:LabelB a core:EnergyLabelClass ; skos:prefLabel "B"@en, "B"@nl ; dct:source "AB-1.2.2" .
+core:LabelA a core:EnergyLabelClass ; skos:prefLabel "A"@en, "A"@nl ; dct:source "AB-1.2.2" .
+core:LabelA1 a core:EnergyLabelClass ; skos:prefLabel "A+"@en, "A+"@nl ; dct:source "AB-1.2.2" .
+core:LabelA2 a core:EnergyLabelClass ; skos:prefLabel "A++"@en, "A++"@nl ; dct:source "AB-1.2.2" .
+core:LabelA3 a core:EnergyLabelClass ; skos:prefLabel "A+++"@en, "A+++"@nl ; dct:source "AB-1.2.2" .
+core:LabelA4 a core:EnergyLabelClass ; skos:prefLabel "A++++"@en, "A++++"@nl ; dct:source "AB-1.2.2" .
+core:LabelA4EP a core:EnergyLabelClass ; skos:prefLabel "A++++ with EP guarantee"@en, "A++++ met EP-garantie"@nl ; dct:source "AB-1.2.2" .
+core:SingleAmount a core:ExcludedKind ; skos:prefLabel "single person"@en, "alleenstaande"@nl ; dct:source "AB-1.2.2" .
+core:LabelAmount a core:ExcludedKind ; skos:prefLabel "energy label"@en, "energielabel"@nl ; dct:source "AB-1.2.2" .
+core:MeasuresAmount a core:ExcludedKind ; skos:prefLabel "energy-saving measures"@en, "energiebesparende maatregelen"@nl ; dct:source "AB-1.2.2" .
+core:Savings a core:BuildUpKind ; skos:prefLabel "savings"@en, "sparen"@nl ; dct:source "AB-1.4.1.1" .
+core:Investment a core:BuildUpKind ; skos:prefLabel "investment"@en, "beleggen"@nl ; dct:source "AB-1.4.1.1" .
+core:AfterRenovation a core:ValueSituation ; skos:prefLabel "after renovation"@en, "na verbouwing"@nl ; dct:source "AB-1.3" .
+core:AfterRenovationWithoutEnergy a core:ValueSituation ; skos:prefLabel "after renovation, without the increase by energy measures"@en, "na verbouwing, zonder de waardestijging door energiemaatregelen"@nl ; dct:source "AB-1.3" .
+core:ByReport a core:ValuationMethod ; skos:prefLabel "valuation report"@en, "taxatierapport"@nl ; dct:source "AB-5.4" .
+core:ByDesktopPlus a core:ValuationMethod ; skos:prefLabel "Rabobank Desktop Taxatie Plus of Calcasa"@en, "Rabobank Desktop Taxatie Plus van Calcasa"@nl ; dct:source "AB-5.4" .
+core:ByDesktop a core:ValuationMethod ; skos:prefLabel "Rabobank Desktop Taxatie of Calcasa"@en, "Rabobank Desktop Taxatie van Calcasa"@nl ; dct:source "AB-5.4" .
+
+# restrictions: the same as shapes.ttl
+core:RequestedLoan rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:hasPart ; owl:someValuesFrom core:LoanPart ] ,
+    [ a owl:Restriction ; owl:onProperty core:withDischarge ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:LoanPart rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:partAmount ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:termMonths ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:endDate ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:ofProduct ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:repaidBy ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:linkedTo ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:creditLimit ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:remainingFixedMonths ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:BuildUpProduct rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:pledged ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:targetCapital ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:PropertyValue rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:valueAmount ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:inSituation ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:AffordabilityTest rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:hasTestKind ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:atMoment ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:totalFinancingBurden ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:permittedFinancingBurden ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+# restrictions, part 2
+core:FinancingPurpose rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:ofKind ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:purposeAmount ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:otherWorks ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:shownInReport ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:municipalScheme ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:debtorUnchanged ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:applicantStays ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:extraMeasures ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:Property rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:lendingLimit ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:newBuild ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:firstResident ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:energyNeutral ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:hasEnergyLabel ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:guaranteeIssued ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:guaranteeYears ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:rentedHome ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:soldIn ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:typeForHighShare ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:comparableSellInTime ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:roomInRegistration ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:EnergyLabel rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:ofLabelClass ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:labelValidUntil ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:ExcludedAmount rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:ofExcludedKind ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:excludedAmount ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:AffordabilityTest rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:assessmentIncome ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:Application rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:singleApplicant ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:reachedPensionAge ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:withNHG ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:existingCustomer ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:leavesHome ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:monthsUntilTransfer ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:monthsUntilRentEnds ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:monthsUntilCompletion ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:rentsInBetween ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:buildsThemselves ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:doubleCostsAffordable ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:paidFromOwnFunds ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:hasDeposit ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:BuildUpProduct rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:buildUpKind ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:atRabobankOrInterpolis ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:currentBuildUpValue ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:surrenderValue ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:contributed ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:HomeSale rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:salePrice ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:salesCosts ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:coolingOffExpired ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+    [ a owl:Restriction ; owl:onProperty core:conditionsExpired ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:PropertyValue rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:byMethod ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+core:ConstructionDeposit rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty core:depositMonths ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+[] a owl:AllDisjointClasses ; owl:members ( core:Application core:Loan core:LoanPart core:LoanProduct core:BuildUpProduct core:Property core:PropertyValue core:AffordabilityTest
+    core:FinancingPurpose core:EnergyLabel core:ExcludedAmount core:HomeSale core:ConstructionDeposit ) .
+[] a owl:AllDisjointClasses ; owl:members ( core:RequestedLoan core:ExistingLoan ) .

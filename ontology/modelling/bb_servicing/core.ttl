@@ -1,0 +1,114 @@
+# Mortgage core model: Beheerbeleid, the servicing policy (DRAFT). Load together with ../shared/core.ttl and the
+# chapters of the Acceptatiebeleid. Built from conceptual_model.md: choices CD1-CD7 are PROPOSED, not agreed.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix lev:  <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/LoanEvents/> .
+
+<https://linq.example.org/ontology/mortgage-core-bb> a owl:Ontology ; rdfs:label "Mortgage core model, Beheerbeleid (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-11-30), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty . skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+
+core:ChangeType a owl:Class ; skos:prefLabel "type of change of an existing loan"@en, "type wijziging bestaande lening"@nl ;
+    skos:definition "A kind of change that the applicant requests on an existing loan; its testing schema is data."@en ; dct:source "BB-2" .
+core:ByWOZ a core:ValuationMethod ; skos:prefLabel "WOZ value"@en, "WOZ-waarde"@nl ; dct:source "BB-1.5" .
+
+core:ChgIncreaseNetFinancing a core:ChangeType ; skos:prefLabel "increase of the net financing"@en, "verhoging netto financiering"@nl ; dct:source "BB-2.1.1" .
+core:ChgSameOrMoreRepayment a core:ChangeType ; skos:prefLabel "repaying the same or more"@en, "aanvrager gaat evenveel of meer aflossen"@nl ; dct:source "BB-2.1.2" .
+core:ChgLessRepayment a core:ChangeType ; skos:prefLabel "repaying less"@en, "aanvrager gaat minder aflossen"@nl ; dct:source "BB-2.1.3" .
+core:ChgRefinanceBridging a core:ChangeType ; skos:prefLabel "refinancing the bridging mortgage into a fixed loan"@en, "herfinancieren OverbruggingsHypotheek naar een vaste lening"@nl ; dct:source "BB-2.1.4" .
+core:ChgShortenTerm a core:ChangeType ; skos:prefLabel "shortening the term"@en, "verkorten looptijd"@nl ; dct:source "BB-2.2.1" .
+core:ChgExtendTerm a core:ChangeType ; skos:prefLabel "extending the term"@en, "verlengen looptijd"@nl ; dct:source "BB-2.2.2" .
+core:ChgExtendBridging a core:ChangeType ; skos:prefLabel "extending the term of the bridging mortgage"@en, "verlengen looptijd OverbruggingsHypotheek"@nl ; dct:source "BB-2.2.3" .
+core:ChgConditions a core:ChangeType ; skos:prefLabel "changing between Basis and Plus conditions"@en, "wijzigen van Basis- naar Plusvoorwaarden of andersom"@nl ; dct:source "BB-2.3" .
+core:ChgAddDebtor a core:ChangeType ; skos:prefLabel "adding a debtor (partial transfer of ownership)"@en, "toevoegen debiteur: gedeeltelijke overdracht eigendom"@nl ; dct:source "BB-2.4.1" .
+core:ChgGenerationDischarge a core:ChangeType ; skos:prefLabel "discharge of joint liability on a generation mortgage"@en, "Generatiehypotheek: ontslag hoofdelijke aansprakelijkheid"@nl ; dct:source "BB-2.4.2" .
+core:ChgConvertLimitPartly a core:ChangeType ; skos:prefLabel "partly converting the drawn credit limit"@en, "gedeeltelijk omzetten opgenomen limiet"@nl ; dct:source "BB-2.5.1" .
+core:ChgConvertLimitFully a core:ChangeType ; skos:prefLabel "fully converting the credit mortgage"@en, "geheel omzetten"@nl ; dct:source "BB-2.5.2" .
+core:ChgRateContract a core:ChangeType ; skos:prefLabel "changing the rate contract"@en, "wijzigen rentecontract"@nl ; dct:source "BB-2.6.1" .
+core:ChgLowerSurcharge a core:ChangeType ; skos:prefLabel "lowering the rate surcharge (customer's initiative)"@en, "verlagen renteopslag (initiatief klant)"@nl ; dct:source "BB-2.6.2" .
+core:ChgFullRelease a core:ChangeType ; skos:prefLabel "full release"@en, "volledig royement"@nl ; dct:source "BB-2.7.1" .
+core:ChgPartialRelease a core:ChangeType ; skos:prefLabel "partial release"@en, "gedeeltelijk royement"@nl ; dct:source "BB-2.7.2" .
+core:ChgReleaseAndContinue a core:ChangeType ; skos:prefLabel "release of a collateral, the loan continuing on another"@en, "royement onderpand en doorlopen lening"@nl ; dct:source "BB-2.7.3" .
+core:ChgLeaseholdRenewal a core:ChangeType ; skos:prefLabel "changing or renewing the leasehold conditions"@en, "wijziging of vernieuwing erfpachtvoorwaarden"@nl ; dct:source "BB-2.7.4" .
+core:ChgDischargeJointLiability a core:ChangeType ; skos:prefLabel "discharge of joint liability"@en, "ontslag hoofdelijke aansprakelijkheid"@nl ; dct:source "BB-3.1" .
+core:ChgDeathCreditRoom a core:ChangeType ; skos:prefLabel "death: keeping the open room of a credit mortgage"@en, "overlijden: openstaande ruimte krediethypotheek houden"@nl ; dct:source "BB-3.2.1" .
+core:ChgDeathPartnerDebtor a core:ChangeType ; skos:prefLabel "death: unchanged continuation by a partner who is a debtor"@en, "ongewijzigd voortzetten door wettelijk of fiscaal partner en debiteur"@nl ; dct:source "BB-3.2.2" .
+core:ChgDeathPartnerNotDebtor a core:ChangeType ; skos:prefLabel "death: unchanged continuation by a partner who is not a debtor"@en, "ongewijzigd voortzetten bij wettelijk of fiscaal partner die geen debiteur is"@nl ; dct:source "BB-3.2.3" .
+core:ChgDeathOtherHeirs a core:ChangeType ; skos:prefLabel "death: unchanged takeover by other heirs"@en, "ongewijzigd overnemen lening door overige erfgenamen"@nl ; dct:source "BB-3.2.4" .
+core:ChgDiplomatLetting a core:ChangeType ; skos:prefLabel "temporary letting on the diplomat clause"@en, "verhuur op basis van de diplomatenclausule"@nl ; dct:source "BB-4.1.1" .
+core:ChgVacancyActLetting a core:ChangeType ; skos:prefLabel "temporary letting on the Vacancy Act"@en, "verhuur op basis van de Leegstandwet"@nl ; dct:source "BB-4.1.2" .
+core:ChgLetMortgage a core:ChangeType ; skos:prefLabel "changing to a mortgage for the let home"@en, "Hypotheek voor de verhuurde woning"@nl ; dct:source "BB-4.3" .
+core:ChgDepositPayout a core:ChangeType ; skos:prefLabel "paying out the rest of the construction deposit"@en, "resterend saldo bouwdepot op de betaalrekening"@nl ; dct:source "BB-5.1" .
+core:ChgCollectionAccount a core:ChangeType ; skos:prefLabel "changing the collection account"@en, "incassorekening wijzigen"@nl ; dct:source "BB-4.2" .
+core:ChgRateByRabobank a core:ChangeType ; skos:prefLabel "a rate change on Rabobank's initiative"@en, "rente wijzigen op initiatief van Rabobank"@nl ; dct:source "BB-4.2" .
+core:requestsChange a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:ChangeType ;
+    skos:prefLabel "requests change"@en, "vraagt wijziging"@nl ; dct:source "BB-2" .
+core:livesAbroad a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicant lives abroad"@en, "de aanvrager woont in het buitenland"@nl ; dct:source "BB-1.2" .
+core:rateContractChanges a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the rate contract changes at the same time"@en, "het rentecontract wordt gelijktijdig gewijzigd"@nl ; dct:source "BB-2.6.1" .
+core:remainingDebtorOwnerResident a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the remaining debtor is owner and resident"@en, "de achterblijvende debiteur is eigenaar en bewoner"@nl ; dct:source "BB-3.1" .
+core:coDebtorDischarged a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the co-debtor is discharged"@en, "de mededebiteur wordt ontslagen"@nl ; dct:source "BB-3.1" .
+core:purchaseSolutionConsent a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the issuer of the purchase solution agrees"@en, "de uitgever van de koopoplossing is akkoord"@nl ; dct:source "BB-3.1" .
+core:newDebtorOwnerResident a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "every new debtor is or becomes owner and resident"@en, "iedere nieuwe debiteur is of wordt eigenaar en bewoner"@nl ; dct:source "BB-2.4.1" .
+core:hasTestament a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the deceased left a testament"@en, "er is een testament"@nl ; dct:source "BB-3.2.1" .
+core:legalPartner a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there is a legal partner"@en, "er is een wettelijk partner"@nl ; dct:source "BB-3.2.1" .
+core:heirsDocumentPresent a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the document showing the heirs is present"@en, "het document waaruit de erfgenamen blijken is aanwezig"@nl ; dct:source "BB-3.2.1" .
+core:partnerCoOwnerDebtor a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the partner is co-owner and co-debtor"@en, "de partner is (mede-)eigenaar en (mede-)debiteur"@nl ; dct:source "BB-3.2.2" .
+core:partnerSoleHeirOrDivision a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the partner is the sole heir, or a parental or legal division"@en, "de partner is enig erfgenaam, of ouderlijke boedelverdeling of wettelijke verdeling"@nl ; dct:source "BB-3.2.2" .
+core:creditRoomLeft a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a credit mortgage with room to draw"@en, "een krediethypotheek met opnameruimte"@nl ; dct:source "BB-3.2.2" .
+core:partnerAcquiresHome a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a legal or tax partner acquires the home"@en, "een wettelijk of fiscaal partner verkrijgt de woning"@nl ; dct:source "BB-3.2.4" .
+core:abroadForWorkDutchEmployer a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "abroad for work, employed by the current Dutch employer"@en, "voor werk naar het buitenland, in loondienst bij de huidige werkgever in Nederland"@nl ; dct:source "BB-4.1.1" .
+core:returnsToHome a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "returns to live in the home"@en, "gaat bij terugkomst weer in de woning wonen"@nl ; dct:source "BB-4.1.1" .
+core:movesToUK a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "moves to the United Kingdom"@en, "verhuist naar het Verenigd Koninkrijk"@nl ; dct:source "BB-4.1.1" .
+core:evictionClause a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the contract has an eviction clause"@en, "de overeenkomst bevat een ontruimingsverklaring"@nl ; dct:source "BB-4.1.1" .
+core:lettingMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "requested letting period in months"@en, "gevraagde verhuurperiode in maanden"@nl ; dct:source "BB-4.1.1" .
+core:previousDiplomatLetting a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the home was let on the diplomat clause before"@en, "de woning is eerder verhuurd op basis van de diplomatenclausule"@nl ; dct:source "BB-4.1.1" .
+core:monthsLivedSincePrevious a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "months lived in the home since the previous letting"@en, "maanden in de woning gewoond sinds de vorige verhuur"@nl ; dct:source "BB-4.1.1" .
+core:vacancyPermit a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a municipal permit under the Vacancy Act"@en, "een vergunning van de gemeente op basis van de Leegstandwet"@nl ; dct:source "BB-4.1.2" .
+core:permitYears a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "duration of the Vacancy Act permit in years"@en, "duur van de vergunning Leegstandwet in jaren"@nl ; dct:source "BB-4.1.2" .
+core:homeForSale a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the home stays for sale"@en, "de woning blijft actief in de verkoop"@nl ; dct:source "BB-4.1.2" .
+core:rentStated a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the rent is stated in the contract"@en, "de huurprijs is vermeld"@nl ; dct:source "BB-4.1.2" .
+core:rentPledged a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the rent is pledged by a deed of pledge"@en, "de huurpenningen worden verpand met een akte van verpanding"@nl ; dct:source "BB-4.1" .
+core:loanInBox3 a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the loan is placed in box 3"@en, "de lening wordt in box 3 geplaatst"@nl ; dct:source "BB-4.1" .
+core:noRateSurcharge a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there is no rate surcharge"@en, "er is geen renteopslag"@nl ; dct:source "BB-4.1" .
+core:contractWithDates a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a signed contract with start and end date, ending at the latest at the maximum term"@en, "een ondertekende huurovereenkomst met start- en einddatum, eindigend uiterlijk op de maximale termijn"@nl ; dct:source "BB-4.1" .
+core:contractRefersToLaw a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the contract refers to its legal basis (art. 7:274 lid 2 BW or art. 15 lid 1 Leegstandwet)"@en, "de overeenkomst verwijst naar de wettelijke grondslag (art. 7:274 lid 2 BW of art. 15 lid 1 Leegstandwet)"@nl ; dct:source "BB-4.1" .
+core:noSubletting a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the tenant may not sublet or give the home to another"@en, "de huurder mag de woning niet onderverhuren of aan een ander in gebruik geven"@nl ; dct:source "BB-4.1" .
+core:unauthorisedLetting a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the home is let without consent"@en, "de woning wordt zonder toestemming verhuurd"@nl ; dct:source "BB-4.2" .

@@ -1,0 +1,15 @@
+# Q12 (T05): four applicants apply together; one is in the EVA/SFH register, and the investigation allows financing.
+# Not given: channel, conditions, names, dates. They are left out, so the rules report what is needed.
+# Choice: the four applicants are the four debtors of the loan.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/T05#> .
+
+c:aanvraag a core:Application ; core:hasApplicant c:aanvrager1, c:aanvrager2, c:aanvrager3, c:aanvrager4 ;
+    core:requestsLoan c:lening ; core:hasCheck c:registertoets .
+c:lening a core:RequestedLoan ; core:hasDebtor c:aanvrager1, c:aanvrager2, c:aanvrager3, c:aanvrager4 .
+c:aanvrager1 a people:Person . c:aanvrager2 a people:Person . c:aanvrager3 a people:Person . c:aanvrager4 a people:Person .
+c:registertoets a core:RegisterCheck ; core:checksPerson c:aanvrager1 ; core:hasCheckType core:EVACheck ; core:findsHit c:melding .
+c:melding a core:RegisterHit ; core:investigatedIn c:onderzoek .
+c:onderzoek a core:Investigation ; core:financingAllowed true .

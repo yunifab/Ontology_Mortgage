@@ -1,0 +1,207 @@
+# Mortgage core model: chapter 6, Explain (DRAFT). Load together with ../shared/core.ttl, ../ch1_loan/core.ttl and
+# ../ch2_applicant/core.ttl (ExplainRequest, ExplainReason). Built from conceptual_model.md: choices CD1-CD12 are
+# PROPOSED, not agreed. Not reviewed by an expert.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ln:   <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/Loans/> .
+@prefix caa:  <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/> .
+@prefix dbt:  <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Debt/> .
+@prefix fct:  <https://spec.edmcouncil.org/fibo/ontology/BE/FunctionalEntities/FunctionalEntities/> .
+@prefix pp:   <https://spec.edmcouncil.org/fibo/ontology/SEC/Funds/PensionPlans/> .
+@prefix gty:  <https://spec.edmcouncil.org/fibo/ontology/FBC/DebtAndEquities/Guaranty/> .
+
+<https://linq.example.org/ontology/mortgage-core-ch6> a owl:Ontology ; rdfs:label "Mortgage core model, chapter 6 (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-11-30), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty . skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty . skos:closeMatch a owl:AnnotationProperty . skos:broader a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------- classes
+core:CustomSolution a owl:Class ;
+    skos:prefLabel "custom solution"@en, "maatwerkoplossing"@nl ;
+    skos:definition "A described way to deviate from the annuity affordability test, with its own additional conditions: on the non-annuity test (6.1.1) or with private wealth (6.1.2)."@en ;
+    dct:source "AB-6.1" .
+core:SolutionBasis a owl:Class ;
+    skos:prefLabel "basis of a custom solution"@en, "basis van maatwerk"@nl ;
+    skos:definition "What a custom solution rests on: the non-annuity affordability test or private wealth."@en ;
+    dct:source "AB-6.1" .
+core:Goal a owl:Class ;
+    skos:prefLabel "goal of the application"@en, "doel van de aanvraag"@nl ;
+    skos:definition "Why the applicant applies, for the outcome of the non-annuity test: keeping the home or a better fitting home."@en ;
+    dct:source "AB-6.1.1" .
+pol:NonAnnuityBasis a core:SolutionBasis ; skos:prefLabel "on the non-annuity affordability test"@en, "op basis van de niet-annuïtaire I/L-toets"@nl ; dct:source "AB-6.1.1" .
+pol:WealthBasis a core:SolutionBasis ; skos:prefLabel "with private wealth"@en, "door inzet van vermogen"@nl ; dct:source "AB-6.1.2" .
+core:TestAtPensionAge a core:TestMoment ; skos:prefLabel "at the AOW age of the (youngest) applicant"@en, "op de AOW-leeftijd van de (jongste) aanvrager"@nl ; dct:source "AB-6.1.1.2" .
+
+# ---------------------------------------------------------------- fixed values
+core:SolCheaperLivingSeniors a core:CustomSolution ; skos:prefLabel "cheaper living for seniors"@en, "Goedkoper wonen voor senioren"@nl ; dct:source "AB-6.1.1.2" .
+core:SolHomeImprovementSeniors a core:CustomSolution ; skos:prefLabel "additional loan for home improvement for seniors"@en, "Aanvullende lening woningverbetering senioren"@nl ; dct:source "AB-6.1.1.2" .
+core:SolTemporaryShortfallSeniors a core:CustomSolution ; skos:prefLabel "temporary shortfall for seniors"@en, "Tijdelijk tekort senioren"@nl ; dct:source "AB-6.1.1.2" .
+core:SolDischargeJointLiability a core:CustomSolution ; skos:prefLabel "discharge from joint and several liability"@en, "Ontslag hoofdelijke aansprakelijkheid"@nl ; dct:source "AB-6.1.1.2" .
+core:SolRefinanceResidualDebt a core:CustomSolution ; skos:prefLabel "refinancing a residual debt after a too low sale price"@en, "Herfinancieren restschuld na te lage verkoopopbrengst"@nl ; dct:source "AB-6.1.1.2" .
+core:SolRefinanceInterestOnlyAtEnd a core:CustomSolution ; skos:prefLabel "refinancing interest-only at its end date"@en, "Herfinancieren aflossingsvrij op einddatum"@nl ; dct:source "AB-6.1.1.2" .
+core:SolRateContractSwitch a core:CustomSolution ; skos:prefLabel "switching the rate contract with the switching costs financed"@en, "Oversluiten rentecontract met meefinancieren oversluitkosten"@nl ; dct:source "AB-6.1.1.2" .
+core:SolTemporaryWealthWithdrawal a core:CustomSolution ; skos:prefLabel "temporary withdrawal from private wealth"@en, "Tijdelijk onttrekken uit privévermogen"@nl ; dct:source "AB-6.1.2" .
+core:SolWealthWithdrawal a core:CustomSolution ; skos:prefLabel "withdrawal from private wealth"@en, "Onttrekken uit privévermogen"@nl ; dct:source "AB-6.1.2" .
+core:GoalHomeRetention a core:Goal ; skos:prefLabel "keeping the home"@en, "woningbehoud"@nl ; dct:source "AB-6.1.1" .
+core:GoalBetterFittingHome a core:Goal ; skos:prefLabel "a better fitting home"@en, "beter passende woning"@nl ; dct:source "AB-6.1.1" .
+core:GoalOther a core:Goal ; skos:prefLabel "another goal"@en, "ander doel"@nl ; dct:source "AB-6.1.1" .
+core:ExcZoning a core:ExplainReason ; skos:prefLabel "exception: zoning plan"@en, "uitzondering omgevingsplan"@nl ; dct:source "AB-6.2.1.3" .
+core:ExcNoCompletionGuarantee a core:ExplainReason ; skos:prefLabel "exception: missing completion guarantee"@en, "uitzondering afbouwgarantie ontbreekt"@nl ; dct:source "AB-6.2.1.3" .
+core:ExcLegacyCollateral a core:ExplainReason ; skos:prefLabel "exception: existing customer with a collateral no longer in the policy"@en, "uitzondering bestaande hypotheekklant met een onderpand dat niet meer in het Acceptatiebeleid is opgenomen"@nl ; dct:source "AB-6.2.1.3" .
+core:ExcMembershipRight a core:ExplainReason ; skos:prefLabel "exception: purchase or increase of a membership right"@en, "uitzondering aankoop of verhoging van een lidmaatschapsrecht"@nl ; dct:source "AB-6.2.1.3" .
+core:ExcRiskRating a core:ExplainReason ; skos:prefLabel "exception: Rabo Risk Rating R17-R20 or unjustified default"@en, "uitzondering Rabo Risk Rating R17 t/m R20 of onterechte Default rating"@nl ; dct:source "AB-6.2.1.1" .
+core:ExcTopAthlete a core:ExplainReason ; skos:prefLabel "exception: top athlete"@en, "uitzondering topsporter"@nl ; dct:source "AB-6.2.1.2" .
+core:ExcFootballer a core:ExplainReason ; skos:prefLabel "exception: professional footballer"@en, "uitzondering profvoetballer"@nl ; dct:source "AB-6.2.1.2" .
+core:ExcForeignPension a core:ExplainReason ; skos:prefLabel "exception: foreign pension"@en, "uitzondering buitenlands pensioen"@nl ; dct:source "AB-6.2.1.2" .
+core:ExcEarlyPension a core:ExplainReason ; skos:prefLabel "exception: future early pension from the Netherlands"@en, "uitzondering uitkering uit toekomstig vervroegd pensioen uit Nederland"@nl ; dct:source "AB-6.2.1.2" .
+core:ExcOtherBenefit a core:ExplainReason ; skos:prefLabel "exception: other benefits or income components"@en, "uitzondering inkomen uit overige uitkeringen of inkomenscomponenten"@nl ; dct:source "AB-6.2.1.2" .
+core:ExcDividend a core:ExplainReason ; skos:prefLabel "exception: dividend from an inactive company"@en, "uitzondering dividend uit een niet-actieve onderneming"@nl ; dct:source "AB-6.2.1.2" .
+core:ExcWealthReturn a core:ExplainReason ; skos:prefLabel "exception: return on wealth"@en, "uitzondering rendement uit vermogen"@nl ; dct:source "AB-6.2.1.2" .
+
+# ---------------------------------------------------------------- properties
+core:usesSolution a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:CustomSolution ;
+    skos:prefLabel "uses custom solution"@en, "gebruikt maatwerkoplossing"@nl ; dct:source "AB-6.1" .
+core:requestsDeviation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "requested via the route Deviations"@en, "aangevraagd via de route Afwijkingen"@nl ; dct:source "AB-6" .
+core:explainFormPresent a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "an Explain form with substantiation is present"@en, "er is een Explainformulier met onderbouwing aanwezig"@nl ; dct:source "AB-6.1, AB-6.2" .
+core:hasGoal a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range core:Goal ;
+    skos:prefLabel "has goal"@en, "heeft doel"@nl ; dct:source "AB-6.1.1" .
+core:currentArrears a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there are current payment arrears"@en, "er zijn actuele betalingsachterstanden"@nl ; dct:source "AB-6.1.1" .
+core:capitalBuffer a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "demonstrable, freely available capital buffer"@en, "aantoonbare, vrij opneembare vermogensbuffer"@nl ; dct:source "AB-6.1.1" .
+core:nibudBufferAdvice a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "advice outcome of the Nibud BufferBerekenaar"@en, "adviesuitkomst van de Nibud BufferBerekenaar"@nl ; dct:source "AB-6.1.1" .
+core:yearsUntilPensionAge a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain people:Person ; rdfs:range xsd:decimal ;
+    skos:prefLabel "years until the state pension (AOW) age; 0 or less: reached"@en, "jaren tot de AOW-leeftijd; 0 of minder: bereikt"@nl ; dct:source "AB-6.1.1" .
+core:loanAtPensionAge a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "planned loan at the AOW age of the (youngest) applicant"@en, "geplande lening op de AOW-leeftijd van de (jongste) aanvrager"@nl ; dct:source "AB-6.1.1" .
+core:nhgServicingTestPassed a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the NHG servicing test (Beheertoets) is passed"@en, "de NHG Beheertoets is akkoord"@nl ; dct:source "AB-6.1.1" .
+core:fromOwnedHome a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "moves from an owner-occupied home to an owner-occupied home"@en, "gaat van koop- naar koopwoning"@nl ; dct:source "AB-6.1.1.2" .
+core:acquiresHome a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the loan is for acquiring the own home as main residence"@en, "de lening is voor verwerving van de eigen woning als hoofdverblijf"@nl ; dct:source "AB-6.1.1.2" .
+core:fullSurplusValueUsed a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the full surplus value of the home sold is brought in"@en, "de volledige overwaarde van de te verkopen woning wordt ingebracht"@nl ; dct:source "AB-6.1.1.2" .
+core:previousGrossLoan a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "gross obligo of the old financing"@en, "bruto obligo van de oude financiering"@nl ; dct:source "AB-6.1.1.2" .
+core:newMonthlyCosts a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "actual monthly costs of the new mortgage"@en, "werkelijke maandlast van de nieuwe hypotheek"@nl ; dct:source "AB-6.1.1.2" .
+core:currentMonthlyCosts a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "current actual monthly costs"@en, "huidige werkelijke maandlast"@nl ; dct:source "AB-6.1.1.2" .
+core:soldHomeAtRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the financing of the sold home was at Rabobank"@en, "de financiering van de verkochte woning is afgesloten bij Rabobank"@nl ; dct:source "AB-6.1.1.2" .
+core:overallotment a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "overallotment of the own home"@en, "overbedeling van de eigen woning"@nl ; dct:source "AB-6.1.1.2, AB-6.2.1.3" .
+core:buyOutAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "buy-out amount for the leaving debtor"@en, "uitkoopsom voor de vertrekkende debiteur"@nl ; dct:source "AB-6.1.1.2, AB-6.2.1.3" .
+core:financingCosts a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "financing costs (advice, closing, notary, valuation)"@en, "financieringskosten (advies-, afsluit-, notaris- en taxatiekosten)"@nl ; dct:source "AB-6.1.1.2, AB-6.2.1.3" .
+core:compensationInterest a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "compensation interest"@en, "vergoedingsrente"@nl ; dct:source "AB-6.1.1.2" .
+core:childrenInHousehold a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:integer ;
+    skos:prefLabel "number of children in the household"@en, "aantal kinderen in het huishouden"@nl ; dct:source "AB-6.1.1.2" .
+core:nibudBudgetFormUsed a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the Nibud budget form was used or asked for"@en, "het NIBUD begrotingsformulier is gebruikt of opgevraagd"@nl ; dct:source "AB-6.1.1.2" .
+core:nhgSecurityTestDone a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the NHG collateral and security test was done"@en, "de onderpand/zekerhedentoets van NHG is uitgevoerd"@nl ; dct:source "AB-6.1.1.2" .
+core:nhgWrittenConsent a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "NHG gave written consent"@en, "NHG heeft schriftelijk toestemming gegeven"@nl ; dct:source "AB-6.1.1.2" .
+core:bkrRemarks a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "there are remarks in BKR"@en, "er zijn bijzonderheden in BKR"@nl ; dct:source "AB-6.1.1.2" .
+core:yearsUntilInterestOnlyEnd a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "years until the end date of the current interest-only mortgage"@en, "jaren tot de einddatum van de huidige Aflossingsvrije hypotheek"@nl ; dct:source "AB-6.1.1.2" .
+core:privateBankingClient a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicant is in the target group Sr. PB or Wealth Management"@en, "de aanvrager valt onder de doelgroep Sr. PB of Wealth Management"@nl ; dct:source "AB-6.1.2" .
+core:wealthPrivateSavings a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the required wealth is private savings, deposits or investments"@en, "het benodigde vermogen bestaat uit particuliere spaar-, deposito- en/of beleggingstegoeden"@nl ; dct:source "AB-6.1.2" .
+core:wealthAtRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the required wealth is on a private Rabobank account"@en, "het benodigde vermogen staat op een particuliere rekening bij Rabobank"@nl ; dct:source "AB-6.1.2" .
+core:wealthInApplicantName a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the required wealth is in the applicant's name"@en, "het benodigde vermogen staat op naam van de aanvrager"@nl ; dct:source "AB-6.1.2" .
+core:wealthInEuro a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the required wealth is in euros"@en, "het benodigde vermogen is in euro's"@nl ; dct:source "AB-6.1.2" .
+core:wealthPledged a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the required wealth is pledged"@en, "het benodigde vermogen is verpand"@nl ; dct:source "AB-6.1.2" .
+core:wealthOnlyForMortgage a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the required wealth is only for paying the mortgage costs"@en, "het benodigde vermogen heeft als enige bestedingsdoel het betalen van de hypotheeklasten"@nl ; dct:source "AB-6.1.2" .
+core:wealthToolUsed a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the tool 'Inkomen uit vermogen' is used and in the file"@en, "de rekentool 'Inkomen uit vermogen' is gebruikt en aanwezig in het dossier"@nl ; dct:source "AB-6.1.2" .
+core:freeWealthAfterWithdrawals a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "freely disposable wealth after the withdrawals"@en, "vrij besteedbaar vermogen na de onttrekkingen"@nl ; dct:source "AB-6.1.2" .
+core:availableWealth a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "available wealth"@en, "beschikbare vermogen"@nl ; dct:source "AB-6.1.2" .
+core:yearlyShortfall a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "shortfall on the permitted burden, per year"@en, "tekort op de toegestane last, per jaar"@nl ; dct:source "AB-6.1.2" .
+core:shortfallYears a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "duration of the shortfall in years"@en, "duur van het tekort in jaren"@nl ; dct:source "AB-6.1.2" .
+core:yearsUntilIncomeDrop a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "years until the income drop"@en, "jaren tot de inkomensdaling"@nl ; dct:source "AB-6.1.2" .
+core:wealthPlanAgeMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "age of the Rabo Vermogensplan in months (with the planned loan in it)"@en, "ouderdom van het Rabo Vermogensplan in maanden (met de beoogde financiering erin)"@nl ; dct:source "AB-6.1.2" .
+core:valuationAgeMonths a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:PropertyValue ; rdfs:range xsd:decimal ;
+    skos:prefLabel "age of the valuation in months, from the valuation reference date"@en, "ouderdom van de taxatie in maanden, vanaf de waardepeildatum"@nl ; dct:source "AB-6" .
+core:municipalProof a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a municipal proof that living is allowed (irrevocable BOPA permit without term, or exemption)"@en, "een bewijs van de gemeente dat wonen is toegestaan (onherroepelijke BOPA-vergunning zonder termijn, of ontheffing)"@nl ; dct:source "AB-6.2.1.3" .
+core:risksExplained a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicant knows the risks of a bankruptcy of the contractor"@en, "de aanvrager is bekend met de risico's bij faillissement van de aannemer"@nl ; dct:source "AB-6.2.1.3" .
+core:guaranteeBuffer a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "buffer for completion without a guarantee (own funds or room in the test)"@en, "buffer voor afbouw zonder garantie (eigen middelen of ruimte in de toets)"@nl ; dct:source "AB-6.2.1.3" .
+core:purchaseConstructionSum a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "purchase and construction sum without the land"@en, "koop-/aanneemsom exclusief de kosten voor de grond"@nl ; dct:source "AB-6.2.1.3" .
+core:sellerExistingCustomer a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the seller is an existing Rabobank mortgage customer"@en, "de verkoper is een bestaande hypotheekklant van Rabobank"@nl ; dct:source "AB-6.2.1.3" .
+core:existingLoanTotal a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "total of the existing loan"@en, "totale bestaande lening"@nl ; dct:source "AB-6.2.1.3" .
+core:viaDesignatedIntermediary a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "submitted via a designated intermediary"@en, "ingediend via een aangewezen intermediair"@nl ; dct:source "AB-6.2.1.3" .
+core:umbrellaMortgageAtRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the umbrella mortgage is at Rabobank"@en, "de parapluhypotheek is bij Rabobank afgesloten"@nl ; dct:source "AB-6.2.1.3" .
+core:specialistAssessed a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "a specialist assessed the statutes, the umbrella mortgage and the settlements"@en, "een specialist heeft de statuten, de parapluhypotheek en de afwikkelingen beoordeeld"@nl ; dct:source "AB-6.2.1.3" .
+core:securityValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:decimal ;
+    skos:prefLabel "(corrected) security value from the statutes"@en, "(gecorrigeerde) zekerheidswaarde uit de statuten"@nl ; dct:source "AB-6.2.1.3" .
+
+# ---------------------------------------------------------------- FIBO links (see fibo_mapping.md)
+core:SolDischargeJointLiability skos:relatedMatch dbt:Borrower .
+core:ExcMembershipRight skos:relatedMatch fct:CooperativeSociety .
+core:availableWealth skos:relatedMatch caa:InvestmentOrDepositAccount .
+core:yearsUntilPensionAge skos:relatedMatch pp:PublicPensionPlan .
+core:nhgServicingTestPassed skos:relatedMatch gty:GovernmentGuaranty .
+
+# X22 (AB-6.2.1.2): facts for the income exceptions
+core:incomeOfListedKind a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the income is of a kind the income exception lists"@en, "het inkomen bestaat uit een soort die de uitzondering noemt"@nl ; dct:source "AB-6.2.1.2" .
+core:buysMainResidence a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicant buys an own home as main residence"@en, "de aanvrager koopt een eigen woning als hoofdverblijf"@nl ; dct:source "AB-6.2.1.2" .
+core:pensionFromBelgiumOrGermany a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the pension comes from Belgium or Germany under that country's system"@en, "de pensioenuitkering komt uit België of Duitsland onder het stelsel van dat land"@nl ; dct:source "AB-6.2.1.2" .
+core:pensionInEuro a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the pension is received in euros"@en, "de pensioenuitkering wordt ontvangen in euro's"@nl ; dct:source "AB-6.2.1.2" .
+core:earlyPensionAmountsKnown a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the early pension and the pension from the AOW date are known"@en, "de hoogte van het vervroegd pensioen en het pensioen vanaf AOW is bekend"@nl ; dct:source "AB-6.2.1.2" .
+core:neutralScenarioUsed a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the amount of the neutral scenario is used"@en, "er wordt gerekend met het bedrag bij een neutraal scenario"@nl ; dct:source "AB-6.2.1.2" .
+core:receivedUntilPensionAge a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the income is received until at least the AOW age"@en, "het inkomen wordt ontvangen tot minimaal de AOW-leeftijd"@nl ; dct:source "AB-6.2.1.2" .
+core:loanForOwnMainResidence a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the loan is for the own main residence (acquire, improve, make sustainable or refinance)"@en, "de lening is voor de eigen woning als hoofdverblijf (verwerven, verbeteren, verduurzamen of oversluiten)"@nl ; dct:source "AB-6.2.1.2" .
+core:companyWealthSavings a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the wealth in the company is savings, deposits or investments"@en, "het vermogen in de onderneming bestaat uit spaar-, deposito- en/of beleggingstegoeden"@nl ; dct:source "AB-6.2.1.2" .
+core:sharesOwnedByApplicants a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicants own all shares of the inactive company"@en, "de aanvragers bezitten 100% van de aandelen van de niet-actieve onderneming"@nl ; dct:source "AB-6.2.1.2" .
+core:dividendMeetsRequirements a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the dividend meets the statutory and legal requirements (accountant's statement)"@en, "de dividenduitkeringen voldoen aan de statutaire en wettelijke vereisten (verklaring accountant)"@nl ; dct:source "AB-6.2.1.2" .
+core:dividendAsDgaIncome a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the dividend can be withdrawn as director-major shareholder income (box 2)"@en, "het dividend kan als inkomen als directeur-grootaandeelhouder worden onttrokken (box 2)"@nl ; dct:source "AB-6.2.1.2" .
+core:freeWealthAtRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ;
+    skos:prefLabel "freely disposable wealth at Rabobank"@en, "vrij besteedbaar vermogen bij Rabobank"@nl ; dct:source "AB-6.2.1.2" .

@@ -1,0 +1,21 @@
+rule,chunk_id,basis,part,note
+MinAge,69ec6e3ca84c53de:00041,quote,,
+OwnersAreDebtors,69ec6e3ca84c53de:00042,quote,,
+NumberOfDebtors,69ec6e3ca84c53de:00042,quote,,
+ApplicantOwnerAndResident,69ec6e3ca84c53de:00042,quote,,
+ApplicantOwnerAndResident,69ec6e3ca84c53de:00240,section,core:PermanentCareStay,AB-6.2.1.1 Bewoningsplicht (Explain)
+ResidenceAndNationality,69ec6e3ca84c53de:00043,quote,,
+DebtorDocument,69ec6e3ca84c53de:00044,quote,,
+DebtorDocument,69ec6e3ca84c53de:00045,table,core:TypeArticle50Permanent; core:TypeArticle50Residence,table Type verblijfsvergunning (rows 8-9)
+RegisterHit,69ec6e3ca84c53de:00046,quote,,
+RiskRating,69ec6e3ca84c53de:00047,quote,,
+RiskRating,69ec6e3ca84c53de:00241,section,pol:Rating_High; pol:Rating_UnjustifiedDefault,AB-6.2.1.1 Rabo Risk Rating (Explain)
+CreditChecks,69ec6e3ca84c53de:00048,quote,,
+CreditCodes,69ec6e3ca84c53de:00049,quote,,
+CreditCodes,69ec6e3ca84c53de:00050,table,,table Codering of achterstandsmelding
+CreditCodes,69ec6e3ca84c53de:00051,table,,table Codering of achterstandsmelding
+CheckValidity,69ec6e3ca84c53de:00272,quote,,
+CheckValidity,69ec6e3ca84c53de:00273,table,,BIJ-B3.1 validity per document
+CheckValidity,69ec6e3ca84c53de:00282,table,,BIJ-B3.3 validity of the EVA/SFH and BKR results
+CheckValidity,69ec6e3ca84c53de:00263,section,,AB-6.2.1.4 expired document (Explain)
+RequiredDocuments,69ec6e3ca84c53de:00282,quote,,

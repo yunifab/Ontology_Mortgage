@@ -1,0 +1,70 @@
+# Vocabulary of chapter 4 (Financial obligations)
+
+Made from `vocabulary.csv`; edit the CSV.
+
+**Draft: 45 terms, 0 approved.** Definitions: 1 quoted from a source, 27 paraphrased from a source, 1 for our own grouping names, 16 to verify, 0 verified by an expert. All need expert approval.
+
+## Things
+
+| Term (EN / NL) | Definition | Synonyms | Not the same as | Source | Note or question |
+|---|---|---|---|---|---|
+| **financial obligation** / financiële verplichting | A debt or regular payment of the applicant that is corrected in the affordability test.<br>*Een schuld of vaste betaling van de aanvrager die in de betaalbaarheidstoets wordt gecorrigeerd.* | debt; schuld; last |  | Own draft, after AB-4 (to verify) |  |
+| **gift agreement** / schenkingsovereenkomst | An agreement that records the gift; it need not be a notarial deed.<br>*Een overeenkomst waarin de schenking is vastgelegd; dit hoeft geen notariële akte te zijn.* |  |  | Policy AB-4.3.1 (paraphrased) |  |
+| **income statement (IKV)** / inkomensverklaring (IKV) | The income statement of an entrepreneur; a business credit (ZK) in it is not corrected again.<br>*De inkomensverklaring van een ondernemer; een zakelijk krediet (ZK) dat erin zit wordt niet nog eens gecorrigeerd.* | IKV |  | Own draft, after AB-4.1 (to verify) | Chapter 3 calls it inkomensverklaring. |
+| **kind of obligation** / soort verplichting | The kind of an obligation; it decides how its yearly burden is corrected.<br>*De soort van een verplichting; deze bepaalt hoe de jaarlast wordt gecorrigeerd.* |  |  | Own draft (modelling term) |  |
+| **repayment regime** / afbetaalregime | The DUO repayment rules: SF15 (15 years) or SF35 (35 years), each with a minimum instalment.<br>*De afbetaalregels van DUO: SF15 (15 jaar) of SF35 (35 jaar), elk met een minimaal termijnbedrag.* | SF15; SF35 |  | Own draft, after AB-4.7 (to verify) |  |
+
+## Fixed values
+
+| Term (EN / NL) | Definition | Synonyms | Not the same as | Source | Note or question |
+|---|---|---|---|---|---|
+| **costs of living in** / lasten voor inwoning | Kind of obligation: costs of living in; corrected the actual monthly costs, at least EUR 750 a month.<br>*Soort verplichting: lasten voor inwoning; gecorrigeerd de werkelijke maandlast, minimaal EUR 750 per maand.* |  |  | Policy AB-4.11 (paraphrased) |  |
+| **credit registered at BKR** / krediet uit BKR | Kind of obligation: credit registered at BKR; corrected by the BKR code (table).<br>*Soort verplichting: krediet uit BKR; gecorrigeerd volgens de BKR-code (tabel).* |  |  | Policy AB-4.1 (paraphrased) |  |
+| **DUO student loan** / studielening DUO | Kind of obligation: DUO student loan; corrected the highest of the actual and statutory instalment, grossed up by the rate table.<br>*Soort verplichting: studielening DUO; gecorrigeerd het hoogste van het werkelijke en wettelijke termijnbedrag, gebruteerd volgens de rentetabel.* |  |  | Policy AB-4.7 (paraphrased) |  |
+| **family loan with a loan-and-gift construction** / familielening met leen-schenkconstructie | Kind of obligation: family loan with a loan-and-gift construction; corrected not corrected if the loan-and-gift conditions are met, else as a loan on the own home.<br>*Soort verplichting: familielening met leen-schenkconstructie; gecorrigeerd niet gecorrigeerd als aan de voorwaarden leen-schenk is voldaan, anders als lening eigen woning.* |  |  | Policy AB-4.3.1 (paraphrased) |  |
+| **ground rent or retribution** / erfpachtcanon of retributie | Kind of obligation: ground rent or retribution; corrected by the period until the revision (table).<br>*Soort verplichting: erfpachtcanon of retributie; gecorrigeerd volgens de periode tot herziening (tabel).* |  |  | Policy AB-4.9.1 (paraphrased) |  |
+| **loan on another home** / lening voor een andere woning | Kind of obligation: loan on another home; corrected annuity over the remaining term (at most 30 years) at the (assessment) rate.<br>*Soort verplichting: lening voor een andere woning; gecorrigeerd annuïtair over de resterende looptijd (maximaal 30 jaar) tegen de (toets)rente.* |  |  | Policy AB-4.4 (paraphrased) |  |
+| **loan on the own home** / lening met betrekking tot de eigen woning | Kind of obligation: loan on the own home; corrected annuity over the remaining term (at most 30 years) at the (assessment) rate.<br>*Soort verplichting: lening met betrekking tot de eigen woning; gecorrigeerd annuïtair over de resterende looptijd (maximaal 30 jaar) tegen de (toets)rente.* |  |  | Policy AB-4.3 (paraphrased) |  |
+| **mooring rights** / ligrechten | Kind of obligation: mooring rights; corrected the actual yearly burden.<br>*Soort verplichting: ligrechten; gecorrigeerd de werkelijke jaarlast.* |  |  | Policy AB-4.9.2 (paraphrased) |  |
+| **obligation to the own company** / financiële verplichting aan de eigen onderneming | Kind of obligation: obligation to the own company; corrected the actual yearly burden.<br>*Soort verplichting: financiële verplichting aan de eigen onderneming; gecorrigeerd de werkelijke jaarlast.* |  |  | Policy AB-4.5 (paraphrased) |  |
+| **other loan not registered at BKR** / overige lening niet BKR geregistreerd | Kind of obligation: other loan not registered at BKR; corrected the actual yearly burden.<br>*Soort verplichting: overige lening niet BKR geregistreerd; gecorrigeerd de werkelijke jaarlast.* |  |  | Policy AB-4.6 (paraphrased) |  |
+| **overdraft of EUR 250 or less** / krediet op de betaalrekening van EUR 250 of minder | Kind of obligation: overdraft of EUR 250 or less; corrected 24% per year of the credit limit.<br>*Soort verplichting: krediet op de betaalrekening van EUR 250 of minder; gecorrigeerd 24% per jaar van de kredietlimiet.* |  |  | Policy AB-4.2 (paraphrased) |  |
+| **partner alimony to be paid** / te betalen partneralimentatie | Kind of obligation: partner alimony to be paid; corrected the actual yearly burden.<br>*Soort verplichting: te betalen partneralimentatie; gecorrigeerd de werkelijke jaarlast.* |  |  | Policy AB-4.8 (paraphrased) |  |
+| **rent of the rented home** / lasten huurwoning | Kind of obligation: rent of the rented home; corrected the actual monthly costs, at least EUR 750 a month.<br>*Soort verplichting: lasten huurwoning; gecorrigeerd de werkelijke maandlast, minimaal EUR 750 per maand.* |  |  | Policy AB-4.10 (paraphrased) |  |
+
+## Roles and other words
+
+| Term (EN / NL) | Definition | Synonyms | Not the same as | Source | Note or question |
+|---|---|---|---|---|---|
+| **annuity calculation** / annuïtaire berekening | The yearly payment of a loan repaid in equal monthly instalments of interest and repayment over its term.<br>*De jaarlast van een lening die in gelijke maandtermijnen van rente en aflossing over de looptijd wordt terugbetaald.* |  |  | Own draft (to verify) |  |
+| **canon** / canon | The periodic payment for a right of leasehold.<br>*De periodieke vergoeding voor een recht van erfpacht.* | ground rent; erfpachtcanon |  | Own draft (to verify) |  |
+| **correction of the burden** / lastencorrectie | The yearly amount by which an obligation lowers the room in the affordability test.<br>*Het jaarbedrag waarmee een verplichting de ruimte in de betaalbaarheidstoets verlaagt.* | correctie lasten |  | Own draft, after AB-4 (to verify) |  |
+| **DUO student loan** / studielening DUO | A study debt at DUO; corrected at the highest of the actual and statutory instalment, grossed up.<br>*Een studieschuld bij DUO; gecorrigeerd op het hoogste van het werkelijke en wettelijke termijnbedrag, gebruteerd.* | student debt; studieschuld |  | Policy AB-4.7 (paraphrased) |  |
+| **estimated canon** / geschatte canon | Local land price x plot area x AFM assessment rate, or an estimate by a local expert from comparable properties.<br>*Geschatte lokale grondprijs x oppervlakte perceel x AFM toetsrente, of een schatting van een lokale deskundige op basis van vergelijkbare onderpanden.* |  |  | Policy AB-4.9.1 (paraphrased) |  |
+| **family loan** / familielening | A private loan from parent(s) to a child for the home.<br>*Een onderhandse lening van ouder(s) aan een kind voor de woning.* |  |  | Policy AB-4.3.1 (paraphrased) |  |
+| **gift exemption** / schenkingsvrijstelling | The amount a parent may give a year without gift tax.<br>*Het bedrag dat een ouder per jaar zonder schenkbelasting mag schenken.* |  |  | Own draft (to verify) |  |
+| **grossing-up factor for DUO** / bruteringsfactor DUO | The factor by which the DUO instalment is grossed up, by the weighted assessment rate (1.05 to 1.40); 1.40 if the rate is not known.<br>*De factor waarmee het termijnbedrag DUO wordt gebruteerd, naar de gewogen toetsrente (1,05 tot 1,40); 1,40 als de toetsrente nog niet bekend is.* |  | the grossing-up factor for untaxed income (chapter 3) | Policy AB-4.7 (paraphrased) |  |
+| **grounds for claiming** / opeisbaarheidsgronden | Arrears, emigration, death, bankruptcy, debt restructuring, administration, guardianship, seizure and sale of the home: the only grounds on which the family loan may be claimed.<br>*Betalingsachterstanden, emigratie, overlijden, faillissement, schuldsanering, onderbewindstelling of beheer, curatele, beslaglegging en verkoop van de woning: de enige gronden waarop de familielening opeisbaar mag zijn.* |  |  | Policy AB-4.3.1 (paraphrased) |  |
+| **living in** / inwoning | Living in someone else's home; the costs are corrected when the new property is not the main residence.<br>*Wonen in de woning van een ander; de lasten worden gecorrigeerd als het nieuwe onderpand geen hoofdverblijf is.* | inwonend |  | Policy AB-4.11 (paraphrased) |  |
+| **loan-and-gift construction** / leen-schenkconstructie | A family loan whose yearly burden is covered by a yearly gift from the same parent(s); then not corrected.<br>*Een familielening waarvan de jaarlast wordt gedekt door een jaarlijkse schenking van dezelfde ouder(s); dan niet gecorrigeerd.* |  |  | Own draft, after AB-4.3.1 (to verify) |  |
+| **mooring rights** / ligrechten | The yearly payment for the mooring of a houseboat.<br>*Het jaarbedrag voor de ligplaats van een woonboot.* |  |  | Own draft (to verify) |  |
+| **net loan amount** / netto leenbedrag | The loan minus the value built up in a build-up product.<br>*De lening min de opgebouwde waarde in een opbouwproduct.* |  |  | Policy AB-4.3 (paraphrased) |  |
+| **obligation to the own company** / financiële verplichting aan de eigen onderneming | A private debt to the applicant's own company; corrected on the actual burden.<br>*Een schuld in privé aan de eigen onderneming; gecorrigeerd op de werkelijke lasten.* | current account; rekening-courant |  | Policy AB-4.5 (paraphrased) |  |
+| **overdraft** / krediet op de betaalrekening | A credit limit on a current account; EUR 250 or less is corrected at 24% a year.<br>*Een kredietlimiet op een betaalrekening; EUR 250 of minder wordt gecorrigeerd op 24% per jaar.* | rood staan | revolving credit (RK) | Policy AB-4.2 (paraphrased) |  |
+| **partner alimony to be paid** / te betalen partneralimentatie | Alimony the applicant pays to a former partner; corrected for its remaining duration.<br>*Alimentatie die de aanvrager aan een ex-partner betaalt; gecorrigeerd voor de resterende looptijd.* |  | alimony received (chapter 3) | Policy AB-4.8 (paraphrased) |  |
+| **performance grant** / prestatiebeurs | A student grant that becomes a gift when the study is finished in time; it then does not count.<br>*Een studiebeurs die een gift wordt als de studie op tijd is afgerond; telt dan niet mee.* |  |  | Policy AB-4.7 (paraphrased) | Entered amounts leave it out. |
+| **proof of payoff** / bewijsstuk aflossing | A document that shows an obligation is paid off before the loan starts.<br>*Een document waaruit blijkt dat een verplichting is afgelost voor het ingaan van de lening.* |  |  | Policy AB-4 (paraphrased) |  |
+| **registered amount** / geregistreerd leenbedrag | The amount of a credit as registered at BKR.<br>*Het bedrag van een krediet zoals geregistreerd bij BKR.* |  |  | Own draft, after AB-4.1 (to verify) |  |
+| **remaining principal** / resterende hoofdsom | The part of a loan that is still to be repaid.<br>*Het deel van een lening dat nog moet worden terugbetaald.* |  |  | Own draft (to verify) |  |
+| **rented home** / huurwoning | The home the applicant rents and keeps living in when the new property is not the main residence.<br>*De woning die de aanvrager huurt en blijft bewonen als het nieuwe onderpand geen hoofdverblijf is.* |  |  | Policy AB-4.10 (paraphrased) |  |
+| **revision of the canon** / herziening van de canon | The moment the canon or retribution is set again.<br>*Het moment waarop de canon/retributie opnieuw wordt vastgesteld.* |  |  | Own draft (to verify) |  |
+| **statutory instalment** / wettelijk termijnbedrag | The monthly instalment that DUO sets by law.<br>*Het maandelijkse termijnbedrag dat DUO wettelijk vaststelt.* |  | actual instalment | Own draft (to verify) |  |
+| **term (BKR)** / looptijd (BKR) | From the first payment to the theoretical end date.<br>*De eerste betaling t/m de theoretische einddatum.* |  |  | Policy AB-4.1, footnote 17 (quoted) |  |
+| **weighted assessment rate** / gemiddelde gewogen toetsrente | The assessment rate of the application, averaged over the loan parts by their amounts.<br>*De toetsrente van de aanvraag, gemiddeld over de leningdelen naar hun bedrag.* |  |  | Own draft (to verify) |  |
+| **yearly burden** / jaarlast | The total of payments on an obligation in a year.<br>*Het totaal aan betalingen op een verplichting in een jaar.* |  |  | Own draft (to verify) |  |
+
+## Organisations and systems
+
+| Term (EN / NL) | Definition | Synonyms | Not the same as | Source | Note or question |
+|---|---|---|---|---|---|
+| **payment pause account** / Betaalpauze Rekening | A Rabobank account that lets a customer pause mortgage payments; it is stopped when a loan is applied for.<br>*Een Rabobank-rekening waarmee een klant hypotheekbetalingen kan pauzeren; deze wordt stopgezet bij een aanvraag.* |  |  | Own draft, after AB-4.12 (to verify) |  |

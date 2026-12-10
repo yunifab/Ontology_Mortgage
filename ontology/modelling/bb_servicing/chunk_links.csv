@@ -1,0 +1,102 @@
+rule,chunk_id,basis,part,note
+ChangeSchema,56a37c6a2b59092e:00022,quote,,
+ChangeSchema,56a37c6a2b59092e:00001,section,,section BB introduction
+ChangeSchema,56a37c6a2b59092e:00025,table,core:ChgIncreaseNetFinancing,schema BB-2.1.1
+ChangeSchema,56a37c6a2b59092e:00024,section,core:ChgIncreaseNetFinancing,section BB-2.1.1
+ChangeSchema,56a37c6a2b59092e:00027,table,core:ChgSameOrMoreRepayment,schema BB-2.1.2
+ChangeSchema,56a37c6a2b59092e:00029,table,core:ChgLessRepayment,schema BB-2.1.3
+ChangeSchema,56a37c6a2b59092e:00031,table,core:ChgRefinanceBridging,schema BB-2.1.4
+ChangeSchema,56a37c6a2b59092e:00033,table,core:ChgShortenTerm,schema BB-2.2.1
+ChangeSchema,56a37c6a2b59092e:00034,section,core:ChgShortenTerm,section BB-2.2.1 shorter than 10 years
+ChangeSchema,56a37c6a2b59092e:00036,table,core:ChgExtendTerm,schema BB-2.2.2
+ChangeSchema,56a37c6a2b59092e:00035,section,core:ChgExtendTerm,section BB-2.2.2 at most 30 years
+ChangeSchema,56a37c6a2b59092e:00038,table,core:ChgExtendBridging,schema BB-2.2.3
+ChangeSchema,56a37c6a2b59092e:00040,table,core:ChgConditions,schema BB-2.3
+ChangeSchema,56a37c6a2b59092e:00043,table,core:ChgAddDebtor,schema BB-2.4.1
+ChangeSchema,56a37c6a2b59092e:00042,section,core:ChgAddDebtor,section BB-2.4.1 co-owner and resident
+ChangeSchema,56a37c6a2b59092e:00045,table,core:ChgGenerationDischarge,schema BB-2.4.2
+ChangeSchema,56a37c6a2b59092e:00047,table,core:ChgConvertLimitPartly,schema BB-2.5.1
+ChangeSchema,56a37c6a2b59092e:00049,table,core:ChgConvertLimitFully,schema BB-2.5.2
+ChangeSchema,56a37c6a2b59092e:00051,table,core:ChgRateContract,schema BB-2.6.1
+ChangeSchema,56a37c6a2b59092e:00053,table,core:ChgLowerSurcharge,schema BB-2.6.2
+ChangeSchema,56a37c6a2b59092e:00055,table,core:ChgFullRelease,schema BB-2.7.1
+ChangeSchema,56a37c6a2b59092e:00057,table,core:ChgPartialRelease,schema BB-2.7.2
+ChangeSchema,56a37c6a2b59092e:00058,section,core:ChgPartialRelease,section BB-2.7.2 10% of the land
+ChangeSchema,56a37c6a2b59092e:00060,table,core:ChgReleaseAndContinue,schema BB-2.7.3
+ChangeSchema,56a37c6a2b59092e:00062,table,core:ChgLeaseholdRenewal,schema BB-2.7.4
+ChangeSchema,56a37c6a2b59092e:00065,table,core:ChgDischargeJointLiability,schema BB-3.1
+ChangeSchema,56a37c6a2b59092e:00073,table,core:ChgDeathCreditRoom,schema BB-3.2.1
+ChangeSchema,56a37c6a2b59092e:00076,table,core:ChgDeathPartnerDebtor,schema BB-3.2.2
+ChangeSchema,56a37c6a2b59092e:00079,table,core:ChgDeathPartnerNotDebtor,schema BB-3.2.3
+ChangeSchema,56a37c6a2b59092e:00082,table,core:ChgDeathOtherHeirs,schema BB-3.2.4
+ChangeSchema,56a37c6a2b59092e:00086,table,core:ChgDiplomatLetting,schema BB-4.1.1
+ChangeSchema,56a37c6a2b59092e:00092,table,core:ChgVacancyActLetting,schema BB-4.1.2
+ChangeSchema,56a37c6a2b59092e:00097,table,core:ChgLetMortgage,schema BB-4.3
+ChangeSchema,56a37c6a2b59092e:00099,table,core:ChgDepositPayout,schema BB-5.1
+HeaviestTest,56a37c6a2b59092e:00022,quote,,
+ServicingNHG,56a37c6a2b59092e:00002,quote,,
+ApplicantTestLevel,56a37c6a2b59092e:00007,quote,,
+ApplicantTestLevel,56a37c6a2b59092e:00003,section,,section BB-1.2
+ApplicantTestLevel,56a37c6a2b59092e:00004,section,,section BB-1.2 living abroad
+ApplicantTestLevel,56a37c6a2b59092e:00005,section,,section BB-1.2.1
+ApplicantTestLevel,56a37c6a2b59092e:00006,section,,section BB-1.2.2 BKR
+ApplicantTestLevel,56a37c6a2b59092e:00008,section,,section BB-1.2.3
+WOZValue,56a37c6a2b59092e:00011,quote,,
+Revaluation,56a37c6a2b59092e:00012,quote,,
+ChangeInterestOnly,56a37c6a2b59092e:00015,quote,,
+ChangeInterestOnly,56a37c6a2b59092e:00013,section,,section BB-1.7
+ChangeInterestOnly,56a37c6a2b59092e:00014,section,,section BB-1.7.1 the maximum
+ChangeInterestOnly,56a37c6a2b59092e:00016,section,,section BB-1.7.2 surrender
+ChangeInterestOnly,56a37c6a2b59092e:00017,section,,section BB-1.7.2 expiry
+ChangeInterestOnly,56a37c6a2b59092e:00018,section,,section BB-1.7.2 payment on death
+ChangeInterestOnly,56a37c6a2b59092e:00019,section,,section BB-1.7.2 lower final capital
+ChangeInterestOnly,56a37c6a2b59092e:00020,section,,section BB-1.7.2 the end date
+DischargeServicing,56a37c6a2b59092e:00064,quote,,
+DischargeServicing,56a37c6a2b59092e:00066,section,,section BB-3.1 non-annuity via Explain
+DeathContinuation,56a37c6a2b59092e:00070,quote,,
+DeathContinuation,56a37c6a2b59092e:00067,section,,section BB-3.2
+DeathContinuation,56a37c6a2b59092e:00068,section,,section BB-3.2.1 legal partner
+DeathContinuation,56a37c6a2b59092e:00069,section,,section BB-3.2.1 tax partner
+DeathContinuation,56a37c6a2b59092e:00072,section,core:ChgDeathCreditRoom,section BB-3.2.1 credit mortgage
+DeathContinuation,56a37c6a2b59092e:00075,section,core:ChgDeathPartnerDebtor,section BB-3.2.2
+DeathContinuation,56a37c6a2b59092e:00078,section,core:ChgDeathPartnerNotDebtor,section BB-3.2.3
+DeathContinuation,56a37c6a2b59092e:00081,section,core:ChgDeathOtherHeirs,section BB-3.2.4
+DiplomatClause,56a37c6a2b59092e:00085,quote,,
+DiplomatClause,56a37c6a2b59092e:00084,section,,section BB-4.1 temporary letting
+DiplomatClause,56a37c6a2b59092e:00087,section,,section BB-4.1.1 new contract within 3 years
+DiplomatClause,56a37c6a2b59092e:00088,section,,section BB-4.1.1 end of the contract
+DiplomatClause,56a37c6a2b59092e:00089,table,,section BB-4.1.1 notice periods
+VacancyAct,56a37c6a2b59092e:00091,quote,,
+VacancyAct,56a37c6a2b59092e:00093,section,,section BB-4.1.2 new contract within 5 years
+VacancyAct,56a37c6a2b59092e:00094,section,,section BB-4.1.2 end of the contract
+UnauthorisedLetting,56a37c6a2b59092e:00095,quote,,
+ConstructionDepositEnd,56a37c6a2b59092e:00100,quote,,
+ConstructionDepositEnd,56a37c6a2b59092e:00098,section,,section BB-5.1
+ChangeSchema,56a37c6a2b59092e:00009,section,,section BB-1.3 income/expense test; non-annuity where the change allows it
+ChangeSchema,56a37c6a2b59092e:00010,section,,section BB-1.4 no test or advice; insight in the monthly costs
+ChangeSchema,56a37c6a2b59092e:00021,section,,section BB-1.8 costs
+ChangeSchema,56a37c6a2b59092e:00023,section,,section BB-2.1 changing the mortgage type
+ChangeSchema,56a37c6a2b59092e:00026,section,core:ChgIncreaseNetFinancing,section BB-2.1.1 value paid on another loan part
+ChangeSchema,56a37c6a2b59092e:00028,section,core:ChgSameOrMoreRepayment,section BB-2.1.2 extra payment only
+ChangeSchema,56a37c6a2b59092e:00030,section,core:ChgRefinanceBridging,section BB-2.1.4
+ChangeSchema,56a37c6a2b59092e:00032,section,,section BB-2.2 term
+ChangeSchema,56a37c6a2b59092e:00037,section,core:ChgExtendTerm,section BB-2.2.2 via Explain (AB X15)
+ChangeSchema,56a37c6a2b59092e:00039,section,core:ChgConditions,section BB-2.3
+ChangeSchema,56a37c6a2b59092e:00041,section,,section BB-2.4 debtor
+ChangeSchema,56a37c6a2b59092e:00044,section,core:ChgAddDebtor,section BB-2.4.1 non-annuity test allowed
+ChangeSchema,56a37c6a2b59092e:00046,section,core:ChgConvertLimitPartly,section BB-2.5.1
+ChangeSchema,56a37c6a2b59092e:00048,section,core:ChgConvertLimitFully,section BB-2.5.2
+ChangeSchema,56a37c6a2b59092e:00050,section,core:ChgRateContract,section BB-2.6.1
+ChangeSchema,56a37c6a2b59092e:00052,section,core:ChgLowerSurcharge,section BB-2.6.2
+ChangeSchema,56a37c6a2b59092e:00054,section,core:ChgFullRelease,section BB-2.7.1
+ChangeSchema,56a37c6a2b59092e:00056,section,core:ChgPartialRelease,section BB-2.7.2 land swap and NHG
+ChangeSchema,56a37c6a2b59092e:00059,section,core:ChgReleaseAndContinue,section BB-2.7.3
+ChangeSchema,56a37c6a2b59092e:00061,section,core:ChgLeaseholdRenewal,section BB-2.7.4
+ChangeSchema,56a37c6a2b59092e:00096,section,core:ChgLetMortgage,section BB-4.3
+DeathContinuation,56a37c6a2b59092e:00063,section,,section BB-3 life events
+DeathContinuation,56a37c6a2b59092e:00071,section,,section BB-3.2.1 interest
+DeathContinuation,56a37c6a2b59092e:00074,section,core:ChgDeathCreditRoom,section BB-3.2.1 credit mortgage
+DeathContinuation,56a37c6a2b59092e:00077,section,core:ChgDeathPartnerDebtor,section BB-3.2.2 other changes
+DeathContinuation,56a37c6a2b59092e:00080,section,core:ChgDeathPartnerNotDebtor,section BB-3.2.3 non-annuity test and product conversion
+DeathContinuation,56a37c6a2b59092e:00083,section,core:ChgDeathOtherHeirs,section BB-3.2.4 product conversion
+DiplomatClause,56a37c6a2b59092e:00090,section,,section BB-4.1.1 end of the diplomat clause

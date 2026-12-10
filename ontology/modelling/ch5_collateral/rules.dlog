@@ -1,0 +1,605 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Chapter 5 rules (DRAFT): O1-O19. Data (type table, conditions, limits, quotes, assumptions): rule_catalog.ttl.
+# Uses chapter 1 (pol:currentValue, pol:grossLoan, pol:interestOnlyRequested, pol:requestedPart) and chapter 2
+# (pol:applicationDebtor). An unknown fact gives missingFact, never violates.
+
+# Helpers
+[?app, pol:collateral, ?h] :- [?app, core:concernsProperty, ?h] .
+[?h, pol:valueOf, ?pv] :- [?h, core:hasValue, ?pv], [?pv, core:inSituation, core:CurrentSituation] .
+[?h, pol:valuationMethod, ?m] :- [?h, pol:valueOf, ?pv], [?pv, core:byMethod, ?m] .
+[?h, pol:desktop, true] :- [?h, pol:valuationMethod, core:ByDesktop] .
+[?h, pol:desktop, true] :- [?h, pol:valuationMethod, core:ByDesktopPlus] .
+[?h, pol:isNewBuild, true] :- [?h, core:newBuild, true] .
+[?app, pol:applicationYear, ?y] :- [?app, core:applicationDate, ?d], BIND(YEAR(?d) AS ?y) .
+
+# O1 (AB-5, 5.5.6, 5.5.7, 5.5.15): the policy type; some facts move a property to another section
+[?h, pol:typeMoved, true], [?h, pol:policyType, core:BusinessDwellingMixed] :-
+    [?h, core:hasCollateralType, core:FarmhouseAgricultural], [?h, core:businessUse, true] .
+[?h, pol:typeMoved, true], [?h, pol:policyType, core:BusinessDwellingPrivate] :-
+    [?h, core:hasCollateralType, core:FarmhouseAgricultural], [?h, core:hectares, ?a], [pol:CollateralTypeKnown, pol:maxHectares, ?m], FILTER(?a > ?m),
+    NOT [?h, core:businessUse, true] .
+[?h, pol:typeMoved, true], [?h, pol:policyType, core:BusinessDwellingMixed] :-
+    [?h, core:hasCollateralType, core:BusinessDwellingPrivate], [?h, core:businessUse, true] .
+[?h, pol:typeMoved, true], [?h, pol:policyType, core:LetHome] :-
+    [?h, core:hasCollateralType, ?t], [?t, pol:lettingAllowed, true], [?h, core:partlyLet, true], NOT [?h, core:lodgerOnly, true],
+    NOT [?h, core:businessUse, true] .
+[?h, pol:policyType, ?t] :- [?h, core:hasCollateralType, ?t], NOT [?h, pol:typeMoved, true] .
+[?app, pol:checked, pol:CollateralTypeKnown] :- [?app, pol:collateral, ?h] .
+[?f, pol:because, pol:Type_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], NOT EXISTS ?t IN [?h, core:hasCollateralType, ?t],
+    SKOLEM("finding", ?app, pol:Type_Unknown, ?h, ?f) .
+
+# O2 (AB-5.5): general conditions; the boolean ones are generated from the condition table
+[?app, pol:checked, pol:GeneralConditions] :- [?app, pol:collateral, ?h], [?h, pol:policyType, ?t] .
+[?f, pol:because, pol:Cond_InNetherlands_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_InNetherlands, pol:appliesTo, ?t], [pol:Cond_InNetherlands, pol:requiredValue, ?r], [?h, core:inNetherlands, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_InNetherlands_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_inNetherlands_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_InNetherlands, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:inNetherlands, ?x],
+    SKOLEM("finding", ?app, pol:Fact_inNetherlands_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_Immovable_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_Immovable, pol:appliesTo, ?t], [pol:Cond_Immovable, pol:requiredValue, ?r], [?h, core:immovable, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_Immovable_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_immovable_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_Immovable, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:immovable, ?x],
+    SKOLEM("finding", ?app, pol:Fact_immovable_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_Utilities_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_Utilities, pol:appliesTo, ?t], [pol:Cond_Utilities, pol:requiredValue, ?r], [?h, core:connectedToUtilities, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_Utilities_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_connectedToUtilities_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_Utilities, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:connectedToUtilities, ?x],
+    SKOLEM("finding", ?app, pol:Fact_connectedToUtilities_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_Foundation_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_Foundation, pol:appliesTo, ?t], [pol:Cond_Foundation, pol:requiredValue, ?r], [?h, core:fixedFoundation, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_Foundation_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_fixedFoundation_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_Foundation, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:fixedFoundation, ?x],
+    SKOLEM("finding", ?app, pol:Fact_fixedFoundation_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_Material_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_Material, pol:appliesTo, ?t], [pol:Cond_Material, pol:requiredValue, ?r], [?h, core:allowedMaterial, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_Material_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_allowedMaterial_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_Material, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:allowedMaterial, ?x],
+    SKOLEM("finding", ?app, pol:Fact_allowedMaterial_Unknown, ?h, ?f) .
+[?h, pol:zoningChecked, true] :- [?h, pol:policyType, ?t], [?t, pol:allowedZoning, ?z] .
+[?h, pol:zoningOK, true] :- [?h, pol:policyType, ?t], [?t, pol:allowedZoning, ?z], [?h, core:hasZoning, ?z], FILTER(?t != core:FarmhouseResidential || ?z != core:ZoningAgricultural) .
+[?h, pol:zoningOK, true] :- [?h, pol:policyType, core:FarmhouseResidential], [?h, core:hasZoning, core:ZoningAgricultural], [?h, core:functionDesignation, true] .
+[?h, pol:zoningOK, true] :- [?h, pol:policyType, core:RecreationHome], [?h, core:hasZoning, core:ZoningLiving] .
+[?f, pol:because, pol:Zoning_NotAllowed], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:zoningChecked, true], [?h, core:hasZoning, ?z], NOT [?h, pol:zoningOK, true], NOT [?app, pol:zoningException, true],
+    SKOLEM("finding", ?app, pol:Zoning_NotAllowed, ?h, ?f) .
+[?f, pol:because, pol:Zoning_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:zoningChecked, true], NOT EXISTS ?z IN [?h, core:hasZoning, ?z],
+    SKOLEM("finding", ?app, pol:Zoning_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Residence_Not], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:mainResidenceRequired, true], NOT [?h, core:extraHome, true], [?h, core:hasIntendedUse, ?u], FILTER(?u != core:MainResidence),
+    SKOLEM("finding", ?app, pol:Residence_Not, ?h, ?f) .
+[?f, pol:because, pol:Residence_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:mainResidenceRequired, true], NOT [?h, core:extraHome, true], NOT EXISTS ?u IN [?h, core:hasIntendedUse, ?u],
+    SKOLEM("finding", ?app, pol:Residence_Unknown, ?h, ?f) .
+
+# O3 (AB-5.5): extra home
+[?app, pol:checked, pol:ExtraHomeConditions] :- [?app, pol:collateral, ?h], [?h, core:extraHome, true] .
+[?f, pol:because, pol:Extra_MainResidence], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:extraHome, true], [?h, core:hasIntendedUse, core:MainResidence],
+    SKOLEM("finding", ?app, pol:Extra_MainResidence, ?h, ?f) .
+[?f, pol:because, pol:Extra_Permanent], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:extraHome, true], [?h, core:permanentLiving, true],
+    SKOLEM("finding", ?app, pol:Extra_Permanent, ?h, ?f) .
+[?t, pol:noExtraHome, true] :- [?t, a, core:CollateralType], FILTER(?t = core:MobileHome || ?t = core:BusinessDwellingPrivate || ?t = core:BusinessDwellingMixed) .
+[?f, pol:because, pol:Extra_Type], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:extraHome, true], [?h, pol:policyType, ?t], [?t, pol:noExtraHome, true],
+    SKOLEM("finding", ?app, pol:Extra_Type, ?h, ?f) .
+
+# O4 (AB-5.4): a valuation method, and the right one for existing or new-build
+[?app, pol:checked, pol:ValuationMethodKnown] :- [?app, pol:collateral, ?h] .
+[?h, pol:hasCurrentAmount, true] :- [?h, pol:valueOf, ?pv], [?pv, core:valueAmount, ?a] .
+[?f, pol:because, pol:Method_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], NOT EXISTS ?m IN [?h, pol:valuationMethod, ?m],
+    SKOLEM("finding", ?app, pol:Method_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Method_FoundationExisting], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:valuationMethod, core:ByFoundationCosts], [?h, core:newBuild, false],
+    SKOLEM("finding", ?app, pol:Method_FoundationExisting, ?h, ?f) .
+[?f, pol:because, pol:Method_DesktopNewBuild], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, core:newBuild, true],
+    SKOLEM("finding", ?app, pol:Method_DesktopNewBuild, ?h, ?f) .
+
+# O5 (AB-5.4): when a Desktop Taxatie (Plus) is not possible
+[?app, pol:checked, pol:DesktopValuation] :- [?app, pol:collateral, ?h], [?h, pol:desktop, true] .
+[?f, pol:because, pol:Desktop_Type], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, pol:policyType, ?t], [?t, pol:desktopAllowed, false],
+    SKOLEM("finding", ?app, pol:Desktop_Type, ?h, ?f) .
+[?f, pol:because, pol:Desktop_Recent], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, core:completedYear, ?c], [?app, pol:applicationYear, ?y], FILTER(?c >= ?y - 1),
+    SKOLEM("finding", ?app, pol:Desktop_Recent, ?h, ?f) .
+[?h, pol:landRightBlocksDesktop, true] :- [?r, a, core:Leasehold], [?r, core:rightOn, ?h] .
+[?h, pol:landRightBlocksDesktop, true] :- [?r, a, core:RightOfSuperficies], [?r, core:rightOn, ?h], NOT [?r, core:forUtilities, true] .
+[?f, pol:because, pol:Desktop_LandRight], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, pol:landRightBlocksDesktop, true],
+    SKOLEM("finding", ?app, pol:Desktop_LandRight, ?h, ?f) .
+[?f, pol:because, pol:Desktop_PurchaseSolution], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, core:hasPurchaseSolution, ?s], FILTER(?s != core:SVnStarterslening),
+    SKOLEM("finding", ?app, pol:Desktop_PurchaseSolution, ?h, ?f) .
+[?f, pol:because, pol:Desktop_Reliability], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, pol:valueOf, ?pv], [?pv, core:reliabilityLevel, ?r], [pol:DesktopValuation, pol:minReliability, ?m], FILTER(?r < ?m),
+    SKOLEM("finding", ?app, pol:Desktop_Reliability, ?h, ?f) .
+[?f, pol:because, pol:Desktop_ReliabilityUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, pol:valueOf, ?pv], NOT EXISTS ?r IN [?pv, core:reliabilityLevel, ?r],
+    SKOLEM("finding", ?app, pol:Desktop_ReliabilityUnknown, ?h, ?f) .
+[?f, pol:because, pol:Desktop_HighValue], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, pol:currentValue, ?v], [pol:DesktopValuation, pol:maxDesktopValue, ?m], FILTER(?v > ?m),
+    SKOLEM("finding", ?app, pol:Desktop_HighValue, ?h, ?f) .
+[?f, pol:because, pol:Desktop_HighLoan], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:desktop, true], [?h, pol:currentValue, ?v], [?h, pol:grossLoan, ?g], [pol:DesktopValuation, pol:maxDesktopLoanShare, ?s], FILTER(?g > ?v * ?s),
+    SKOLEM("finding", ?app, pol:Desktop_HighLoan, ?h, ?f) .
+[?h, pol:nonBridgingInterestOnly, true] :- [?h, pol:securesRequestedPart, ?x], [?x, pol:interestOnlyAmount, ?a], FILTER(?a > 0), NOT [?x, core:ofProduct, core:BridgingMortgage] .
+[?f, pol:because, pol:Desktop_InterestOnly], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:valuationMethod, core:ByDesktop], [?h, pol:nonBridgingInterestOnly, true],
+    SKOLEM("finding", ?app, pol:Desktop_InterestOnly, ?h, ?f) .
+
+# O6 (AB-5.4, 5.5.x): the valuation report meets the type's requirement
+[?app, pol:checked, pol:ValuationReportRequirements] :- [?app, pol:collateral, ?h], [?h, pol:valuationMethod, core:ByReport] .
+[?h, pol:reportValue, ?pv] :- [?h, core:hasValue, ?pv], [?pv, core:byMethod, core:ByReport], [?pv, core:inSituation, core:CurrentSituation] .
+[?pv, pol:nrvtValuer, true] :- [?pv, core:byValuer, core:ValuerNRVT] .
+[?pv, pol:nrvtValuer, true] :- [?pv, core:byValuer, core:ValuerLAV] .
+[?pv, pol:nwwiOK, true] :- [?pv, core:nwwiValidated, true] .
+[?pv, pol:nwwiOK, true] :- [?pv, core:nwwiNotPossible, true], [?pv, core:secondValuerStatement, true] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqNWWI], [?h, pol:reportValue, ?pv], [?pv, pol:nwwiOK, true] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqLAVSecond], [?h, pol:reportValue, ?pv], [?pv, core:byValuer, core:ValuerLAV], [?pv, core:secondValuerStatement, true] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqLAVOrBusinessSecond], [?h, pol:reportValue, ?pv], [?pv, core:byValuer, ?k], FILTER(?k = core:ValuerLAV || ?k = core:ValuerBusiness), [?pv, core:secondValuerStatement, true] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqBusinessPolicy], [?h, pol:reportValue, ?pv], [?pv, core:byValuer, core:ValuerBusiness] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqEMCI], [?h, pol:reportValue, ?pv], [?pv, core:byValuer, core:ValuerEMCI] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqNRVTModel], [?h, pol:reportValue, ?pv], [?pv, pol:nrvtValuer, true], [?pv, core:residentialModel, true] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqNRVT], [?h, pol:reportValue, ?pv], [?pv, pol:nrvtValuer, true] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqNWWIOrLAVSecond], [?h, pol:reportValue, ?pv], [?pv, core:inLetState, true], [?pv, pol:nwwiOK, true] .
+[?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqNWWIOrLAVSecond], [?h, pol:reportValue, ?pv], [?pv, core:inLetState, true], [?pv, core:byValuer, core:ValuerLAV], [?pv, core:secondValuerStatement, true] .
+[?h, pol:reportFactsKnown, true] :- [?h, pol:reportValue, ?pv], [?pv, core:byValuer, ?k] .
+[?h, pol:reportFactsKnown, true] :- [?h, pol:reportValue, ?pv], [?pv, core:nwwiValidated, ?n] .
+[?h, pol:splitType, true] :- [?h, pol:policyType, ?t], [?p, pol:forType, ?t] .
+[?h, pol:hasPartValue, true] :- [?h, core:hasValue, ?pv], [?pv, core:ofPart, ?part] .
+[?f, pol:because, pol:Report_NotMet], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:reportValue, ?pv], [?h, pol:policyType, ?t], [?h, pol:reportFactsKnown, true], NOT [?h, pol:reportOK, true],
+    SKOLEM("finding", ?app, pol:Report_NotMet, ?h, ?f) .
+[?f, pol:because, pol:Report_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:reportValue, ?pv], [?h, pol:policyType, ?t], NOT [?h, pol:reportFactsKnown, true], NOT [?h, pol:reportOK, true],
+    SKOLEM("finding", ?app, pol:Report_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Report_NoSplit], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:splitType, true], NOT [?h, pol:hasPartValue, true],
+    SKOLEM("finding", ?app, pol:Report_NoSplit, ?h, ?f) .
+
+# O7 (AB-5.5.x): the lending limit from the type and the valuation method; split values give a maximum per part
+[?app, pol:checked, pol:CollateralLendingLimit] :- [?app, pol:collateral, ?h], [?h, pol:policyType, ?t] .
+[?h, pol:typeLimit, ?s] :- [?h, pol:policyType, ?t], [?h, pol:desktop, true], [?t, pol:limitDesktop, ?s] .
+[?h, pol:typeLimit, ?s] :- [?h, pol:policyType, ?t], [?h, pol:valuationMethod, core:ByReport], [?t, pol:limitReport, ?s] .
+[?h, pol:typeLimit, ?s] :- [?h, pol:policyType, ?t], [?h, pol:valuationMethod, core:ByFoundationCosts], [?t, pol:limitReport, ?s] .
+[?h, pol:limitOf, ?s] :- [?h, pol:typeLimit, ?s], NOT EXISTS ?x IN [?h, core:lendingLimit, ?x] .
+[?pv, pol:partMaximum, ?m], [?h, pol:partValue, ?pv] :- [?h, pol:policyType, ?t], [?l, pol:forType, ?t], [?l, pol:forPart, ?part], [?l, pol:share, ?s],
+    [?h, core:hasValue, ?pv], [?pv, core:ofPart, ?part], [?pv, core:valueAmount, ?v], BIND(?s * ?v AS ?m) .
+[?h, pol:typeMaximum, ?m] :- AGGREGATE([?h, pol:partValue, ?pv], [?pv, pol:partMaximum, ?x] ON ?h BIND SUM(?x) AS ?m) .
+# When every part of a type has the same share (houseboat: 90% and 90%), the split does not matter: share x whole value.
+[?t, pol:minPartShare, ?a] :- AGGREGATE([?l, pol:forType, ?t], [?l, pol:share, ?s] ON ?t BIND MIN(?s) AS ?a) .
+[?t, pol:maxPartShare, ?b] :- AGGREGATE([?l, pol:forType, ?t], [?l, pol:share, ?s] ON ?t BIND MAX(?s) AS ?b) .
+[?t, pol:uniformShare, ?a] :- [?t, pol:minPartShare, ?a], [?t, pol:maxPartShare, ?b], FILTER(?a = ?b) .
+[?h, pol:typeMaximum, ?m] :- [?h, pol:policyType, ?t], [?t, pol:uniformShare, ?s], [?h, pol:currentValue, ?v], NOT [?h, pol:hasPartValue, true], BIND(?s * ?v AS ?m) .
+[?h, pol:maxCertain, ?m] :- [?h, pol:typeMaximum, ?m], NOT EXISTS ?x IN [?h, core:lendingLimit, ?x] .
+[?h, pol:baseKnown, true] :- [?h, pol:typeMaximum, ?m] .
+[?h, pol:limitKnown, true] :- [?h, pol:typeLimit, ?s] .
+[?h, pol:limitKnown, true] :- [?h, pol:typeMaximum, ?m] .
+[?h, pol:limitKnown, true] :- [?h, core:lendingLimit, ?s] .
+
+[?f, pol:because, pol:Limit_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?h, pol:valuationMethod, ?mth], NOT [?h, pol:limitKnown, true],
+    SKOLEM("finding", ?app, pol:Limit_Unknown, ?h, ?f) .
+
+# O8 (AB-5.5.x, AB-1.1.3): interest-only per type
+[?app, pol:checked, pol:InterestOnlyForType] :- [?app, pol:collateral, ?h], [?h, pol:policyType, ?t] .
+[?f, pol:because, pol:IO_NotForType], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:interestOnlyAllowed, false], [?h, pol:interestOnlyRequested, ?a], FILTER(?a > 0),
+    SKOLEM("finding", ?app, pol:IO_NotForType, ?h, ?f) .
+
+# O9 (AB-5.5.12, 5.5.14): term limits of the type
+[?app, pol:checked, pol:TermForType] :- [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:maxTermMonthsForType, ?m] .
+[?app, pol:checked, pol:TermForType] :- [?app, pol:collateral, ?h], [?h, pol:policyType, core:Houseboat] .
+[?h, pol:boatPart, ?x] :- [?h, pol:policyType, core:Houseboat], [?h, pol:securesRequestedPart, ?x] .
+[?h, pol:boatMaxMonths, ?m] :- [?h, pol:policyType, core:Houseboat], [?h, core:expectedLifespanYears, ?y], [pol:TermForType, pol:maxBoatMonths, ?c],
+    BIND(IF(?y * 12 < ?c, ?y * 12, ?c) AS ?m) .
+[?h, pol:existingInterestOnly, true] :- [?app, pol:collateral, ?h], [?app, core:requestsLoan, ?l], [?l, core:increases, ?o], [?o, core:hasPart, ?x], [?x, pol:interestOnlyAmount, ?a], FILTER(?a > 0) .
+[?f, pol:because, pol:TermType_TooLong], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:maxTermMonthsForType, ?m], [?h, pol:securesRequestedPart, ?x], [?x, core:termMonths, ?n], FILTER(?n > ?m),
+    SKOLEM("finding", ?app, pol:TermType_TooLong, ?x, ?f) .
+[?f, pol:because, pol:TermBoat_Lifespan], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:collateral, ?h], [?h, pol:boatPart, ?x], [?x, core:forValuePart, core:BoatPart], [?x, core:termMonths, ?n], [?h, pol:boatMaxMonths, ?m], FILTER(?n > ?m),
+    SKOLEM("finding", ?app, pol:TermBoat_Lifespan, ?x, ?f) .
+[?f, pol:because, pol:TermBoat_LifespanUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:boatPart, ?x], NOT [?x, core:forValuePart, core:MooringPart], NOT EXISTS ?y IN [?h, core:expectedLifespanYears, ?y],
+    SKOLEM("finding", ?app, pol:TermBoat_LifespanUnknown, ?h, ?f) .
+[?f, pol:because, pol:TermBoat_Mooring], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:collateral, ?h], [?h, pol:boatPart, ?x], [?x, core:forValuePart, core:MooringPart], [?x, core:termMonths, ?n], [pol:TermForType, pol:maxMooringMonths, ?m], FILTER(?n > ?m),
+    SKOLEM("finding", ?app, pol:TermBoat_Mooring, ?x, ?f) .
+[?f, pol:because, pol:TermBoat_PartUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:collateral, ?h], [?h, pol:boatPart, ?x], NOT EXISTS ?p IN [?x, core:forValuePart, ?p],
+    SKOLEM("finding", ?app, pol:TermBoat_PartUnknown, ?x, ?f) .
+[?f, pol:because, pol:TermBoat_Increase], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:collateral, ?h], [?h, pol:boatPart, ?x], [?h, pol:existingInterestOnly, true], [?x, core:termMonths, ?n], [pol:TermForType, pol:maxIncreaseMonths, ?m], FILTER(?n > ?m),
+    SKOLEM("finding", ?app, pol:TermBoat_Increase, ?x, ?f) .
+
+# O10 (AB-5.5.x): conditions of the type; the boolean ones are generated from the condition table
+[?app, pol:checked, pol:TypeConditions] :- [?app, pol:collateral, ?h], [?h, pol:policyType, ?t] .
+[?f, pol:because, pol:Cond_ShopOwnBusiness_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_ShopOwnBusiness, pol:appliesTo, ?t], [pol:Cond_ShopOwnBusiness, pol:requiredValue, ?r], [?h, core:ownBusinessUse, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_ShopOwnBusiness_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_ownBusinessUse_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_ShopOwnBusiness, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:ownBusinessUse, ?x],
+    SKOLEM("finding", ?app, pol:Fact_ownBusinessUse_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_FarmNoBusiness_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_FarmNoBusiness, pol:appliesTo, ?t], [pol:Cond_FarmNoBusiness, pol:requiredValue, ?r], [?h, core:businessUse, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_FarmNoBusiness_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_businessUse_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_FarmNoBusiness, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:businessUse, ?x],
+    SKOLEM("finding", ?app, pol:Fact_businessUse_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_BusinessNoLetting_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BusinessNoLetting, pol:appliesTo, ?t], [pol:Cond_BusinessNoLetting, pol:requiredValue, ?r], [?h, core:partlyLet, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_BusinessNoLetting_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_partlyLet_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BusinessNoLetting, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:partlyLet, ?x],
+    SKOLEM("finding", ?app, pol:Fact_partlyLet_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_MixedNaturalOwners_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_MixedNaturalOwners, pol:appliesTo, ?t], [pol:Cond_MixedNaturalOwners, pol:requiredValue, ?r], [?h, core:ownersAllNaturalPersons, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_MixedNaturalOwners_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_ownersAllNaturalPersons_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_MixedNaturalOwners, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:ownersAllNaturalPersons, ?x],
+    SKOLEM("finding", ?app, pol:Fact_ownersAllNaturalPersons_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_MixedOwnWhole_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_MixedOwnWhole, pol:appliesTo, ?t], [pol:Cond_MixedOwnWhole, pol:requiredValue, ?r], [?h, core:applicantsOwnWhole, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_MixedOwnWhole_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_applicantsOwnWhole_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_MixedOwnWhole, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:applicantsOwnWhole, ?x],
+    SKOLEM("finding", ?app, pol:Fact_applicantsOwnWhole_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_OtherPrivateUse_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_OtherPrivateUse, pol:appliesTo, ?t], [pol:Cond_OtherPrivateUse, pol:requiredValue, ?r], [?h, core:privateUseOnly, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_OtherPrivateUse_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_privateUseOnly_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_OtherPrivateUse, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:privateUseOnly, ?x],
+    SKOLEM("finding", ?app, pol:Fact_privateUseOnly_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_PitchOwned_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_PitchOwned, pol:appliesTo, ?t], [pol:Cond_PitchOwned, pol:requiredValue, ?r], [?h, core:landOwnedOrLeasehold, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_PitchOwned_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_landOwnedOrLeasehold_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_PitchOwned, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:landOwnedOrLeasehold, ?x],
+    SKOLEM("finding", ?app, pol:Fact_landOwnedOrLeasehold_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_WaterRegister_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_WaterRegister, pol:appliesTo, ?t], [pol:Cond_WaterRegister, pol:requiredValue, ?r], [?h, core:inShipRegister, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_WaterRegister_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_inShipRegister_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_WaterRegister, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:inShipRegister, ?x],
+    SKOLEM("finding", ?app, pol:Fact_inShipRegister_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_WaterPlotOwned_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_WaterPlotOwned, pol:appliesTo, ?t], [pol:Cond_WaterPlotOwned, pol:requiredValue, ?r], [?h, core:landOwnedOrLeasehold, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_WaterPlotOwned_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_landOwnedOrLeasehold_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_WaterPlotOwned, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:landOwnedOrLeasehold, ?x],
+    SKOLEM("finding", ?app, pol:Fact_landOwnedOrLeasehold_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_BoatRegister_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatRegister, pol:appliesTo, ?t], [pol:Cond_BoatRegister, pol:requiredValue, ?r], [?h, core:inShipRegister, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_BoatRegister_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_inShipRegister_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatRegister, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:inShipRegister, ?x],
+    SKOLEM("finding", ?app, pol:Fact_inShipRegister_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_BoatShore_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatShore, pol:appliesTo, ?t], [pol:Cond_BoatShore, pol:requiredValue, ?r], [?h, core:shoreConnection, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_BoatShore_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_shoreConnection_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatShore, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:shoreConnection, ?x],
+    SKOLEM("finding", ?app, pol:Fact_shoreConnection_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_BoatNotTransport_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatNotTransport, pol:appliesTo, ?t], [pol:Cond_BoatNotTransport, pol:requiredValue, ?r], [?h, core:suitableForTransport, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_BoatNotTransport_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_suitableForTransport_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatNotTransport, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:suitableForTransport, ?x],
+    SKOLEM("finding", ?app, pol:Fact_suitableForTransport_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_BoatSailing_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatSailing, pol:appliesTo, ?t], [pol:Cond_BoatSailing, pol:requiredValue, ?r], [?h, core:sailsOnlyForMaintenance, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_BoatSailing_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_sailsOnlyForMaintenance_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatSailing, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:sailsOnlyForMaintenance, ?x],
+    SKOLEM("finding", ?app, pol:Fact_sailsOnlyForMaintenance_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_BoatMooring_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatMooring, pol:appliesTo, ?t], [pol:Cond_BoatMooring, pol:requiredValue, ?r], [?h, core:mooringSecured, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_BoatMooring_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_mooringSecured_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_BoatMooring, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:mooringSecured, ?x],
+    SKOLEM("finding", ?app, pol:Fact_mooringSecured_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_GarageNoBusiness_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_GarageNoBusiness, pol:appliesTo, ?t], [pol:Cond_GarageNoBusiness, pol:requiredValue, ?r], [?h, core:ownBusinessUse, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_GarageNoBusiness_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_ownBusinessUse_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_GarageNoBusiness, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:ownBusinessUse, ?x],
+    SKOLEM("finding", ?app, pol:Fact_ownBusinessUse_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_GarageNotOthers_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_GarageNotOthers, pol:appliesTo, ?t], [pol:Cond_GarageNotOthers, pol:requiredValue, ?r], [?h, core:usedByOthers, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_GarageNotOthers_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_usedByOthers_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_GarageNotOthers, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:usedByOthers, ?x],
+    SKOLEM("finding", ?app, pol:Fact_usedByOthers_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Cond_LetPermission_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_LetPermission, pol:appliesTo, ?t], [pol:Cond_LetPermission, pol:requiredValue, ?r], [?h, core:lettingPermission, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:Cond_LetPermission_Fails, ?h, ?f) .
+[?f, pol:because, pol:Fact_lettingPermission_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [pol:Cond_LetPermission, pol:appliesTo, ?t], NOT EXISTS ?x IN [?h, core:lettingPermission, ?x],
+    SKOLEM("finding", ?app, pol:Fact_lettingPermission_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Shop_OwnShare], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], FILTER(?t = core:ShopHouse || ?t = core:PracticeHouse), [?h, core:ownResidenceShare, ?s], [pol:TypeConditions, pol:minOwnResidenceShare, ?m], FILTER(?s <= ?m),
+    SKOLEM("finding", ?app, pol:Shop_OwnShare, ?h, ?f) .
+[?f, pol:because, pol:Shop_OwnShareUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], FILTER(?t = core:ShopHouse || ?t = core:PracticeHouse), NOT EXISTS ?s IN [?h, core:ownResidenceShare, ?s],
+    SKOLEM("finding", ?app, pol:Shop_OwnShareUnknown, ?h, ?f) .
+[?f, pol:because, pol:Farm_NoDesignation], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, core:FarmhouseResidential], [?h, core:hasZoning, core:ZoningAgricultural], NOT [?h, core:hasZoning, core:ZoningLiving], [?h, core:functionDesignation, false],
+    SKOLEM("finding", ?app, pol:Farm_NoDesignation, ?h, ?f) .
+[?f, pol:because, pol:Business_Financing], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, core:BusinessDwellingMixed], [?h, core:businessFinancingNeeded, true], [?h, core:businessFinancingAtRabobank, false],
+    SKOLEM("finding", ?app, pol:Business_Financing, ?h, ?f) .
+[?f, pol:because, pol:Boat_HullInsurance], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, core:Houseboat], [?h, core:steelHull, true], [?h, core:hullInsuranceProof, false],
+    SKOLEM("finding", ?app, pol:Boat_HullInsurance, ?h, ?f) .
+# Permanent living in a recreation home is allowed with dual zoning, or when the seller already lives there and is a
+# Rabobank customer. Violated only when both exceptions are known not to hold; otherwise a missing fact.
+[?h, pol:permanentAllowed, true] :- [?h, core:hasZoning, core:ZoningRecreation], [?h, core:hasZoning, core:ZoningLiving] .
+[?h, pol:permanentAllowed, true] :- [?h, core:sellerLivesPermanently, true], [?h, core:sellerIsRabobankCustomer, true] .
+[?h, pol:noDualZoning, true] :- [?h, core:hasZoning, ?z], NOT [?h, core:hasZoning, core:ZoningLiving] .
+[?h, pol:noSellerException, true] :- [?h, core:sellerLivesPermanently, false] .
+[?h, pol:noSellerException, true] :- [?h, core:sellerIsRabobankCustomer, false] .
+[?f, pol:because, pol:Recreation_Permanent], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, core:RecreationHome], [?h, core:permanentLiving, true], [?h, pol:noDualZoning, true], [?h, pol:noSellerException, true],
+    SKOLEM("finding", ?app, pol:Recreation_Permanent, ?h, ?f) .
+[?f, pol:because, pol:Recreation_ExceptionUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, core:RecreationHome], [?h, core:permanentLiving, true], NOT [?h, pol:permanentAllowed, true],
+    NOT [?h, pol:recreationDecided, true],
+    SKOLEM("finding", ?app, pol:Recreation_ExceptionUnknown, ?h, ?f) .
+[?h, pol:recreationDecided, true] :- [?h, pol:noDualZoning, true], [?h, pol:noSellerException, true] .
+[?f, pol:because, pol:Recreation_PermanentUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, core:RecreationHome], NOT EXISTS ?p IN [?h, core:permanentLiving, ?p],
+    SKOLEM("finding", ?app, pol:Recreation_PermanentUnknown, ?h, ?f) .
+[?t, pol:needsOwnHomeAtRabobank, true] :- [?t, a, core:CollateralType], FILTER(?t = core:GarageBox || ?t = core:OtherBusinessBuilding) .
+[?f, pol:because, pol:OwnHome_NotAtRabobank], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:needsOwnHomeAtRabobank, true], [?app, core:ownHomeFinancedAtRabobank, false],
+    SKOLEM("finding", ?app, pol:OwnHome_NotAtRabobank, ?h, ?f) .
+[?f, pol:because, pol:OwnHome_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:needsOwnHomeAtRabobank, true], NOT EXISTS ?b IN [?app, core:ownHomeFinancedAtRabobank, ?b],
+    SKOLEM("finding", ?app, pol:OwnHome_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Letting_NotForType], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:partlyLet, true], NOT [?h, core:lodgerOnly, true], [?h, pol:policyType, ?t], FILTER(?t != core:LetHome), [?t, pol:lettingAllowed, false], NOT [?t, pol:shortLettingAllowed, true], NOT [pol:Cond_BusinessNoLetting, pol:appliesTo, ?t],
+    SKOLEM("finding", ?app, pol:Letting_NotForType, ?h, ?f) .
+
+# O11 (AB-5.5.10, 5.5.14, 5.5.15): only with NHG, only Plus, NHG limit for a mobile home
+[?app, pol:checked, pol:OnlyNHGOrPlus] :- [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:onlyNHG, true] .
+[?app, pol:checked, pol:OnlyNHGOrPlus] :- [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:onlyPlus, true] .
+[?f, pol:because, pol:Only_NHG], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:onlyNHG, true], [?app, core:withNHG, false],
+    SKOLEM("finding", ?app, pol:Only_NHG, ?h, ?f) .
+[?f, pol:because, pol:Only_NHGUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:onlyNHG, true], NOT EXISTS ?n IN [?app, core:withNHG, ?n],
+    SKOLEM("finding", ?app, pol:Only_NHGUnknown, ?h, ?f) .
+[?f, pol:because, pol:Only_Plus], [?f, pol:findingOn, ?app], [?f, pol:about, ?l] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, ?t], [?t, pol:onlyPlus, true], [?app, core:requestsLoan, ?l], [?l, core:securedBy, ?h], [?l, core:underConditions, ?c], FILTER(?c != core:PlusConditions),
+    SKOLEM("finding", ?app, pol:Only_Plus, ?l, ?f) .
+[?f, pol:because, pol:MobileHome_NHGLimit], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:policyType, core:MobileHome], [?h, pol:grossLoan, ?g], [pol:OnlyNHGOrPlus, pol:nhgLimit, ?m], FILTER(?g > ?m),
+    SKOLEM("finding", ?app, pol:MobileHome_NHGLimit, ?h, ?f) .
+
+# O12 (AB-5.5.1.x): new-build conditions
+[?app, pol:checked, pol:NewBuildConditions] :- [?app, pol:collateral, ?h], [?h, core:newBuild, true] .
+[?h, pol:selfBuildLike, true] :- [?h, core:newBuildKind, ?k], FILTER(?k = core:SelfBuild || ?k = core:CPOBuild || ?k = core:DemolitionBuild) .
+[?h, pol:needsGuarantee, true] :- [?h, core:newBuildKind, ?k], FILTER(?k = core:ProjectBuild || ?k = core:TransformationBuild) .
+[?h, pol:needsContract, true] :- [?h, core:newBuild, true], [?h, core:newBuildKind, ?k], FILTER(?k != core:TurnkeyBuild) .
+[?h, pol:needsBudget, true] :- [?h, pol:selfBuildLike, true], [?h, core:contractorCount, ?n], FILTER(?n != 1) .
+[?f, pol:because, pol:NewBuild_KindUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], NOT EXISTS ?k IN [?h, core:newBuildKind, ?k],
+    SKOLEM("finding", ?app, pol:NewBuild_KindUnknown, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_NoContract], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, pol:needsContract, true], [?h, core:constructionContract, false],
+    SKOLEM("finding", ?app, pol:NewBuild_NoContract, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_NoGuarantee], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, pol:needsGuarantee, true], [?h, core:completionGuarantee, false], NOT [?app, pol:guaranteeException, true],
+    SKOLEM("finding", ?app, pol:NewBuild_NoGuarantee, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_Permit], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, core:permitIrrevocable, false],
+    SKOLEM("finding", ?app, pol:NewBuild_Permit, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_RiskCosts], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, core:higherCostsPassedOn, true], [?h, core:riskAmountKnown, false],
+    SKOLEM("finding", ?app, pol:NewBuild_RiskCosts, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_RiskCosts], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, core:higherCostsPassedOn, true], [?h, core:riskAmountCovered, false],
+    SKOLEM("finding", ?app, pol:NewBuild_RiskCosts, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_TransformationNotProject], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, core:newBuildKind, core:TransformationBuild], [?h, core:fromProject, false],
+    SKOLEM("finding", ?app, pol:NewBuild_TransformationNotProject, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_PlotOnly], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, pol:selfBuildLike, true], [?h, core:plotOnly, true],
+    SKOLEM("finding", ?app, pol:NewBuild_PlotOnly, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_NoBudget], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, pol:needsBudget, true], [?h, core:buildingBudget, false],
+    SKOLEM("finding", ?app, pol:NewBuild_NoBudget, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_CPOProject], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, core:newBuildKind, core:CPOBuild], [?h, core:projectFinancing, true],
+    SKOLEM("finding", ?app, pol:NewBuild_CPOProject, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_Demolition], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, core:newBuildKind, core:DemolitionBuild], [?h, core:demolitionCostsInPlan, false], NOT [?h, core:fromProject, true],
+    SKOLEM("finding", ?app, pol:NewBuild_Demolition, ?h, ?f) .
+[?f, pol:because, pol:NewBuild_FactUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:constructionContract] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, pol:needsContract, true], NOT EXISTS ?x IN [?h, core:constructionContract, ?x],
+    SKOLEM("finding", ?app, pol:NewBuild_FactUnknown, ?h, core:constructionContract, ?f) .
+[?f, pol:because, pol:NewBuild_FactUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:completionGuarantee] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, pol:needsGuarantee, true], NOT EXISTS ?x IN [?h, core:completionGuarantee, ?x],
+    SKOLEM("finding", ?app, pol:NewBuild_FactUnknown, ?h, core:completionGuarantee, ?f) .
+[?f, pol:because, pol:NewBuild_FactUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:permitIrrevocable] :-
+    [?app, pol:collateral, ?h], [?h, core:newBuild, true], [?h, core:newBuildKind, ?k], NOT EXISTS ?x IN [?h, core:permitIrrevocable, ?x],
+    SKOLEM("finding", ?app, pol:NewBuild_FactUnknown, ?h, core:permitIrrevocable, ?f) .
+
+# O13 (AB-5.5.1.6): value from foundation costs, and when a valuation report is required
+[?app, pol:checked, pol:NewBuildValue] :- [?app, pol:collateral, ?h], [?h, core:newBuild, true] .
+[?c, pol:costItem, ?a] :- [?c, core:landCosts, ?a] .
+[?c, pol:costItem, ?a] :- [?c, core:contractSum, ?a] .
+[?c, pol:otherCostsOr0, ?a] :- [?c, core:otherCosts, ?a] .
+[?c, pol:otherCostsOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:otherCosts, ?a] .
+[?c, pol:energyExtrasOr0, ?a] :- [?c, core:energyExtras, ?a] .
+[?c, pol:energyExtrasOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:energyExtras, ?a] .
+[?c, pol:volumeExtraWorkOr0, ?a] :- [?c, core:volumeExtraWork, ?a] .
+[?c, pol:volumeExtraWorkOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:volumeExtraWork, ?a] .
+[?c, pol:extraWorkOr0, ?a] :- [?c, core:extraWork, ?a] .
+[?c, pol:extraWorkOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:extraWork, ?a] .
+[?c, pol:constructionInterestOr0, ?a] :- [?c, core:constructionInterest, ?a] .
+[?c, pol:constructionInterestOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:constructionInterest, ?a] .
+[?c, pol:connectionCostsOr0, ?a] :- [?c, core:connectionCosts, ?a] .
+[?c, pol:connectionCostsOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:connectionCosts, ?a] .
+[?c, pol:groundRentBuyoutOr0, ?a] :- [?c, core:groundRentBuyout, ?a] .
+[?c, pol:groundRentBuyoutOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:groundRentBuyout, ?a] .
+[?c, pol:leaseholdVATOr0, ?a] :- [?c, core:leaseholdVAT, ?a] .
+[?c, pol:leaseholdVATOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:leaseholdVAT, ?a] .
+[?c, pol:doubleCostsAmountOr0, ?a] :- [?c, core:doubleCostsAmount, ?a] .
+[?c, pol:doubleCostsAmountOr0, 0.0] :- [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?a IN [?c, core:doubleCostsAmount, ?a] .
+[?c, pol:baseCosts, ?s] :- [?c, core:landCosts, ?l], [?c, core:contractSum, ?k], [?c, pol:otherCostsOr0, ?o], [?c, pol:energyExtrasOr0, ?e],
+    [?c, pol:volumeExtraWorkOr0, ?w], BIND(?l + ?k + ?o + ?e + ?w AS ?s) .
+[?c, pol:costs1to10, ?s] :- [?c, pol:baseCosts, ?b], [pol:NewBuildValue, pol:maxExtraWorkShare, ?x], [?c, pol:extraWorkOr0, ?m],
+    [?c, pol:constructionInterestOr0, ?i], [?c, pol:connectionCostsOr0, ?n], [?c, pol:groundRentBuyoutOr0, ?g], [?c, pol:leaseholdVATOr0, ?v],
+    BIND(IF(?m < ?b * ?x, ?m, ?b * ?x) AS ?mc), BIND(?b + ?mc + ?i + ?n + ?g + ?v AS ?s) .
+[?c, pol:foundationValue, ?s] :- [?c, pol:costs1to10, ?t], [pol:NewBuildValue, pol:maxDoubleCostsShare, ?x], [?c, pol:doubleCostsAmountOr0, ?dd],
+    BIND(IF(?dd < ?t * ?x, ?dd, ?t * ?x) AS ?dc), BIND(?t + ?dc AS ?s) .
+[?h, pol:currentValue, ?v] :- [?h, core:hasFoundationCosts, ?c], [?c, pol:foundationValue, ?v], [?h, pol:valuationMethod, core:ByFoundationCosts], NOT [?h, pol:hasCurrentAmount, true] .
+[?h, pol:reportRequired, true] :- [?h, pol:policyType, ?t], FILTER(?t = core:ShopHouse || ?t = core:PracticeHouse || ?t = core:BusinessDwellingPrivate || ?t = core:BusinessDwellingMixed || ?t = core:MobileHome || ?t = core:WaterHome || ?t = core:Houseboat || ?t = core:RecreationHome || ?t = core:GarageBox) .
+[?h, pol:reportRequired, true] :- [?h, core:newBuildKind, ?k], FILTER(?k = core:SelfBuild || ?k = core:TurnkeyBuild || ?k = core:CPOBuild || ?k = core:DemolitionBuild) .
+[?h, pol:reportRequired, true] :- [?h, core:hasFoundationCosts, ?c], [?c, core:futureGroundRentNonMunicipal, true], NOT [?h, core:hasPurchaseSolution, core:KoopStart], NOT [?h, core:hasPurchaseSolution, core:KoopGarant] .
+[?f, pol:because, pol:Foundation_ReportRequired], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:valuationMethod, core:ByFoundationCosts], [?h, pol:reportRequired, true],
+    SKOLEM("finding", ?app, pol:Foundation_ReportRequired, ?h, ?f) .
+[?f, pol:because, pol:Foundation_ItemsMissing], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:valuationMethod, core:ByFoundationCosts], NOT [?h, pol:hasCurrentAmount, true], [?h, core:hasFoundationCosts, ?c], NOT EXISTS ?b IN [?c, pol:baseCosts, ?b],
+    SKOLEM("finding", ?app, pol:Foundation_ItemsMissing, ?h, ?f) .
+
+# O14 (AB-5.2.1, 5.2.2, BIJ-B1): leasehold and superficies, assessed by a specialist where needed
+[?app, pol:checked, pol:LandRights] :- [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, a, core:Leasehold] .
+[?app, pol:checked, pol:LandRights] :- [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, a, core:RightOfSuperficies] .
+[?r, pol:noAssessment, true] :- [?r, a, core:Leasehold], [?r, core:municipal, true], [?r, core:approvedConditions, true] .
+[?r, pol:noAssessment, true] :- [?r, a, core:Leasehold], [?r, core:municipal, true], [?r, core:underLeaseholdConditions, ?c], [?c, pol:approvedInAppendix, true] .
+[?r, pol:noAssessment, true] :- [?r, a, core:Leasehold], [?r, core:rightOn, ?h], [?h, core:hasPurchaseSolution, ?s], FILTER(?s = core:KoopGarant || ?s = core:KoopStart) .
+[?r, pol:noAssessment, true] :- [?r, a, core:Leasehold], [?r, core:rightOn, ?o], [?app, core:leavesHome, ?o], [?app, pol:bridgingPart, ?x] .
+[?r, pol:noAssessment, true] :- [?r, a, core:RightOfSuperficies], [?r, core:forUtilities, true] .
+[?f, pol:because, pol:Leasehold_NotApproved], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, a, core:Leasehold], NOT [?r, pol:noAssessment, true], [?r, core:specialistApproved, false],
+    SKOLEM("finding", ?app, pol:Leasehold_NotApproved, ?r, ?f) .
+[?f, pol:because, pol:Leasehold_Open], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, a, core:Leasehold], NOT [?r, pol:noAssessment, true], NOT EXISTS ?x IN [?r, core:specialistApproved, ?x],
+    SKOLEM("finding", ?app, pol:Leasehold_Open, ?r, ?f) .
+[?f, pol:because, pol:Superficies_NotApproved], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, a, core:RightOfSuperficies], NOT [?r, pol:noAssessment, true], [?r, core:specialistApproved, false],
+    SKOLEM("finding", ?app, pol:Superficies_NotApproved, ?r, ?f) .
+[?f, pol:because, pol:Superficies_Open], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, a, core:RightOfSuperficies], NOT [?r, pol:noAssessment, true], NOT EXISTS ?x IN [?r, core:specialistApproved, ?x],
+    SKOLEM("finding", ?app, pol:Superficies_Open, ?r, ?f) .
+
+# O15 (AB-5.2.3): usufruct or a right of use and habitation on the collateral
+[?r, pol:useRight, true] :- [?r, a, core:Usufruct] .
+[?r, pol:useRight, true] :- [?r, a, core:RightOfUseAndHabitation] .
+[?app, pol:checked, pol:UsufructConditions] :- [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true] .
+[?h, pol:ownerOf, ?p] :- [?r, a, core:Ownership], [?r, core:rightOn, ?h], [?r, core:rightHeldBy, ?p] .
+[?f, pol:because, pol:Usufruct_NoParentChild], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true], [?r, core:parentChildRelation, false],
+    SKOLEM("finding", ?app, pol:Usufruct_NoParentChild, ?r, ?f) .
+[?f, pol:because, pol:Usufruct_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?r], [?f, pol:detail, core:parentChildRelation] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true], NOT EXISTS ?x IN [?r, core:parentChildRelation, ?x],
+    SKOLEM("finding", ?app, pol:Usufruct_Unknown, ?r, core:parentChildRelation, ?f) .
+[?f, pol:because, pol:Usufruct_NotRegistered], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true], [?r, core:registeredInKadaster, false],
+    SKOLEM("finding", ?app, pol:Usufruct_NotRegistered, ?r, ?f) .
+[?f, pol:because, pol:Usufruct_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?r], [?f, pol:detail, core:registeredInKadaster] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true], NOT EXISTS ?x IN [?r, core:registeredInKadaster, ?x],
+    SKOLEM("finding", ?app, pol:Usufruct_Unknown, ?r, core:registeredInKadaster, ?f) .
+[?f, pol:because, pol:Usufruct_RankLower], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true], [?r, core:mortgageRanksHigher, false],
+    SKOLEM("finding", ?app, pol:Usufruct_RankLower, ?r, ?f) .
+[?f, pol:because, pol:Usufruct_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?r], [?f, pol:detail, core:mortgageRanksHigher] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true], NOT EXISTS ?x IN [?r, core:mortgageRanksHigher, ?x],
+    SKOLEM("finding", ?app, pol:Usufruct_Unknown, ?r, core:mortgageRanksHigher, ?f) .
+[?f, pol:because, pol:Usufruct_Type], [?f, pol:findingOn, ?app], [?f, pol:about, ?r] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true], [?h, pol:policyType, ?t], [?t, pol:usufructAllowed, false],
+    SKOLEM("finding", ?app, pol:Usufruct_Type, ?r, ?f) .
+[?f, pol:because, pol:Usufruct_HolderDebtor], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:collateral, ?h], [?r, core:rightOn, ?h], [?r, pol:useRight, true], [?r, core:rightHeldBy, ?p], [?app, core:requestsLoan, ?l], [?l, core:hasDebtor, ?p], NOT [?h, pol:ownerOf, ?p],
+    SKOLEM("finding", ?app, pol:Usufruct_HolderDebtor, ?p, ?f) .
+
+# O16 (AB-5.3.1, 5.3.2): anti-speculation clause and purchase solutions
+[?app, pol:checked, pol:PurchaseClauses] :- [?app, pol:collateral, ?h], [?h, core:hasAntiSpeculationClause, ?c] .
+[?app, pol:checked, pol:PurchaseClauses] :- [?app, pol:collateral, ?h], [?h, core:hasPurchaseSolution, ?s] .
+[?h, pol:solutionCount, ?n] :- AGGREGATE([?h, core:hasPurchaseSolution, ?s] ON ?h BIND COUNT(?s) AS ?n) .
+[?f, pol:because, pol:AntiSpeculation_NotAccepted], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:discountGiven] :-
+    [?app, pol:collateral, ?h], [?h, core:hasAntiSpeculationClause, ?c], [?c, core:discountGiven, true],
+    SKOLEM("finding", ?app, pol:AntiSpeculation_NotAccepted, ?h, core:discountGiven, ?f) .
+[?f, pol:because, pol:AntiSpeculation_NotAccepted], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:maximumSalePrice] :-
+    [?app, pol:collateral, ?h], [?h, core:hasAntiSpeculationClause, ?c], [?c, core:maximumSalePrice, true],
+    SKOLEM("finding", ?app, pol:AntiSpeculation_NotAccepted, ?h, core:maximumSalePrice, ?f) .
+[?f, pol:because, pol:AntiSpeculation_NotAccepted], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:targetGroupChain] :-
+    [?app, pol:collateral, ?h], [?h, core:hasAntiSpeculationClause, ?c], [?c, core:targetGroupChain, true],
+    SKOLEM("finding", ?app, pol:AntiSpeculation_NotAccepted, ?h, core:targetGroupChain, ?f) .
+[?f, pol:because, pol:Purchase_NoNHG], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, core:hasPurchaseSolution, ?s], [?app, core:withNHG, false],
+    SKOLEM("finding", ?app, pol:Purchase_NoNHG, ?h, ?f) .
+[?f, pol:because, pol:Purchase_Combination], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:solutionCount, ?n], FILTER(?n > 1),
+    SKOLEM("finding", ?app, pol:Purchase_Combination, ?h, ?f) .
+
+# O17 (AB-5.1.1, 5.1.2): first-rank mortgage right; Groninger akte
+[?app, pol:checked, pol:MortgageRank] :- [?app, core:requestsLoan, ?l], [?l, core:mortgageRank, ?r] .
+[?app, pol:checked, pol:MortgageRank] :- [?app, core:requestsLoan, ?l], [?l, core:groningerAkte, true] .
+[?l, pol:hasBridgingPart, true] :- [?l, core:hasPart, ?x], [?x, core:ofProduct, core:BridgingMortgage] .
+[?f, pol:because, pol:Rank_NotFirst], [?f, pol:findingOn, ?app], [?f, pol:about, ?l] :-
+    [?app, core:requestsLoan, ?l], [?l, core:mortgageRank, ?r], FILTER(?r > 1), NOT [?l, pol:hasBridgingPart, true],
+    SKOLEM("finding", ?app, pol:Rank_NotFirst, ?l, ?f) .
+[?f, pol:because, pol:Deed_NotIrrevocable], [?f, pol:findingOn, ?app], [?f, pol:about, ?l] :-
+    [?app, core:requestsLoan, ?l], [?l, core:groningerAkte, true], [?l, core:deedIrrevocable, false],
+    SKOLEM("finding", ?app, pol:Deed_NotIrrevocable, ?l, ?f) .
+
+# O18 (AB-5.1.3): building insurance; conscientious objectors (proposition paused)
+[?app, pol:checked, pol:BuildingInsurance] :- [?app, pol:collateral, ?h] .
+[?f, pol:because, pol:Insurance_Missing], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:collateral, ?h], [?app, core:buildingInsurance, false],
+    SKOLEM("finding", ?app, pol:Insurance_Missing, ?app, ?f) .
+[?f, pol:because, pol:Insurance_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:collateral, ?h], NOT EXISTS ?b IN [?app, core:buildingInsurance, ?b],
+    SKOLEM("finding", ?app, pol:Insurance_Unknown, ?app, ?f) .
+[?f, pol:because, pol:Objector_Paused], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, core:hasApplicant, ?p], [?p, core:conscientiousObjector, true], [pol:BuildingInsurance, pol:propositionPaused, true],
+    SKOLEM("finding", ?app, pol:Objector_Paused, ?p, ?f) .
+
+# O19 (AB-5.5.16): pledged savings or deposit account
+[?app, pol:checked, pol:PledgedAccountConditions] :- [?app, core:requestsLoan, ?l], [?l, core:hasPledgedAccount, ?a] .
+[?f, pol:because, pol:Pledge_NotPlus], [?f, pol:findingOn, ?app], [?f, pol:about, ?a] :-
+    [?app, core:requestsLoan, ?l], [?l, core:hasPledgedAccount, ?a], [?l, core:underConditions, ?c], FILTER(?c != core:PlusConditions),
+    SKOLEM("finding", ?app, pol:Pledge_NotPlus, ?a, ?f) .
+[?f, pol:because, pol:Pledge_NoInterestOnly], [?f, pol:findingOn, ?app], [?f, pol:about, ?a] :-
+    [?app, core:requestsLoan, ?l], [?l, core:hasPledgedAccount, ?a], [?l, core:securedBy, ?h], [?h, pol:policyType, ?t], [?t, pol:interestOnlyAllowed, false],
+    SKOLEM("finding", ?app, pol:Pledge_NoInterestOnly, ?a, ?f) .
+[?f, pol:because, pol:Pledge_Account], [?f, pol:findingOn, ?app], [?f, pol:about, ?a], [?f, pol:detail, core:atRabobank] :-
+    [?app, core:requestsLoan, ?l], [?l, core:hasPledgedAccount, ?a], [?a, core:atRabobank, false],
+    SKOLEM("finding", ?app, pol:Pledge_Account, ?a, core:atRabobank, ?f) .
+[?f, pol:because, pol:Pledge_Account], [?f, pol:findingOn, ?app], [?f, pol:about, ?a], [?f, pol:detail, core:pledgedToRabobank] :-
+    [?app, core:requestsLoan, ?l], [?l, core:hasPledgedAccount, ?a], [?a, core:pledgedToRabobank, false],
+    SKOLEM("finding", ?app, pol:Pledge_Account, ?a, core:pledgedToRabobank, ?f) .
+[?f, pol:because, pol:Pledge_Account], [?f, pol:findingOn, ?app], [?f, pol:about, ?a], [?f, pol:detail, core:inApplicantName] :-
+    [?app, core:requestsLoan, ?l], [?l, core:hasPledgedAccount, ?a], [?a, core:inApplicantName, false],
+    SKOLEM("finding", ?app, pol:Pledge_Account, ?a, core:inApplicantName, ?f) .
+[?f, pol:because, pol:Pledge_Balance], [?f, pol:findingOn, ?app], [?f, pol:about, ?a] :-
+    [?app, core:requestsLoan, ?l], [?l, core:hasPledgedAccount, ?a], [?a, core:accountBalance, ?b], [?a, core:requiredRepayment, ?r], FILTER(?b < ?r),
+    SKOLEM("finding", ?app, pol:Pledge_Balance, ?a, ?f) .
+[?f, pol:because, pol:Pledge_OnlyPledge], [?f, pol:findingOn, ?app], [?f, pol:about, ?a] :-
+    [?app, core:requestsLoan, ?l], [?l, core:hasPledgedAccount, ?a], [?a, core:onlyOnPledge, true],
+    SKOLEM("finding", ?app, pol:Pledge_OnlyPledge, ?a, ?f) .
+
+# A houseboat part that does not say what it finances is too long if it is longer than allowed for the boat and for the mooring.
+[?f, pol:because, pol:TermBoat_AnyPart], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:collateral, ?h], [?h, pol:boatPart, ?x], NOT EXISTS ?p IN [?x, core:forValuePart, ?p], [?x, core:termMonths, ?n],
+    [?h, pol:boatMaxMonths, ?b], [pol:TermForType, pol:maxMooringMonths, ?m], FILTER(?n > ?b && ?n > ?m),
+    SKOLEM("finding", ?app, pol:TermBoat_AnyPart, ?x, ?f) .

@@ -1,0 +1,437 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+
+# Chapter 1 rules (DRAFT): L1-L19. Limits, quotes and assumptions: rule_catalog.ttl. Findings: ../shared/findings.dlog.
+# An unknown fact gives missingFact, never violates.
+
+# Helpers
+[?app, pol:loanInScope, ?l] :- [?app, core:requestsLoan, ?l] .
+[?app, pol:loanInScope, ?l] :- [?app, core:takesIntoAccount, ?l] .
+[?app, pol:loanInScope, ?l] :- [?app, core:requestsLoan, ?r], [?r, core:increases, ?l] .
+[?app, pol:requestedPart, ?x] :- [?app, core:requestsLoan, ?l], [?l, core:hasPart, ?x] .
+[?app, pol:partInScope, ?x] :- [?app, pol:loanInScope, ?l], [?l, core:hasPart, ?x] .
+[?h, pol:currentValue, ?v] :- [?h, core:hasValue, ?pv], [?pv, core:inSituation, core:CurrentSituation], [?pv, core:valueAmount, ?v] .
+
+# L1 (AB-1.1): term of each requested loan part
+[?app, pol:checked, pol:MaxTerm] :- [?app, pol:requestedPart, ?x] .
+[?f, pol:because, pol:Term_TooLong], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:requestedPart, ?x], [?x, core:termMonths, ?m], [pol:MaxTerm, pol:maxTermMonths, ?max], FILTER(?m > ?max),
+    SKOLEM("finding", ?app, pol:Term_TooLong, ?x, ?f) .
+[?f, pol:because, pol:Term_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:requestedPart, ?x], NOT EXISTS ?m IN [?x, core:termMonths, ?m],
+    SKOLEM("finding", ?app, pol:Term_Unknown, ?x, ?f) .
+
+# L3 (AB-1.1.1): no combination of conditions on one collateral
+[?app, pol:checked, pol:ConditionsPerCollateral] :- [?app, core:requestsLoan, ?l] .
+[?f, pol:because, pol:Conditions_Combined], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:requestsLoan, ?l], [?app, core:requestsLoan, ?k], [?l, core:securedBy, ?h], [?k, core:securedBy, ?h],
+    [?l, core:underConditions, ?c], [?k, core:underConditions, ?e], FILTER(?c != ?e),
+    SKOLEM("finding", ?app, pol:Conditions_Combined, ?h, ?f) .
+[?f, pol:because, pol:Conditions_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?l] :-
+    [?app, core:requestsLoan, ?l], NOT EXISTS ?c IN [?l, core:underConditions, ?c],
+    SKOLEM("finding", ?app, pol:Conditions_Unknown, ?l, ?f) .
+
+# L5 (AB-1.1.3, glossary): how much of a loan part counts as interest-only. The kind per product is in the catalog.
+[?x, pol:interestOnlyKindOf, ?kind] :- [?app, pol:partInScope, ?x], [?x, core:ofProduct, ?pr], [?pr, pol:interestOnlyKind, ?kind] .
+[?x, pol:interestOnlyAmount, ?a] :- [?x, pol:interestOnlyKindOf, pol:Whole], [?x, core:partAmount, ?a] .
+[?x, pol:interestOnlyAmount, 0.0] :- [?x, pol:interestOnlyKindOf, pol:None] .
+[?x, pol:interestOnlyAmount, ?a] :- [?x, pol:interestOnlyKindOf, pol:CreditLimit], [?x, core:creditLimit, ?a] .
+[?x, pol:interestOnlyAmount, ?a] :-
+    [?x, pol:interestOnlyKindOf, pol:BuildUp], [?x, core:linkedTo, ?b], [?b, core:pledged, false], [?x, core:partAmount, ?a] .
+[?x, pol:interestOnlyAmount, ?a] :-
+    [?x, pol:interestOnlyKindOf, pol:BuildUp], [?x, core:linkedTo, ?b], [?b, core:pledged, true],
+    [?b, core:targetCapital, ?t], [?x, core:partAmount, ?s], BIND(IF(?s > ?t, ?s - ?t, 0.0) AS ?a) .
+[?x, pol:interestOnlyAmount, 0.0] :- [?x, pol:interestOnlyKindOf, pol:ByRepayment], [?x, core:repaidBy, core:PeriodicRepayment] .
+[?x, pol:interestOnlyAmount, ?a] :-
+    [?x, pol:interestOnlyKindOf, pol:ByRepayment], [?x, core:repaidBy, core:RepaymentAtOnce], [?x, core:partAmount, ?a] .
+[?h, pol:securesPart, ?x] :- [?app, pol:loanInScope, ?l], [?l, core:securedBy, ?h], [?l, core:hasPart, ?x] .
+[?h, pol:securesRequestedPart, ?x] :- [?app, core:requestsLoan, ?l], [?l, core:securedBy, ?h], [?l, core:hasPart, ?x] .
+[?h, pol:unclearPart, ?x] :- [?h, pol:securesPart, ?x], NOT EXISTS ?a IN [?x, pol:interestOnlyAmount, ?a] .
+[?h, pol:interestOnlyTotal, ?t] :-
+    AGGREGATE([?h, pol:securesPart, ?x], [?x, pol:interestOnlyAmount, ?a] ON ?h BIND SUM(?a) AS ?t) .
+[?h, pol:interestOnlyRequested, ?t] :-
+    AGGREGATE([?h, pol:securesRequestedPart, ?x], [?x, pol:interestOnlyAmount, ?a] ON ?h BIND SUM(?a) AS ?t) .
+[?h, pol:interestOnlyCap, ?cap] :-
+    [?h, pol:currentValue, ?v], [pol:InterestOnlyMaximum, pol:maxShare, ?s], [pol:InterestOnlyMaximum, pol:maxAmount, ?m],
+    BIND(?v * ?s AS ?q), BIND(IF(?q < ?m, ?q, ?m) AS ?cap) .
+[?h, pol:aboveCap, true] :- [?h, pol:interestOnlyTotal, ?t], [?h, pol:interestOnlyCap, ?cap], FILTER(?t > ?cap) .
+[?h, pol:newInterestOnly, true] :- [?h, pol:interestOnlyRequested, ?n], FILTER(?n > 0) .
+[?h, pol:newUnclear, true] :- [?h, pol:unclearPart, ?x], [?h, pol:securesRequestedPart, ?x] .
+[?h, pol:underIncrease, ?l] :- [?app, core:requestsLoan, ?l], [?l, core:increases, ?e], [?l, core:securedBy, ?h] .
+[?h, pol:isIncrease, true] :- [?h, pol:underIncrease, ?l] .
+
+# L6 (AB-1.1.3): maximum for interest-only (whether the collateral type allows it comes with chapter 5)
+[?app, pol:checked, pol:InterestOnlyMaximum] :- [?app, core:concernsProperty, ?h], [?h, pol:securesPart, ?x] .
+[?f, pol:because, pol:InterestOnly_TooMuch], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:aboveCap, true], NOT [?h, pol:isIncrease, true], NOT [?h, pol:keepsInterestOnly, true],
+    SKOLEM("finding", ?app, pol:InterestOnly_TooMuch, ?h, ?f) .
+[?f, pol:because, pol:InterestOnly_TooMuch], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:aboveCap, true], [?h, pol:isIncrease, true], [?h, pol:newInterestOnly, true],
+    SKOLEM("finding", ?app, pol:InterestOnly_TooMuch, ?h, ?f) .
+[?f, pol:because, pol:InterestOnly_NewUnclear], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:aboveCap, true], [?h, pol:isIncrease, true], NOT [?h, pol:newInterestOnly, true], [?h, pol:newUnclear, true],
+    SKOLEM("finding", ?app, pol:InterestOnly_NewUnclear, ?h, ?f) .
+[?f, pol:because, pol:InterestOnly_PartUnclear], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:unclearPart, ?x], NOT [?h, pol:aboveCap, true],
+    SKOLEM("finding", ?app, pol:InterestOnly_PartUnclear, ?x, ?f) .
+[?f, pol:because, pol:InterestOnly_NoValue], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:interestOnlyTotal, ?t], FILTER(?t > 0), NOT EXISTS ?v IN [?h, pol:currentValue, ?v],
+    SKOLEM("finding", ?app, pol:InterestOnly_NoValue, ?h, ?f) .
+
+# L7 (AB-1.1.3): end date of an interest-only mortgage, requested or increased
+[?app, pol:needsEndDate, ?x] :- [?app, pol:requestedPart, ?x], [?x, core:ofProduct, core:InterestOnlyMortgage] .
+[?app, pol:needsEndDate, ?x] :- [?app, core:requestsLoan, ?l], [?l, core:increases, ?e], [?e, core:hasPart, ?x], [?x, core:ofProduct, core:InterestOnlyMortgage] .
+[?app, pol:checked, pol:InterestOnlyEndDate] :- [?app, pol:needsEndDate, ?x] .
+[?f, pol:because, pol:EndDate_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:needsEndDate, ?x], NOT EXISTS ?d IN [?x, core:endDate, ?d],
+    SKOLEM("finding", ?app, pol:EndDate_Unknown, ?x, ?f) .
+
+# L8 (AB-1.1.3): existing interest-only above the maximum, with an increase that adds none
+[?app, pol:checked, pol:InterestOnlyAfterIncrease] :- [?app, core:concernsProperty, ?h], [?h, pol:aboveCap, true], [?h, pol:underIncrease, ?l], NOT [?h, pol:newInterestOnly, true], NOT [?h, pol:newUnclear, true], NOT [?h, pol:keepsInterestOnly, true] .
+[?f, pol:because, pol:Increase_DischargeUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?l] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:aboveCap, true], [?h, pol:underIncrease, ?l], NOT [?h, pol:newInterestOnly, true], NOT [?h, pol:newUnclear, true], NOT [?h, pol:keepsInterestOnly, true],
+    NOT EXISTS ?b IN [?l, core:withDischarge, ?b],
+    SKOLEM("finding", ?app, pol:Increase_DischargeUnknown, ?l, ?f) .
+[?f, pol:because, pol:Increase_DischargeTooMuch], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:aboveCap, true], [?h, pol:underIncrease, ?l], NOT [?h, pol:newInterestOnly, true], NOT [?h, pol:newUnclear, true], NOT [?h, pol:keepsInterestOnly, true],
+    [?l, core:withDischarge, true], [?app, core:applicationDate, ?d], [pol:InterestOnlyAfterIncrease, pol:dischargeUntil, ?u], FILTER(?d < ?u),
+    [?h, pol:interestOnlyTotal, ?t], [?h, pol:currentValue, ?v], [pol:InterestOnlyAfterIncrease, pol:maxShareWithDischarge, ?s], FILTER(?t > ?v * ?s),
+    SKOLEM("finding", ?app, pol:Increase_DischargeTooMuch, ?h, ?f) .
+[?f, pol:because, pol:Increase_DischargeTooMuch], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:aboveCap, true], [?h, pol:underIncrease, ?l], NOT [?h, pol:newInterestOnly, true], NOT [?h, pol:newUnclear, true], NOT [?h, pol:keepsInterestOnly, true],
+    [?l, core:withDischarge, true], [?app, core:applicationDate, ?d], [pol:InterestOnlyAfterIncrease, pol:dischargeUntil, ?u], FILTER(?d >= ?u),
+    SKOLEM("finding", ?app, pol:Increase_DischargeTooMuch, ?h, ?f) .
+[?f, pol:because, pol:Increase_NoDate], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:aboveCap, true], [?h, pol:underIncrease, ?l], NOT [?h, pol:newInterestOnly, true], NOT [?h, pol:newUnclear, true], NOT [?h, pol:keepsInterestOnly, true],
+    [?l, core:withDischarge, true], NOT EXISTS ?d IN [?app, core:applicationDate, ?d],
+    SKOLEM("finding", ?app, pol:Increase_NoDate, ?f) .
+
+# L9 (AB-1.2): which assessment rate per loan part. Derived: assessmentRateOf.
+[?app, pol:checked, pol:AssessmentRate] :- [?app, pol:partInScope, ?x] .
+[?x, pol:longFixed, true] :- [?app, pol:partInScope, ?x], [?x, core:remainingFixedMonths, ?m], [pol:AssessmentRate, pol:fixedMonthsForCurrentRate, ?n], FILTER(?m > ?n) .
+[?x, pol:shortFixed, true] :- [?app, pol:partInScope, ?x], [?x, core:remainingFixedMonths, ?m], [pol:AssessmentRate, pol:fixedMonthsForCurrentRate, ?n], FILTER(?m <= ?n) .
+[?x, pol:shortTerm, true] :- [?app, pol:partInScope, ?x], [?x, core:termMonths, ?t], [pol:AssessmentRate, pol:fixedMonthsForCurrentRate, ?n], FILTER(?t <= ?n) .
+[?x, pol:longTerm, true] :- [?app, pol:partInScope, ?x], [?x, core:termMonths, ?t], [pol:AssessmentRate, pol:fixedMonthsForCurrentRate, ?n], FILTER(?t > ?n) .
+[?x, pol:fixedToEnd, true] :- [?app, pol:partInScope, ?x], [?x, core:termMonths, ?t], [?x, core:remainingFixedMonths, ?m], FILTER(?m >= ?t) .
+[?x, pol:repaymentKnown, true] :- [?app, pol:partInScope, ?x], [?x, core:repaidBy, ?r] .
+[?x, pol:assessmentRateOf, pol:CurrentRate] :- [?x, pol:longFixed, true] .
+[?x, pol:assessmentRateOf, pol:CurrentRate] :-
+    [?x, pol:shortFixed, true], [?x, pol:shortTerm, true], [?x, pol:fixedToEnd, true], [?x, core:repaidBy, core:PeriodicRepayment] .
+[?x, pol:assessmentRateOf, pol:AFMRate] :- [?x, pol:shortFixed, true], [?x, pol:longTerm, true] .
+[?x, pol:assessmentRateOf, pol:AFMRate] :- [?x, pol:shortFixed, true], [?x, pol:shortTerm, true], NOT [?x, pol:fixedToEnd, true] .
+[?x, pol:assessmentRateOf, pol:AFMRate] :-
+    [?x, pol:shortFixed, true], [?x, pol:shortTerm, true], [?x, pol:fixedToEnd, true],
+    [?x, pol:repaymentKnown, true], NOT [?x, core:repaidBy, core:PeriodicRepayment] .
+[?f, pol:because, pol:Rate_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:partInScope, ?x], NOT EXISTS ?q IN [?x, pol:assessmentRateOf, ?q],
+    SKOLEM("finding", ?app, pol:Rate_Unknown, ?x, ?f) .
+
+# L10 (AB-1.2, AB-1.2.1): burden within the permitted burden, per test and moment
+[?app, pol:checked, pol:FinancingBurden] :- [?app, core:requestsLoan, ?l] .
+[?t, pol:annuityFails, true] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:hasTestKind, core:AnnuityTest], [?t, core:totalFinancingBurden, ?b], [?t, core:permittedFinancingBurden, ?m], FILTER(?b > ?m) .
+[?t, pol:nonAnnuityFails, true] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:hasTestKind, core:NonAnnuityTest], [?t, core:totalFinancingBurden, ?b], [?t, core:permittedFinancingBurden, ?m], FILTER(?b >= ?m) .
+[?t, pol:nonAnnuityPasses, true] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:hasTestKind, core:NonAnnuityTest], [?t, core:totalFinancingBurden, ?b], [?t, core:permittedFinancingBurden, ?m], FILTER(?b < ?m) .
+[?t, pol:annuityPasses, true] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:hasTestKind, core:AnnuityTest], [?t, core:totalFinancingBurden, ?b], [?t, core:permittedFinancingBurden, ?m], FILTER(?b <= ?m) .
+[?t, pol:notNeeded, true] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, pol:nonAnnuityFails, true], [?t, core:atMoment, ?w],
+    [?app, core:hasAffordabilityTest, ?o], [?o, core:atMoment, ?w], [?o, pol:annuityPasses, true] .
+[?t, pol:hasAlternative, true] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, pol:annuityFails, true], [?t, core:atMoment, ?w],
+    [?app, core:hasAffordabilityTest, ?o], [?o, core:atMoment, ?w], [?o, pol:nonAnnuityPasses, true] .
+[?f, pol:because, pol:Burden_TooHigh], [?f, pol:findingOn, ?app], [?f, pol:about, ?t] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, pol:annuityFails, true], NOT [?t, pol:hasAlternative, true],
+    SKOLEM("finding", ?app, pol:Burden_TooHigh, ?t, ?f) .
+[?f, pol:because, pol:Burden_TooHigh], [?f, pol:findingOn, ?app], [?f, pol:about, ?t] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, pol:nonAnnuityFails, true], NOT [?t, pol:notNeeded, true],
+    SKOLEM("finding", ?app, pol:Burden_TooHigh, ?t, ?f) .
+[?f, pol:because, pol:Burden_OnlyNonAnnuity], [?f, pol:findingOn, ?app], [?f, pol:about, ?t] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, pol:annuityFails, true], [?t, pol:hasAlternative, true],
+    SKOLEM("finding", ?app, pol:Burden_OnlyNonAnnuity, ?t, ?f) .
+[?f, pol:because, pol:Burden_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?t] :-
+    [?app, core:hasAffordabilityTest, ?t], NOT EXISTS ?k, ?b, ?m, ?w IN ([?t, core:hasTestKind, ?k], [?t, core:atMoment, ?w], [?t, core:totalFinancingBurden, ?b], [?t, core:permittedFinancingBurden, ?m]),
+    SKOLEM("finding", ?app, pol:Burden_Unknown, ?t, ?f) .
+[?f, pol:because, pol:Burden_NoTest], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsLoan, ?l], NOT EXISTS ?t IN ([?app, core:hasAffordabilityTest, ?t], [?t, core:atMoment, core:TestNow], [?t, core:hasTestKind, core:AnnuityTest]),
+    SKOLEM("finding", ?app, pol:Burden_NoTest, ?f) .
+
+# L2 (AB-1.1): repayment method of each requested part
+[?app, pol:checked, pol:RepaymentMethod] :- [?app, pol:requestedPart, ?x] .
+[?f, pol:because, pol:Repayment_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:requestedPart, ?x], NOT EXISTS ?q IN [?x, core:repaidBy, ?q],
+    SKOLEM("finding", ?app, pol:Repayment_Unknown, ?x, ?f) .
+
+# L4 (AB-1.1.2): with NHG the NHG conditions also apply; they are not in the model
+[?app, pol:checked, pol:NHGRules] :- [?app, core:withNHG, true] .
+[?f, pol:because, pol:NHG_NotModelled], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:withNHG, true],
+    SKOLEM("finding", ?app, pol:NHG_NotModelled, ?f) .
+[?f, pol:because, pol:NHG_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:requestsLoan, ?l], NOT EXISTS ?n IN [?app, core:withNHG, ?n],
+    SKOLEM("finding", ?app, pol:NHG_Unknown, ?f) .
+
+# L11 (AB-1.2.2): amounts outside the affordability test. First: which energy label counts for a home.
+[?h, pol:guaranteeValid, true] :-
+    [?app, core:concernsProperty, ?h], [?h, core:guaranteeIssued, ?g], [?h, core:guaranteeYears, ?y], [pol:ExcludedAmounts, pol:minGuaranteeYears, ?n], FILTER(?y >= ?n),
+    [?app, core:applicationDate, ?d], [pol:ExcludedAmounts, pol:guaranteeAge, ?age], BIND(?g + ?age AS ?end), FILTER(?d <= ?end) .
+[?h, pol:labelExpired, true] :-
+    [?app, core:concernsProperty, ?h], [?h, core:hasEnergyLabel, ?q], [?q, core:labelValidUntil, ?u], [?app, core:applicationDate, ?d], FILTER(?u < ?d) .
+[?h, pol:ownLabel, ?c] :- [?app, core:concernsProperty, ?h], [?h, core:hasEnergyLabel, ?q], [?q, core:ofLabelClass, ?c], NOT [?h, pol:labelExpired, true] .
+[?h, pol:ownLabel, core:LabelNone] :- [?app, core:concernsProperty, ?h], [?h, pol:labelExpired, true] .
+[?h, pol:assumedLabel, true] :- [?app, core:concernsProperty, ?h], [?h, core:energyNeutral, true] .
+[?h, pol:assumedLabel, true] :- [?app, core:concernsProperty, ?h], [?h, core:newBuild, true], [?h, core:firstResident, true] .
+[?h, pol:assumedLabel, true] :- [?app, core:concernsProperty, ?h], [?h, core:newBuild, true], [?h, pol:ownLabel, core:LabelNone] .
+[?h, pol:countingLabel, core:LabelA4EP] :- [?app, core:concernsProperty, ?h], [?h, core:energyNeutral, true], [?h, pol:guaranteeValid, true] .
+[?h, pol:countingLabel, core:LabelA4] :- [?app, core:concernsProperty, ?h], [?h, core:energyNeutral, true], NOT [?h, pol:guaranteeValid, true] .
+[?h, pol:countingLabel, core:LabelA] :- [?app, core:concernsProperty, ?h], [?h, pol:assumedLabel, true], NOT [?h, core:energyNeutral, true] .
+[?h, pol:countingLabel, core:LabelA4EP] :- [?app, core:concernsProperty, ?h], [?h, pol:ownLabel, core:LabelA4], [?h, pol:guaranteeValid, true], NOT [?h, pol:assumedLabel, true] .
+[?h, pol:countingLabel, ?c] :- [?app, core:concernsProperty, ?h], [?h, pol:ownLabel, ?c], NOT [?h, pol:assumedLabel, true], NOT [?h, pol:guaranteeValid, true] .
+[?h, pol:countingLabel, ?c] :- [?app, core:concernsProperty, ?h], [?h, pol:ownLabel, ?c], NOT [?h, pol:assumedLabel, true], [?h, pol:guaranteeValid, true], FILTER(?c != core:LabelA4) .
+[?t, pol:incomeHighEnough, true] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, core:assessmentIncome, ?i], [?app, core:reachedPensionAge, false],
+    [pol:ExcludedAmounts, pol:minIncomeBeforePension, ?n], FILTER(?i > ?n) .
+[?t, pol:incomeHighEnough, true] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, core:assessmentIncome, ?i], [?app, core:reachedPensionAge, true],
+    [pol:ExcludedAmounts, pol:minIncomeFromPension, ?n], FILTER(?i > ?n) .
+[?e, pol:maxExcluded, ?m] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:SingleAmount], [?app, core:singleApplicant, true], [?t, pol:incomeHighEnough, true], [pol:ExcludedAmounts, pol:singleAmount, ?m] .
+[?e, pol:maxExcluded, 0.0] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:SingleAmount], [?app, core:singleApplicant, false] .
+[?e, pol:maxExcluded, 0.0] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:SingleAmount], [?app, core:singleApplicant, true], [?t, core:assessmentIncome, ?i], [?app, core:reachedPensionAge, ?b], NOT [?t, pol:incomeHighEnough, true] .
+[?e, pol:maxExcluded, ?m] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:LabelAmount], [?app, core:concernsProperty, ?h], [?h, core:hasIntendedUse, core:MainResidence], [?h, pol:countingLabel, ?c], [?c, pol:labelRoom, ?m] .
+[?e, pol:maxExcluded, 0.0] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:LabelAmount], [?app, core:concernsProperty, ?h], [?h, core:hasIntendedUse, ?u], FILTER(?u != core:MainResidence) .
+[?app, pol:energyCosts, ?s] :-
+    AGGREGATE([?app, core:requestsLoan, ?l], [?l, core:hasPurpose, ?u], [?u, pol:isEnergy, true], [?u, core:extraMeasures, true], [?u, core:purposeAmount, ?a] ON ?app BIND SUM(?a) AS ?s) .
+[?u, pol:isEnergy, true] :- [?app, core:requestsLoan, ?l], [?l, core:hasPurpose, ?u], [?u, core:ofKind, core:EnergyProvisionsPurpose] .
+[?u, pol:isEnergy, true] :- [?app, core:requestsLoan, ?l], [?l, core:hasPurpose, ?u], [?u, core:ofKind, core:EnergyBudgetPurpose] .
+[?app, pol:energyUnclear, true] :- [?app, core:requestsLoan, ?l], [?l, core:hasPurpose, ?u], [?u, pol:isEnergy, true], NOT EXISTS ?a, ?b IN ([?u, core:extraMeasures, ?b], [?u, core:purposeAmount, ?a]) .
+[?e, pol:maxExcluded, ?m] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:MeasuresAmount], [?app, core:concernsProperty, ?h], [?h, pol:countingLabel, ?c], [?c, pol:measuresRoom, ?q], [?app, pol:energyCosts, ?s], NOT [?app, pol:energyUnclear, true],
+    BIND(IF(?q < ?s, ?q, ?s) AS ?m) .
+[?e, pol:maxExcluded, 0.0] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:MeasuresAmount], [?app, core:concernsProperty, ?h], NOT EXISTS ?s IN [?app, pol:energyCosts, ?s], NOT [?app, pol:energyUnclear, true] .
+[?app, pol:checked, pol:ExcludedAmounts] :- [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e] .
+[?f, pol:because, pol:Excluded_TooMuch], [?f, pol:findingOn, ?app], [?f, pol:about, ?e] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:excludedAmount, ?a], [?e, pol:maxExcluded, ?m], FILTER(?a > ?m),
+    SKOLEM("finding", ?app, pol:Excluded_TooMuch, ?e, ?f) .
+[?f, pol:because, pol:Excluded_Unclear], [?f, pol:findingOn, ?app], [?f, pol:about, ?e] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], NOT EXISTS ?a, ?m IN ([?e, core:excludedAmount, ?a], [?e, pol:maxExcluded, ?m]),
+    SKOLEM("finding", ?app, pol:Excluded_Unclear, ?e, ?f) .
+
+# L12, L13 (AB-1.3): maximum mortgage based on the collateral, with the purposes that raise it
+[?h, pol:countedPart, ?x] :- [?app, core:concernsProperty, ?h], [?h, pol:securesPart, ?x], NOT [?x, core:ofProduct, core:BridgingMortgage] .
+[?h, pol:grossLoan, ?s] :- AGGREGATE([?h, pol:countedPart, ?x], [?x, core:partAmount, ?a] ON ?h BIND SUM(?a) AS ?s) .
+[?h, pol:amountUnknown, true] :- [?h, pol:countedPart, ?x], NOT EXISTS ?a IN [?x, core:partAmount, ?a] .
+[?h, pol:countedBuildUp, ?b] :- [?h, pol:countedPart, ?x], [?x, core:linkedTo, ?b] .
+[?h, pol:deductible, ?b] :- [?h, pol:countedBuildUp, ?b], [?b, core:atRabobankOrInterpolis, true], [?b, core:buildUpKind, core:Savings] .
+[?h, pol:deduction, ?s] :- AGGREGATE([?h, pol:deductible, ?b], [?b, core:currentBuildUpValue, ?v] ON ?h BIND SUM(?v) AS ?s) .
+[?h, pol:deductionUnclear, true] :- [?h, pol:deductible, ?b], NOT EXISTS ?v IN [?b, core:currentBuildUpValue, ?v] .
+[?h, pol:deductionUnclear, true] :- [?h, pol:countedBuildUp, ?b], NOT EXISTS ?v IN [?b, core:atRabobankOrInterpolis, ?v], NOT [?b, core:buildUpKind, core:Investment] .
+[?h, pol:deductionUnclear, true] :- [?h, pol:countedBuildUp, ?b], NOT EXISTS ?v IN [?b, core:buildUpKind, ?v], NOT [?b, core:atRabobankOrInterpolis, false] .
+[?h, pol:netLoan, ?n] :- [?h, pol:grossLoan, ?g], [?h, pol:deduction, ?s], BIND(?g - ?s AS ?n) .
+[?h, pol:netLoan, ?g] :- [?h, pol:grossLoan, ?g], NOT EXISTS ?s IN [?h, pol:deduction, ?s] .
+# The input lending limit; chapter 5 derives it from the collateral type when it is not given.
+[?h, pol:limitOf, ?s] :- [?h, core:lendingLimit, ?s] .
+[?h, pol:maxCertain, ?m] :- [?app, core:concernsProperty, ?h], [?h, pol:limitOf, ?s], [?h, pol:currentValue, ?v], BIND(?s * ?v AS ?m) .
+[?h, pol:valueAfter, ?v] :- [?app, core:concernsProperty, ?h], [?h, core:hasValue, ?q], [?q, core:inSituation, core:AfterRenovation], [?q, core:valueAmount, ?v] .
+[?h, pol:valueWithoutEnergy, ?v] :- [?app, core:concernsProperty, ?h], [?h, core:hasValue, ?q], [?q, core:inSituation, core:AfterRenovationWithoutEnergy], [?q, core:valueAmount, ?v] .
+[?h, pol:purposeOn, ?u] :- [?app, core:concernsProperty, ?h], [?app, core:requestsLoan, ?l], [?l, core:securedBy, ?h], [?l, core:hasPurpose, ?u] .
+[?u, pol:basis, ?v] :- [?h, pol:purposeOn, ?u], [?u, pol:isEnergy, true], [?u, core:otherWorks, false], [?h, pol:currentValue, ?v] .
+[?u, pol:basis, ?v] :- [?h, pol:purposeOn, ?u], [?u, pol:isEnergy, true], [?u, core:otherWorks, true], [?h, pol:valueWithoutEnergy, ?v] .
+[?u, pol:extended, ?m] :-
+    [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:EnergyProvisionsPurpose], [?u, pol:basis, ?v], [?u, core:purposeAmount, ?a], [?h, pol:valueAfter, ?w],
+    [pol:MaximumMortgage, pol:energyCap, ?c], BIND(?v + ?a AS ?p), BIND(?w * ?c AS ?q), BIND(IF(?p < ?q, ?p, ?q) AS ?m) .
+[?u, pol:extended, ?m] :-
+    [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:EnergyBudgetPurpose], [?u, pol:basis, ?v], [?u, core:purposeAmount, ?a],
+    [pol:MaximumMortgage, pol:energyCap, ?c], BIND(?v + ?a AS ?p), BIND(?v * ?c AS ?q), BIND(IF(?p < ?q, ?p, ?q) AS ?m) .
+[?u, pol:isAddition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:ResidualDebtPurpose] .
+[?u, pol:isAddition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:VvEArrearsPurpose] .
+[?u, pol:isAddition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:NecessaryImprovementPurpose] .
+[?u, pol:extended, ?m] :-
+    [?h, pol:purposeOn, ?u], [?u, pol:isAddition, true], [?h, pol:currentValue, ?v], [?u, core:purposeAmount, ?a],
+    [pol:MaximumMortgage, pol:otherCap, ?c], BIND(?v + ?a AS ?p), BIND(?v * ?c AS ?q), BIND(IF(?p < ?q, ?p, ?q) AS ?m) .
+[?l, pol:refinancedAmount, ?s] :- AGGREGATE([?l, core:refinances, ?o], [?o, core:hasPart, ?x], [?x, core:partAmount, ?a] ON ?l BIND SUM(?a) AS ?s) .
+[?u, pol:extended, ?m] :-
+    [?app, core:requestsLoan, ?l], [?l, core:hasPurpose, ?u], [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:RefinancingCostsPurpose], [?h, pol:currentValue, ?v], [?u, core:purposeAmount, ?a],
+    [?l, pol:refinancedAmount, ?o], [pol:MaximumMortgage, pol:otherCap, ?c], BIND(?o + ?a AS ?p), BIND(?v * ?c AS ?q), BIND(IF(?p < ?q, ?p, ?q) AS ?m) .
+[?u, pol:refuted, true] :- [?h, pol:purposeOn, ?u], [?h, core:hasIntendedUse, ?w], FILTER(?w != core:MainResidence) .
+[?u, pol:openCondition, true] :- [?h, pol:purposeOn, ?u], NOT EXISTS ?w IN [?h, core:hasIntendedUse, ?w] .
+[?u, pol:refuted, true] :- [?h, pol:purposeOn, ?u], [?u, pol:isEnergy, true], [?h, pol:limitOf, ?s], FILTER(?s < 1.0) .
+[?u, pol:openCondition, true] :- [?h, pol:purposeOn, ?u], NOT EXISTS ?k IN [?u, core:ofKind, ?k] .
+[?u, pol:refuted, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:EnergyProvisionsPurpose], [?u, core:shownInReport, false] .
+[?u, pol:openCondition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:EnergyProvisionsPurpose], NOT EXISTS ?v IN [?u, core:shownInReport, ?v] .
+[?u, pol:refuted, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:RefinancingCostsPurpose], [?u, core:debtorUnchanged, false] .
+[?u, pol:openCondition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:RefinancingCostsPurpose], NOT EXISTS ?v IN [?u, core:debtorUnchanged, ?v] .
+[?u, pol:refuted, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:RefinancingCostsPurpose], [?u, core:applicantStays, false] .
+[?u, pol:openCondition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:RefinancingCostsPurpose], NOT EXISTS ?v IN [?u, core:applicantStays, ?v] .
+[?u, pol:refuted, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:VvEArrearsPurpose], [?u, core:shownInReport, false] .
+[?u, pol:openCondition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:VvEArrearsPurpose], NOT EXISTS ?v IN [?u, core:shownInReport, ?v] .
+[?u, pol:refuted, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:NecessaryImprovementPurpose], [?u, core:shownInReport, false] .
+[?u, pol:openCondition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:NecessaryImprovementPurpose], NOT EXISTS ?v IN [?u, core:shownInReport, ?v] .
+[?u, pol:refuted, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:NecessaryImprovementPurpose], [?u, core:municipalScheme, false] .
+[?u, pol:openCondition, true] :- [?h, pol:purposeOn, ?u], [?u, core:ofKind, core:NecessaryImprovementPurpose], NOT EXISTS ?v IN [?u, core:municipalScheme, ?v] .
+[?h, pol:maxCertain, ?m] :- [?h, pol:purposeOn, ?u], [?u, pol:extended, ?m], NOT [?u, pol:refuted, true], NOT [?u, pol:openCondition, true] .
+[?h, pol:maxPossible, ?m] :- [?h, pol:maxCertain, ?m] .
+[?h, pol:maxPossible, ?m] :- [?h, pol:purposeOn, ?u], [?u, pol:extended, ?m], NOT [?u, pol:refuted, true] .
+[?h, pol:financingPurposeUnclear, true] :- [?h, pol:purposeOn, ?u], NOT [?u, pol:refuted, true], NOT EXISTS ?m IN [?u, pol:extended, ?m] .
+[?h, pol:maximumCertain, ?m] :- AGGREGATE([?h, pol:maxCertain, ?x] ON ?h BIND MAX(?x) AS ?m) .
+[?h, pol:maximumPossible, ?m] :- AGGREGATE([?h, pol:maxPossible, ?x] ON ?h BIND MAX(?x) AS ?m) .
+[?h, pol:aboveCertain, true] :- [?h, pol:netLoan, ?n], [?h, pol:maximumCertain, ?m], FILTER(?n > ?m) .
+[?h, pol:abovePossible, true] :- [?h, pol:netLoan, ?n], [?h, pol:maximumPossible, ?m], FILTER(?n > ?m) .
+[?h, pol:mayStillFit, true] :- [?h, pol:aboveCertain, true], NOT [?h, pol:abovePossible, true] .
+[?h, pol:mayStillFit, true] :- [?h, pol:aboveCertain, true], [?h, pol:financingPurposeUnclear, true] .
+[?h, pol:mayStillFit, true] :- [?h, pol:aboveCertain, true], [?h, pol:deductionUnclear, true] .
+[?h, pol:baseKnown, true] :- [?app, core:concernsProperty, ?h], [?h, pol:limitOf, ?s], [?h, pol:currentValue, ?v] .
+[?app, pol:checked, pol:MaximumMortgage] :- [?app, core:concernsProperty, ?h] .
+[?f, pol:because, pol:Mortgage_TooHigh], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:aboveCertain, true], NOT [?h, pol:mayStillFit, true], [?h, pol:baseKnown, true],
+    SKOLEM("finding", ?app, pol:Mortgage_TooHigh, ?h, ?f) .
+[?f, pol:because, pol:Mortgage_ConditionUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:mayStillFit, true],
+    SKOLEM("finding", ?app, pol:Mortgage_ConditionUnknown, ?h, ?f) .
+[?f, pol:because, pol:Mortgage_NoBase], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], NOT [?h, pol:baseKnown, true],
+    SKOLEM("finding", ?app, pol:Mortgage_NoBase, ?h, ?f) .
+[?f, pol:because, pol:Mortgage_AmountUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, core:concernsProperty, ?h], [?h, pol:amountUnknown, true], NOT [?h, pol:aboveCertain, true],
+    SKOLEM("finding", ?app, pol:Mortgage_AmountUnknown, ?h, ?f) .
+
+# L14 (AB-1.4, AB-1.3): products that can be requested; residual debt loan
+[?app, pol:checked, pol:ProductRange] :- [?app, pol:requestedPart, ?x] .
+[?f, pol:because, pol:Product_NotInRange], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:requestedPart, ?x], [?x, core:ofProduct, ?q], NOT [?q, pol:requestable, true],
+    SKOLEM("finding", ?app, pol:Product_NotInRange, ?x, ?f) .
+[?f, pol:because, pol:Product_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:requestedPart, ?x], NOT EXISTS ?q IN [?x, core:ofProduct, ?q],
+    SKOLEM("finding", ?app, pol:Product_Unknown, ?x, ?f) .
+[?f, pol:because, pol:Product_ResidualDebtTerm], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:requestedPart, ?x], [?x, core:ofProduct, core:ResidualDebtLoan], [?x, core:termMonths, ?m], [pol:ProductRange, pol:maxResidualDebtMonths, ?n], FILTER(?m > ?n),
+    SKOLEM("finding", ?app, pol:Product_ResidualDebtTerm, ?x, ?f) .
+[?f, pol:because, pol:Product_ResidualDebtRepayment], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:requestedPart, ?x], [?x, core:ofProduct, core:ResidualDebtLoan], [?x, core:repaidBy, ?q], FILTER(?q != core:PeriodicRepayment),
+    SKOLEM("finding", ?app, pol:Product_ResidualDebtRepayment, ?x, ?f) .
+
+# L15 (AB-1.4.1, AB-1.4.1.1): maximum bridging mortgage
+[?app, pol:bridgingPart, ?x] :- [?app, pol:requestedPart, ?x], [?x, core:ofProduct, core:BridgingMortgage] .
+[?app, pol:bridgingTotal, ?s] :- AGGREGATE([?app, pol:bridgingPart, ?x], [?x, core:partAmount, ?a] ON ?app BIND SUM(?a) AS ?s) .
+[?o, pol:oldLoanPart, ?x] :- [?app, core:leavesHome, ?o], [?l, a, core:ExistingLoan], [?l, core:securedBy, ?o], [?l, core:hasPart, ?x] .
+[?o, pol:oldLoanUnknown, true] :- [?o, pol:oldLoanPart, ?x], NOT EXISTS ?a IN [?x, core:partAmount, ?a] .
+[?o, pol:oldLoans, ?s] :- AGGREGATE([?o, pol:oldLoanPart, ?x], [?x, core:partAmount, ?a] ON ?o BIND SUM(?a) AS ?s) .
+[?o, pol:oldLoans, 0.0] :- [?app, core:leavesHome, ?o], NOT EXISTS ?x IN [?o, pol:oldLoanPart, ?x] .
+[?o, pol:contributedProduct, ?b] :- [?o, pol:oldLoanPart, ?x], [?x, core:linkedTo, ?b], [?b, core:contributed, true] .
+[?o, pol:contributionUnknown, true] :- [?o, pol:contributedProduct, ?b], NOT EXISTS ?k, ?v IN ([?b, core:buildUpKind, ?k], [?b, core:surrenderValue, ?v]) .
+[?b, pol:contribution, ?c] :- [?o, pol:contributedProduct, ?b], [?b, core:buildUpKind, ?k], [?k, pol:contributionShare, ?s], [?b, core:surrenderValue, ?v], BIND(?v * ?s AS ?c) .
+[?o, pol:contributions, ?s] :- AGGREGATE([?o, pol:contributedProduct, ?b], [?b, pol:contribution, ?c] ON ?o BIND SUM(?c) AS ?s) .
+[?o, pol:contributions, 0.0] :- [?app, core:leavesHome, ?o], NOT EXISTS ?b IN [?o, pol:contributedProduct, ?b] .
+[?o, pol:saleCounts, true] :- [?app, core:leavesHome, ?o], [?o, core:soldIn, ?q], [?q, core:coolingOffExpired, true] .
+[?o, pol:saleNotYet, true] :- [?app, core:leavesHome, ?o], [?o, core:soldIn, ?q], [?q, core:coolingOffExpired, false] .
+[?o, pol:saleNotYet, true] :- [?app, core:leavesHome, ?o], NOT EXISTS ?q IN [?o, core:soldIn, ?q] .
+[?o, pol:proceeds, ?v] :- [?o, pol:saleCounts, true], [?o, core:soldIn, ?q], [?q, core:salePrice, ?p], [?q, core:salesCosts, ?c], BIND(?p - ?c AS ?v) .
+[?o, pol:proceeds, ?v] :-
+    [?o, pol:saleCounts, true], [?o, core:soldIn, ?q], [?q, core:salePrice, ?p], NOT EXISTS ?c IN [?q, core:salesCosts, ?c],
+    [pol:BridgingMaximum, pol:salesCostShare, ?s], BIND(?p - ?p * ?s AS ?v) .
+[?o, pol:oldValue, ?q] :- [?app, core:leavesHome, ?o], [?o, core:hasValue, ?q], [?q, core:inSituation, core:CurrentSituation] .
+[?o, pol:highShare, true] :- [?o, pol:oldValue, ?q], [?q, core:byMethod, core:ByReport], [?o, core:typeForHighShare, true], [?o, core:comparableSellInTime, true] .
+[?o, pol:lowShare, true] :- [?o, pol:oldValue, ?q], [?q, core:byMethod, core:ByDesktopPlus] .
+[?o, pol:lowShare, true] :- [?o, pol:oldValue, ?q], [?q, core:byMethod, core:ByReport], [?o, core:typeForHighShare, false] .
+[?o, pol:lowShare, true] :- [?o, pol:oldValue, ?q], [?q, core:byMethod, core:ByReport], [?o, core:comparableSellInTime, false] .
+[?o, pol:proceeds, ?v] :- [?o, pol:saleNotYet, true], [?o, pol:highShare, true], [?o, pol:currentValue, ?p], [pol:BridgingMaximum, pol:highValueShare, ?s], BIND(?p * ?s AS ?v) .
+[?o, pol:proceeds, ?v] :- [?o, pol:saleNotYet, true], [?o, pol:lowShare, true], [?o, pol:currentValue, ?p], [pol:BridgingMaximum, pol:lowValueShare, ?s], BIND(?p * ?s AS ?v) .
+[?o, pol:bridgingMax, ?m] :-
+    [?o, pol:proceeds, ?v], [?o, pol:oldLoans, ?s], NOT [?o, pol:oldLoanUnknown, true],
+    [?o, pol:contributions, ?c], NOT [?o, pol:contributionUnknown, true], BIND(?v - ?s + ?c AS ?m) .
+[?app, pol:bridgingDecidable, true] :- [?app, core:leavesHome, ?o], [?o, pol:bridgingMax, ?m] .
+[?app, pol:securedOnOldHome, true] :- [?app, core:leavesHome, ?o], [?app, core:requestsLoan, ?l], [?l, core:securedBy, ?o], [?l, core:hasPart, ?x], [?x, core:ofProduct, core:BridgingMortgage] .
+[?app, pol:securedOnOldHome, true] :- [?app, core:leavesHome, ?o], [?o, core:roomInRegistration, true] .
+[?app, pol:checked, pol:BridgingMaximum] :- [?app, pol:bridgingPart, ?x] .
+[?f, pol:because, pol:Bridging_TooHigh], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:bridgingPart, ?x], [?app, pol:bridgingTotal, ?s], [?app, core:leavesHome, ?o], [?o, pol:bridgingMax, ?m], FILTER(?s > ?m),
+    SKOLEM("finding", ?app, pol:Bridging_TooHigh, ?x, ?f) .
+[?f, pol:because, pol:Bridging_Desktop], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:bridgingPart, ?x], [?app, core:leavesHome, ?o], [?o, pol:saleNotYet, true], [?o, pol:oldValue, ?q], [?q, core:byMethod, core:ByDesktop],
+    SKOLEM("finding", ?app, pol:Bridging_Desktop, ?x, ?f) .
+[?f, pol:because, pol:Bridging_Unclear], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:bridgingPart, ?x], NOT [?app, pol:bridgingDecidable, true], NOT [?app, pol:desktopOld, true],
+    SKOLEM("finding", ?app, pol:Bridging_Unclear, ?x, ?f) .
+[?f, pol:because, pol:Bridging_NoSecurity], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:bridgingPart, ?x], NOT [?app, pol:securedOnOldHome, true],
+    SKOLEM("finding", ?app, pol:Bridging_NoSecurity, ?x, ?f) .
+[?app, pol:desktopOld, true] :- [?app, core:leavesHome, ?o], [?o, pol:saleNotYet, true], [?o, pol:oldValue, ?q], [?q, core:byMethod, core:ByDesktop] .
+
+# L16 (AB-1.4.1.2): only bridging parts requested
+[?app, pol:otherPart, ?x] :- [?app, pol:requestedPart, ?x], NOT [?x, core:ofProduct, core:BridgingMortgage] .
+[?app, pol:standalone, true] :- [?app, pol:bridgingPart, ?x], NOT EXISTS ?y IN [?app, pol:otherPart, ?y] .
+[?app, pol:checked, pol:StandaloneBridging] :- [?app, pol:standalone, true] .
+[?f, pol:because, pol:Standalone_NoCustomer], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:standalone, true], [?app, core:existingCustomer, false],
+    SKOLEM("finding", ?app, pol:Standalone_NoCustomer, ?f) .
+[?f, pol:because, pol:Standalone_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:standalone, true], NOT EXISTS ?c IN [?app, core:existingCustomer, ?c],
+    SKOLEM("finding", ?app, pol:Standalone_Unknown, ?f) .
+
+# L17 (AB-1.4.1.3): period of double costs in months
+[?app, pol:newHome, true] :- [?app, core:leavesHome, ?o], [?app, core:concernsProperty, ?h], [?h, core:newBuild, true] .
+[?app, pol:existingHome, true] :- [?app, core:leavesHome, ?o], [?app, core:concernsProperty, ?h], [?h, core:newBuild, false] .
+[?app, pol:oldRented, true] :- [?app, core:leavesHome, ?o], [?o, core:rentedHome, true] .
+[?app, pol:oldSold, true] :- [?app, core:leavesHome, ?o], [?o, core:soldIn, ?q], [?q, core:conditionsExpired, true], NOT [?o, core:rentedHome, true] .
+[?app, pol:oldNotSold, true] :- [?app, core:leavesHome, ?o], [?o, core:soldIn, ?q], [?q, core:conditionsExpired, false], NOT [?o, core:rentedHome, true] .
+[?app, pol:oldNotSold, true] :- [?app, core:leavesHome, ?o], NOT EXISTS ?q IN [?o, core:soldIn, ?q], NOT [?o, core:rentedHome, true] .
+[?app, pol:period, ?n] :- [?app, pol:existingHome, true], [?app, pol:oldNotSold, true], [pol:DoubleCosts, pol:notSoldMonths, ?n] .
+[?app, pol:period, ?n] :- [?app, pol:existingHome, true], [?app, pol:oldSold, true], [?app, core:monthsUntilTransfer, ?n] .
+[?app, pol:period, ?n] :- [?app, pol:existingHome, true], [?app, pol:oldRented, true], [?app, core:monthsUntilRentEnds, ?n] .
+[?app, pol:period, ?m] :- [?app, pol:newHome, true], [?app, core:buildsThemselves, true], [pol:DoubleCosts, pol:maxNewBuildMonths, ?m] .
+[?app, pol:notSelfBuilt, true] :- [?app, pol:newHome, true], [?app, core:buildsThemselves, false] .
+[?app, pol:rawPeriod, ?c] :- [?app, pol:notSelfBuilt, true], [?app, pol:oldNotSold, true], [?app, core:monthsUntilCompletion, ?c] .
+[?app, pol:rawPeriod, ?t] :- [?app, pol:notSelfBuilt, true], [?app, pol:oldSold, true], [?app, core:rentsInBetween, false], [?app, core:monthsUntilTransfer, ?t] .
+[?app, pol:rawCandidate, ?t] :- [?app, pol:notSelfBuilt, true], [?app, pol:oldSold, true], [?app, core:rentsInBetween, true], [?app, core:monthsUntilTransfer, ?t], [?app, core:monthsUntilCompletion, ?c], [?app, core:monthsUntilRentEnds, ?e] .
+[?app, pol:rawCandidate, ?c] :- [?app, pol:notSelfBuilt, true], [?app, pol:oldSold, true], [?app, core:rentsInBetween, true], [?app, core:monthsUntilTransfer, ?t], [?app, core:monthsUntilCompletion, ?c], [?app, core:monthsUntilRentEnds, ?e] .
+[?app, pol:rawCandidate, ?e] :- [?app, pol:notSelfBuilt, true], [?app, pol:oldSold, true], [?app, core:rentsInBetween, true], [?app, core:monthsUntilTransfer, ?t], [?app, core:monthsUntilCompletion, ?c], [?app, core:monthsUntilRentEnds, ?e] .
+[?app, pol:rawCandidate, ?c] :- [?app, pol:notSelfBuilt, true], [?app, pol:oldRented, true], [?app, core:monthsUntilCompletion, ?c], [?app, core:monthsUntilRentEnds, ?e] .
+[?app, pol:rawCandidate, ?e] :- [?app, pol:notSelfBuilt, true], [?app, pol:oldRented, true], [?app, core:monthsUntilCompletion, ?c], [?app, core:monthsUntilRentEnds, ?e] .
+[?app, pol:rawPeriod, ?m] :- AGGREGATE([?app, pol:rawCandidate, ?c] ON ?app BIND MAX(?c) AS ?m) .
+[?app, pol:flooredPeriod, ?f] :- [?app, pol:rawPeriod, ?c], [?app, pol:oldNotSold, true], [pol:DoubleCosts, pol:notSoldMonths, ?n], BIND(IF(?c < ?n, ?n, ?c) AS ?f) .
+[?app, pol:flooredPeriod, ?c] :- [?app, pol:rawPeriod, ?c], NOT [?app, pol:oldNotSold, true] .
+[?app, pol:period, ?p] :- [?app, pol:flooredPeriod, ?f], [pol:DoubleCosts, pol:maxNewBuildMonths, ?m], BIND(IF(?f > ?m, ?m, ?f) AS ?p) .
+[?app, pol:mustInclude, true] :- [?app, pol:period, ?p], [pol:DoubleCosts, pol:freeMonths, ?n], FILTER(?p > ?n) .
+[?app, pol:checked, pol:DoubleCosts] :- [?app, core:leavesHome, ?o] .
+[?f, pol:because, pol:Double_PeriodUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:leavesHome, ?o], NOT EXISTS ?p IN [?app, pol:period, ?p],
+    SKOLEM("finding", ?app, pol:Double_PeriodUnknown, ?f) .
+[?f, pol:because, pol:Double_NotAffordable], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:mustInclude, true], [?app, core:doubleCostsAffordable, false],
+    SKOLEM("finding", ?app, pol:Double_NotAffordable, ?f) .
+[?f, pol:because, pol:Double_NotTested], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:mustInclude, true], NOT EXISTS ?b IN [?app, core:doubleCostsAffordable, ?b],
+    SKOLEM("finding", ?app, pol:Double_NotTested, ?f) .
+
+# L18 (AB-1.4.2): construction deposit
+[?app, pol:checked, pol:ConstructionDeposit] :- [?app, core:hasDeposit, ?b] .
+[?f, pol:because, pol:Deposit_TooLong], [?f, pol:findingOn, ?app], [?f, pol:about, ?b] :-
+    [?app, core:hasDeposit, ?b], [?b, core:depositMonths, ?m], [pol:ConstructionDeposit, pol:maxDepositMonths, ?n], FILTER(?m > ?n),
+    SKOLEM("finding", ?app, pol:Deposit_TooLong, ?b, ?f) .
+[?f, pol:because, pol:Deposit_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?b] :-
+    [?app, core:hasDeposit, ?b], NOT EXISTS ?m IN [?b, core:depositMonths, ?m],
+    SKOLEM("finding", ?app, pol:Deposit_Unknown, ?b, ?f) .
+
+# L19 (BIJ-B3.2): documents needed
+[?app, pol:checked, pol:LoanDocuments] :- [?app, core:requestsLoan, ?l] .
+[?f, pol:because, pol:LoanDoc_Label], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:LabelAmount],
+    SKOLEM("finding", ?app, pol:LoanDoc_Label, ?f) .
+[?f, pol:because, pol:LoanDoc_Label], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:hasAffordabilityTest, ?t], [?t, core:leavesOut, ?e], [?e, core:ofExcludedKind, core:MeasuresAmount],
+    SKOLEM("finding", ?app, pol:LoanDoc_Label, ?f) .
+[?f, pol:because, pol:LoanDoc_Green], [?f, pol:findingOn, ?app], [?f, pol:about, ?x] :-
+    [?app, pol:requestedPart, ?x], [?x, core:ofProduct, core:GreenMortgage],
+    SKOLEM("finding", ?app, pol:LoanDoc_Green, ?x, ?f) .
+[?app, pol:needsOldHomeProof, true] :- [?app, pol:bridgingPart, ?x] .
+[?app, pol:needsOldHomeProof, true] :- [?app, pol:requestedPart, ?x], [?x, core:ofProduct, core:ResidualDebtLoan] .
+[?f, pol:because, pol:LoanDoc_Sale], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:needsOldHomeProof, true], [?app, core:leavesHome, ?o], [?o, core:soldIn, ?q],
+    SKOLEM("finding", ?app, pol:LoanDoc_Sale, ?o, ?f) .
+[?f, pol:because, pol:LoanDoc_Valuation], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:needsOldHomeProof, true], [?app, core:leavesHome, ?o], NOT EXISTS ?q IN [?o, core:soldIn, ?q],
+    SKOLEM("finding", ?app, pol:LoanDoc_Valuation, ?o, ?f) .
+[?f, pol:because, pol:LoanDoc_OwnFunds], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:mustInclude, true], [?app, core:paidFromOwnFunds, true],
+    SKOLEM("finding", ?app, pol:LoanDoc_OwnFunds, ?f) .
+[?f, pol:because, pol:LoanDoc_Rent], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:mustInclude, true], [?app, pol:oldRented, true],
+    SKOLEM("finding", ?app, pol:LoanDoc_Rent, ?f) .

@@ -1,0 +1,61 @@
+# =====================================================================================
+# SHACL shapes, chapter 2 (DRAFT): is the data well-formed? (Not: does it meet the policy?)
+# Shapes of the shared concepts are in ../shared/shapes.ttl: use both.
+# Validate the data together with core.ttl and shared/countries.ttl: the known values are there.
+# Facts a policy rule needs (e.g. a date of birth) are reported as missingFact by rules.dlog.
+# The minimum and maximum counts are our own choices; review them.
+# =====================================================================================
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix loc:  <https://www.omg.org/spec/Commons/Locations/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+core:PersonShape a sh:NodeShape ; sh:targetClass people:Person ;
+    sh:property [ sh:path core:dateOfBirth ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "The date of birth is one date."@en ] ;
+    sh:property [ sh:path people:hasCitizenship ; sh:class loc:Country ; sh:message "A nationality is a known country."@en ] ;
+    sh:property [ sh:path core:residesInCountryAtApplication ; sh:maxCount 1 ; sh:class loc:Country ;
+        sh:message "The country of residence at application is one known country."@en ] ;
+    sh:property [ sh:path core:intendsToResideInCountry ; sh:maxCount 1 ; sh:class loc:Country ;
+        sh:message "The intended country of residence is one known country."@en ] ;
+    sh:property [ sh:path core:holdsDocument ; sh:class core:ResidenceDocument ; sh:message "A held document is a residence document."@en ] .
+
+core:ResidenceDocumentShape a sh:NodeShape ; sh:targetClass core:ResidenceDocument ;
+    sh:property [ sh:path core:hasDocumentType ; sh:maxCount 1 ; sh:class core:ResidenceDocumentType ;
+        sh:message "A residence document has one known type."@en ] ;
+    sh:property [ sh:path core:hasPurposeOfStay ; sh:maxCount 1 ; sh:in ( core:TemporaryStay core:NonTemporaryStay ) ;
+        sh:message "The purpose of stay is temporary or non-temporary."@en ] ;
+    sh:property [ sh:path core:validUntil ; sh:maxCount 1 ; sh:datatype xsd:date ; sh:message "Valid until is one date."@en ] ;
+    sh:property [ sh:path core:issuedBy ; sh:maxCount 1 ; sh:message "A document has one issuer."@en ] .
+
+core:CheckShape a sh:NodeShape ; sh:targetClass core:Check, core:RegisterCheck, core:CreditCheck ;
+    sh:property [ sh:path core:checkDate ; sh:maxCount 1 ; sh:datatype xsd:date ; sh:message "The check date is one date."@en ] ;
+    sh:property [ sh:path core:checksPerson ; sh:maxCount 1 ; sh:class people:Person ; sh:message "A check is about one person."@en ] ;
+    sh:property [ sh:path core:hasCheckType ; sh:maxCount 1 ; sh:class core:CheckType ; sh:message "A check has one known type."@en ] .
+
+core:InvestigationShape a sh:NodeShape ; sh:targetClass core:Investigation ;
+    sh:property [ sh:path core:financingAllowed ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "The investigation outcome is one true/false value."@en ] .
+
+core:RiskRatingShape a sh:NodeShape ; sh:targetClass core:RiskRating ;
+    sh:property [ sh:path core:ratingValue ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:maxInclusive 20 ;
+        sh:message "The Rabo Risk Rating is one whole number from 1 to 20."@en ] .
+
+core:CreditRegistrationShape a sh:NodeShape ; sh:targetClass core:CreditRegistration ;
+    sh:property [ sh:path core:arrearsReported ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Arrears reported is one true/false value."@en ] ;
+    sh:property [ sh:path core:hasSpecialCode ; sh:class core:SpecialCode ; sh:message "A special code is 1 to 5."@en ] ;
+    sh:property [ sh:path core:registrationConcerns ; sh:maxCount 1 ; sh:class core:CreditContract ;
+        sh:message "A credit registration concerns one contract."@en ] ;
+    sh:property [ sh:path core:recoveryCode ; sh:in ( "H" ) ; sh:message "The recovery code is H."@en ] ;
+    sh:property [ sh:path core:practicalLastRepaymentDate ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "The practical last repayment date is one date."@en ] ;
+    sh:property [ sh:path core:codeRegistrationDate ; sh:maxCount 1 ; sh:datatype xsd:date ;
+        sh:message "The code registration date is one date."@en ] .
+
+core:CreditContractShape a sh:NodeShape ; sh:targetClass core:CreditContract ;
+    sh:property [ sh:path core:hasAgreementType ; sh:maxCount 1 ; sh:class core:AgreementType ;
+        sh:message "A credit contract has one known type of agreement."@en ] ;
+    sh:property [ sh:path core:repaid ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "Repaid is one true/false value."@en ] .

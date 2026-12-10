@@ -1,0 +1,475 @@
+# Mortgage core model: Bijlage 3, the document list (DRAFT). Load together with ../shared/core.ttl and the core.ttl of
+# chapters 1-6 and the Beheerbeleid (the topics and the terms a document proves). Choices DL-D1 to DL-D13 are PROPOSED.
+# The list itself (one pol:DocumentRequirement per row, its periods and texts) is data on the rules: rule_catalog.ttl.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix cdoc: <https://www.omg.org/spec/Commons/Documents/> .
+@prefix ctr:  <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
+@prefix rep:  <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> .
+@prefix adoc: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/> .
+
+<https://linq.example.org/ontology/mortgage-core-bij3> a owl:Ontology ; rdfs:label "Mortgage core model, Bijlage 3 the document list (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-12-08), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty . skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------- classes
+core:DocumentType a owl:Class ;
+    skos:prefLabel "type of document"@en, "soort document"@nl ;
+    skos:definition "A kind of document the policy asks for, such as a payslip or a valuation report."@en, "Een soort document dat het beleid vraagt, zoals een salarisoverzicht of een taxatierapport."@nl ;
+    dct:source "BIJ-B3" .
+core:PayFrequency a owl:Class ;
+    skos:prefLabel "pay frequency"@en, "betaalfrequentie"@nl ;
+    skos:definition "How often salary is paid: per month or per 4 weeks; it decides when the 3 months of a payslip start."@en, "Hoe vaak salaris wordt betaald: per maand of per 4 weken; dit bepaalt wanneer de 3 maanden van een salarisoverzicht ingaan."@nl ;
+    dct:source "BIJ-B3.1" .
+core:DocumentDeviation a owl:Class ;
+    skos:prefLabel "deviation from a document"@en, "afwijken van een document"@nl ;
+    skos:definition "Accepting that a document is missing or does not meet its requirements, under conditions."@en, "Accepteren dat een document ontbreekt of niet aan de documenteisen voldoet, onder voorwaarden."@nl ;
+    dct:source "BIJ-B3.1" .
+core:Document skos:relatedMatch cdoc:Document .
+
+# ---------------------------------------------------------------- a document in the case
+core:hasDocument a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:Document ;
+    skos:prefLabel "has document"@en, "heeft document"@nl ; dct:source "BIJ-B3.1" .
+core:ofDocumentType a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Document ; rdfs:range core:DocumentType ;
+    skos:prefLabel "of document type"@en, "soort document"@nl ; dct:source "BIJ-B3" .
+core:documentDate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Document ; rdfs:range xsd:date ;
+    skos:prefLabel "document date"@en, "documentdatum"@nl ;
+    skos:definition "The date a document was issued or concerns; its validity period starts here."@en, "De datum waarop een document is opgesteld of waarop het betrekking heeft; hier begint de geldigheidsduur."@nl ;
+    dct:source "BIJ-B3.1" .
+core:payFrequency a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:Document ; rdfs:range core:PayFrequency ;
+    skos:prefLabel "pay frequency"@en, "betaalfrequentie"@nl ; dct:source "BIJ-B3.1" .
+core:payPeriodEnd a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Document ; rdfs:range xsd:date ;
+    skos:prefLabel "end of the pay period"@en, "einde van de betaalperiode"@nl ;
+    skos:definition "The last day of the period a payslip concerns: the month end (monthly) or the end of the 4-week period."@en, "De laatste dag van de periode waarop een salarisoverzicht betrekking heeft: het einde van de maand of van de periode van 4 weken."@nl ;
+    dct:source "BIJ-B3.1" .
+core:MonthlyPay a core:PayFrequency ; skos:prefLabel "monthly salary"@en, "maandsalaris"@nl ; dct:source "BIJ-B3.1" .
+core:FourWeeklyPay a core:PayFrequency ; skos:prefLabel "4-weekly salary"@en, "4-weken salaris"@nl ; dct:source "BIJ-B3.1" .
+
+# ---------------------------------------------------------------- a deviation from a document (DL5)
+core:hasDocumentDeviation a owl:ObjectProperty ; rdfs:domain core:Application ; rdfs:range core:DocumentDeviation ;
+    skos:prefLabel "has document deviation"@en, "heeft afwijking document"@nl ; dct:source "BIJ-B3.1" .
+core:concernsDocument a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:DocumentDeviation ; rdfs:range core:DocumentType ;
+    skos:prefLabel "concerns document"@en, "betreft document"@nl ; dct:source "BIJ-B3.1" .
+core:otherDocumentSameInformation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:DocumentDeviation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "another document holds the same information"@en, "een ander document bevat dezelfde informatie"@nl ; dct:source "BIJ-B3.1" .
+core:deviationStated a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:DocumentDeviation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "deviation stated in the application"@en, "afwijking aangegeven in de aanvraag"@nl ; dct:source "BIJ-B3.1" .
+core:replacementPresentOrExplained a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:DocumentDeviation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "replacement present or absence explained"@en, "vervangend document aanwezig of ontbreken onderbouwd"@nl ; dct:source "BIJ-B3.1" .
+core:noImpactOnTests a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:DocumentDeviation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "no impact on the income/burden and collateral tests"@en, "geen impact op de inkomens-/lastentoets en onderpandtoets"@nl ; dct:source "BIJ-B3.1" .
+core:noImpactElsewhere a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:DocumentDeviation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "no negative impact on other parts of the policy"@en, "geen negatieve impact op andere onderdelen van het beleid"@nl ; dct:source "BIJ-B3.1" .
+
+# ---------------------------------------------------------------- what a document type proves (DL-D3)
+core:evidenceFor a owl:AnnotationProperty ;
+    skos:prefLabel "is evidence for"@en, "is bewijs voor"@nl ;
+    skos:definition "The method, fact or thing of the model that a type of document shows."@en, "De methode, het feit of het ding uit het model dat een soort document aantoont."@nl ;
+    dct:source "BIJ-B3" .
+
+# ---------------------------------------------------------------- three existing terms are also document types (DL-D2)
+core:BKRCheck a core:DocumentType .
+core:CKPCheck a core:DocumentType .
+core:NHGRemissionLetter a core:DocumentType .
+
+# ---------------------------------------------------------------- the 80 document types
+
+core:DocShareholderReport a core:DocumentType ;
+    skos:prefLabel "shareholders' report with dividend policy"@en, "aandeelhoudersverslag met dividendbeleid"@nl ;
+    skos:definition "Report to the shareholders that shows the dividend policy."@en, "Verslag aan de aandeelhouders waaruit het dividendbeleid blijkt."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocIncomeTaxReturns a core:DocumentType ;
+    skos:prefLabel "income tax returns of the last 3 calendar years"@en, "aangifte inkomstenbelasting laatste 3 kalenderjaren"@nl ;
+    skos:definition "The income tax returns of the last three calendar years, sent or prepared by the bookkeeper."@en, "De aangiften inkomstenbelasting van de laatste drie kalenderjaren, verzonden of opgesteld door de boekhouder."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocConstructionContract a core:DocumentType ;
+    skos:prefLabel "construction contract"@en, "aanneemovereenkomst"@nl ;
+    skos:altLabel "Aanneemovereenkomst(en)"@nl ;
+    skos:definition "Contract between the contractor and the applicant to build the home."@en, "Overeenkomst tussen de aannemer en de aanvrager voor de bouw van de woning."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.6" .
+core:DocMunicipalTaxAssessment a core:DocumentType ;
+    skos:prefLabel "municipal tax assessment"@en, "aanslagbiljet gemeentelijke belastingen"@nl ;
+    skos:definition "Assessment of municipal taxes that states the most recent WOZ value."@en, "Aanslagbiljet van de gemeentelijke belastingen waarop de meest recente WOZ-waarde staat."@nl ;
+    core:evidenceFor core:ByWOZ ;
+    dct:source "BIJ-B3.8" .
+core:DocAnnualAccounts a core:DocumentType ;
+    skos:prefLabel "annual accounts"@en, "jaarcijfers"@nl ;
+    skos:altLabel "Aanvullend bij ODV: Jaarcijfers"@nl ;
+    skos:definition "Final annual accounts of the company (the previous year is required 6 months after the end of the financial year)."@en, "Definitieve jaarcijfers van de onderneming (6 maanden na afloop van het boekjaar is het voorgaande boekjaar verplicht)."@nl ;
+    skos:relatedMatch adoc:FinancialRecord ;
+    dct:source "BIJ-B3.4" .
+core:DocActuarialCalculation a core:DocumentType ;
+    skos:prefLabel "actuarial calculation"@en, "actuariële berekening"@nl ;
+    skos:altLabel "Aanvullend bij PEB: Actuariële berekening"@nl ;
+    skos:definition "Calculation with at least the applicant's name, term, start and end date and gross yearly amount of the pension."@en, "Berekening met minimaal naam aanvrager, looptijd, ingangsdatum, einddatum en bruto jaarbedrag."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocCurrentDebt a core:DocumentType ;
+    skos:prefLabel "statement of the current debt"@en, "document met actuele schuld"@nl ;
+    skos:altLabel "Actuele schuld"@nl ;
+    skos:definition "Document or e-mail that shows the current debt."@en, "Document of e-mail waaruit de actuele schuld blijkt."@nl ;
+    dct:source "BIJ-B3.5" .
+core:DocCompletionGuarantee a core:DocumentType ;
+    skos:prefLabel "completion guarantee (document)"@en, "afbouwgarantie"@nl ;
+    skos:definition "The certificate of the completion guarantee, with its plan or registration number."@en, "Het bewijs van de afbouwgarantie, met het plan- of registratienummer."@nl ;
+    core:evidenceFor core:completionGuarantee ;
+    dct:source "BIJ-B3.6" .
+core:DocCurrentCapital a core:DocumentType ;
+    skos:prefLabel "statement of the current capital"@en, "afschrift huidig kapitaal"@nl ;
+    skos:definition "Statement with date, contract or account number and current balance, in euros, from a Dutch or EU bank or insurer."@en, "Afschrift met datum, overeenkomst- of rekeningnummer en actueel saldo, in euro's, van een Nederlandse of EU-bank of verzekeraar."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocDeedOfIssue a core:DocumentType ;
+    skos:prefLabel "deed of issue"@en, "akte van uitgifte"@nl ;
+    skos:definition "The final deed by which the leasehold or right of superficies is issued."@en, "De definitieve akte waarmee het recht van erfpacht of opstal is uitgegeven."@nl ;
+    skos:relatedMatch cdoc:LegalDocument ;
+    dct:source "BIJ-B3.6" .
+core:DocDraftDeedOfIssue a core:DocumentType ;
+    skos:prefLabel "draft deed of issue"@en, "concept akte van uitgifte"@nl ;
+    skos:definition "The draft of the deed of issue, for a new leasehold or right of superficies."@en, "Het concept van de akte van uitgifte, bij een nieuw recht van erfpacht of opstal."@nl ;
+    skos:relatedMatch cdoc:LegalDocument ;
+    dct:source "BIJ-B3.6" .
+core:DocDeedOfAllotment a core:DocumentType ;
+    skos:prefLabel "deed of allotment"@en, "akte van verdeling"@nl ;
+    skos:definition "Deed that shows the collateral is (partly) allotted to the applicant, for example a deed of division or of legacy."@en, "Akte waaruit blijkt dat het onderpand (gedeeltelijk) aan de aanvrager is toebedeeld, bijvoorbeeld akte van verdeling of akte van legaat."@nl ;
+    skos:relatedMatch cdoc:LegalDocument ;
+    dct:source "BIJ-B3.6" .
+core:DocLeaseholdConditions a core:DocumentType ;
+    skos:prefLabel "general terms of the leasehold or superficies"@en, "algemene voorwaarden van erfpacht of opstal"@nl ;
+    skos:definition "The general terms that apply to the leasehold or right of superficies."@en, "De algemene voorwaarden die gelden voor het recht van erfpacht of opstal."@nl ;
+    dct:source "BIJ-B3.6" .
+core:DocEmploymentContract a core:DocumentType ;
+    skos:prefLabel "employment contract"@en, "arbeidsovereenkomst"@nl ;
+    skos:definition "The complete employment contract, signed by the applicant and the employer."@en, "De volledige arbeidsovereenkomst, getekend door aanvrager en werkgever."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocPaymentSpecification a core:DocumentType ;
+    skos:prefLabel "payment specification"@en, "betaalspecificatie"@nl ;
+    skos:definition "Specification of a payment of a benefit or pension, with gross amounts."@en, "Specificatie van een uitbetaling van een uitkering of pensioen, met bruto bedragen."@nl ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocShareholdingProof a core:DocumentType ;
+    skos:prefLabel "proof of shareholding"@en, "bewijs van aandeelhouderschap"@nl ;
+    skos:altLabel "Bewijs aandeelhouderschap"@nl ;
+    skos:definition "For example a notarial deed, a statement of a board member, or an extract of the share register."@en, "Bijvoorbeeld een notariële akte, verklaring van een lid van de Raad van Bestuur of uittreksel van het aandeelhoudersregister."@nl ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocExemptionMunicipality a core:DocumentType ;
+    skos:prefLabel "proof of exemption by the municipality"@en, "bewijs ontheffing door de gemeente"@nl ;
+    skos:definition "Document that shows permanent living is allowed."@en, "Document waaruit blijkt dat permanent wonen is toegestaan."@nl ;
+    dct:source "BIJ-B3.7" .
+core:DocInterestDeductionProof a core:DocumentType ;
+    skos:prefLabel "proof of the right to interest deduction"@en, "bewijs recht op renteaftrek"@nl ;
+    skos:definition "Document that shows the applicant may deduct mortgage interest in box 1."@en, "Document waaruit blijkt dat de aanvrager recht heeft op renteaftrek in box 1."@nl ;
+    dct:source "BIJ-B3.7" .
+core:DocAllowancesProof a core:DocumentType ;
+    skos:prefLabel "proof of allowances"@en, "bewijs van allowances"@nl ;
+    skos:definition "The full employment contract (or collective agreement) that shows the expat allowances."@en, "De volledige arbeidsovereenkomst (of cao) waaruit de allowances blijken."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocDividendProof a core:DocumentType ;
+    skos:prefLabel "proof of dividend"@en, "bewijs van dividend"@nl ;
+    skos:definition "For example account statements, final annual accounts or the income tax return."@en, "Bijvoorbeeld rekeningafschriften, definitieve jaarcijfers of IB-aangifte."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocBuildingBudget a core:DocumentType ;
+    skos:prefLabel "building budget (document)"@en, "bouwbegroting"@nl ;
+    skos:definition "The building budget, made by an independent building firm registered at the Chamber of Commerce."@en, "De bouwbegroting, opgesteld door een bij de KvK ingeschreven onafhankelijk bouwkundig bedrijf."@nl ;
+    core:evidenceFor core:buildingBudget ;
+    dct:source "BIJ-B3.6" .
+core:DocBuildingSurvey a core:DocumentType ;
+    skos:prefLabel "building survey"@en, "bouwkundig rapport"@nl ;
+    skos:definition "Report on the state of the property, the repair costs and the term for repair."@en, "Rapport over de staat van het onderpand, de herstelkosten en de termijn waarbinnen herstel nodig is."@nl ;
+    skos:relatedMatch rep:Report ;
+    dct:source "BIJ-B3.6" .
+core:DocDUODebtOverview a core:DocumentType ;
+    skos:prefLabel "DUO debt overview"@en, "DUO-schuldenoverzicht"@nl ;
+    skos:definition "Document that shows the DUO student debt (recent overview, printscreen, Ockto message, or the November letter with the monthly amount)."@en, "Document waaruit de DUO-schuld blijkt (recent overzicht, printscreen, Ockto-bericht of de brief van november met het maandbedrag)."@nl ;
+    dct:source "BIJ-B3.5" .
+core:DocDesktopValuation a core:DocumentType ;
+    skos:prefLabel "Desktop Valuation (Plus)"@en, "Desktop Taxatie (Plus)"@nl ;
+    skos:definition "The Rabobank Desktop Taxatie (Plus) by Calcasa."@en, "De Rabobank Desktop Taxatie (Plus) van Calcasa."@nl ;
+    core:evidenceFor core:ByDesktop ;
+    skos:relatedMatch rep:Report ;
+    dct:source "BIJ-B3.6" .
+core:DocCreditLimitProof a core:DocumentType ;
+    skos:prefLabel "proof of the credit limit"@en, "document waaruit hoogte krediet blijkt"@nl ;
+    skos:definition "Document that shows the limit of the credit on the current account."@en, "Document waaruit de hoogte van het krediet op de betaalrekening blijkt."@nl ;
+    dct:source "BIJ-B3.5" .
+core:DocLoanCharges a core:DocumentType ;
+    skos:prefLabel "statement of the loan charges"@en, "document met lasten van lening"@nl ;
+    skos:definition "Overview of the lender with at least the lender, date, outstanding debt, term and charges."@en, "Overzicht van de geldverstrekker met minimaal instelling, datum, openstaande schuld, looptijd en lasten."@nl ;
+    dct:source "BIJ-B3.5" .
+core:DocSVBStatement a core:DocumentType ;
+    skos:prefLabel "statement of the Sociale Verzekeringsbank"@en, "document van de Sociale Verzekeringsbank"@nl ;
+    skos:definition "Document of the SVB that shows the gross benefit (AOW, Anw)."@en, "Document van de SVB waaruit de bruto uitkering blijkt (AOW, Anw)."@nl ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocSeparationAgreement a core:DocumentType ;
+    skos:prefLabel "divorce settlement or agreement between (ex-)partners"@en, "echtscheidingsconvenant of overeenkomst tussen (ex-)partners"@nl ;
+    skos:altLabel "Echtscheidingsconvenant beëindigingsovereenkomst geregistreerd partnerschap overeenkomst tussen (ex-)partners"@nl, "Beëindigingsovereenkomst geregistreerd partnerschap"@nl, "Overeenkomst of notariële akte tussen ex-partners"@nl ;
+    skos:definition "Divorce settlement, agreement ending a registered partnership, or agreement between (ex-)partners, signed by both."@en, "Echtscheidingsconvenant, beëindigingsovereenkomst geregistreerd partnerschap of overeenkomst tussen (ex-)partners, door beide ondertekend."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.4", "BIJ-B3.5", "BIJ-B3.8" .
+core:DocDivorceJudgment a core:DocumentType ;
+    skos:prefLabel "divorce judgment or decision"@en, "echtscheidingsvonnis of -beschikking"@nl ;
+    skos:altLabel "Echtscheidingsvonnis of - beschikking"@nl ;
+    skos:definition "The court judgment or decision on the divorce."@en, "Het vonnis of de beschikking van de rechter over de echtscheiding."@nl ;
+    dct:source "BIJ-B3.4", "BIJ-B3.5", "BIJ-B3.8" .
+core:DocMooringOwnership a core:DocumentType ;
+    skos:prefLabel "proof of ownership of the mooring"@en, "eigendomsbewijs ligplaats"@nl ;
+    skos:definition "Document that shows the mooring is owned."@en, "Document waaruit de eigendom van de ligplaats blijkt."@nl ;
+    dct:source "BIJ-B3.6" .
+core:DocRentalAgreement a core:DocumentType ;
+    skos:prefLabel "rental agreement"@en, "huurovereenkomst"@nl ;
+    skos:definition "Rental agreement signed by both parties, showing the rent and the term."@en, "Huurovereenkomst, door beide partijen ondertekend, waaruit de huur en de looptijd blijken."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.4", "BIJ-B3.5" .
+core:DocMooringRentalAgreement a core:DocumentType ;
+    skos:prefLabel "mooring rental agreement"@en, "huurovereenkomst ligplaats"@nl ;
+    skos:definition "Rental agreement for the mooring."@en, "Huurovereenkomst voor de ligplaats."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.6" .
+core:DocTemporaryRentalAgreement a core:DocumentType ;
+    skos:prefLabel "temporary rental agreement"@en, "huurovereenkomst tijdelijke verhuur"@nl ;
+    skos:definition "Rental agreement for temporary letting (diplomat clause or Vacancy Act)."@en, "Huurovereenkomst voor tijdelijke verhuur (diplomatenclausule of Leegstandwet)."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.8" .
+core:DocMortgageDeedWithConsent a core:DocumentType ;
+    skos:prefLabel "mortgage deed with the lender's consent"@en, "hypotheekakte met toestemming geldverstrekker"@nl ;
+    skos:definition "Mortgage deed that shows the lender consents to letting."@en, "Hypotheekakte waaruit de toestemming van de geldverstrekker voor verhuur blijkt."@nl ;
+    skos:relatedMatch cdoc:LegalDocument ;
+    dct:source "BIJ-B3.4" .
+core:DocMortgageOverview a core:DocumentType ;
+    skos:prefLabel "mortgage overview"@en, "hypotheekoverzicht"@nl ;
+    skos:definition "Per loan: outstanding debt, term, interest, remaining fixed-rate period and loan form."@en, "Per lening de openstaande schuld, looptijd, rente, resterende rentevaste periode en leningvorm."@nl ;
+    skos:relatedMatch adoc:FinancialRecord ;
+    dct:source "BIJ-B3.7" .
+core:DocIncomeStatement a core:DocumentType ;
+    skos:prefLabel "income statement or nil statement"@en, "inkomens- of nulverklaring"@nl ;
+    skos:altLabel "Inkomensverklaring"@nl, "Inkomensverklaring van partner"@nl ;
+    skos:definition "Income or nil statement that meets the IKV policy of Rabobank."@en, "Inkomens- of nulverklaring die voldoet aan het IKV-beleid van Rabobank."@nl ;
+    core:evidenceFor core:incomeStatementAmount ;
+    dct:source "BIJ-B3.4", "BIJ-B3.5" .
+core:DocAnnualStatements a core:DocumentType ;
+    skos:prefLabel "annual statements of the last 3 calendar years"@en, "jaaropgaven afgelopen 3 kalenderjaren"@nl ;
+    skos:definition "Annual statements, or another document that shows the income of the last three calendar years."@en, "Jaaropgaven, of een ander document waaruit het inkomen van de afgelopen drie kalenderjaren blijkt."@nl ;
+    skos:relatedMatch adoc:FinancialRecord ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocPurchaseAgreement a core:DocumentType ;
+    skos:prefLabel "purchase agreement"@en, "koopovereenkomst"@nl ;
+    skos:altLabel "Koopovereenkomst woning"@nl ;
+    skos:definition "Purchase agreement signed by buyer and seller, the buyer is the applicant, with the property, the price and the transfer date."@en, "Koopovereenkomst getekend door koper en verkoper, de koper is de aanvrager, met de woning, de koopsom en de overdrachtsdatum."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.5", "BIJ-B3.6" .
+core:DocLoanOverview a core:DocumentType ;
+    skos:prefLabel "loan overview"@en, "leningoverzicht"@nl ;
+    skos:altLabel "Lening overzicht"@nl ;
+    skos:definition "Overview of the lender with at least the lender, date, outstanding debt, term, interest and loan form."@en, "Overzicht van de geldverstrekker met minimaal instelling, datum, openstaande schuld, looptijd, rente en leningvorm."@nl ;
+    skos:relatedMatch adoc:FinancialRecord ;
+    dct:source "BIJ-B3.5", "BIJ-B3.7" .
+core:DocLoanAgreement a core:DocumentType ;
+    skos:prefLabel "loan agreement"@en, "leningovereenkomst"@nl ;
+    skos:definition "The agreement of a loan from the own company."@en, "De overeenkomst van een lening van de eigen onderneming."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.5" .
+core:DocMooringPermit a core:DocumentType ;
+    skos:prefLabel "mooring permit (document)"@en, "ligplaatsvergunning"@nl ;
+    skos:definition "Permit for the mooring, from a government body (municipality, province or water board)."@en, "Vergunning voor de ligplaats van een overheidsinstelling (gemeente, provincie of waterschap)."@nl ;
+    core:evidenceFor core:mooringSecured ;
+    dct:source "BIJ-B3.6" .
+core:DocAnnuityPolicy a core:DocumentType ;
+    skos:prefLabel "annuity insurance policy"@en, "lijfrenteverzekeringspolis"@nl ;
+    skos:definition "Policy with at least the tax regime, policyholder, beneficiary and premium."@en, "Polis met minimaal fiscaal regime, verzekeringnemer, begunstigde en premie."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocExtraWorkContract a core:DocumentType ;
+    skos:prefLabel "extra work contract"@en, "meerwerkovereenkomst"@nl ;
+    skos:definition "The contract for extra work, part of the construction contract."@en, "De overeenkomst voor meerwerk, onderdeel van de aanneemovereenkomst."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.6" .
+core:DocNibudBuffer a core:DocumentType ;
+    skos:prefLabel "Nibud buffer calculation"@en, "Nibud BufferBerekenaar"@nl ;
+    skos:definition "Overview of the Nibud BufferBerekenaar with the input and the result."@en, "Overzicht van de Nibud BufferBerekenaar met de ingevoerde informatie en het resultaat."@nl ;
+    core:evidenceFor core:nibudBufferAdvice ;
+    dct:source "BIJ-B3.7" .
+core:DocStarterLoanOffer a core:DocumentType ;
+    skos:prefLabel "starter loan offer"@en, "offerte Starterslening"@nl ;
+    skos:definition "The offer of the SVn starter loan, accepted by the applicant."@en, "De offerte van de SVn Starterslening, door de aanvrager geaccepteerd."@nl ;
+    dct:source "BIJ-B3.6" .
+core:DocBOPAPermit a core:DocumentType ;
+    skos:prefLabel "final BOPA permit"@en, "onherroepelijke BOPA-vergunning"@nl ;
+    skos:definition "Final BOPA permit without a period of validity and without an end date."@en, "Onherroepelijke BOPA-vergunning zonder geldigheidstermijn en zonder einddatum."@nl ;
+    core:evidenceFor core:municipalProof ;
+    dct:source "BIJ-B3.7" .
+core:DocFamilyLoanAgreement a core:DocumentType ;
+    skos:prefLabel "family loan agreement"@en, "overeenkomst familielening"@nl ;
+    skos:definition "Agreement of the family loan with dates, amount, term, interest, loan form and the persons."@en, "Overeenkomst van de familielening met data, bedrag, looptijd, rente, leningvorm en de personen."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.5" .
+core:DocSavingsAgreement a core:DocumentType ;
+    skos:prefLabel "savings product agreement"@en, "overeenkomst spaarproduct"@nl ;
+    skos:altLabel "Verzekeringspolis of overeenkomst spaarproduct"@nl ;
+    skos:definition "Agreement with at least the account holder, term, savings product and deposit."@en, "Overeenkomst met minimaal rekeninghouder, looptijd, spaarproduct en inleg."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.4" .
+core:DocMembershipAgreement a core:DocumentType ;
+    skos:prefLabel "membership entry and exit agreement"@en, "overeenkomst toe- en uittreding lidmaatschapsrecht"@nl ;
+    skos:definition "Agreement signed by the applicant and the board of the housing association."@en, "Overeenkomst getekend door aanvrager en bestuur van de woonvereniging."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.7" .
+core:DocSurrenderAgreement a core:DocumentType ;
+    skos:prefLabel "leasehold surrender agreement"@en, "overeenkomst van afkoop erfpacht/opstal"@nl ;
+    skos:definition "Agreement to buy off the leasehold or right of superficies."@en, "Overeenkomst van afkoop van het recht van erfpacht of opstal."@nl ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.6" .
+core:DocCFKOverview a core:DocumentType ;
+    skos:prefLabel "CFK fund overview"@en, "overzicht CFK-fonds"@nl ;
+    skos:definition "Overview that shows the amount and duration of the gross benefit of the CFK fund (professional footballers)."@en, "Overzicht waaruit de hoogte en duur van de bruto uitkering van het CFK-fonds blijkt."@nl ;
+    dct:source "BIJ-B3.7" .
+core:DocGermanPensionOverview a core:DocumentType ;
+    skos:prefLabel "Deutsche Rentenversicherung overview"@en, "overzicht Deutsche Rentenversicherung"@nl ;
+    skos:definition "Overview of the German pension, with gross amounts."@en, "Overzicht van het Duitse pensioen, met bruto bedragen."@nl ;
+    dct:source "BIJ-B3.7" .
+core:DocBelgianPensionOverview a core:DocumentType ;
+    skos:prefLabel "Federale Pensioendienst overview"@en, "overzicht Federale Pensioendienst"@nl ;
+    skos:definition "Overview of the Belgian pension, with gross amounts."@en, "Overzicht van het Belgische pensioen, met bruto bedragen."@nl ;
+    dct:source "BIJ-B3.7" .
+core:DocMijnPensioenoverzicht a core:DocumentType ;
+    skos:prefLabel "Mijnpensioenoverzicht.nl overview"@en, "overzicht Mijnpensioenoverzicht.nl"@nl ;
+    skos:definition "PDF from Mijnpensioenoverzicht.nl with gross amounts."@en, "Pdf-bestand van Mijnpensioenoverzicht.nl met bruto bedragen."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocPensionOverview a core:DocumentType ;
+    skos:prefLabel "pension overview"@en, "pensioenoverzicht"@nl ;
+    skos:definition "For example a pension specification or UPO, with gross amounts."@en, "Bijvoorbeeld een pensioenspecificatie of UPO met de bruto bedragen."@nl ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocAccountStatement a core:DocumentType ;
+    skos:prefLabel "account statement"@en, "rekeningafschrift"@nl ;
+    skos:altLabel "Rekeningafschrift laatste 3 afschrijvingen"@nl, "Rekeningafschrift laatste 3 bijschrijvingen"@nl, "Rekeningafschrift laatste 3 jaren"@nl, "Rekeningafschrift met laatste 3 bijschrijvingen"@nl, "Rekeningafschrift of productoverzicht"@nl, "Na 1 jaar inschrijving echtscheiding: rekeningafschrift laatste 3 afschrijvingen"@nl, "Na 1 jaar inschrijving echtscheiding: rekeningafschrift laatste 3 bijschrijvingen"@nl ;
+    skos:definition "Statement with date, account number and the relevant entries or balance, in euros, from a Dutch or EU bank."@en, "Afschrift met datum, rekeningnummer en de betreffende bijschrijvingen of het saldo, in euro's, van een Nederlandse of EU-bank."@nl ;
+    skos:relatedMatch adoc:FinancialRecord ;
+    dct:source "BIJ-B3.4", "BIJ-B3.5", "BIJ-B3.6", "BIJ-B3.7" .
+core:DocPayslip a core:DocumentType ;
+    skos:prefLabel "payslip"@en, "salarisoverzicht"@nl ;
+    skos:altLabel "Salarisoverzicht/jaaropgave"@nl, "Salarisoverzichten van de bonusuitkeringen over de afgelopen 3 jaar"@nl ;
+    skos:definition "Payslip with at least the applicant's name, the employer and the gross salary."@en, "Salarisoverzicht met minimaal de naam van de aanvrager, de werkgever en het brutosalaris."@nl ;
+    skos:relatedMatch adoc:FinancialRecord ;
+    dct:source "BIJ-B3.4" .
+core:DocGiftAgreement a core:DocumentType ;
+    skos:prefLabel "gift agreement (document)"@en, "schenkingsovereenkomst"@nl ;
+    skos:altLabel "Schenkingsovereenkomst(en)"@nl ;
+    skos:definition "Gift agreement with dates, amount, frequency, the parent-child relation and the persons."@en, "Schenkingsovereenkomst met data, bedrag, frequentie, de ouder-kindrelatie en de personen."@nl ;
+    core:evidenceFor core:giftAgreement ;
+    skos:relatedMatch ctr:WrittenContract ;
+    dct:source "BIJ-B3.5" .
+core:DocCAKSpecification a core:DocumentType ;
+    skos:prefLabel "CAK specification"@en, "specificatie CAK"@nl ;
+    skos:definition "Specification that shows the contribution for the care home."@en, "Specificatie waaruit de bijdrage voor het verzorgingshuis blijkt."@nl ;
+    dct:source "BIJ-B3.7" .
+core:DocArticles a core:DocumentType ;
+    skos:prefLabel "articles of association"@en, "statuten"@nl ;
+    skos:altLabel "Statuten van de woonvereniging"@nl ;
+    skos:definition "Articles of association: of the pension company (PEB/ODV) or of the housing association."@en, "Statuten: van de pensioenvennootschap (PEB/ODV) of van de woonvereniging."@nl ;
+    skos:relatedMatch cdoc:LegalDocument ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocValuationReport a core:DocumentType ;
+    skos:prefLabel "valuation report (document)"@en, "taxatierapport"@nl ;
+    skos:altLabel "Taxatierapport recreatiewoning met huurinkomsten"@nl ;
+    skos:definition "Valuation report; validation, register of the valuer and model depend on the type of collateral."@en, "Taxatierapport; validatie, register van de taxateur en model hangen af van het type onderpand."@nl ;
+    core:evidenceFor core:ByReport ;
+    skos:relatedMatch rep:Report ;
+    dct:source "BIJ-B3.4", "BIJ-B3.5", "BIJ-B3.6", "BIJ-B3.7", "BIJ-B3.8" .
+core:DocAwardDecision a core:DocumentType ;
+    skos:prefLabel "award decision or statement of the paying body"@en, "toekenningsbesluit of verklaring van de uitkerende instantie"@nl ;
+    skos:altLabel "Toekenningsbesluit of verklaring"@nl, "Toekenningsbesluit of verklaring van de uitkerende organisatie"@nl, "Toekenningsbesluit pensioenuitkering"@nl, "Toekenningsbesluit sociale uitkering"@nl ;
+    skos:definition "Decision or statement of the paying body that shows the amount (and duration) of the benefit or pension."@en, "Besluit of verklaring van de uitkerende instantie waaruit de hoogte (en duur) van de uitkering of het pensioen blijkt."@nl ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocLenderConsent a core:DocumentType ;
+    skos:prefLabel "lender's consent letter"@en, "toestemmingsbrief geldverstrekker"@nl ;
+    skos:definition "Letter of the lender that consents to letting the mortgaged home."@en, "Brief van de geldverstrekker met toestemming voor verhuur van de bezwaarde woning."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocAllocationLetter a core:DocumentType ;
+    skos:prefLabel "allocation letter of the municipality"@en, "toewijzingsbrief van de gemeente"@nl ;
+    skos:definition "Letter of the municipality that allocates the starter loan."@en, "Brief van de gemeente waarmee de starterslening wordt toegewezen."@nl ;
+    dct:source "BIJ-B3.6" .
+core:DocUWVInsuranceStatement a core:DocumentType ;
+    skos:prefLabel "UWV insurance statement"@en, "UWV verzekeringsbericht"@nl ;
+    skos:definition "Statement of UWV with the employment history; the BSN may not be visible."@en, "Verzekeringsbericht van UWV met de arbeidshistorie; het BSN mag niet zichtbaar zijn."@nl ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocIBLCalculation a core:DocumentType ;
+    skos:prefLabel "IBL calculation"@en, "berekening uit IBL-rekentool"@nl ;
+    skos:definition "PDF from the IBL calculation tool."@en, "Pdf-bestand uit de IBL-rekentool."@nl ;
+    core:evidenceFor core:iblOutcome ;
+    dct:source "BIJ-B3.4" .
+core:DocWillRegisterExtract a core:DocumentType ;
+    skos:prefLabel "extract of the central register of wills"@en, "uittreksel centraal testamentenregister"@nl ;
+    skos:altLabel "Uittreksel centraal testamentenregister CTR"@nl ;
+    skos:definition "Extract of the CTR that shows there is no will."@en, "Uittreksel van het CTR waaruit blijkt dat er geen testament is."@nl ;
+    core:evidenceFor core:heirsDocumentPresent ;
+    skos:relatedMatch cdoc:Certificate ;
+    dct:source "BIJ-B3.8" .
+core:DocCareHomeStay a core:DocumentType ;
+    skos:prefLabel "proof of a stay in a care home"@en, "document verblijf verzorgingstehuis"@nl ;
+    skos:altLabel "Verblijf verzorgingstehuis"@nl ;
+    skos:definition "Document that shows an applicant stays in a care home, medical institution or nursing home."@en, "Document waaruit blijkt dat een aanvrager in een verzorgingshuis, medische instelling of verpleeghuis verblijft."@nl ;
+    dct:source "BIJ-B3.7" .
+core:DocRenovationSpecification a core:DocumentType ;
+    skos:prefLabel "renovation specification"@en, "verbouwingsspecificatie"@nl ;
+    skos:definition "The uniform renovation specification of NRVT/NWWI; it may be part of the valuation report."@en, "De uniforme verbouwingsspecificatie NRVT/NWWI; mag onderdeel zijn van het taxatierapport."@nl ;
+    dct:source "BIJ-B3.6" .
+core:DocRentalPermit a core:DocumentType ;
+    skos:prefLabel "rental permit"@en, "vergunning verhuur"@nl ;
+    skos:definition "Permit of the municipality that temporary letting under the Vacancy Act is allowed."@en, "Vergunning van de gemeente dat tijdelijke verhuur op basis van de Leegstandwet is toegestaan."@nl ;
+    dct:source "BIJ-B3.8" .
+core:DocAccountantStatement a core:DocumentType ;
+    skos:prefLabel "statement of the bookkeeper or accountant"@en, "verklaring boekhouder of accountant"@nl ;
+    skos:altLabel "Verklaring accountant"@nl, "Verklaring boekhouder/accountant"@nl ;
+    skos:definition "Signed letter on letterhead of the bookkeeper or accountant (pension in own company, dividend from a non-active company)."@en, "Ondertekende brief op logopapier van de boekhouder of accountant (pensioen in eigen beheer, dividend uit niet-actieve onderneming)."@nl ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .
+core:DocIncomeRiseStatement a core:DocumentType ;
+    skos:prefLabel "statement of an income rise"@en, "verklaring inkomensstijging"@nl ;
+    skos:definition "Signed statement of the employer that the income rises, or parental leave ends, within 6 months."@en, "Ondertekende verklaring van de werkgever dat er binnen 6 maanden sprake is van een inkomensstijging of einde ouderschapsverlof."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocCertificateOfInheritance a core:DocumentType ;
+    skos:prefLabel "certificate of inheritance or other notarial deed"@en, "verklaring van erfrecht of andere notariële akte"@nl ;
+    skos:definition "Document that shows to whom the home and the loan are allotted."@en, "Document waaruit blijkt aan wie de woning en lening wordt toebedeeld."@nl ;
+    core:evidenceFor core:heirsDocumentPresent ;
+    skos:relatedMatch cdoc:Certificate ;
+    dct:source "BIJ-B3.8" .
+core:DocTaxAdvisorStatement a core:DocumentType ;
+    skos:prefLabel "statement of a tax adviser"@en, "verklaring van fiscalist"@nl ;
+    skos:definition "Statement of a tax adviser that the applicant may deduct interest in box 1 (German income)."@en, "Verklaring van de fiscalist dat de aanvrager recht heeft op renteaftrek in box 1 (Duits inkomen)."@nl ;
+    core:evidenceFor core:taxAdviserStatement ;
+    dct:source "BIJ-B3.4" .
+core:DocEmployerAbroadStatement a core:DocumentType ;
+    skos:prefLabel "employer's statement (diplomat clause)"@en, "verklaring van werkgever (diplomatenclausule)"@nl ;
+    skos:altLabel "Verklaring van werkgever"@nl ;
+    skos:definition "Signed statement of the employer that the applicant will work abroad and stays employed."@en, "Ondertekende verklaring van de werkgever dat de aanvrager in het buitenland gaat werken en in dienst blijft."@nl ;
+    dct:source "BIJ-B3.8" .
+core:DocBonusStatement a core:DocumentType ;
+    skos:prefLabel "employer's statement of the profit-related bonus"@en, "verklaring werkgever bedrijfsafhankelijke bonus"@nl ;
+    skos:definition "Statement of the employer with the employer, the bonus amount and the period it was paid."@en, "Verklaring van de werkgever met naam werkgever, hoogte bonus en periode van uitkering."@nl ;
+    dct:source "BIJ-B3.4" .
+core:DocWOZValueDesk a core:DocumentType ;
+    skos:prefLabel "WOZ value desk extract"@en, "WOZ-waardeloket"@nl ;
+    skos:definition "PDF from wozwaardeloket.nl that states the most recent WOZ value."@en, "Pdf-bestand van wozwaardeloket.nl waarop de meest recente WOZ-waarde staat."@nl ;
+    core:evidenceFor core:ByWOZ ;
+    dct:source "BIJ-B3.8" .
+core:DocEmployerStatement a core:DocumentType ;
+    skos:prefLabel "employer's statement (document)"@en, "werkgeversverklaring"@nl ;
+    skos:altLabel "Werkgeversverklaring huidig inkomen"@nl, "Werkgeversverklaring met intentieverklaring"@nl ;
+    skos:definition "Statement filled in by employer, HR or accountant, signed, without corrections, all questions answered."@en, "Verklaring ingevuld door werkgever, HR of accountant, ondertekend, zonder correcties, alle vragen beantwoord."@nl ;
+    core:evidenceFor pol:employerStatementIncome ;
+    dct:source "BIJ-B3.4" .
+core:DocPerspectiveStatement a core:DocumentType ;
+    skos:prefLabel "perspective statement (document)"@en, "perspectiefverklaring"@nl ;
+    skos:definition "Perspective statement; the agency or external valuer is in the register of the Stichting Perspectiefverklaring."@en, "Perspectiefverklaring; het uitzendbureau of de Externe Perspectief Taxateur staat in het register van de Stichting Perspectiefverklaring."@nl ;
+    core:evidenceFor core:perspectiveRegistered ;
+    dct:source "BIJ-B3.4" .
+core:DocLabourMarketScan a core:DocumentType ;
+    skos:prefLabel "labour market scan report"@en, "rapport Arbeidsmarktscan"@nl ;
+    skos:altLabel "Arbeidsmarktscan"@nl ;
+    skos:definition "Report of the Arbeidsmarktscan from arbeidsmarktkansen.nl."@en, "Rapport Arbeidsmarktscan afgegeven door arbeidsmarktkansen.nl."@nl ;
+    core:evidenceFor core:useLabourMarketScan ;
+    skos:relatedMatch rep:Report ;
+    dct:source "BIJ-B3.4", "BIJ-B3.7" .

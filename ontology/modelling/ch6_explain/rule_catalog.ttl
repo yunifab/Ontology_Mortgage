@@ -1,0 +1,541 @@
+# Rule catalogue: chapter 6, Explain (DRAFT). Limits, quotes, assumptions, the solution table and the conditions.
+# Logic: rules.dlog. Findings: ../shared/findings.dlog. Choices CD1-CD12 are proposed, not agreed (conceptual_model.md).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ln:   <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/Loans/> .
+
+<https://linq.example.org/ontology/rabo-policy-ch6> a owl:Ontology ; rdfs:label "Rabobank rule catalog, chapter 6 (draft)"@en .
+
+# ---------------------------------------------------------------- the solution table (data on the custom solutions)
+pol:solutionBasis a owl:ObjectProperty ; rdfs:domain core:CustomSolution ; rdfs:range core:SolutionBasis ; skos:prefLabel "basis"@en, "basis"@nl .
+pol:nhgPossible a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "NHG possible"@en, "NHG mogelijk"@nl .
+pol:seniorRequired a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "only for seniors"@en, "alleen voor senioren"@nl .
+pol:seniorFixedRateApplies a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "the minimum fixed-rate period for seniors applies (if senior)"@en, "de minimale rentevaste periode voor senioren geldt (als senior)"@nl .
+pol:seniorLtvApplies a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "the maximum of 80% from the AOW age applies (if senior)"@en, "de maximale LTV van 80% vanaf de AOW-leeftijd geldt (als senior)"@nl .
+pol:bufferRequired a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "a minimum capital buffer is required"@en, "een minimale vermogensbuffer is vereist"@nl .
+pol:explainFormRequired a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "an Explain form is required"@en, "een Explainformulier is vereist"@nl .
+pol:keepUntil a owl:DatatypeProperty ; rdfs:range xsd:date ; skos:prefLabel "existing interest-only may be kept until (date)"@en, "bestaand aflossingsvrij mag blijven tot (datum)"@nl ;
+    skos:definition "The date from which the share to keep no longer applies and the normal maximum for interest-only (30% of the market value and not more than EUR 150,000) applies again; on a custom solution or a type of change."@en ;
+    dct:source "AB-6.1.1.2", "BB-2.2.2", "BB-3.1" .
+pol:keepShareOffered a owl:DatatypeProperty ; rdfs:comment "Derived: the share a solution or type of change offers to keep."@en .
+pol:keepUntilDate a owl:DatatypeProperty ; rdfs:comment "Derived: the date from which keeping that share ends."@en .
+pol:keepExpired a owl:DatatypeProperty ; rdfs:comment "Derived: the application date is on or after the keepUntil date."@en .
+pol:keepInterestOnlyUpTo a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:decimal ; skos:prefLabel "existing interest-only may be kept up to (share of the value)"@en, "bestaand aflossingsvrij mag blijven tot (deel van de waarde)"@nl .
+pol:usesServicingPercentagesSingles a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "uses the financing burden percentages in servicing for singles"@en, "gebruikt de financieringslastpercentages in beheer voor alleenstaanden"@nl .
+pol:singlesAllowanceApplies a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "the allowance of EUR 17,000 for singles applies"@en, "de verruiming van EUR 17.000 bij alleenstaanden is van toepassing"@nl .
+pol:maxLoanShare a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:decimal ; skos:prefLabel "maximum total loan (share of the value)"@en, "maximale totale lening (deel van de waarde)"@nl .
+pol:maxLoanAmount a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:decimal ; skos:prefLabel "maximum total loan (amount)"@en, "maximale totale lening (bedrag)"@nl .
+pol:fixedRateUntilPensionAge a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "the rate is fixed until the AOW age of the youngest"@en, "de rente staat vast tot de AOW-leeftijd van de jongste"@nl .
+pol:annuityTestAtPensionAge a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "the loan fits the annuity test at the AOW age"@en, "de lening past op de annuïtaire I/L-toets op de AOW-leeftijd"@nl .
+pol:nonAnnuityTestAllowed a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range xsd:boolean ; skos:prefLabel "the non-annuity test may be used"@en, "de niet-annuïtaire I/L-toets mag gebruikt worden"@nl .
+pol:alsoGovernedBy a owl:DatatypeProperty ; rdfs:domain core:CustomSolution ; rdfs:range rdfs:Literal ; skos:prefLabel "also governed by"@en, "valt ook onder"@nl .
+core:SolCheaperLivingSeniors pol:solutionBasis pol:NonAnnuityBasis ;
+    pol:nhgPossible true ;
+    pol:seniorRequired true ;
+    pol:seniorFixedRateApplies true ;
+    pol:seniorLtvApplies true ;
+    pol:bufferRequired true ;
+    pol:explainFormRequired true ;
+    pol:tableSource "AB-6.1.1.2" .
+core:SolHomeImprovementSeniors pol:solutionBasis pol:NonAnnuityBasis ;
+    pol:nhgPossible false ;
+    pol:seniorRequired true ;
+    pol:seniorFixedRateApplies true ;
+    pol:seniorLtvApplies true ;
+    pol:bufferRequired true ;
+    pol:explainFormRequired true ;
+    pol:tableSource "AB-6.1.1.2" .
+core:SolTemporaryShortfallSeniors pol:solutionBasis pol:NonAnnuityBasis ;
+    pol:nhgPossible true ;
+    pol:seniorRequired true ;
+    pol:seniorFixedRateApplies false ;
+    pol:seniorLtvApplies true ;
+    pol:bufferRequired true ;
+    pol:explainFormRequired true ;
+    pol:fixedRateUntilPensionAge true ;
+    pol:annuityTestAtPensionAge true ;
+    pol:tableSource "AB-6.1.1.2" .
+core:SolDischargeJointLiability pol:solutionBasis pol:NonAnnuityBasis ;
+    pol:nhgPossible true ;
+    pol:seniorRequired false ;
+    pol:seniorFixedRateApplies true ;
+    pol:seniorLtvApplies true ;
+    pol:bufferRequired false ;
+    pol:explainFormRequired true ;
+    pol:keepInterestOnlyUpTo 0.50 ;
+    pol:keepUntil "2030-01-01"^^xsd:date ;
+    pol:usesServicingPercentagesSingles true ;
+    pol:singlesAllowanceApplies false ;
+    pol:alsoGovernedBy "Beheerbeleid 3.1, Ontslag hoofdelijke aansprakelijkheid"@nl ;
+    pol:tableSource "AB-6.1.1.2" .
+core:SolRefinanceResidualDebt pol:solutionBasis pol:NonAnnuityBasis ;
+    pol:nhgPossible false ;
+    pol:seniorRequired false ;
+    pol:seniorFixedRateApplies false ;
+    pol:seniorLtvApplies false ;
+    pol:bufferRequired true ;
+    pol:explainFormRequired true ;
+    pol:tableSource "AB-6.1.1.2" .
+core:SolRefinanceInterestOnlyAtEnd pol:solutionBasis pol:NonAnnuityBasis ;
+    pol:nhgPossible false ;
+    pol:seniorRequired false ;
+    pol:seniorFixedRateApplies false ;
+    pol:seniorLtvApplies false ;
+    pol:bufferRequired true ;
+    pol:explainFormRequired true ;
+    pol:keepInterestOnlyUpTo 0.50 ;
+    pol:keepUntil "2030-01-01"^^xsd:date ;
+    pol:tableSource "AB-6.1.1.2" .
+core:SolRateContractSwitch pol:solutionBasis pol:NonAnnuityBasis ;
+    pol:nhgPossible true ;
+    pol:seniorRequired false ;
+    pol:seniorFixedRateApplies false ;
+    pol:seniorLtvApplies false ;
+    pol:bufferRequired false ;
+    pol:explainFormRequired false ;
+    pol:maxLoanShare 1.15 ;
+    pol:tableSource "AB-6.1.1.2" .
+core:SolTemporaryWealthWithdrawal pol:solutionBasis pol:WealthBasis ;
+    pol:nhgPossible false ;
+    pol:seniorRequired false ;
+    pol:seniorFixedRateApplies false ;
+    pol:seniorLtvApplies false ;
+    pol:bufferRequired false ;
+    pol:explainFormRequired true ;
+    pol:nonAnnuityTestAllowed false ;
+    pol:tableSource "AB-6.1.2" .
+core:SolWealthWithdrawal pol:solutionBasis pol:WealthBasis ;
+    pol:nhgPossible false ;
+    pol:seniorRequired false ;
+    pol:seniorFixedRateApplies false ;
+    pol:seniorLtvApplies false ;
+    pol:bufferRequired false ;
+    pol:explainFormRequired true ;
+    pol:nonAnnuityTestAllowed false ;
+    pol:tableSource "AB-6.1.2" .
+
+# ---------------------------------------------------------------- data on the exceptions
+pol:needsFreeWealth a owl:DatatypeProperty ; rdfs:domain core:ExplainReason ; rdfs:range xsd:boolean ; skos:prefLabel "needs EUR 1 million free wealth at Rabobank"@en, "vereist EUR 1 miljoen vrij besteedbaar vermogen bij Rabobank"@nl .
+pol:onIncome a owl:DatatypeProperty ; rdfs:domain core:ExplainReason ; rdfs:range xsd:boolean ; skos:prefLabel "exception on income"@en, "uitzondering op inkomen"@nl .
+pol:exceptionInterestOnlyAllowed a owl:DatatypeProperty ; rdfs:domain core:ExplainReason ; rdfs:range xsd:boolean ; skos:prefLabel "interest-only allowed with this exception"@en, "aflossingsvrij toegestaan bij deze uitzondering"@nl .
+pol:exceptionLimit a owl:DatatypeProperty ; rdfs:domain core:ExplainReason ; rdfs:range xsd:decimal ; skos:prefLabel "lending limit with this exception"@en, "verstrekkingsnorm bij deze uitzondering"@nl .
+pol:limitIsSecurityValue a owl:DatatypeProperty ; rdfs:domain core:ExplainReason ; rdfs:range xsd:boolean ; skos:prefLabel "the lending limit is the security value"@en, "de verstrekkingsnorm is de zekerheidswaarde"@nl .
+pol:exceptionValuation a owl:DatatypeProperty ; rdfs:domain core:ExplainReason ; skos:prefLabel "valuation with this exception"@en, "waardebepaling bij deze uitzondering"@nl .
+core:ExcTopAthlete pol:onIncome true .
+core:ExcFootballer pol:onIncome true .
+core:ExcForeignPension pol:onIncome true .
+core:ExcEarlyPension pol:onIncome true .
+core:ExcOtherBenefit pol:onIncome true .
+core:ExcDividend pol:onIncome true ; pol:needsFreeWealth true .
+core:ExcWealthReturn pol:onIncome true ; pol:needsFreeWealth true .
+core:ExcLegacyCollateral pol:exceptionInterestOnlyAllowed false ; pol:exceptionLimit 0.90 ;
+    pol:exceptionValuation "a validated NWWI valuation report, or another valuation if validation is not possible"@en, "een gevalideerd taxatierapport van het NWWI, of een andere taxatie als validatie niet mogelijk is"@nl .
+core:ExcMembershipRight pol:exceptionInterestOnlyAllowed false ; pol:limitIsSecurityValue true ;
+    pol:exceptionValuation "the (corrected) security value from the statutes of the association"@en, "de (gecorrigeerde) zekerheidswaarde uit de statuten van de vereniging"@nl .
+
+# ---------------------------------------------------------------- yes/no conditions (data; the rules are generated)
+pol:SolutionCondition a owl:Class ; skos:prefLabel "condition of a custom solution or exception"@en, "voorwaarde bij maatwerk of een uitzondering"@nl ;
+    skos:definition "A fact of the application that must have a given value when the application uses the solution or exception."@en .
+pol:appliesToSolution a owl:ObjectProperty ; rdfs:domain pol:SolutionCondition ; skos:prefLabel "applies to"@en, "geldt voor"@nl .
+pol:onFact a owl:ObjectProperty ; rdfs:domain pol:SolutionCondition ; skos:prefLabel "on fact"@en, "op kenmerk"@nl .
+pol:mustBe a owl:DatatypeProperty ; rdfs:domain pol:SolutionCondition ; rdfs:range xsd:boolean ; skos:prefLabel "must be"@en, "moet zijn"@nl .
+pol:failReason a owl:ObjectProperty ; rdfs:domain pol:SolutionCondition ; rdfs:range pol:Reason ; skos:prefLabel "reason when not met"@en, "reden bij niet voldaan"@nl .
+pol:Cond_HomeAtRabobank a pol:SolutionCondition ; pol:appliesToSolution core:SolHomeImprovementSeniors, core:SolDischargeJointLiability, core:SolRefinanceResidualDebt, core:SolRefinanceInterestOnlyAtEnd ; pol:onFact core:ownHomeFinancedAtRabobank ; pol:mustBe true ;
+    pol:failReason pol:Cond_HomeAtRabobank_Fails ; skos:prefLabel "The current home is financed at Rabobank"@en, "De huidige woning is gefinancierd bij Rabobank"@nl .
+pol:Cond_SoldHomeAtRabobank a pol:SolutionCondition ; pol:appliesToSolution core:SolRefinanceResidualDebt ; pol:onFact core:soldHomeAtRabobank ; pol:mustBe true ;
+    pol:failReason pol:Cond_SoldHomeAtRabobank_Fails ; skos:prefLabel "The sold home was financed at Rabobank"@en, "De verkochte woning is gefinancierd bij Rabobank"@nl .
+pol:Cond_FromOwnedHome a pol:SolutionCondition ; pol:appliesToSolution core:SolCheaperLivingSeniors ; pol:onFact core:fromOwnedHome ; pol:mustBe true ;
+    pol:failReason pol:Cond_FromOwnedHome_Fails ; skos:prefLabel "From an owner-occupied home to an owner-occupied home"@en, "Van koop- naar koopwoning"@nl .
+pol:Cond_AcquiresHome a pol:SolutionCondition ; pol:appliesToSolution core:SolCheaperLivingSeniors ; pol:onFact core:acquiresHome ; pol:mustBe true ;
+    pol:failReason pol:Cond_AcquiresHome_Fails ; skos:prefLabel "The loan is for acquiring the own home"@en, "De lening is voor verwerving van de eigen woning"@nl .
+pol:Cond_FullSurplusValue a pol:SolutionCondition ; pol:appliesToSolution core:SolCheaperLivingSeniors ; pol:onFact core:fullSurplusValueUsed ; pol:mustBe true ;
+    pol:failReason pol:Cond_FullSurplusValue_Fails ; skos:prefLabel "The full surplus value is brought in"@en, "De volledige overwaarde wordt ingebracht"@nl .
+pol:Cond_PrivateBanking a pol:SolutionCondition ; pol:appliesToSolution core:SolTemporaryWealthWithdrawal, core:SolWealthWithdrawal ; pol:onFact core:privateBankingClient ; pol:mustBe true ;
+    pol:failReason pol:Cond_PrivateBanking_Fails ; skos:prefLabel "The applicant is in the target group Sr. PB or Wealth Management"@en, "De aanvrager valt onder de doelgroep Sr. PB of Wealth Management"@nl .
+pol:Cond_PrivateSavings a pol:SolutionCondition ; pol:appliesToSolution core:SolTemporaryWealthWithdrawal, core:SolWealthWithdrawal ; pol:onFact core:wealthPrivateSavings ; pol:mustBe true ;
+    pol:failReason pol:Cond_PrivateSavings_Fails ; skos:prefLabel "The wealth is private savings, deposits or investments"@en, "Het vermogen bestaat uit particuliere spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_WealthAtRabobank a pol:SolutionCondition ; pol:appliesToSolution core:SolTemporaryWealthWithdrawal, core:SolWealthWithdrawal ; pol:onFact core:wealthAtRabobank ; pol:mustBe true ;
+    pol:failReason pol:Cond_WealthAtRabobank_Fails ; skos:prefLabel "The wealth is on a private Rabobank account"@en, "Het vermogen staat op een particuliere rekening bij Rabobank"@nl .
+pol:Cond_WealthInName a pol:SolutionCondition ; pol:appliesToSolution core:SolTemporaryWealthWithdrawal, core:SolWealthWithdrawal ; pol:onFact core:wealthInApplicantName ; pol:mustBe true ;
+    pol:failReason pol:Cond_WealthInName_Fails ; skos:prefLabel "The wealth is in the applicant's name"@en, "Het vermogen staat op naam van de aanvrager"@nl .
+pol:Cond_WealthInEuro a pol:SolutionCondition ; pol:appliesToSolution core:SolTemporaryWealthWithdrawal, core:SolWealthWithdrawal ; pol:onFact core:wealthInEuro ; pol:mustBe true ;
+    pol:failReason pol:Cond_WealthInEuro_Fails ; skos:prefLabel "The wealth is in euros"@en, "Het vermogen is in euro's"@nl .
+pol:Cond_WealthNotPledged a pol:SolutionCondition ; pol:appliesToSolution core:SolTemporaryWealthWithdrawal, core:SolWealthWithdrawal ; pol:onFact core:wealthPledged ; pol:mustBe false ;
+    pol:failReason pol:Cond_WealthNotPledged_Fails ; skos:prefLabel "The wealth is not pledged"@en, "Het vermogen is niet verpand"@nl .
+pol:Cond_WealthOnlyForMortgage a pol:SolutionCondition ; pol:appliesToSolution core:SolTemporaryWealthWithdrawal, core:SolWealthWithdrawal ; pol:onFact core:wealthOnlyForMortgage ; pol:mustBe true ;
+    pol:failReason pol:Cond_WealthOnlyForMortgage_Fails ; skos:prefLabel "The wealth is only for the mortgage costs"@en, "Het vermogen is alleen voor de hypotheeklasten"@nl .
+pol:Cond_WealthTool a pol:SolutionCondition ; pol:appliesToSolution core:SolTemporaryWealthWithdrawal, core:SolWealthWithdrawal ; pol:onFact core:wealthToolUsed ; pol:mustBe true ;
+    pol:failReason pol:Cond_WealthTool_Fails ; skos:prefLabel "The tool 'Inkomen uit vermogen' is used"@en, "De rekentool 'Inkomen uit vermogen' is gebruikt"@nl .
+pol:Cond_DesignatedIntermediary a pol:SolutionCondition ; pol:appliesToSolution core:ExcMembershipRight ; pol:onFact core:viaDesignatedIntermediary ; pol:mustBe true ;
+    pol:failReason pol:Cond_DesignatedIntermediary_Fails ; skos:prefLabel "Submitted via a designated intermediary"@en, "Ingediend via een aangewezen intermediair"@nl .
+pol:Cond_UmbrellaAtRabobank a pol:SolutionCondition ; pol:appliesToSolution core:ExcMembershipRight ; pol:onFact core:umbrellaMortgageAtRabobank ; pol:mustBe true ;
+    pol:failReason pol:Cond_UmbrellaAtRabobank_Fails ; skos:prefLabel "The umbrella mortgage is at Rabobank"@en, "De parapluhypotheek is bij Rabobank"@nl .
+pol:Cond_SpecialistAssessed a pol:SolutionCondition ; pol:appliesToSolution core:ExcMembershipRight ; pol:onFact core:specialistAssessed ; pol:mustBe true ;
+    pol:failReason pol:Cond_SpecialistAssessed_Fails ; skos:prefLabel "A specialist assessed the statutes and the umbrella mortgage"@en, "Een specialist heeft de statuten en de parapluhypotheek beoordeeld"@nl .
+pol:Cond_IncListedKind a pol:SolutionCondition ; pol:appliesToSolution core:ExcTopAthlete, core:ExcFootballer ; pol:onFact core:incomeOfListedKind ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncListedKind_Fails ; skos:prefLabel "The income is of a kind the exception lists"@en, "Het inkomen bestaat uit een soort die de uitzondering noemt"@nl .
+pol:Cond_IncMainResidence a pol:SolutionCondition ; pol:appliesToSolution core:ExcTopAthlete, core:ExcFootballer ; pol:onFact core:buysMainResidence ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncMainResidence_Fails ; skos:prefLabel "The applicant buys an own home as main residence"@en, "De aanvrager koopt een eigen woning als hoofdverblijf"@nl .
+pol:Cond_IncPensionBeDe a pol:SolutionCondition ; pol:appliesToSolution core:ExcForeignPension ; pol:onFact core:pensionFromBelgiumOrGermany ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncPensionBeDe_Fails ; skos:prefLabel "The pension comes from Belgium or Germany, under that country's pension system"@en, "De pensioenuitkering wordt ontvangen uit België of Duitsland, onder het pensioenstelsel van dat land"@nl .
+pol:Cond_IncPensionInEuro a pol:SolutionCondition ; pol:appliesToSolution core:ExcForeignPension ; pol:onFact core:pensionInEuro ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncPensionInEuro_Fails ; skos:prefLabel "The pension is received in euros"@en, "De pensioenuitkering wordt ontvangen in euro's"@nl .
+pol:Cond_IncEarlyPensionKnown a pol:SolutionCondition ; pol:appliesToSolution core:ExcEarlyPension ; pol:onFact core:earlyPensionAmountsKnown ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncEarlyPensionKnown_Fails ; skos:prefLabel "The early pension and the pension from the AOW date are known"@en, "De hoogte van het vervroegd pensioen en het pensioen vanaf ingangsdatum AOW is bekend"@nl .
+pol:Cond_IncNeutralScenario a pol:SolutionCondition ; pol:appliesToSolution core:ExcEarlyPension ; pol:onFact core:neutralScenarioUsed ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncNeutralScenario_Fails ; skos:prefLabel "The amount of the neutral scenario of the paying institution is used"@en, "Er wordt gerekend met het bedrag bij een neutraal scenario van de uitkerende instantie"@nl .
+pol:Cond_IncUntilPensionAge a pol:SolutionCondition ; pol:appliesToSolution core:ExcOtherBenefit ; pol:onFact core:receivedUntilPensionAge ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncUntilPensionAge_Fails ; skos:prefLabel "The income is received until at least the AOW age or the start of the old-age pension"@en, "Het inkomen wordt ontvangen tot minimaal de AOW-leeftijd of ingangsdatum ouderdomspensioen"@nl .
+pol:Cond_IncLoanForMainResidence a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend, core:ExcWealthReturn ; pol:onFact core:loanForOwnMainResidence ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncLoanForMainResidence_Fails ; skos:prefLabel "The loan is for acquiring, improving or making sustainable the own main residence, or for refinancing it"@en, "De lening is voor verwerving, verbetering of verduurzaming van de eigen woning als hoofdverblijf, of voor het oversluiten daarvan"@nl .
+pol:Cond_IncPrivateBanking a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend, core:ExcWealthReturn ; pol:onFact core:privateBankingClient ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncPrivateBanking_Fails ; skos:prefLabel "The applicant is in the target group Sr. PB or Wealth Management"@en, "De aanvrager valt onder de doelgroep Sr. PB of Wealth Management"@nl .
+pol:Cond_IncWealthAtRabobank a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend, core:ExcWealthReturn ; pol:onFact core:wealthAtRabobank ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncWealthAtRabobank_Fails ; skos:prefLabel "The required wealth is on an account at Rabobank"@en, "Het benodigde vermogen staat op een rekening bij Rabobank"@nl .
+pol:Cond_IncWealthInEuro a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend, core:ExcWealthReturn ; pol:onFact core:wealthInEuro ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncWealthInEuro_Fails ; skos:prefLabel "The required wealth is in euros"@en, "Het benodigde vermogen is in euro's"@nl .
+pol:Cond_IncWealthOnlyForMortgage a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend, core:ExcWealthReturn ; pol:onFact core:wealthOnlyForMortgage ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncWealthOnlyForMortgage_Fails ; skos:prefLabel "The required wealth is only for the mortgage costs"@en, "Het benodigde vermogen is alleen voor de hypotheeklasten"@nl .
+pol:Cond_IncWealthTool a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend, core:ExcWealthReturn ; pol:onFact core:wealthToolUsed ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncWealthTool_Fails ; skos:prefLabel "The tool 'Inkomen uit vermogen' is used"@en, "De rekentool 'Inkomen uit vermogen' is gebruikt"@nl .
+pol:Cond_IncPrivateSavings a pol:SolutionCondition ; pol:appliesToSolution core:ExcWealthReturn ; pol:onFact core:wealthPrivateSavings ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncPrivateSavings_Fails ; skos:prefLabel "The required wealth is private savings, deposits or investments"@en, "Het benodigde vermogen bestaat uit particuliere spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_IncWealthInName a pol:SolutionCondition ; pol:appliesToSolution core:ExcWealthReturn ; pol:onFact core:wealthInApplicantName ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncWealthInName_Fails ; skos:prefLabel "The required wealth is in the applicant's name"@en, "Het benodigde vermogen staat op naam van de aanvrager"@nl .
+pol:Cond_IncWealthNotPledged a pol:SolutionCondition ; pol:appliesToSolution core:ExcWealthReturn ; pol:onFact core:wealthPledged ; pol:mustBe false ;
+    pol:failReason pol:Cond_IncWealthNotPledged_Fails ; skos:prefLabel "The required wealth is not pledged"@en, "Het benodigde vermogen is niet verpand"@nl .
+pol:Cond_IncCompanySavings a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend ; pol:onFact core:companyWealthSavings ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncCompanySavings_Fails ; skos:prefLabel "The wealth in the company is savings, deposits or investments"@en, "Het benodigde vermogen in de onderneming bestaat uit spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_IncSharesOwned a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend ; pol:onFact core:sharesOwnedByApplicants ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncSharesOwned_Fails ; skos:prefLabel "The applicants own all shares of the inactive company"@en, "De aandelen van de niet-actieve onderneming zijn voor 100% in bezit van de aanvrager(s)"@nl .
+pol:Cond_IncDividendAllowed a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend ; pol:onFact core:dividendMeetsRequirements ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncDividendAllowed_Fails ; skos:prefLabel "An accountant's statement shows the dividend meets the statutory and legal requirements"@en, "Een verklaring van de accountant toont dat de dividenduitkeringen voldoen aan de statutaire en wettelijke vereisten"@nl .
+pol:Cond_IncDividendBox2 a pol:SolutionCondition ; pol:appliesToSolution core:ExcDividend ; pol:onFact core:dividendAsDgaIncome ; pol:mustBe true ;
+    pol:failReason pol:Cond_IncDividendBox2_Fails ; skos:prefLabel "The dividend can be withdrawn as income of a director-major shareholder (box 2)"@en, "De dividenduitkeringen kunnen als inkomen als directeur-grootaandeelhouder worden onttrokken (box 2)"@nl .
+
+# ---------------------------------------------------------------- derived by the rules (declared for readers and the vocabulary)
+pol:isSenior a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ; skos:prefLabel "the applicant is a senior (derived)"@en, "de aanvrager is senior (afgeleid)"@nl .
+pol:receivesPension a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ; skos:prefLabel "every debtor receives AOW (derived)"@en, "alle debiteuren ontvangen AOW (afgeleid)"@nl .
+pol:youngestYearsToPension a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ; skos:prefLabel "years until the youngest debtor reaches the AOW age (derived)"@en, "jaren tot de jongste debiteur de AOW-leeftijd bereikt (afgeleid)"@nl .
+pol:yearlyWithdrawal a owl:DatatypeProperty ; rdfs:domain core:Application ; rdfs:range xsd:decimal ; skos:prefLabel "yearly withdrawal from private wealth (derived)"@en, "jaarlijkse onttrekking uit privévermogen (afgeleid)"@nl .
+
+# ---------------------------------------------------------------- limits
+pol:maxValuationAgeMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:minShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:seniorWithinYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxApplicants a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:yearsAfterPension a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minFreeWealth a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal ; skos:prefLabel "minimum freely disposable wealth"@en, "minimaal vrij besteedbaar vermogen"@nl .
+pol:minYearsWithPension a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minIncomeTwoChildren a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minIncomeThreeChildren a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxYearsToEnd a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:minFreeWealth a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxShortfallYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxYearsToIncomeDrop a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxPlanAgeMonths a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:withdrawalShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:maxTermYears a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:integer .
+pol:bufferShare a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+pol:bufferShareTurnkey a owl:DatatypeProperty ; rdfs:domain pol:Rule ; rdfs:range xsd:decimal .
+
+# ---------------------------------------------------------------- rules and reasons
+pol:DeviationRoute a pol:Rule ; dct:identifier "X1" ; dct:source "AB-6" ;
+    pol:maxValuationAgeMonths 12 ;
+    skos:prefLabel "The route Deviations is possible"@en, "De route Afwijkingen is mogelijk"@nl ;
+    pol:policyQuote "In de volgende situaties is de route Afwijkingen niet mogelijk:"@nl ;
+    skos:scopeNote "For an application via the route Deviations: violated for a movable collateral, a value from foundation costs, or a valuation older than 12 months; missing if the age of the valuation is unknown."@en ;
+    pol:assumption "The age of the valuation is a fact in months, counted from the valuation reference date to the application (X-E6)."@en .
+pol:Deviation_Movable a pol:Reason ; pol:reasonOf pol:DeviationRoute ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The route Deviations is not possible for a movable collateral"@en, "De route Afwijkingen is niet mogelijk bij een roerend onderpand"@nl .
+pol:Deviation_FoundationCosts a pol:Reason ; pol:reasonOf pol:DeviationRoute ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The route Deviations is not possible with a value from foundation costs"@en, "De route Afwijkingen is niet mogelijk bij een waarde op basis van stichtingskosten"@nl .
+pol:Deviation_OldValuation a pol:Reason ; pol:reasonOf pol:DeviationRoute ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The route Deviations is not possible with a valuation older than 12 months"@en, "De route Afwijkingen is niet mogelijk met een taxatie ouder dan 12 maanden"@nl .
+pol:Deviation_ValuationAgeUnknown a pol:Reason ; pol:reasonOf pol:DeviationRoute ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown how old the valuation is"@en, "Onbekend hoe oud de taxatie is"@nl .
+pol:ExplainGeneralRules a pol:Rule ; dct:identifier "X2" ; dct:source "AB-6.1", "AB-6.2" ;
+    skos:prefLabel "The general rules of Explain hold"@en, "De algemene regels van Explain zijn nageleefd"@nl ;
+    pol:policyQuote "Er is een Explainformulier met onderbouwing aanwezig."@nl ;
+    skos:scopeNote "For a custom solution or exception: an Explain form is needed (document needed if not present), unless the solution needs none. For a custom solution also: no (partial) letting, one collateral, the own home as main residence."@en ;
+    pol:assumption "The purpose of the loan (6.1) is checked as: the home is the main residence; the purposes themselves are chapter 1's."@en .
+pol:Explain_FormNeeded a pol:Reason ; pol:reasonOf pol:ExplainGeneralRules ; pol:reasonOutcome pol:DocumentNeeded ; skos:prefLabel "An Explain form with substantiation is needed"@en, "Er is een Explainformulier met onderbouwing nodig"@nl .
+pol:Explain_Letting a pol:Reason ; pol:reasonOf pol:ExplainGeneralRules ; pol:reasonOutcome pol:Violated ; skos:prefLabel "With a custom solution the home may not be (partly) let"@en, "Bij maatwerk mag de woning niet (gedeeltelijk) verhuurd worden"@nl .
+pol:Explain_MoreCollateral a pol:Reason ; pol:reasonOf pol:ExplainGeneralRules ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A custom solution is not possible with several collateral"@en, "Maatwerk is niet mogelijk met meerdere onderpanden"@nl .
+pol:Explain_NotMainResidence a pol:Reason ; pol:reasonOf pol:ExplainGeneralRules ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A custom solution is only for the own home as main residence"@en, "Maatwerk is alleen voor de eigen woning als hoofdverblijf"@nl .
+pol:Explain_UseUnknown a pol:Reason ; pol:reasonOf pol:ExplainGeneralRules ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the home is the main residence"@en, "Onbekend of de woning het hoofdverblijf is"@nl .
+pol:ExplainCombination a pol:Rule ; dct:identifier "X3" ; dct:source "AB-6.1", "AB-6.2" ;
+    skos:prefLabel "The combination of Explain is allowed"@en, "De combinatie van Explain is toegestaan"@nl ;
+    pol:policyQuote "Een combinatie van de maatwerkoplossingen door inzet van vermogen en de uitzonderingen die afwijken op inkomen."@nl ;
+    skos:scopeNote "Violated with two custom solutions, or with a custom solution with private wealth together with an income exception."@en .
+pol:Combination_TwoSolutions a pol:Reason ; pol:reasonOf pol:ExplainCombination ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Two custom solutions cannot be combined"@en, "Maatwerkoplossingen kunnen niet gecombineerd worden"@nl .
+pol:Combination_WealthIncome a pol:Reason ; pol:reasonOf pol:ExplainCombination ; pol:reasonOutcome pol:Violated ; skos:prefLabel "A custom solution with private wealth cannot be combined with an income exception"@en, "Maatwerk door inzet van vermogen kan niet met een uitzondering op inkomen"@nl .
+pol:CustomSolutionNHG a pol:Rule ; dct:identifier "X4" ; dct:source "AB-6.1", "AB-6.1.1" ;
+    skos:prefLabel "A custom solution with NHG is marked NHG possible and passes both tests"@en, "Maatwerk met NHG is gemarkeerd NHG mogelijk en voldoet aan beide toetsen"@nl ;
+    pol:policyQuote "Een aanvraag met maatwerk voldoet aan de regels van het Acceptatiebeleid en de voorwaarden en normen van NHG."@nl ;
+    skos:scopeNote "With NHG: violated if the solution is not marked NHG possible. For a solution on the non-annuity test also: violated if the NHG servicing test fails, missing if unknown."@en ;
+    skos:editorialNote "The NHG conditions and norms themselves are not modelled (chapter 1, L4)."@en .
+pol:SolutionNHG_NotPossible a pol:Reason ; pol:reasonOf pol:CustomSolutionNHG ; pol:reasonOutcome pol:Violated ; skos:prefLabel "This custom solution is not possible with NHG"@en, "Deze maatwerkoplossing is niet mogelijk met NHG"@nl .
+pol:SolutionNHG_ServicingTestFails a pol:Reason ; pol:reasonOf pol:CustomSolutionNHG ; pol:reasonOutcome pol:Violated ; skos:prefLabel "With NHG the NHG servicing test must also pass"@en, "Met NHG moet ook de NHG Beheertoets akkoord zijn"@nl .
+pol:SolutionNHG_ServicingTestUnknown a pol:Reason ; pol:reasonOf pol:CustomSolutionNHG ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the NHG servicing test passes"@en, "Onbekend of de NHG Beheertoets akkoord is"@nl .
+pol:NonAnnuityOutcome a pol:Rule ; dct:identifier "X5" ; dct:source "AB-6.1.1" ;
+    skos:prefLabel "The non-annuity test is accepted"@en, "De niet-annuïtaire I/L-toets is akkoord"@nl ;
+    pol:policyQuote "De uitkomst van de niet-annuïtaire I/L-toets is akkoord als:"@nl ;
+    skos:scopeNote "For a solution on the non-annuity test: violated if the non-annuity test fails (chapter 1, L10), if there are current arrears, or if the goal is not keeping the home or a better fitting home; missing if there is no non-annuity test, or arrears or goal are unknown."@en ;
+    pol:assumption "Arrears are not checked here for the discharge of joint liability: with NHG they need NHG's written consent (X13)."@en .
+pol:Outcome_TestFails a pol:Reason ; pol:reasonOf pol:NonAnnuityOutcome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The non-annuity test is not accepted"@en, "De niet-annuïtaire I/L-toets is niet akkoord"@nl .
+pol:Outcome_NoTest a pol:Reason ; pol:reasonOf pol:NonAnnuityOutcome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "There is no non-annuity test"@en, "Er is geen niet-annuïtaire I/L-toets"@nl .
+pol:Outcome_Arrears a pol:Reason ; pol:reasonOf pol:NonAnnuityOutcome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "There are current payment arrears"@en, "Er zijn actuele betalingsachterstanden"@nl .
+pol:Outcome_ArrearsUnknown a pol:Reason ; pol:reasonOf pol:NonAnnuityOutcome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether there are current payment arrears"@en, "Onbekend of er actuele betalingsachterstanden zijn"@nl .
+pol:Outcome_Goal a pol:Reason ; pol:reasonOf pol:NonAnnuityOutcome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The goal is not keeping the home or a better fitting home"@en, "Het doel is geen woningbehoud of beter passende woning"@nl .
+pol:Outcome_GoalUnknown a pol:Reason ; pol:reasonOf pol:NonAnnuityOutcome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The goal of the application is unknown"@en, "Het doel van de aanvraag is onbekend"@nl .
+pol:CapitalBuffer a pol:Rule ; dct:identifier "X6" ; dct:source "AB-6.1.1" ;
+    pol:minShare 0.30 ;
+    skos:prefLabel "The minimum capital buffer is there"@en, "De minimale vermogensbuffer is aanwezig"@nl ;
+    pol:policyQuote "Voor iedere aanvraag geldt dat de aanvrager een aantoonbare minimale vermogensbuffer heeft van 30% van de adviesuitkomst van de Nibud BufferBerekenaar."@nl ;
+    skos:scopeNote "For a solution that needs it: violated if the buffer is below 30% of the Nibud advice, missing if either is unknown."@en ;
+    skos:editorialNote "The discharge of joint liability and the switch of the rate contract need no buffer (solution table)."@en .
+pol:Buffer_TooLow a pol:Reason ; pol:reasonOf pol:CapitalBuffer ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The capital buffer is below 30% of the Nibud advice"@en, "De vermogensbuffer is lager dan 30% van het Nibud-advies"@nl .
+pol:Buffer_Unknown a pol:Reason ; pol:reasonOf pol:CapitalBuffer ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The capital buffer or the Nibud advice is unknown"@en, "De vermogensbuffer of het Nibud-advies is onbekend"@nl .
+pol:SeniorDefinition a pol:Rule ; dct:identifier "X7" ; dct:source "AB-6.1.1" ;
+    pol:seniorWithinYears 10 ;
+    pol:maxApplicants 2 ;
+    skos:prefLabel "The applicant is a senior where the solution needs one"@en, "De aanvrager is senior waar de oplossing dat vraagt"@nl ;
+    pol:policyQuote "Bij 1 aanvrager valt de aanvrager onder de doelgroep senior als:"@nl ;
+    skos:scopeNote "Senior: 1 or 2 debtors, each reaches the AOW age within 10 years or has reached it. Violated if the solution needs a senior and the applicant is not one; missing if the years until the AOW age are unknown."@en ;
+    pol:assumption "With 2 applicants the three cases of the policy are read as: every applicant reaches the AOW age within 10 years or has reached it (X-E1)."@en ;
+    pol:assumption "With more than 2 debtors no one is a senior (X-E2)."@en .
+pol:Senior_Not a pol:Reason ; pol:reasonOf pol:SeniorDefinition ; pol:reasonOutcome pol:Violated ; skos:prefLabel "This solution is for seniors, and the applicant is not a senior"@en, "Deze oplossing is voor senioren, en de aanvrager is geen senior"@nl .
+pol:Senior_Unknown a pol:Reason ; pol:reasonOf pol:SeniorDefinition ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the applicant is a senior (years until the AOW age)"@en, "Onbekend of de aanvrager senior is (jaren tot de AOW-leeftijd)"@nl .
+pol:SeniorFixedRate a pol:Rule ; dct:identifier "X8" ; dct:source "AB-6.1.1" ;
+    pol:yearsAfterPension 10 ;
+    pol:minYearsWithPension 10 ;
+    skos:prefLabel "A senior has the minimum fixed-rate period"@en, "Een senior heeft de minimale rentevaste periode"@nl ;
+    pol:policyQuote "Bij de senior geldt een minimale rentevaste periode voor alle leningdelen:"@nl ;
+    skos:scopeNote "For a senior where the solution applies it: every requested part has its rate fixed until 10 years after the AOW date of the youngest, or 10 years if all receive AOW; a shorter period is fine if the term ends with it. Missing if the fixed period is unknown."@en ;
+    pol:assumption "'Fully repaid at the end of the fixed period' is read as: the term of the part is not longer than its fixed period."@en .
+pol:SeniorFixed_TooShort a pol:Reason ; pol:reasonOf pol:SeniorFixedRate ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The rate is fixed for less than the minimum period for seniors"@en, "De rente staat korter vast dan de minimale periode voor senioren"@nl .
+pol:SeniorFixed_Unknown a pol:Reason ; pol:reasonOf pol:SeniorFixedRate ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The fixed-rate period or the term of a part is unknown"@en, "De rentevaste periode of de looptijd van een leningdeel is onbekend"@nl .
+pol:SeniorLTV a pol:Rule ; dct:identifier "X9" ; dct:source "AB-6.1.1" ;
+    pol:maxShare 0.80 ;
+    skos:prefLabel "A senior borrows at most 80% from the AOW age"@en, "Een senior leent vanaf de AOW-leeftijd maximaal 80%"@nl ;
+    pol:policyQuote "De maximaal toegestane hypotheek vanaf de AOW-leeftijd van de (jongste) aanvrager is 80% van de marktwaarde van de woning op het moment van de aanvraag."@nl ;
+    skos:scopeNote "For a senior where the solution applies it: violated if the loan at the AOW age of the youngest (now, if all receive AOW) is above 80% of the current value; missing if unknown."@en ;
+    pol:assumption "The loan at the AOW age is a fact from the repayment schedule (X-E3)."@en ;
+    skos:relatedMatch ln:LoanToValueRatio .
+pol:SeniorLTV_TooHigh a pol:Reason ; pol:reasonOf pol:SeniorLTV ; pol:reasonOutcome pol:Violated ; skos:prefLabel "From the AOW age the loan is above 80% of the value"@en, "Vanaf de AOW-leeftijd is de lening hoger dan 80% van de waarde"@nl .
+pol:SeniorLTV_Unknown a pol:Reason ; pol:reasonOf pol:SeniorLTV ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The loan at the AOW age or the value is unknown"@en, "De lening op de AOW-leeftijd of de waarde is onbekend"@nl .
+pol:SolutionConditions a pol:Rule ; dct:identifier "X10" ; dct:source "AB-6.1", "AB-6.1.1.2", "AB-6.1.2" ;
+    skos:prefLabel "The additional conditions of the custom solution hold"@en, "De aanvullende voorwaarden van de maatwerkoplossing zijn nageleefd"@nl ;
+    pol:policyQuote "Bij een maatwerkoplossing gelden aanvullende voorwaarden."@nl ;
+    skos:scopeNote "Each yes/no condition of the condition table: violated if the fact has the other value, missing if unknown."@en ;
+    skos:editorialNote "The conditions are data (pol:SolutionCondition); the rules are generated from them."@en .
+pol:Cond_HomeAtRabobank_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the current home is financed at Rabobank"@en, "Niet voldaan: de huidige woning is gefinancierd bij Rabobank"@nl .
+pol:Cond_HomeAtRabobank_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the current home is financed at Rabobank"@en, "Onbekend: de huidige woning is gefinancierd bij Rabobank"@nl .
+pol:Cond_SoldHomeAtRabobank_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the sold home was financed at Rabobank"@en, "Niet voldaan: de verkochte woning is gefinancierd bij Rabobank"@nl .
+pol:Cond_SoldHomeAtRabobank_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the sold home was financed at Rabobank"@en, "Onbekend: de verkochte woning is gefinancierd bij Rabobank"@nl .
+pol:Cond_FromOwnedHome_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: from an owner-occupied home to an owner-occupied home"@en, "Niet voldaan: van koop- naar koopwoning"@nl .
+pol:Cond_FromOwnedHome_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: from an owner-occupied home to an owner-occupied home"@en, "Onbekend: van koop- naar koopwoning"@nl .
+pol:Cond_AcquiresHome_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the loan is for acquiring the own home"@en, "Niet voldaan: de lening is voor verwerving van de eigen woning"@nl .
+pol:Cond_AcquiresHome_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the loan is for acquiring the own home"@en, "Onbekend: de lening is voor verwerving van de eigen woning"@nl .
+pol:Cond_FullSurplusValue_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the full surplus value is brought in"@en, "Niet voldaan: de volledige overwaarde wordt ingebracht"@nl .
+pol:Cond_FullSurplusValue_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the full surplus value is brought in"@en, "Onbekend: de volledige overwaarde wordt ingebracht"@nl .
+pol:Cond_PrivateBanking_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the applicant is in the target group Sr. PB or Wealth Management"@en, "Niet voldaan: de aanvrager valt onder de doelgroep Sr. PB of Wealth Management"@nl .
+pol:Cond_PrivateBanking_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the applicant is in the target group Sr. PB or Wealth Management"@en, "Onbekend: de aanvrager valt onder de doelgroep Sr. PB of Wealth Management"@nl .
+pol:Cond_PrivateSavings_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the wealth is private savings, deposits or investments"@en, "Niet voldaan: het vermogen bestaat uit particuliere spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_PrivateSavings_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the wealth is private savings, deposits or investments"@en, "Onbekend: het vermogen bestaat uit particuliere spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_WealthAtRabobank_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the wealth is on a private Rabobank account"@en, "Niet voldaan: het vermogen staat op een particuliere rekening bij Rabobank"@nl .
+pol:Cond_WealthAtRabobank_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the wealth is on a private Rabobank account"@en, "Onbekend: het vermogen staat op een particuliere rekening bij Rabobank"@nl .
+pol:Cond_WealthInName_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the wealth is in the applicant's name"@en, "Niet voldaan: het vermogen staat op naam van de aanvrager"@nl .
+pol:Cond_WealthInName_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the wealth is in the applicant's name"@en, "Onbekend: het vermogen staat op naam van de aanvrager"@nl .
+pol:Cond_WealthInEuro_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the wealth is in euros"@en, "Niet voldaan: het vermogen is in euro's"@nl .
+pol:Cond_WealthInEuro_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the wealth is in euros"@en, "Onbekend: het vermogen is in euro's"@nl .
+pol:Cond_WealthNotPledged_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the wealth is not pledged"@en, "Niet voldaan: het vermogen is niet verpand"@nl .
+pol:Cond_WealthNotPledged_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the wealth is not pledged"@en, "Onbekend: het vermogen is niet verpand"@nl .
+pol:Cond_WealthOnlyForMortgage_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the wealth is only for the mortgage costs"@en, "Niet voldaan: het vermogen is alleen voor de hypotheeklasten"@nl .
+pol:Cond_WealthOnlyForMortgage_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the wealth is only for the mortgage costs"@en, "Onbekend: het vermogen is alleen voor de hypotheeklasten"@nl .
+pol:Cond_WealthTool_Fails a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the tool 'Inkomen uit vermogen' is used"@en, "Niet voldaan: de rekentool 'Inkomen uit vermogen' is gebruikt"@nl .
+pol:Cond_WealthTool_Unknown a pol:Reason ; pol:reasonOf pol:SolutionConditions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the tool 'Inkomen uit vermogen' is used"@en, "Onbekend: de rekentool 'Inkomen uit vermogen' is gebruikt"@nl .
+pol:CheaperLivingSeniors a pol:Rule ; dct:identifier "X11" ; dct:source "AB-6.1.1.2" ;
+    skos:prefLabel "Cheaper living for seniors lowers the obligo and the monthly costs"@en, "Goedkoper wonen voor senioren verlaagt obligo en maandlast"@nl ;
+    pol:policyQuote "Het bruto obligo van de nieuwe financiering is gelijk aan of lager dan het bruto obligo van de oude financiering."@nl ;
+    skos:scopeNote "Violated if the new gross loan is above the old one, or the new actual monthly costs are above the current ones; missing if unknown."@en .
+pol:Cheaper_ObligoHigher a pol:Reason ; pol:reasonOf pol:CheaperLivingSeniors ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The new gross loan is above the old one"@en, "Het bruto obligo van de nieuwe financiering is hoger dan van de oude"@nl .
+pol:Cheaper_ObligoUnknown a pol:Reason ; pol:reasonOf pol:CheaperLivingSeniors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The old or new gross loan is unknown"@en, "Het oude of nieuwe bruto obligo is onbekend"@nl .
+pol:Cheaper_CostsHigher a pol:Reason ; pol:reasonOf pol:CheaperLivingSeniors ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The new monthly costs are above the current ones"@en, "De nieuwe maandlast is hoger dan de huidige"@nl .
+pol:Cheaper_CostsUnknown a pol:Reason ; pol:reasonOf pol:CheaperLivingSeniors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The new or current monthly costs are unknown"@en, "De nieuwe of huidige maandlast is onbekend"@nl .
+pol:TemporaryShortfallSeniors a pol:Rule ; dct:identifier "X12" ; dct:source "AB-6.1.1.2" ;
+    skos:prefLabel "A temporary shortfall for seniors ends at the AOW age"@en, "Een tijdelijk tekort bij senioren eindigt op de AOW-leeftijd"@nl ;
+    pol:policyQuote "De rente staat vast tot minimaal de AOW-leeftijd van de jongste of enige aanvrager, de minimale rentevaste periode bij senioren is hier niet van toepassing."@nl ;
+    skos:scopeNote "Violated if the annuity test at the AOW age of the youngest fails, or a requested part has its rate fixed for less than the years until that age; missing if that test or the fixed period is unknown."@en ;
+    skos:editorialNote "The general fixed-rate period for seniors (X8) does not apply (solution table)."@en .
+pol:Shortfall_AnnuityAtPension a pol:Reason ; pol:reasonOf pol:TemporaryShortfallSeniors ; pol:reasonOutcome pol:Violated ; skos:prefLabel "At the AOW age the loan does not fit the annuity test"@en, "Op de AOW-leeftijd past de lening niet op de annuïtaire I/L-toets"@nl .
+pol:Shortfall_AnnuityAtPensionUnknown a pol:Reason ; pol:reasonOf pol:TemporaryShortfallSeniors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "There is no annuity test at the AOW age"@en, "Er is geen annuïtaire I/L-toets op de AOW-leeftijd"@nl .
+pol:Shortfall_FixedTooShort a pol:Reason ; pol:reasonOf pol:TemporaryShortfallSeniors ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The rate is not fixed until the AOW age of the youngest"@en, "De rente staat niet vast tot de AOW-leeftijd van de jongste"@nl .
+pol:Shortfall_FixedUnknown a pol:Reason ; pol:reasonOf pol:TemporaryShortfallSeniors ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The fixed-rate period of a part is unknown"@en, "De rentevaste periode van een leningdeel is onbekend"@nl .
+pol:DischargeJointLiability a pol:Rule ; dct:identifier "X13" ; dct:source "AB-6.1.1.2" ;
+    pol:minIncomeTwoChildren 25000.0 ;
+    pol:minIncomeThreeChildren 30000.0 ;
+    skos:prefLabel "A discharge of joint liability meets its conditions"@en, "Ontslag hoofdelijke aansprakelijkheid voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "Bij deze maatwerkoplossing worden de financieringslastpercentages in beheer voor alleenstaanden gebruikt en is de verruiming van € 17.000 bij alleenstaanden niet van toepassing."@nl ;
+    skos:scopeNote "Violated if the buy-out amount is above the overallotment, financing costs and compensation interest; with 2 children the assessment income is below EUR 25,000, with 3 or more below EUR 30,000; with NHG the Nibud budget form was used. Missing: the number of children or the income; with NHG, NHG's written consent for arrears, BKR remarks or compensation interest, and the NHG security test when interest-only is added."@en ;
+    skos:editorialNote "The servicing policy (Beheerbeleid 3.1) also applies: modelled with the Beheerbeleid."@en ;
+    skos:editorialNote "If the non-annuity test fails, the interest-only part may grow to 50% when that makes the costs affordable: not checked, the 50% is checked by X14."@en ;
+    pol:assumption "The highest assessment income of the application's affordability tests is the (joint) assessment income."@en ;
+    pol:assumption "With 1 child or none there is no extra income condition (X-E4)."@en ;
+    pol:assumption "An unknown use of the Nibud budget form is not reported."@en .
+pol:Discharge_BuyOutTooHigh a pol:Reason ; pol:reasonOf pol:DischargeJointLiability ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The buy-out is above the overallotment, financing costs and compensation interest"@en, "De uitkoopsom is hoger dan de overbedeling, financieringskosten en vergoedingsrente"@nl .
+pol:Discharge_BuyOutUnknown a pol:Reason ; pol:reasonOf pol:DischargeJointLiability ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The overallotment or financing costs are unknown"@en, "De overbedeling of financieringskosten zijn onbekend"@nl .
+pol:Discharge_ChildrenUnknown a pol:Reason ; pol:reasonOf pol:DischargeJointLiability ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The number of children in the household is unknown"@en, "Het aantal kinderen in het huishouden is onbekend"@nl .
+pol:Discharge_IncomeTooLow a pol:Reason ; pol:reasonOf pol:DischargeJointLiability ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The assessment income is below the minimum for the number of children"@en, "Het toetsinkomen is lager dan het minimum bij het aantal kinderen"@nl .
+pol:Discharge_IncomeUnknown a pol:Reason ; pol:reasonOf pol:DischargeJointLiability ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The assessment income is unknown"@en, "Het toetsinkomen is onbekend"@nl .
+pol:Discharge_NibudForm a pol:Reason ; pol:reasonOf pol:DischargeJointLiability ; pol:reasonOutcome pol:Violated ; skos:prefLabel "With NHG the Nibud budget form may not be used"@en, "Bij NHG mag het NIBUD begrotingsformulier niet gebruikt zijn"@nl .
+pol:Discharge_NHGConsent a pol:Reason ; pol:reasonOf pol:DischargeJointLiability ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "NHG's written consent is needed (arrears, BKR remarks or compensation interest)"@en, "Schriftelijke toestemming van NHG is nodig (achterstanden, BKR-bijzonderheden of vergoedingsrente)"@nl .
+pol:Discharge_SecurityTest a pol:Reason ; pol:reasonOf pol:DischargeJointLiability ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "With NHG and more interest-only the NHG security test is needed"@en, "Bij NHG en meer aflossingsvrij is de onderpand/zekerhedentoets van NHG nodig"@nl .
+pol:KeepInterestOnly a pol:Rule ; dct:identifier "X14" ; dct:source "AB-6.1.1.2" ;
+    skos:prefLabel "Existing interest-only is kept up to 50%"@en, "Bestaand aflossingsvrij blijft tot maximaal 50%"@nl ;
+    pol:policyQuote "Dan mag de achterblijvende debiteur het bestaande aflossingsvrije bedrag houden tot maximaal 50% van de marktwaarde van de woning"@nl ;
+    skos:scopeNote "For the discharge of joint liability and the refinancing of interest-only at its end date (and the types of change of the Beheerbeleid that keep up to 50%): violated if the interest-only total is above 50% of the current value. Chapter 1's maximum (30% / EUR 150,000) then does not apply to the existing interest-only. From the keepUntil date (1 January 2030, footnotes) the 50% ends and chapter 1's maximum applies again; if the application date is unknown, the 50% is kept and the date is reported missing."@en ;
+    skos:editorialNote "Footnotes 24 and 25 (AB-6.1.1.2), 4 (BB-2.2.2) and 6 (BB-3.1): from 1 January 2030 30% and EUR 150,000."@en ;
+    pol:assumption "New interest-only added in an increase is still held to chapter 1's maximum on the total (X-E7)."@en .
+pol:KeepIO_TooMuch a pol:Reason ; pol:reasonOf pol:KeepInterestOnly ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The interest-only total is above 50% of the value"@en, "Het aflossingsvrije bedrag is hoger dan 50% van de waarde"@nl .
+pol:KeepIO_Ended a pol:Reason ; pol:reasonOf pol:KeepInterestOnly ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Keeping up to 50% has ended (from 1 January 2030) and the interest-only is above the normal maximum"@en, "Behouden tot 50% geldt niet meer (vanaf 1 januari 2030) en het aflossingsvrije bedrag is hoger dan het normale maximum"@nl .
+pol:KeepIO_DateUnknown a pol:Reason ; pol:reasonOf pol:KeepInterestOnly ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The application date is unknown (from 1 January 2030 the normal maximum applies)"@en, "De aanvraagdatum is onbekend (vanaf 1 januari 2030 geldt het normale maximum)"@nl .
+pol:KeepIO_NoValue a pol:Reason ; pol:reasonOf pol:KeepInterestOnly ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The value of the home is unknown"@en, "De waarde van de woning is onbekend"@nl .
+pol:RefinanceInterestOnlyAtEnd a pol:Rule ; dct:identifier "X15" ; dct:source "AB-6.1.1.2" ;
+    pol:maxYearsToEnd 5 ;
+    skos:prefLabel "Interest-only is refinanced within 5 years of its end date"@en, "Aflossingsvrij wordt binnen 5 jaar voor de einddatum geherfinancierd"@nl ;
+    pol:policyQuote "De einddatum van de huidige Aflossingsvrije hypotheek is binnen 5 jaar."@nl ;
+    skos:scopeNote "Violated if the end date of the current interest-only mortgage is more than 5 years away; missing if unknown."@en .
+pol:IOEnd_TooFar a pol:Reason ; pol:reasonOf pol:RefinanceInterestOnlyAtEnd ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The end date of the interest-only mortgage is more than 5 years away"@en, "De einddatum van de Aflossingsvrije hypotheek is verder dan 5 jaar weg"@nl .
+pol:IOEnd_Unknown a pol:Reason ; pol:reasonOf pol:RefinanceInterestOnlyAtEnd ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The end date of the interest-only mortgage is unknown"@en, "De einddatum van de Aflossingsvrije hypotheek is onbekend"@nl .
+pol:RateContractSwitch a pol:Rule ; dct:identifier "X16" ; dct:source "AB-6.1.1.2" ;
+    pol:maxShare 1.15 ;
+    skos:prefLabel "A rate contract switch finances only the switching costs, up to 115%"@en, "Oversluiten rentecontract financiert alleen de oversluitkosten, tot 115%"@nl ;
+    pol:policyQuote "De totale lening is maximaal 115% van de marktwaarde van de woning."@nl ;
+    skos:scopeNote "Missing if the loan has no purpose 'financing the switching costs': the 115%, the applicant staying and the unchanged debtor are checked by chapter 1 (L13) on that purpose."@en ;
+    skos:editorialNote "No buffer, no senior conditions and no Explain form (solution table)."@en .
+pol:RateSwitch_NoCostsPurpose a pol:Reason ; pol:reasonOf pol:RateContractSwitch ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The loan has no purpose 'financing the switching costs'"@en, "De lening heeft geen doel 'meefinancieren oversluitkosten'"@nl .
+pol:WealthSolutions a pol:Rule ; dct:identifier "X17" ; dct:source "AB-6.1.2" ;
+    pol:minFreeWealth 1000000.0 ;
+    pol:maxShortfallYears 1 ;
+    pol:maxYearsToIncomeDrop 10 ;
+    pol:maxShare 0.675 ;
+    pol:maxAmount 5000000.0 ;
+    pol:maxPlanAgeMonths 3 ;
+    pol:withdrawalShare 0.70 ;
+    pol:maxTermYears 30 ;
+    skos:prefLabel "A custom solution with private wealth meets its conditions"@en, "Maatwerk door inzet van vermogen voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "De onttrekkingen zorgen er niet voor dat het vrij besteedbaar vermogen minder wordt dan € 1 miljoen."@nl ;
+    skos:scopeNote "Violated: a non-annuity test is used; the free wealth after the withdrawals is below EUR 1 million. Temporary withdrawal: the shortfall lasts more than 1 year, or the income drop is more than 10 years away. Withdrawal: the loan is above 67.5% of the value or EUR 5 million; the wealth plan is older than 3 months; 70% of the available wealth divided by the longest term in years (rounded up, at most 30) is below the yearly shortfall. Missing if a fact is unknown."@en ;
+    pol:assumption "The shortfall is per year and compared with the yearly withdrawal (X-E5)."@en .
+pol:Wealth_NonAnnuityUsed a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "With private wealth the non-annuity test may not be used"@en, "Bij inzet van vermogen mag de niet-annuïtaire I/L-toets niet gebruikt worden"@nl .
+pol:Wealth_FreeWealthLow a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The free wealth after the withdrawals is below EUR 1 million"@en, "Het vrij besteedbaar vermogen na de onttrekkingen is lager dan EUR 1 miljoen"@nl .
+pol:Wealth_FreeWealthUnknown a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The free wealth after the withdrawals is unknown"@en, "Het vrij besteedbaar vermogen na de onttrekkingen is onbekend"@nl .
+pol:Wealth_ShortfallTooLong a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The shortfall lasts more than 1 year"@en, "Het tekort duurt langer dan 1 jaar"@nl .
+pol:Wealth_ShortfallUnknown a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "How long the shortfall lasts is unknown"@en, "Onbekend hoe lang het tekort duurt"@nl .
+pol:Wealth_IncomeDropLate a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The income drop is more than 10 years away"@en, "De inkomensdaling is verder dan 10 jaar weg"@nl .
+pol:Wealth_IncomeDropUnknown a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "When the income drops is unknown"@en, "Onbekend wanneer het inkomen daalt"@nl .
+pol:Wealth_LoanTooHigh a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The loan is above 67.5% of the value or EUR 5 million"@en, "De financiering is hoger dan 67,5% van de waarde of EUR 5 miljoen"@nl .
+pol:Wealth_PlanOld a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The Rabo Vermogensplan is older than 3 months"@en, "Het Rabo Vermogensplan is ouder dan 3 maanden"@nl .
+pol:Wealth_PlanUnknown a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether there is a recent Rabo Vermogensplan"@en, "Onbekend of er een recent Rabo Vermogensplan is"@nl .
+pol:Wealth_WithdrawalTooLow a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The yearly withdrawal is below the shortfall"@en, "De jaarlijkse onttrekking is lager dan het tekort"@nl .
+pol:Wealth_WithdrawalUnknown a pol:Reason ; pol:reasonOf pol:WealthSolutions ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The available wealth, the shortfall or the term is unknown"@en, "Het beschikbare vermogen, het tekort of de looptijd is onbekend"@nl .
+pol:ExceptionZoning a pol:Rule ; dct:identifier "X18" ; dct:source "AB-6.2.1.3" ;
+    skos:prefLabel "The zoning exception has a municipal proof"@en, "De uitzondering omgevingsplan heeft een bewijs van de gemeente"@nl ;
+    pol:policyQuote "De aanvrager heeft een bewijs van de gemeente waaruit blijkt dat wonen is toegestaan als:"@nl ;
+    skos:scopeNote "With this exception chapter 5's zoning violation becomes 'only via Explain'. Violated without a municipal proof that living is allowed, missing if unknown."@en .
+pol:ZoningExc_Explain a pol:Reason ; pol:reasonOf pol:ExceptionZoning ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "Living is not allowed by the zoning; possible via the zoning exception"@en, "Wonen is niet toegestaan volgens de bestemming; mogelijk via de uitzondering omgevingsplan"@nl .
+pol:ZoningExc_NoProof a pol:Reason ; pol:reasonOf pol:ExceptionZoning ; pol:reasonOutcome pol:Violated ; skos:prefLabel "There is no municipal proof that living is allowed"@en, "Er is geen bewijs van de gemeente dat wonen is toegestaan"@nl .
+pol:ZoningExc_ProofUnknown a pol:Reason ; pol:reasonOf pol:ExceptionZoning ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether there is a municipal proof"@en, "Onbekend of er een bewijs van de gemeente is"@nl .
+pol:ExceptionNoCompletionGuarantee a pol:Rule ; dct:identifier "X19" ; dct:source "AB-6.2.1.3" ;
+    pol:bufferShare 0.20 ;
+    pol:bufferShareTurnkey 0.10 ;
+    skos:prefLabel "Without a completion guarantee there is a buffer"@en, "Zonder afbouwgarantie is er een buffer"@nl ;
+    pol:policyQuote "De buffer is minimaal 20% (10% bij turnkey anders dan paragraaf 5.5.1.2) van de koop-/aanneemsom (exclusief de kosten voor de grond)."@nl ;
+    skos:scopeNote "With this exception chapter 5's missing completion guarantee becomes 'only via Explain'. Violated if the applicant does not know the risks, or the buffer is below 20% (10% turnkey) of the purchase and construction sum without the land; missing if unknown."@en ;
+    pol:assumption "Turnkey is chapter 5's TurnkeyBuild; 'turnkey other than 5.5.1.2' is not distinguished."@en .
+pol:GuaranteeExc_Explain a pol:Reason ; pol:reasonOf pol:ExceptionNoCompletionGuarantee ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "No completion guarantee; possible via the exception"@en, "Geen afbouwgarantie; mogelijk via de uitzondering"@nl .
+pol:GuaranteeExc_Risks a pol:Reason ; pol:reasonOf pol:ExceptionNoCompletionGuarantee ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The applicant does not know the risks of a bankruptcy of the contractor"@en, "De aanvrager is niet bekend met de risico's bij faillissement van de aannemer"@nl .
+pol:GuaranteeExc_RisksUnknown a pol:Reason ; pol:reasonOf pol:ExceptionNoCompletionGuarantee ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the applicant knows the risks"@en, "Onbekend of de aanvrager bekend is met de risico's"@nl .
+pol:GuaranteeExc_BufferLow a pol:Reason ; pol:reasonOf pol:ExceptionNoCompletionGuarantee ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The buffer is below 20% (10% turnkey) of the purchase and construction sum"@en, "De buffer is lager dan 20% (10% bij turnkey) van de koop-/aanneemsom"@nl .
+pol:GuaranteeExc_BufferUnknown a pol:Reason ; pol:reasonOf pol:ExceptionNoCompletionGuarantee ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The buffer or the purchase and construction sum is unknown"@en, "De buffer of de koop-/aanneemsom is onbekend"@nl .
+pol:ExceptionLegacyCollateral a pol:Rule ; dct:identifier "X20" ; dct:source "AB-6.2.1.3" ;
+    skos:prefLabel "An existing customer's collateral that is no longer in the policy meets its conditions"@en, "Een onderpand van een bestaande klant dat niet meer in het beleid staat, voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "De maximale verstrekkingsnorm is 90% van de marktwaarde uit het taxatierapport."@nl ;
+    skos:scopeNote "Only via Explain. Lending limit 90% (used by chapter 1, L12). Violated: interest-only requested; not bought from an existing customer and not an increase or refinancing; a refinancing above the existing loan; a buy-out above the overallotment and costs. Missing if unknown."@en ;
+    pol:assumption "The valuation (NWWI-validated report, or another valuation if validation is not possible) is not checked."@en .
+pol:Legacy_Explain a pol:Reason ; pol:reasonOf pol:ExceptionLegacyCollateral ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "The collateral is no longer in the policy; possible via the exception for existing customers"@en, "Het onderpand staat niet meer in het beleid; mogelijk via de uitzondering voor bestaande klanten"@nl .
+pol:Legacy_InterestOnly a pol:Reason ; pol:reasonOf pol:ExceptionLegacyCollateral ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Interest-only is not allowed"@en, "Aflossingsvrij lenen is niet toegestaan"@nl .
+pol:Legacy_NoRoute a pol:Reason ; pol:reasonOf pol:ExceptionLegacyCollateral ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not bought from an existing customer, and not an increase or refinancing"@en, "Niet gekocht van een bestaande klant, en geen verhoging of oversluiting"@nl .
+pol:Legacy_RouteUnknown a pol:Reason ; pol:reasonOf pol:ExceptionLegacyCollateral ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown whether the seller is an existing Rabobank mortgage customer"@en, "Onbekend of de verkoper een bestaande hypotheekklant van Rabobank is"@nl .
+pol:Legacy_RefinanceHigher a pol:Reason ; pol:reasonOf pol:ExceptionLegacyCollateral ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The new loan is above the existing loan"@en, "De nieuwe lening is hoger dan de bestaande lening"@nl .
+pol:Legacy_RefinanceUnknown a pol:Reason ; pol:reasonOf pol:ExceptionLegacyCollateral ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The existing loan total is unknown"@en, "De totale bestaande lening is onbekend"@nl .
+pol:Legacy_BuyOutTooHigh a pol:Reason ; pol:reasonOf pol:ExceptionLegacyCollateral ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The buy-out is above the overallotment and the financing costs"@en, "De uitkoopsom is hoger dan de overbedeling en de financieringskosten"@nl .
+pol:ExceptionMembershipRight a pol:Rule ; dct:identifier "X21" ; dct:source "AB-6.2.1.3" ;
+    skos:prefLabel "A membership right meets its conditions"@en, "Een lidmaatschapsrecht voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "De maximale verstrekkingsnorm is gelijk aan de (gecorrigeerde) zekerheidswaarde zoals beschreven in de statuten van de vereniging."@nl ;
+    skos:scopeNote "Only via Explain. Violated: not via a designated intermediary; the umbrella mortgage is not at Rabobank; no specialist assessment; the loan is above the security value; interest-only requested. Missing if unknown."@en ;
+    skos:editorialNote "Leasehold or a purchase solution may give other conditions: not modelled."@en .
+pol:Cond_DesignatedIntermediary_Fails a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: submitted via a designated intermediary"@en, "Niet voldaan: ingediend via een aangewezen intermediair"@nl .
+pol:Cond_DesignatedIntermediary_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: submitted via a designated intermediary"@en, "Onbekend: ingediend via een aangewezen intermediair"@nl .
+pol:Cond_UmbrellaAtRabobank_Fails a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the umbrella mortgage is at Rabobank"@en, "Niet voldaan: de parapluhypotheek is bij Rabobank"@nl .
+pol:Cond_UmbrellaAtRabobank_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the umbrella mortgage is at Rabobank"@en, "Onbekend: de parapluhypotheek is bij Rabobank"@nl .
+pol:Cond_SpecialistAssessed_Fails a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: a specialist assessed the statutes and the umbrella mortgage"@en, "Niet voldaan: een specialist heeft de statuten en de parapluhypotheek beoordeeld"@nl .
+pol:Cond_SpecialistAssessed_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: a specialist assessed the statutes and the umbrella mortgage"@en, "Onbekend: een specialist heeft de statuten en de parapluhypotheek beoordeeld"@nl .
+pol:Membership_Explain a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "A membership right is possible via the exception"@en, "Een lidmaatschapsrecht is mogelijk via de uitzondering"@nl .
+pol:Membership_AboveSecurityValue a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:Violated ; skos:prefLabel "The loan is above the security value"@en, "De lening is hoger dan de zekerheidswaarde"@nl .
+pol:Membership_SecurityValueUnknown a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The security value is unknown"@en, "De zekerheidswaarde is onbekend"@nl .
+pol:Membership_InterestOnly a pol:Reason ; pol:reasonOf pol:ExceptionMembershipRight ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Interest-only is not allowed"@en, "Aflossingsvrij lenen is niet toegestaan"@nl .
+pol:ExceptionIncome a pol:Rule ; dct:identifier "X22" ; dct:source "AB-6.2.1.2" ;
+    skos:prefLabel "An income exception meets its conditions"@en, "Een uitzondering op inkomen voldoet aan de voorwaarden"@nl ;
+    pol:policyQuote "De aanvrager koopt een eigen woning als hoofdverblijf."@nl ;
+    pol:minFreeWealth 1000000.0 ;
+    skos:scopeNote "Only via Explain. Top athlete and footballer: the income is of a listed kind and the applicant buys an own main residence. Foreign pension: from Belgium or Germany, in euros. Early pension: the amounts are known and the neutral scenario is used. Other benefits: received until at least the AOW age. Dividend and return on wealth: the loan is for the own main residence, Sr. PB or Wealth Management, at least EUR 1 million free wealth at Rabobank, the wealth at Rabobank, in euros, only for the mortgage costs, and the tool used; return on wealth also: private savings, in the applicant's name, not pledged; dividend also: savings in the company, all shares owned, an accountant's statement, withdrawable as box 2 income. Violated if a condition fails, missing if unknown."@en ;
+    pol:assumption "The yes/no facts are given by the case; the documents behind them (accountant's statement, pension statement) are not checked."@en ;
+    skos:editorialNote "The assessment income of each exception is not computed: top athlete (lowest of the 3-year average and the labour market scan), footballer (the full contract or CFK amount if the loan term is not longer, else as the top athlete), dividend (70% of the wealth divided by the term in years), return on wealth (the tool's outcome), other benefits (the lower amount if the income drops)."@en ;
+    skos:editorialNote "A foreign pension is tested in box 3 unless the other applicant has a higher income taxed in the Netherlands or interest deduction in box 1 is proven (AB-6.2.1.2): not checked; chapter 3 (I10) decides the box."@en .
+pol:IncomeExc_Explain a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:NeedsExplain ; skos:prefLabel "Income is counted via an income exception"@en, "Inkomen wordt meegenomen via een uitzondering op inkomen"@nl .
+pol:IncomeExc_FreeWealthLow a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Less than EUR 1 million free wealth at Rabobank"@en, "Minder dan EUR 1 miljoen vrij besteedbaar vermogen bij Rabobank"@nl .
+pol:IncomeExc_FreeWealthUnknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "The free wealth at Rabobank is unknown"@en, "Het vrij besteedbare vermogen bij Rabobank is onbekend"@nl .
+pol:Cond_IncListedKind_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the income is of a kind the exception lists"@en, "Niet voldaan: het inkomen bestaat uit een soort die de uitzondering noemt"@nl .
+pol:Cond_IncListedKind_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the income is of a kind the exception lists"@en, "Onbekend: het inkomen bestaat uit een soort die de uitzondering noemt"@nl .
+pol:Cond_IncMainResidence_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the applicant buys an own home as main residence"@en, "Niet voldaan: de aanvrager koopt een eigen woning als hoofdverblijf"@nl .
+pol:Cond_IncMainResidence_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the applicant buys an own home as main residence"@en, "Onbekend: de aanvrager koopt een eigen woning als hoofdverblijf"@nl .
+pol:Cond_IncPensionBeDe_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the pension comes from Belgium or Germany, under that country's pension system"@en, "Niet voldaan: de pensioenuitkering wordt ontvangen uit België of Duitsland, onder het pensioenstelsel van dat land"@nl .
+pol:Cond_IncPensionBeDe_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the pension comes from Belgium or Germany, under that country's pension system"@en, "Onbekend: de pensioenuitkering wordt ontvangen uit België of Duitsland, onder het pensioenstelsel van dat land"@nl .
+pol:Cond_IncPensionInEuro_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the pension is received in euros"@en, "Niet voldaan: de pensioenuitkering wordt ontvangen in euro's"@nl .
+pol:Cond_IncPensionInEuro_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the pension is received in euros"@en, "Onbekend: de pensioenuitkering wordt ontvangen in euro's"@nl .
+pol:Cond_IncEarlyPensionKnown_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the early pension and the pension from the AOW date are known"@en, "Niet voldaan: de hoogte van het vervroegd pensioen en het pensioen vanaf ingangsdatum AOW is bekend"@nl .
+pol:Cond_IncEarlyPensionKnown_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the early pension and the pension from the AOW date are known"@en, "Onbekend: de hoogte van het vervroegd pensioen en het pensioen vanaf ingangsdatum AOW is bekend"@nl .
+pol:Cond_IncNeutralScenario_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the amount of the neutral scenario of the paying institution is used"@en, "Niet voldaan: er wordt gerekend met het bedrag bij een neutraal scenario van de uitkerende instantie"@nl .
+pol:Cond_IncNeutralScenario_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the amount of the neutral scenario of the paying institution is used"@en, "Onbekend: er wordt gerekend met het bedrag bij een neutraal scenario van de uitkerende instantie"@nl .
+pol:Cond_IncUntilPensionAge_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the income is received until at least the AOW age or the start of the old-age pension"@en, "Niet voldaan: het inkomen wordt ontvangen tot minimaal de AOW-leeftijd of ingangsdatum ouderdomspensioen"@nl .
+pol:Cond_IncUntilPensionAge_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the income is received until at least the AOW age or the start of the old-age pension"@en, "Onbekend: het inkomen wordt ontvangen tot minimaal de AOW-leeftijd of ingangsdatum ouderdomspensioen"@nl .
+pol:Cond_IncLoanForMainResidence_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the loan is for acquiring, improving or making sustainable the own main residence, or for refinancing it"@en, "Niet voldaan: de lening is voor verwerving, verbetering of verduurzaming van de eigen woning als hoofdverblijf, of voor het oversluiten daarvan"@nl .
+pol:Cond_IncLoanForMainResidence_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the loan is for acquiring, improving or making sustainable the own main residence, or for refinancing it"@en, "Onbekend: de lening is voor verwerving, verbetering of verduurzaming van de eigen woning als hoofdverblijf, of voor het oversluiten daarvan"@nl .
+pol:Cond_IncPrivateBanking_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the applicant is in the target group Sr. PB or Wealth Management"@en, "Niet voldaan: de aanvrager valt onder de doelgroep Sr. PB of Wealth Management"@nl .
+pol:Cond_IncPrivateBanking_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the applicant is in the target group Sr. PB or Wealth Management"@en, "Onbekend: de aanvrager valt onder de doelgroep Sr. PB of Wealth Management"@nl .
+pol:Cond_IncWealthAtRabobank_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the required wealth is on an account at Rabobank"@en, "Niet voldaan: het benodigde vermogen staat op een rekening bij Rabobank"@nl .
+pol:Cond_IncWealthAtRabobank_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the required wealth is on an account at Rabobank"@en, "Onbekend: het benodigde vermogen staat op een rekening bij Rabobank"@nl .
+pol:Cond_IncWealthInEuro_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the required wealth is in euros"@en, "Niet voldaan: het benodigde vermogen is in euro's"@nl .
+pol:Cond_IncWealthInEuro_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the required wealth is in euros"@en, "Onbekend: het benodigde vermogen is in euro's"@nl .
+pol:Cond_IncWealthOnlyForMortgage_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the required wealth is only for the mortgage costs"@en, "Niet voldaan: het benodigde vermogen is alleen voor de hypotheeklasten"@nl .
+pol:Cond_IncWealthOnlyForMortgage_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the required wealth is only for the mortgage costs"@en, "Onbekend: het benodigde vermogen is alleen voor de hypotheeklasten"@nl .
+pol:Cond_IncWealthTool_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the tool 'Inkomen uit vermogen' is used"@en, "Niet voldaan: de rekentool 'Inkomen uit vermogen' is gebruikt"@nl .
+pol:Cond_IncWealthTool_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the tool 'Inkomen uit vermogen' is used"@en, "Onbekend: de rekentool 'Inkomen uit vermogen' is gebruikt"@nl .
+pol:Cond_IncPrivateSavings_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the required wealth is private savings, deposits or investments"@en, "Niet voldaan: het benodigde vermogen bestaat uit particuliere spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_IncPrivateSavings_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the required wealth is private savings, deposits or investments"@en, "Onbekend: het benodigde vermogen bestaat uit particuliere spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_IncWealthInName_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the required wealth is in the applicant's name"@en, "Niet voldaan: het benodigde vermogen staat op naam van de aanvrager"@nl .
+pol:Cond_IncWealthInName_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the required wealth is in the applicant's name"@en, "Onbekend: het benodigde vermogen staat op naam van de aanvrager"@nl .
+pol:Cond_IncWealthNotPledged_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the required wealth is not pledged"@en, "Niet voldaan: het benodigde vermogen is niet verpand"@nl .
+pol:Cond_IncWealthNotPledged_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the required wealth is not pledged"@en, "Onbekend: het benodigde vermogen is niet verpand"@nl .
+pol:Cond_IncCompanySavings_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the wealth in the company is savings, deposits or investments"@en, "Niet voldaan: het benodigde vermogen in de onderneming bestaat uit spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_IncCompanySavings_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the wealth in the company is savings, deposits or investments"@en, "Onbekend: het benodigde vermogen in de onderneming bestaat uit spaar-, deposito- en/of beleggingstegoeden"@nl .
+pol:Cond_IncSharesOwned_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the applicants own all shares of the inactive company"@en, "Niet voldaan: de aandelen van de niet-actieve onderneming zijn voor 100% in bezit van de aanvrager(s)"@nl .
+pol:Cond_IncSharesOwned_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the applicants own all shares of the inactive company"@en, "Onbekend: de aandelen van de niet-actieve onderneming zijn voor 100% in bezit van de aanvrager(s)"@nl .
+pol:Cond_IncDividendAllowed_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: an accountant's statement shows the dividend meets the statutory and legal requirements"@en, "Niet voldaan: een verklaring van de accountant toont dat de dividenduitkeringen voldoen aan de statutaire en wettelijke vereisten"@nl .
+pol:Cond_IncDividendAllowed_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: an accountant's statement shows the dividend meets the statutory and legal requirements"@en, "Onbekend: een verklaring van de accountant toont dat de dividenduitkeringen voldoen aan de statutaire en wettelijke vereisten"@nl .
+pol:Cond_IncDividendBox2_Fails a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:Violated ; skos:prefLabel "Not met: the dividend can be withdrawn as income of a director-major shareholder (box 2)"@en, "Niet voldaan: de dividenduitkeringen kunnen als inkomen als directeur-grootaandeelhouder worden onttrokken (box 2)"@nl .
+pol:Cond_IncDividendBox2_Unknown a pol:Reason ; pol:reasonOf pol:ExceptionIncome ; pol:reasonOutcome pol:MissingFact ; skos:prefLabel "Unknown: the dividend can be withdrawn as income of a director-major shareholder (box 2)"@en, "Onbekend: de dividenduitkeringen kunnen als inkomen als directeur-grootaandeelhouder worden onttrokken (box 2)"@nl .

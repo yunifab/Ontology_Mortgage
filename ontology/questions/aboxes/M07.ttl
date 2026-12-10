@@ -1,0 +1,10 @@
+# Q17 (M07): a farmhouse zoned agricultural, on four hectares; the customer lives there and uses the barns and land for business.
+# No amounts are given. The rules decide which section applies.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/M07#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:boerderij .
+c:boerderij a core:Property ; core:hasCollateralType core:FarmhouseAgricultural ; core:hasZoning core:ZoningAgricultural ;
+    core:hectares 4.0 ; core:businessUse true ; core:hasIntendedUse core:MainResidence .

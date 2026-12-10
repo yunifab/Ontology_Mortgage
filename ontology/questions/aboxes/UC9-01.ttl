@@ -1,0 +1,16 @@
+# Q28 (UC9-01): a woonark (= houseboat, vocabulary) with a fixed mooring rented from the municipality, in the ship register,
+# valued by an E.M.C.I. valuer. Loan 85% of the value, fully repaid in 20 years. Rabo Risk Rating R18.
+# Only the ratio 85% is given: a value of 100,000 and a loan of 85,000 stand for it (any value gives the same outcome).
+# Not given: life span, shore connection, split values (left out).
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/UC9-01#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:ark ; core:requestsLoan c:lening ; core:hasCheck c:rrr .
+c:lening a core:RequestedLoan ; core:securedBy c:ark ; core:hasPart c:deel1 .
+c:deel1 a core:LoanPart ; core:partAmount 85000.0 ; core:repaidBy core:PeriodicRepayment ; core:termMonths 240 .
+c:ark a core:Property ; core:hasCollateralType core:Houseboat ; core:inShipRegister true ; core:mooringSecured true ; core:hasValue c:waarde .
+c:waarde a core:PropertyValue ; core:valueAmount 100000.0 ; core:inSituation core:CurrentSituation ; core:byMethod core:ByReport ; core:byValuer core:ValuerEMCI .
+c:rrr a core:RiskRatingCheck ; core:resultsInRating c:rating .
+c:rating a core:RiskRating ; core:ratingValue 18 .

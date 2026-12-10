@@ -1,0 +1,437 @@
+# Generated from chunk_links.csv by creation/scripts/export_chunk_links.py; do not edit.
+@prefix chunk: <https://linq.example.org/passage/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix pol: <https://linq.example.org/ontology/rabo-policy#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<https://linq.example.org/ontology/mortgage-core#EnergyBudgetPurpose> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00023 .
+
+<https://linq.example.org/ontology/mortgage-core#EnergyProvisionsPurpose> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00022 .
+
+<https://linq.example.org/ontology/mortgage-core#NecessaryImprovementPurpose> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00027 .
+
+<https://linq.example.org/ontology/mortgage-core#RefinancingCostsPurpose> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00025 .
+
+<https://linq.example.org/ontology/mortgage-core#ResidualDebtPurpose> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00024 .
+
+<https://linq.example.org/ontology/mortgage-core#TestAfterDeductionEnds> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00012 .
+
+<https://linq.example.org/ontology/mortgage-core#TestAfterIncomeDrop> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00012 .
+
+<https://linq.example.org/ontology/mortgage-core#VvEArrearsPurpose> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00026 .
+
+<https://linq.example.org/ontology/mortgage-core#energyNeutral> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00017 .
+
+<https://linq.example.org/ontology/mortgage-core#newBuild> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00016 .
+
+<https://linq.example.org/ontology/mortgage-core#ofProduct> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00265 .
+
+<https://linq.example.org/ontology/mortgage-core#singleApplicant> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00013 .
+
+pol:AssessmentRate prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00011,
+        chunk:69ec6e3ca84c53de-00268 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00011 .
+
+pol:BridgingMaximum prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00029,
+        chunk:69ec6e3ca84c53de-00030,
+        chunk:69ec6e3ca84c53de-00033 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00031,
+        chunk:69ec6e3ca84c53de-00032 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00030 .
+
+pol:ConditionsPerCollateral prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00006 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00006 .
+
+pol:ConstructionDeposit prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00040 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00040 .
+
+pol:DoubleCosts prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00035,
+        chunk:69ec6e3ca84c53de-00036,
+        chunk:69ec6e3ca84c53de-00039 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00037,
+        chunk:69ec6e3ca84c53de-00038 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00035 .
+
+pol:ExcludedAmounts prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00018 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00013,
+        chunk:69ec6e3ca84c53de-00014,
+        chunk:69ec6e3ca84c53de-00015,
+        chunk:69ec6e3ca84c53de-00016,
+        chunk:69ec6e3ca84c53de-00017,
+        chunk:69ec6e3ca84c53de-00019,
+        chunk:69ec6e3ca84c53de-00020 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00018 .
+
+pol:FinancingBurden prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00010 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00012 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00010 .
+
+pol:InterestOnlyAfterIncrease prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00009 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00009 .
+
+pol:InterestOnlyEndDate prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00008 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00008 .
+
+pol:InterestOnlyMaximum prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00008 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00265 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00008 .
+
+pol:LoanDocuments prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00276,
+        chunk:69ec6e3ca84c53de-00277,
+        chunk:69ec6e3ca84c53de-00278,
+        chunk:69ec6e3ca84c53de-00279,
+        chunk:69ec6e3ca84c53de-00280,
+        chunk:69ec6e3ca84c53de-00281 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00278 .
+
+pol:MaxTerm prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00005 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00005 .
+
+pol:MaximumMortgage prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00021 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00022,
+        chunk:69ec6e3ca84c53de-00023,
+        chunk:69ec6e3ca84c53de-00024,
+        chunk:69ec6e3ca84c53de-00025,
+        chunk:69ec6e3ca84c53de-00026,
+        chunk:69ec6e3ca84c53de-00027 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00021 .
+
+pol:NHGRules prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00007 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00007 .
+
+pol:ProductRange prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00028 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00024 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00028 .
+
+pol:RepaymentMethod prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00005 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00005 .
+
+pol:StandaloneBridging prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00034 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00034 .
+
+pol:existingHome prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00037 .
+
+pol:highShare prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00032 .
+
+pol:labelRoom prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00014,
+        chunk:69ec6e3ca84c53de-00015 .
+
+pol:lowShare prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00032 .
+
+pol:maxResidualDebtMonths prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00024 .
+
+pol:measuresRoom prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00019,
+        chunk:69ec6e3ca84c53de-00020 .
+
+pol:newHome prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00038 .
+
+pol:saleCounts prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00031 .
+
+chunk:69ec6e3ca84c53de-00029 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00029" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1" ;
+    pol:textSha256 "b932f52895c9b594eddaa993564c6c0a2156196416872fa393672b4d29dd2af3" .
+
+chunk:69ec6e3ca84c53de-00033 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00033" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.1-overige-situaties" ;
+    pol:textSha256 "e567c1f2ef76fab9fbebff632b712dc36288b65b91a3d4205689132b5bf2dadb" .
+
+chunk:69ec6e3ca84c53de-00036 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00036" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.3-periode-dubbele-lasten" ;
+    pol:textSha256 "a340dc4d1eb63c5e7f15286863ca74756468e3a53961bcea7645856997b236af" .
+
+chunk:69ec6e3ca84c53de-00039 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00039" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.3-correctie-dubbele-lasten" ;
+    pol:textSha256 "a6a5c1320e0fa14e3ff1eacafefa27bd61a32c9dd4128595e19c1bc1313e1a2f" .
+
+chunk:69ec6e3ca84c53de-00268 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B2> ;
+    pol:chunkId "69ec6e3ca84c53de:00268" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-2" ;
+    pol:textSha256 "37f3ca68862293f4332ec10d4f613f223e896b7de4e406d51b66d89cd094d4b3" .
+
+chunk:69ec6e3ca84c53de-00276 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00276" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-ontbrekend-document-of-afwijken-document" ;
+    pol:textSha256 "75ab46b2e8ee71a6ef250b56e02f8b3057c96facca8fe85f583fbec13dc08bf9" .
+
+chunk:69ec6e3ca84c53de-00277 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00277" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-ontbrekend-document-of-afwijken-document" ;
+    pol:textSha256 "0f3e4f0458aff7a3b5b8db5e0100ba2f18569fa33d9ead5c7440d7f554e3fccd" .
+
+chunk:69ec6e3ca84c53de-00279 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00279" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-ontbrekend-document-of-afwijken-document" ;
+    pol:textSha256 "08e721b130f4ebdae7dc1d5628de53b8a508b6350345d31ee0f9d09872f0f32b" .
+
+chunk:69ec6e3ca84c53de-00280 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00280" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-ontbrekend-document-of-afwijken-document" ;
+    pol:textSha256 "81a740cbfa54e0dedd44f0a47c175dce29cf87894d0d1e25019f6fd61906f3d8" .
+
+chunk:69ec6e3ca84c53de-00281 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00281" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-ontbrekend-document-of-afwijken-document" ;
+    pol:textSha256 "2980694e883cbc6d970fcc9da648651700659460cc65b8cc00c1c5cae93f9bd3" .
+
+chunk:69ec6e3ca84c53de-00006 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.1.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00006" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.1.1" ;
+    pol:textSha256 "3d20d7587931fc8a41b3b450249714d50833b26f4f7cab463ce2c338b46a92d0" .
+
+chunk:69ec6e3ca84c53de-00007 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.1.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00007" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.1.2" ;
+    pol:textSha256 "d497ba70775bc013fcfcd8e4ee337e61c650fef1ec88bb9e1375ed1166d48d2f" .
+
+chunk:69ec6e3ca84c53de-00009 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00009" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.1.3-verhogen-in-combinatie-met-aflossingsvri" ;
+    pol:textSha256 "b1efcf3de6bf9e18a9557ce287c199c2525404a217c3e7ddc13f3a0acb6f1ac9" .
+
+chunk:69ec6e3ca84c53de-00010 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00010" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2" ;
+    pol:textSha256 "64c2ac3ce63a4bb7bc70994d9d337c854132550c8d14ebdab36367b88b03e378" .
+
+chunk:69ec6e3ca84c53de-00011 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00011" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2-toetsrente" ;
+    pol:textSha256 "9677fbe7f4f816a05dc82f20a7137224374e8dbed9c262b5dc98f6b9ca45c336" .
+
+chunk:69ec6e3ca84c53de-00013 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00013" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.2-alleenstaanden" ;
+    pol:textSha256 "6e450ebb8cf406aaeb3fe9f688290a4164b25fbfd5b97d260ff6ab668eed12e5" .
+
+chunk:69ec6e3ca84c53de-00014 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00014" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.2-energielabel-woning" ;
+    pol:textSha256 "6d35f61c9fd787bd32c126169fdeb9dfa8ea01a6059896782bf25973f3444e80" .
+
+chunk:69ec6e3ca84c53de-00015 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00015" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.2-energielabel-woning" ;
+    pol:textSha256 "f5c38f97b4436c4a23eabf6e6358e9789c3d92d0f495406b7ea2501b712937ec" .
+
+chunk:69ec6e3ca84c53de-00016 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00016" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.2-nieuwbouwwoning-of-transformatiebouw" ;
+    pol:textSha256 "55ce66160bd70577e080343c9b74eaa10a3f70ee000b7d78fd61ec603f24dc24" .
+
+chunk:69ec6e3ca84c53de-00017 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00017" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.2-nul-op-de-meter-woning-nodm-of-energiene" ;
+    pol:textSha256 "f5cea4ec1e9c8bb89234e02bc3d1d251ebf3f72d707a4648b0fa2e1f096e8318" .
+
+chunk:69ec6e3ca84c53de-00018 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00018" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.2-energiebesparende-maatregelen" ;
+    pol:textSha256 "313f9b1a0e195ada8af754cf92c9b680f5f53294799587d09041316ea90ec770" .
+
+chunk:69ec6e3ca84c53de-00019 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00019" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.2-energiebesparende-maatregelen" ;
+    pol:textSha256 "9307a9911ab8b11e20b5c72a5ff3e8d01addef9aa1c2355627ea62c88e1a1f3d" .
+
+chunk:69ec6e3ca84c53de-00020 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00020" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.2-energiebesparende-maatregelen" ;
+    pol:textSha256 "daf80b0505cc795f2b4d24009dc2f7bf029545b51435446df5a72e3be09d1ea3" .
+
+chunk:69ec6e3ca84c53de-00021 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00021" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.3" ;
+    pol:textSha256 "49628af17aae0ed1aee3daf88185996c4314cdd92f8f0ce30283280080609ee7" .
+
+chunk:69ec6e3ca84c53de-00022 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00022" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.3-energiebesparende-voorzieningen" ;
+    pol:textSha256 "ea2fa4b265fc7d33b85e765d80dae8414908303b5627084016d56f3c00e06833" .
+
+chunk:69ec6e3ca84c53de-00023 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00023" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.3-energiebespaarbudget" ;
+    pol:textSha256 "8f9da70b07d59635c3207116ebe99f5b8f957092b4134db36d6e16231ae1702b" .
+
+chunk:69ec6e3ca84c53de-00025 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00025" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.3-oversluiten-bestaande-lening-met-meefina" ;
+    pol:textSha256 "7edba0070ee2e5fcc21251b3dc6a0cdfc1f4da49e27af878512cac5b0fb65245" .
+
+chunk:69ec6e3ca84c53de-00026 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00026" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.3-achterstallige-betaling-vve" ;
+    pol:textSha256 "69563e07a252be7717c227a407d2f88c583b15c64c4351c27937d7d81569cab8" .
+
+chunk:69ec6e3ca84c53de-00027 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00027" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.3-noodzakelijke-woningverbetering" ;
+    pol:textSha256 "2aeb2179b4f4877b3c71954b93a9fdf9d3330ef0173f47bb95fd9ac2679c0ad5" .
+
+chunk:69ec6e3ca84c53de-00028 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4> ;
+    pol:chunkId "69ec6e3ca84c53de:00028" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4" ;
+    pol:textSha256 "34a1a1c20d07a531e62322e5d1eafcc1db4ea6a92164e2efa0dc92c448f767d1" .
+
+chunk:69ec6e3ca84c53de-00030 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00030" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.1" ;
+    pol:textSha256 "494706d80388f0fc83125e23a878e6b002969761ba19eb9be6a300b3a4eb1f4d" .
+
+chunk:69ec6e3ca84c53de-00031 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00031" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.1-oude-woning-is-verkocht-en-wettelijke-be" ;
+    pol:textSha256 "182c75fbb22c8c85916125acde34a15560d8d952a434c2a948b1d2c3d40eb6cd" .
+
+chunk:69ec6e3ca84c53de-00034 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00034" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.2" ;
+    pol:textSha256 "07eaa5683b5f198b2865d95acd798c3897413f6bb0485ffed1f2b3c5f1886c7c" .
+
+chunk:69ec6e3ca84c53de-00035 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00035" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.3" ;
+    pol:textSha256 "f9588b7cfb3fe64a9365b1290c865a705990417d488c5f558c4ad15c9cde11dd" .
+
+chunk:69ec6e3ca84c53de-00037 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00037" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.3-aankoop-bestaande-bouw" ;
+    pol:textSha256 "90795a1dffdb5fecdcc4479c89b71297f0c070a4b27c65d34e6528d5f5175bc8" .
+
+chunk:69ec6e3ca84c53de-00038 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00038" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.3-aankoop-nieuwbouw" ;
+    pol:textSha256 "4eaa103df911cef590a266179395d0279e57392d477559ae13ede06a90042aa0" .
+
+chunk:69ec6e3ca84c53de-00040 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00040" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.2" ;
+    pol:textSha256 "33f110cf4d67450009b49f096ae1ddf15e516ef9e76c8b7f686520c028730800" .
+
+chunk:69ec6e3ca84c53de-00265 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B2> ;
+    pol:chunkId "69ec6e3ca84c53de:00265" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-2" ;
+    pol:textSha256 "c4378293a94e95cede1305641a05fde0158ef8b4a55f8bd71e0fd3c8cc15bb18" .
+
+chunk:69ec6e3ca84c53de-00278 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00278" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-ontbrekend-document-of-afwijken-document" ;
+    pol:textSha256 "bdf59babab995b40490fa0d8ae6a78eae9e678dac4a612f033d911ab65ff2d66" .
+
+chunk:69ec6e3ca84c53de-00012 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.2.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00012" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.2.1" ;
+    pol:textSha256 "165b57fdd440f8df02bc7ffd237594e5958eb5bc344c25a51e506784ac5c708e" .
+
+chunk:69ec6e3ca84c53de-00032 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.4.1.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00032" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.4.1.1-overige-situaties" ;
+    pol:textSha256 "abe14568d26235bb3db57e81182982ad17f67c8f520e6aad42c0c7628d1d9026" .
+
+chunk:69ec6e3ca84c53de-00005 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00005" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.1" ;
+    pol:textSha256 "0efd42a4755af24f92f0effd578ffaef29c2fb4dd4f3adf252f08602e9127f09" .
+
+chunk:69ec6e3ca84c53de-00008 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00008" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.1.3" ;
+    pol:textSha256 "daca6da3522cc588f4648dd6f7db39f605af071ded0c7b6e3cd26db8b9cca376" .
+
+chunk:69ec6e3ca84c53de-00024 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-1.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00024" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-1.3-meefinancieren-restschuld" ;
+    pol:textSha256 "fec7818999196d60df590722b932bdd2d3f5d4ca5b2f3fc7b04604f219a9473e" .
+

@@ -1,0 +1,10 @@
+# Q19 (UC2-04): "Een woning is € 400.000 waard. Wat is het maximale aflossingsvrije bedrag?"
+# Curated A-box (written by an AI assistant, Claude, with the project owner): only what the question says. No loan is given, so none is entered.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/UC2-04#> .
+
+c:aanvraag a core:Application ; core:concernsProperty c:woning .
+c:woning a core:Property ; core:hasValue c:waarde .
+c:waarde a core:PropertyValue ; core:valueAmount 400000.0 ; core:inSituation core:CurrentSituation .

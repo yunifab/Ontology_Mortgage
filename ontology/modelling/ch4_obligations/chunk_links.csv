@@ -1,0 +1,23 @@
+rule,chunk_id,basis,part,note
+ObligationCorrection,69ec6e3ca84c53de:00109,quote,,
+BKRCredit,69ec6e3ca84c53de:00110,quote,,
+SmallOverdraft,69ec6e3ca84c53de:00111,quote,,
+HomeLoanAnnuity,69ec6e3ca84c53de:00112,quote,,
+HomeLoanAnnuity,69ec6e3ca84c53de:00117,section,core:ObOtherHomeLoan,section AB-4.4 loan for another home
+FamilyLoanGift,69ec6e3ca84c53de:00114,quote,,
+FamilyLoanGift,69ec6e3ca84c53de:00113,section,,section AB-4.3.1 the construction
+FamilyLoanGift,69ec6e3ca84c53de:00115,section,,section AB-4.3.1 conditions of the gift
+FamilyLoanGift,69ec6e3ca84c53de:00116,section,,section AB-4.3.1 no interest-only at Rabobank
+ActualBurden,69ec6e3ca84c53de:00119,quote,,
+ActualBurden,69ec6e3ca84c53de:00118,section,core:ObOwnCompany,section AB-4.5 own company
+ActualBurden,69ec6e3ca84c53de:00123,section,core:ObAlimonyPaid,section AB-4.8 alimony paid
+ActualBurden,69ec6e3ca84c53de:00126,section,core:ObMooringRights,section AB-4.9.2 mooring rights
+StudentLoanDUO,69ec6e3ca84c53de:00120,quote,,
+StudentLoanDUO,69ec6e3ca84c53de:00121,table,,section AB-4.7 the grossing-up table
+StudentLoanDUO,69ec6e3ca84c53de:00122,section,,section AB-4.7 build-up phase and performance grant
+GroundRent,69ec6e3ca84c53de:00124,quote,,
+GroundRent,69ec6e3ca84c53de:00125,table,,section AB-4.9.1 the table by period until revision
+RentAndLivingIn,69ec6e3ca84c53de:00127,quote,,
+RentAndLivingIn,69ec6e3ca84c53de:00128,section,core:ObLivingIn,section AB-4.11 living in
+PaymentPause,69ec6e3ca84c53de:00129,quote,,
+TotalObligations,69ec6e3ca84c53de:00109,quote,,

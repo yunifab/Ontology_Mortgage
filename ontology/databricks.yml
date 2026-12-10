@@ -1,0 +1,91 @@
+# Databricks Asset Bundle: the ontology job "check -> build".
+#
+#   databricks bundle validate          # check this file
+#   databricks bundle deploy            # create or update the job in the workspace (target dev)
+#   databricks bundle run ontology_check_build     # start one run now ("Run now")
+#
+# Fill in everything marked <...>. The schedule is PAUSED: switch it on in the job's page (or set UNPAUSED) when the
+# job has run well once. Code is synced from this folder; the data comes from a Unity Catalog volume.
+# Not yet tested in our workspace: expect to adjust the cluster settings (runtime version, node type).
+
+bundle:
+  name: ontology
+
+sync:
+  exclude:                     # not needed to check and build; keeps the upload small
+    - runs/**
+    - results/**
+    - data/**
+
+variables:
+  passages:
+    description: The policy chunks (passages.parquet, chunking structure-v2)
+    default: /Volumes/<catalog>/<schema>/<volume>/passages.parquet
+  sections:
+    description: The policy sections with their text (sections.jsonl)
+    default: /Volumes/<catalog>/<schema>/<volume>/sections.jsonl
+  model_out:
+    description: Where the built model/ is copied (ontology.ttl, rules.dlog, shapes.ttl, vocabulary.csv, ...)
+    default: /Volumes/<catalog>/<schema>/<volume>/model
+  notify:
+    description: Who gets an email when a run fails
+    default: <your.name@company.com>
+
+targets:
+  dev:
+    mode: development          # deploys as "[dev <user>] ..." and pauses schedules: safe to try
+    default: true
+    workspace:
+      host: https://adb-<workspace-id>.<n>.azuredatabricks.net
+
+resources:
+  jobs:
+    ontology_check_build:
+      name: ontology - check and build
+      description: Checks the ontology (packages, data, every policy quote, rebuild proof) and builds model/ from modelling/.
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"        # every night at 02:00
+        timezone_id: Europe/Amsterdam
+        pause_status: PAUSED
+      email_notifications:
+        on_failure:
+          - ${var.notify}
+      max_concurrent_runs: 1
+
+      job_clusters:
+        - job_cluster_key: small
+          new_cluster:                              # a small single-node cluster, started for the run and stopped after
+            spark_version: 15.4.x-scala2.12         # Databricks Runtime 15.4 LTS: Python 3.11
+            node_type_id: Standard_DS3_v2           # Azure; any small node type works
+            num_workers: 0
+            spark_conf:
+              spark.databricks.cluster.profile: singleNode
+              spark.master: "local[*]"
+            custom_tags:
+              ResourceClass: SingleNode
+
+      tasks:
+        - task_key: check
+          job_cluster_key: small
+          spark_python_task:
+            python_file: ./creation/job.py
+            parameters: ["check", "--passages", "${var.passages}", "--sections", "${var.sections}"]
+          libraries:
+            - pypi: { package: "rdflib>=7.0" }
+            - pypi: { package: "httpx>=0.27" }
+            - pypi: { package: "pytest>=8.0" }
+            # pandas and pyarrow are already on the runtime
+
+        - task_key: build
+          depends_on:
+            - task_key: check                       # only when the check passed
+          job_cluster_key: small
+          spark_python_task:
+            python_file: ./creation/job.py
+            parameters: ["build", "--passages", "${var.passages}", "--sections", "${var.sections}",
+                         "--out", "${var.model_out}", "--commit", "${bundle.git.commit}"]
+          libraries:
+            - pypi: { package: "rdflib>=7.0" }
+            - pypi: { package: "httpx>=0.27" }
+            - pypi: { package: "pytest>=8.0" }
+            # pandas and pyarrow are already on the runtime

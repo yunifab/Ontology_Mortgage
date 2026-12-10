@@ -1,0 +1,27 @@
+# Q27 (UC7-01): applicants a father (45), his son (17) and a family friend as third debtor; submitted by a Rabobank
+# advisor with Basis conditions. Terraced house, EUR 350,000 by a validated valuation report. Loan EUR 340,000, of
+# which EUR 60,000 interest-only, 30 years. RRR 12.
+# Ages become dates of birth: application date 2026-11-26, father born 1981-06-01 (45), son born 2009-06-01 (17).
+# The friend's age is not given, so no date of birth. All three are applicants and debtors.
+# Tussenwoning = regular home (vocabulary); validated report. The lending limit (100%) follows from chapter 5.
+# The loan has two parts: 60,000 interest-only and 280,000 annuity, both 360 months.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix c: <https://linq.example.org/case/UC7-01#> .
+
+c:aanvraag a core:Application ; core:applicationDate "2026-11-26"^^xsd:date ;
+    core:hasApplicant c:vader, c:zoon, c:vriend ; core:requestsLoan c:lening ; core:concernsProperty c:woning ;
+    core:submittedBy c:adviseur ; core:hasCheck c:rrr .
+c:adviseur a core:Advisor ; core:worksThrough core:ChannelRabobank .
+c:vader a people:Person ; core:dateOfBirth "1981-06-01"^^xsd:date .
+c:zoon a people:Person ; core:dateOfBirth "2009-06-01"^^xsd:date .
+c:vriend a people:Person .
+c:lening a core:RequestedLoan ; core:underConditions core:BasisConditions ; core:securedBy c:woning ;
+    core:hasDebtor c:vader, c:zoon, c:vriend ; core:hasPart c:deel1, c:deel2 .
+c:deel1 a core:LoanPart ; core:partAmount 60000.0 ; core:ofProduct core:InterestOnlyMortgage ; core:repaidBy core:RepaymentAtOnce ; core:termMonths 360 .
+c:deel2 a core:LoanPart ; core:partAmount 280000.0 ; core:ofProduct core:AnnuityMortgage ; core:repaidBy core:PeriodicRepayment ; core:termMonths 360 .
+c:woning a core:Property ; core:hasCollateralType core:RegularHome ; core:hasValue c:waarde .
+c:waarde a core:PropertyValue ; core:valueAmount 350000.0 ; core:inSituation core:CurrentSituation ; core:byMethod core:ByReport ; core:nwwiValidated true .
+c:rrr a core:RiskRatingCheck ; core:resultsInRating c:rating .
+c:rating a core:RiskRating ; core:ratingValue 12 .

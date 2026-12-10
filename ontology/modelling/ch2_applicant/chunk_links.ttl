@@ -1,0 +1,179 @@
+# Generated from chunk_links.csv by creation/scripts/export_chunk_links.py; do not edit.
+@prefix chunk: <https://linq.example.org/passage/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix pol: <https://linq.example.org/ontology/rabo-policy#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<https://linq.example.org/ontology/mortgage-core#PermanentCareStay> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00240 .
+
+<https://linq.example.org/ontology/mortgage-core#TypeArticle50Permanent> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00045 .
+
+<https://linq.example.org/ontology/mortgage-core#TypeArticle50Residence> prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00045 .
+
+pol:ApplicantOwnerAndResident prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00042 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00240 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00042 .
+
+pol:CheckValidity prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00263,
+        chunk:69ec6e3ca84c53de-00272,
+        chunk:69ec6e3ca84c53de-00273,
+        chunk:69ec6e3ca84c53de-00282 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00272 .
+
+pol:CreditChecks prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00048 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00048 .
+
+pol:CreditCodes prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00049,
+        chunk:69ec6e3ca84c53de-00050,
+        chunk:69ec6e3ca84c53de-00051 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00049 .
+
+pol:DebtorDocument prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00044 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00045 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00044 .
+
+pol:MinAge prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00041 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00041 .
+
+pol:NumberOfDebtors prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00042 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00042 .
+
+pol:OwnersAreDebtors prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00042 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00042 .
+
+pol:Rating_High prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00241 .
+
+pol:Rating_UnjustifiedDefault prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00241 .
+
+pol:RegisterHit prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00046 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00046 .
+
+pol:RequiredDocuments prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00282 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00282 .
+
+pol:ResidenceAndNationality prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00043 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00043 .
+
+pol:RiskRating prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00047 ;
+    pol:partChunk chunk:69ec6e3ca84c53de-00241 ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00047 .
+
+chunk:69ec6e3ca84c53de-00050 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.4.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00050" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.4.3-uitkomst-bkr" ;
+    pol:textSha256 "cd767f352dadcc5bc440d0c9188c09c22057226a8eaba49f16c023b258565b48" .
+
+chunk:69ec6e3ca84c53de-00051 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.4.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00051" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.4.3-uitkomst-bkr" ;
+    pol:textSha256 "ffbca5d9c8bc8c1cb8844111144397eda0b52873bc0eac368a17f38b821836a4" .
+
+chunk:69ec6e3ca84c53de-00263 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-6.2.1.4> ;
+    pol:chunkId "69ec6e3ca84c53de:00263" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-6.2.1.4" ;
+    pol:textSha256 "340abab5d79d985a22375b628e5155d0278e96e6b5b1ff32ed2f1efdc9d146bd" .
+
+chunk:69ec6e3ca84c53de-00273 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00273" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-geldigheidsduur-document" ;
+    pol:textSha256 "902d316feb5039c56c2b4dc52e1920bcc8187cc507dbb68b152c4c28e02b230a" .
+
+chunk:69ec6e3ca84c53de-00041 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00041" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.1" ;
+    pol:textSha256 "cc28a3580e8071c5283d0aacbbadf9b0932e26f70303b4aea472aae807dadf7c" .
+
+chunk:69ec6e3ca84c53de-00043 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00043" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.3" ;
+    pol:textSha256 "1109b390e95c658d213f99a03886f1b79a845947f64da44cb2dd79eb8c0a4e31" .
+
+chunk:69ec6e3ca84c53de-00044 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00044" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.3" ;
+    pol:textSha256 "95a5261af315d3c208f248770ca7b0710f8a5f462699568bdc2ea302d7c421f2" .
+
+chunk:69ec6e3ca84c53de-00046 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.4.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00046" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.4.1" ;
+    pol:textSha256 "3ef28c1c545c1510a203df980ffd76b6db1b8d2dd536d438c95c4b1ce10b0a45" .
+
+chunk:69ec6e3ca84c53de-00047 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.4.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00047" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.4.2" ;
+    pol:textSha256 "7b603731d93d3c9e6170b3c438bf749a80e1d1936f43ed5d737f17867cfd3e6a" .
+
+chunk:69ec6e3ca84c53de-00048 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.4.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00048" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.4.3" ;
+    pol:textSha256 "ff60d61c922fb487dc394264cc801ebedfbc8fa9a35930a6ac8292af9e205677" .
+
+chunk:69ec6e3ca84c53de-00049 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.4.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00049" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.4.3-uitkomst-bkr" ;
+    pol:textSha256 "10687b97d2cb3f2ebac379333eadada73632226ac1dee293063d4709de9d2029" .
+
+chunk:69ec6e3ca84c53de-00240 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-6.2.1.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00240" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-6.2.1.1-bewoningsplicht" ;
+    pol:textSha256 "ddcbe2cc524da2978d86b444934f2d63b6f261a23257fadaa0723406bf003301" .
+
+chunk:69ec6e3ca84c53de-00272 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00272" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-geldigheidsduur-document" ;
+    pol:textSha256 "8fd5f9cf288153431a01c1519a95606ce3740b3ad65fa35ed15a92d4478f46f3" .
+
+chunk:69ec6e3ca84c53de-00045 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.3> ;
+    pol:chunkId "69ec6e3ca84c53de:00045" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.3" ;
+    pol:textSha256 "128642246678eb8770824c3f51e529e1b8533bc6be4eda1e55e12d4bdfc9222a" .
+
+chunk:69ec6e3ca84c53de-00241 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-6.2.1.1> ;
+    pol:chunkId "69ec6e3ca84c53de:00241" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-6.2.1.1-rabo-risk-rating-rrr" ;
+    pol:textSha256 "542401e6c26c53fec1641de4437839a6f6fc88b819f5b462f0050a81fcb560c5" .
+
+chunk:69ec6e3ca84c53de-00282 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/BIJ-B3> ;
+    pol:chunkId "69ec6e3ca84c53de:00282" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-3-ontbrekend-document-of-afwijken-document" ;
+    pol:textSha256 "5e0c2784c0e3ccc1d7a0d2a0125da849164899035be6bba12ee8e1c61c54a42f" .
+
+chunk:69ec6e3ca84c53de-00042 a pol:PolicyChunk ;
+    dcterms:isPartOf <https://linq.example.org/policy/AB-2.2> ;
+    pol:chunkId "69ec6e3ca84c53de:00042" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-2.2" ;
+    pol:textSha256 "69f206bf5abd2eef601cd77f10e9dddadbbb487160ca87e9c57d8f32d0bad807" .
+

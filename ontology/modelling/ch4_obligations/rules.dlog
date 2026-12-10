@@ -1,0 +1,239 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Chapter 4 rules (DRAFT): V1-V13. Data (obligation table, BKR table, DUO table, conditions, limits): rule_catalog.ttl.
+# Uses chapter 1 (pol:currentValue, pol:interestOnlyRequested, pol:requestedPart), chapter 2 (pol:applicationDebtor,
+# core:hasAgreementType) and chapter 5 (pol:collateral). Amounts are yearly. An unknown fact gives missingFact.
+
+# Helpers
+[?app, pol:obligationPerson, ?p] :- [?app, core:hasApplicant, ?p] .
+[?app, pol:obligationPerson, ?p] :- [?app, pol:applicationDebtor, ?p] .
+[?app, pol:applicantObligation, ?o] :- [?app, pol:obligationPerson, ?p], [?o, core:obligationOf, ?p] .
+[?o, pol:obligationKind, ?k] :- [?o, core:ofObligationKind, ?k] .
+[?o, pol:obligationKind, core:ObBKRCredit] :- [?o, core:hasAgreementType, ?c] .
+[?o, pol:correctedBy, ?m] :- [?o, pol:obligationKind, ?k], [?k, pol:correctedBy, ?m] .
+[?o, pol:excluded, true] :- [?o, core:paidOffBeforeStart, true], [?o, core:payoffProof, true] .
+
+# V1 (AB-4): every obligation, and payoff before the loan starts
+[?app, pol:checked, pol:ObligationCorrection] :- [?app, pol:applicantObligation, ?o] .
+[?f, pol:because, pol:Obl_KindUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], NOT EXISTS ?k IN [?o, pol:obligationKind, ?k],
+    SKOLEM("finding", ?app, pol:Obl_KindUnknown, ?o, ?f) .
+[?f, pol:because, pol:Obl_PayoffProof], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, core:paidOffBeforeStart, true], NOT [?o, core:payoffProof, true],
+    SKOLEM("finding", ?app, pol:Obl_PayoffProof, ?o, ?f) .
+
+# V4 (AB-4.3, AB-4.4): annuity on the remaining principal
+[?o, pol:builtUpOr0, ?b] :- [?o, core:builtUpValue, ?b] .
+[?o, pol:builtUpOr0, 0.0] :- [?o, core:remainingPrincipal, ?p], NOT EXISTS ?b IN [?o, core:builtUpValue, ?b] .
+[?o, pol:longTerm, true] :- [?o, core:interestOnlyLoan, true] .
+[?o, pol:longTerm, true] :- [?o, core:fullyBuiltUp, false] .
+[?o, pol:annuityMonths, ?x] :- [?o, pol:longTerm, true], [pol:HomeLoanAnnuity, pol:maxTermMonths, ?x] .
+[?o, pol:annuityMonths, ?n] :- [?o, core:remainingTermMonths, ?t], NOT [?o, pol:longTerm, true], [pol:HomeLoanAnnuity, pol:maxTermMonths, ?x], BIND(IF(?t > ?x, ?x, ?t) AS ?n) .
+[?o, pol:annuityYearly, ?y] :- [?o, core:remainingPrincipal, ?p], [?o, pol:builtUpOr0, ?b], [?o, core:loanRatePct, ?r], FILTER(?r > 0), [?o, pol:annuityMonths, ?n],
+    BIND(?r / 1200 AS ?i), BIND((?p - ?b) * ?i / (1 - POW(1 + ?i, 0 - ?n)) * 12 AS ?y) .
+[?o, pol:annuityYearly, ?y] :- [?o, core:remainingPrincipal, ?p], [?o, pol:builtUpOr0, ?b], [?o, core:loanRatePct, ?r], FILTER(?r = 0), [?o, pol:annuityMonths, ?n], BIND((?p - ?b) / ?n * 12 AS ?y) .
+[?o, pol:candidate, ?y] :- [?o, pol:correctedBy, pol:ByAnnuity], [?o, pol:annuityYearly, ?y] .
+[?app, pol:checked, pol:HomeLoanAnnuity] :- [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByAnnuity] .
+[?o, pol:needsAnnuity, true] :- [?o, pol:correctedBy, pol:ByAnnuity] .
+[?o, pol:needsAnnuity, true] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrAnnuity] .
+[?o, pol:needsAnnuity, true] :- [?o, pol:familyNotOK, true] .
+[?f, pol:because, pol:Obl_AnnuityUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:needsAnnuity, true], NOT [?o, pol:excluded, true], NOT EXISTS ?y IN [?o, pol:annuityYearly, ?y],
+    SKOLEM("finding", ?app, pol:Obl_AnnuityUnknown, ?o, ?f) .
+
+# V2 (AB-4.1): BKR credits by their code
+[?app, pol:checked, pol:BKRCredit] :- [?app, pol:applicantObligation, ?o], [?o, core:hasAgreementType, ?c] .
+[?o, pol:candidate, ?y] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrByTerm], [?o, core:registeredAmount, ?a], [?o, core:registeredTermMonths, ?n], FILTER(?n > 0), BIND(?a / ?n * 12 AS ?y) .
+[?o, pol:oaEarly, true] :- [?o, core:firstRepaymentDate, ?d], [pol:BKRCredit, pol:oaCutoffDate, ?c], FILTER(?d < ?c) .
+[?o, pol:candidate, ?y] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrByTermWithCutoff], [?o, core:registeredAmount, ?a], [?o, core:registeredTermMonths, ?n], FILTER(?n > 0),
+    [?o, pol:oaEarly, true], [pol:BKRCredit, pol:oaShare, ?s], BIND(?a / ?s / ?n * 12 AS ?y) .
+[?o, pol:candidate, ?y] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrByTermWithCutoff], [?o, core:registeredAmount, ?a], [?o, core:registeredTermMonths, ?n], FILTER(?n > 0),
+    NOT [?o, pol:oaEarly, true], BIND(?a / ?n * 12 AS ?y) .
+[?o, pol:candidate, ?y] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrYearlyShare], [?c, pol:bkrShare, ?s], [?o, core:registeredAmount, ?a], BIND(?a * ?s AS ?y) .
+[?o, pol:candidate, ?y] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrActualUnlessIKV], [?o, core:yearlyAmount, ?y], NOT [?o, core:inIKV, true] .
+[?o, pol:candidate, 0.0] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrActualUnlessIKV], [?o, core:inIKV, true] .
+[?o, pol:candidate, ?y] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrAnnuity], [?o, pol:annuityYearly, ?y] .
+[?o, pol:candidate, ?y] :- [?o, core:hasAgreementType, ?c], [?c, pol:bkrCorrection, pol:CorrActual], [?o, core:yearlyAmount, ?y] .
+[?f, pol:because, pol:Obl_BKRUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, core:hasAgreementType, ?c], NOT [?o, pol:excluded, true], [?c, pol:bkrCorrection, ?m], FILTER(?m = pol:CorrByTerm || ?m = pol:CorrByTermWithCutoff || ?m = pol:CorrYearlyShare), NOT EXISTS ?a IN [?o, core:registeredAmount, ?a],
+    SKOLEM("finding", ?app, pol:Obl_BKRUnknown, ?o, ?f) .
+[?f, pol:because, pol:Obl_BKRUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, core:hasAgreementType, ?c], NOT [?o, pol:excluded, true], [?c, pol:bkrCorrection, ?m], FILTER(?m = pol:CorrByTerm || ?m = pol:CorrByTermWithCutoff), NOT EXISTS ?n IN [?o, core:registeredTermMonths, ?n],
+    SKOLEM("finding", ?app, pol:Obl_BKRUnknown, ?o, ?f) .
+
+# V3 (AB-4.2): small overdraft
+[?o, pol:candidate, ?y] :- [?o, pol:correctedBy, pol:ByLimitShare], [?o, core:accountCreditLimit, ?l], [pol:SmallOverdraft, pol:yearlyShare, ?s], BIND(?l * ?s AS ?y) .
+[?app, pol:checked, pol:SmallOverdraft] :- [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByLimitShare] .
+[?f, pol:because, pol:Obl_LimitUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByLimitShare], NOT EXISTS ?l IN [?o, core:accountCreditLimit, ?l],
+    SKOLEM("finding", ?app, pol:Obl_LimitUnknown, ?o, ?f) .
+
+# V5 (AB-4.3.1): family loan with a loan-and-gift construction
+[?app, pol:checked, pol:FamilyLoanGift] :- [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan] .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_FromParents, pol:obligationMustBe, ?r], [?o, core:fromParentsToChild, ?x], FILTER(?x != ?r) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:fromParentsToChild, ?x] .
+[?f, pol:because, pol:OCond_FromParents_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_FromParents, pol:obligationMustBe, ?r], [?o, core:fromParentsToChild, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:OCond_FromParents_Fails, ?o, ?f) .
+[?f, pol:because, pol:OCond_FromParents_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:fromParentsToChild, ?x],
+    SKOLEM("finding", ?app, pol:OCond_FromParents_Unknown, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_NoMortgageRegistration, pol:obligationMustBe, ?r], [?o, core:noMortgageRegistration, ?x], FILTER(?x != ?r) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:noMortgageRegistration, ?x] .
+[?f, pol:because, pol:OCond_NoMortgageRegistration_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_NoMortgageRegistration, pol:obligationMustBe, ?r], [?o, core:noMortgageRegistration, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:OCond_NoMortgageRegistration_Fails, ?o, ?f) .
+[?f, pol:because, pol:OCond_NoMortgageRegistration_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:noMortgageRegistration, ?x],
+    SKOLEM("finding", ?app, pol:OCond_NoMortgageRegistration_Unknown, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_InWriting, pol:obligationMustBe, ?r], [?o, core:inWriting, ?x], FILTER(?x != ?r) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:inWriting, ?x] .
+[?f, pol:because, pol:OCond_InWriting_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_InWriting, pol:obligationMustBe, ?r], [?o, core:inWriting, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:OCond_InWriting_Fails, ?o, ?f) .
+[?f, pol:because, pol:OCond_InWriting_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:inWriting, ?x],
+    SKOLEM("finding", ?app, pol:OCond_InWriting_Unknown, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_NotClaimable, pol:obligationMustBe, ?r], [?o, core:notDirectlyClaimable, ?x], FILTER(?x != ?r) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:notDirectlyClaimable, ?x] .
+[?f, pol:because, pol:OCond_NotClaimable_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_NotClaimable, pol:obligationMustBe, ?r], [?o, core:notDirectlyClaimable, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:OCond_NotClaimable_Fails, ?o, ?f) .
+[?f, pol:because, pol:OCond_NotClaimable_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:notDirectlyClaimable, ?x],
+    SKOLEM("finding", ?app, pol:OCond_NotClaimable_Unknown, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_GiftAgreement, pol:obligationMustBe, ?r], [?o, core:giftAgreement, ?x], FILTER(?x != ?r) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:giftAgreement, ?x] .
+[?f, pol:because, pol:OCond_GiftAgreement_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_GiftAgreement, pol:obligationMustBe, ?r], [?o, core:giftAgreement, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:OCond_GiftAgreement_Fails, ?o, ?f) .
+[?f, pol:because, pol:OCond_GiftAgreement_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:giftAgreement, ?x],
+    SKOLEM("finding", ?app, pol:OCond_GiftAgreement_Unknown, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_GiftNotEnded, pol:obligationMustBe, ?r], [?o, core:giftNotEndedEarly, ?x], FILTER(?x != ?r) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:giftNotEndedEarly, ?x] .
+[?f, pol:because, pol:OCond_GiftNotEnded_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_GiftNotEnded, pol:obligationMustBe, ?r], [?o, core:giftNotEndedEarly, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:OCond_GiftNotEnded_Fails, ?o, ?f) .
+[?f, pol:because, pol:OCond_GiftNotEnded_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:giftNotEndedEarly, ?x],
+    SKOLEM("finding", ?app, pol:OCond_GiftNotEnded_Unknown, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_GiftExemption, pol:obligationMustBe, ?r], [?o, core:withinGiftExemption, ?x], FILTER(?x != ?r) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:withinGiftExemption, ?x] .
+[?f, pol:because, pol:OCond_GiftExemption_Fails], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [pol:OCond_GiftExemption, pol:obligationMustBe, ?r], [?o, core:withinGiftExemption, ?x], FILTER(?x != ?r),
+    SKOLEM("finding", ?app, pol:OCond_GiftExemption_Fails, ?o, ?f) .
+[?f, pol:because, pol:OCond_GiftExemption_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:withinGiftExemption, ?x],
+    SKOLEM("finding", ?app, pol:OCond_GiftExemption_Unknown, ?o, ?f) .
+[?app, pol:collateralValue, ?v] :- [?app, pol:collateral, ?h], [?h, pol:currentValue, ?v] .
+[?app, pol:longestRequestedTerm, ?t] :- AGGREGATE([?app, pol:requestedPart, ?x], [?x, core:termMonths, ?m] ON ?app BIND MAX(?m) AS ?t) .
+[?o, pol:familyNotOK, true] :- [?app, pol:applicantObligation, ?o], [?o, core:familyLoanAmount, ?a], [?app, pol:collateralValue, ?v], [pol:FamilyLoanGift, pol:maxShare, ?s], FILTER(?a > ?v * ?s) .
+[?f, pol:because, pol:Obl_FamilyAbove50], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [?o, core:familyLoanAmount, ?a], [?app, pol:collateralValue, ?v], [pol:FamilyLoanGift, pol:maxShare, ?s], FILTER(?a > ?v * ?s),
+    SKOLEM("finding", ?app, pol:Obl_FamilyAbove50, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?app, pol:applicantObligation, ?o], [?o, core:interestOnlyLoan, true], [?o, core:familyLoanTermMonths, ?n], [?app, pol:longestRequestedTerm, ?t], FILTER(?n < ?t) .
+[?f, pol:because, pol:Obl_FamilyTerm], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [?o, core:interestOnlyLoan, true], [?o, core:familyLoanTermMonths, ?n], [?app, pol:longestRequestedTerm, ?t], FILTER(?n < ?t),
+    SKOLEM("finding", ?app, pol:Obl_FamilyTerm, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [?o, core:giftTermMonths, ?g], [?o, core:familyLoanTermMonths, ?n], FILTER(?g < ?n) .
+[?f, pol:because, pol:Obl_GiftTerm], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [?o, core:giftTermMonths, ?g], [?o, core:familyLoanTermMonths, ?n], FILTER(?g < ?n),
+    SKOLEM("finding", ?app, pol:Obl_GiftTerm, ?o, ?f) .
+[?o, pol:familyNotOK, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], [?o, core:yearlyGift, ?g], [?o, core:familyLoanYearlyBurden, ?b], FILTER(?g < ?b) .
+[?f, pol:because, pol:Obl_GiftTooLow], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], [?o, core:yearlyGift, ?g], [?o, core:familyLoanYearlyBurden, ?b], FILTER(?g < ?b),
+    SKOLEM("finding", ?app, pol:Obl_GiftTooLow, ?o, ?f) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:familyLoanAmount, ?x] .
+[?f, pol:because, pol:Obl_FamilyNumbersUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:familyLoanAmount, ?x],
+    SKOLEM("finding", ?app, pol:Obl_FamilyNumbersUnknown, ?o, ?f) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:familyLoanTermMonths, ?x] .
+[?f, pol:because, pol:Obl_FamilyNumbersUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:familyLoanTermMonths, ?x],
+    SKOLEM("finding", ?app, pol:Obl_FamilyNumbersUnknown, ?o, ?f) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:giftTermMonths, ?x] .
+[?f, pol:because, pol:Obl_FamilyNumbersUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:giftTermMonths, ?x],
+    SKOLEM("finding", ?app, pol:Obl_FamilyNumbersUnknown, ?o, ?f) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:yearlyGift, ?x] .
+[?f, pol:because, pol:Obl_FamilyNumbersUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:yearlyGift, ?x],
+    SKOLEM("finding", ?app, pol:Obl_FamilyNumbersUnknown, ?o, ?f) .
+[?o, pol:familyOpen, true] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:familyLoanYearlyBurden, ?x] .
+[?f, pol:because, pol:Obl_FamilyNumbersUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT EXISTS ?x IN [?o, core:familyLoanYearlyBurden, ?x],
+    SKOLEM("finding", ?app, pol:Obl_FamilyNumbersUnknown, ?o, ?f) .
+[?f, pol:because, pol:Obl_RabobankInterestOnly], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, core:ObFamilyLoan], NOT [?o, pol:familyNotOK, true], [?app, pol:collateral, ?h], [?h, pol:interestOnlyRequested, ?n], FILTER(?n > 0),
+    SKOLEM("finding", ?app, pol:Obl_RabobankInterestOnly, ?h, ?f) .
+[?o, pol:candidate, 0.0] :- [?o, pol:obligationKind, core:ObFamilyLoan], NOT [?o, pol:familyNotOK, true], NOT [?o, pol:familyOpen, true] .
+[?o, pol:candidate, ?y] :- [?o, pol:obligationKind, core:ObFamilyLoan], [?o, pol:familyNotOK, true], [?o, pol:annuityYearly, ?y] .
+
+# V6 (AB-4.5, AB-4.6, AB-4.8, AB-4.9.2): actual yearly burden
+[?o, pol:candidate, ?y] :- [?o, pol:correctedBy, pol:ByActualBurden], [?o, core:yearlyAmount, ?y] .
+[?app, pol:checked, pol:ActualBurden] :- [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByActualBurden] .
+[?f, pol:because, pol:Obl_ActualUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByActualBurden], NOT [?o, pol:excluded, true], NOT EXISTS ?y IN [?o, core:yearlyAmount, ?y],
+    SKOLEM("finding", ?app, pol:Obl_ActualUnknown, ?o, ?f) .
+
+# V7 (AB-4.7): DUO student loan
+[?o, pol:duoMin, ?m] :- [?o, core:duoRegime, ?r], [?r, pol:minMonthlyInstalment, ?m] .
+[?o, pol:duoMin, 0.0] :- [?o, pol:correctedBy, pol:ByDUORules], NOT EXISTS ?r IN [?o, core:duoRegime, ?r] .
+[?o, pol:duoActualOr0, ?x] :- [?o, core:duoActualMonthly, ?x] .
+[?o, pol:duoActualOr0, 0.0] :- [?o, pol:correctedBy, pol:ByDUORules], NOT EXISTS ?x IN [?o, core:duoActualMonthly, ?x] .
+[?o, pol:duoStatutoryOr0, ?x] :- [?o, core:duoStatutoryMonthly, ?x] .
+[?o, pol:duoStatutoryOr0, 0.0] :- [?o, pol:correctedBy, pol:ByDUORules], NOT EXISTS ?x IN [?o, core:duoStatutoryMonthly, ?x] .
+[?o, pol:duoMonthly, ?m] :- [?o, pol:duoActualOr0, ?a], [?o, pol:duoStatutoryOr0, ?s], [?o, pol:duoMin, ?n], BIND(IF(?a > ?s, ?a, ?s) AS ?h), BIND(IF(?h > ?n, ?h, ?n) AS ?m) .
+[?app, pol:duoFactor, ?x] :- [?app, core:weightedAssessmentRate, ?r], [?b, a, pol:DUOBracket], [?b, pol:rateAbove, ?lo], [?b, pol:rateUpTo, ?hi], FILTER(?r > ?lo && ?r <= ?hi), [?b, pol:duoFactor, ?x] .
+[?app, pol:duoFactor, ?x] :- [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByDUORules], NOT EXISTS ?r IN [?app, core:weightedAssessmentRate, ?r], [pol:StudentLoanDUO, pol:unknownRateFactor, ?x] .
+[?o, pol:candidate, ?y] :- [?app, pol:applicantObligation, ?o], [?o, pol:duoMonthly, ?m], FILTER(?m > 0), [?app, pol:duoFactor, ?x], BIND(?m * 12 * ?x AS ?y) .
+[?app, pol:checked, pol:StudentLoanDUO] :- [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByDUORules] .
+[?f, pol:because, pol:Obl_DUOUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByDUORules], NOT [?o, pol:excluded, true], NOT EXISTS ?a IN [?o, core:duoActualMonthly, ?a], NOT EXISTS ?s IN [?o, core:duoStatutoryMonthly, ?s],
+    SKOLEM("finding", ?app, pol:Obl_DUOUnknown, ?o, ?f) .
+
+# V9 (AB-4.9.1): ground rent by the period until its revision
+[?o, pol:canonEstimateCase, true] :- [?o, pol:correctedBy, pol:ByGroundRentRules], [?o, core:noCanonDue, true], [?o, core:yearsToRevision, ?y], [pol:GroundRent, pol:revisionYears, ?t], FILTER(?y < ?t) .
+[?o, pol:canonEstimateCase, true] :- [?o, pol:correctedBy, pol:ByGroundRentRules], [?o, core:leaseEndsWithinYears, ?y], [pol:GroundRent, pol:revisionYears, ?t], FILTER(?y < ?t) .
+[?o, pol:candidate, ?c] :- [?o, pol:correctedBy, pol:ByGroundRentRules], NOT [?o, pol:canonEstimateCase, true], [?o, core:yearsToRevision, ?y], [pol:GroundRent, pol:revisionYears, ?t], FILTER(?y >= ?t), [?o, core:currentCanon, ?c] .
+[?o, pol:candidate, ?m] :- [?o, pol:correctedBy, pol:ByGroundRentRules], NOT [?o, pol:canonEstimateCase, true], [?o, core:yearsToRevision, ?y], [pol:GroundRent, pol:revisionYears, ?t], FILTER(?y < ?t), [?o, core:currentCanon, ?c], [?o, core:futureCanon, ?u], BIND(IF(?c > ?u, ?c, ?u) AS ?m) .
+[?o, pol:candidate, ?m] :- [?o, pol:correctedBy, pol:ByGroundRentRules], NOT [?o, pol:canonEstimateCase, true], [?o, core:yearsToRevision, ?y], [pol:GroundRent, pol:revisionYears, ?t], FILTER(?y < ?t), [?o, core:currentCanon, ?c], NOT EXISTS ?u IN [?o, core:futureCanon, ?u], [pol:GroundRent, pol:unknownFutureFactor, ?x], BIND(?c * ?x AS ?m) .
+[?o, pol:canonCandidate, ?c] :- [?o, pol:canonEstimateCase, true], [?o, core:currentCanon, ?c] .
+[?o, pol:canonCandidate, ?c] :- [?o, pol:canonEstimateCase, true], [?o, core:futureCanon, ?c] .
+[?o, pol:canonCandidate, ?c] :- [?o, pol:canonEstimateCase, true], [?o, core:estimatedCanon, ?c] .
+[?o, pol:candidate, ?m] :- AGGREGATE([?o, pol:canonCandidate, ?c] ON ?o BIND MAX(?c) AS ?m) .
+[?app, pol:checked, pol:GroundRent] :- [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByGroundRentRules] .
+[?f, pol:because, pol:Obl_CanonUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByGroundRentRules], NOT [?o, pol:excluded, true], NOT [?o, pol:canonEstimateCase, true], NOT EXISTS ?y IN [?o, core:yearsToRevision, ?y],
+    SKOLEM("finding", ?app, pol:Obl_CanonUnknown, ?o, ?f) .
+[?f, pol:because, pol:Obl_CanonUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByGroundRentRules], NOT [?o, pol:excluded, true], NOT [?o, pol:canonEstimateCase, true], NOT EXISTS ?c IN [?o, core:currentCanon, ?c],
+    SKOLEM("finding", ?app, pol:Obl_CanonUnknown, ?o, ?f) .
+[?f, pol:because, pol:Obl_CanonUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByGroundRentRules], NOT [?o, pol:excluded, true], [?o, pol:canonEstimateCase, true], NOT EXISTS ?c IN [?o, core:futureCanon, ?c], NOT EXISTS ?e IN [?o, core:estimatedCanon, ?e],
+    SKOLEM("finding", ?app, pol:Obl_CanonUnknown, ?o, ?f) .
+
+# V11 (AB-4.10, AB-4.11): rent and living-in costs, at least EUR 750 a month
+[?o, pol:candidate, ?y] :- [?o, pol:correctedBy, pol:ByMinimumMonthly], [?o, core:monthlyAmount, ?m], [pol:RentAndLivingIn, pol:minMonthly, ?x], BIND(IF(?m > ?x, ?m, ?x) * 12 AS ?y) .
+[?app, pol:checked, pol:RentAndLivingIn] :- [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByMinimumMonthly] .
+[?f, pol:because, pol:Obl_MonthlyUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:correctedBy, pol:ByMinimumMonthly], NOT [?o, pol:excluded, true], NOT EXISTS ?m IN [?o, core:monthlyAmount, ?m],
+    SKOLEM("finding", ?app, pol:Obl_MonthlyUnknown, ?o, ?f) .
+
+# V12 (AB-4.12): payment pause account
+[?app, pol:checked, pol:PaymentPause] :- [?app, core:paymentPauseAccountActive, ?x] .
+[?f, pol:because, pol:Obl_PaymentPause], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, core:paymentPauseAccountActive, true],
+    SKOLEM("finding", ?app, pol:Obl_PaymentPause, ?app, ?f) .
+
+# V13 (AB-4): yearly correction per obligation and of the application
+[?o, pol:yearlyCorrection, ?y] :- [?o, pol:candidate, ?y], NOT [?o, pol:excluded, true] .
+[?o, pol:yearlyCorrection, 0.0] :- [?o, pol:excluded, true] .
+[?app, pol:applicationObligations, ?t] :- AGGREGATE([?app, pol:applicantObligation, ?o], [?o, pol:yearlyCorrection, ?y] ON ?app BIND SUM(?y) AS ?t) .
+[?app, pol:checked, pol:TotalObligations] :- [?app, pol:applicantObligation, ?o] .
+[?f, pol:because, pol:Obl_CorrectionUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, pol:obligationKind, ?k], NOT EXISTS ?y IN [?o, pol:yearlyCorrection, ?y],
+    SKOLEM("finding", ?app, pol:Obl_CorrectionUnknown, ?o, ?f) .

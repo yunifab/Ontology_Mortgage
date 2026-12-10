@@ -1,0 +1,100 @@
+rule,id,chapter,competency_question
+ChangeSchema,B1,bb_servicing,"Which types of change are there, and which tests, advice, costs and interest-only rules apply to each (schema)?"
+HeaviestTest,B2,bb_servicing,"With several changes at once, which test applies (the heaviest)?"
+ServicingNHG,B3,bb_servicing,"With NHG, which rules apply?"
+ApplicantTestLevel,B4,bb_servicing,"Which level of applicant testing applies, and what does the limited test check (BKR, RRR)?"
+WOZValue,B7,bb_servicing,May the WOZ value be used?
+Revaluation,B8,bb_servicing,Must the collateral be revalued (loan above EUR 3 million)?
+ChangeInterestOnly,B9,bb_servicing,"How much interest-only may stay or be added on a change, and when does it get an end date?"
+DischargeServicing,B10,bb_servicing,Discharge of joint liability: which conditions hold?
+DeathContinuation,B11,bb_servicing,"Death: who may continue the loan, under which tests, and which documents show the heirs?"
+UnauthorisedLetting,B14,bb_servicing,Unauthorised letting: which changes are still possible?
+DocumentValidity,DL2,bij3_documents,Is every needed document valid on the offer date (document date plus its validity period)?
+PayslipValidity,DL3,bij3_documents,"Until when is a payslip or payment specification valid, for monthly and for 4-weekly pay?"
+DocumentDeviationAllowed,DL5,bij3_documents,"May a document that is missing, or does not meet its requirements, be deviated from (another document with the same information, or the four conditions)?"
+IncomeDocuments,DL6,bij3_documents,"Which documents are needed for this type of income (employment, enterprise, other work, PGB, alimony, pension, survivors, disability, benefits, rental)?"
+ObligationDocuments,DL7,bij3_documents,"Which documents are needed for this financial obligation (BKR credits, overdraft, loans, own company, DUO, alimony paid, ground rent, rent, living-in)?"
+CollateralDocuments,DL8,bij3_documents,"Which documents are needed for this collateral and situation (type of property, new build by form, renovation, extra work, leasehold, starter loan, rental, pledged account)?"
+ExplainDocuments,DL9,bij3_documents,Which documents are needed for this Explain case (custom solution or exception)?
+ChangeDocuments,DL10,bij3_documents,"Which documents are needed for this change to an existing loan (WOZ value, release from joint liability, death, temporary rental)?"
+MaxTerm,L1,ch1_loan,Is the term of each loan part at most 30 years?
+RepaymentMethod,L2,ch1_loan,How is each loan part repaid?
+ConditionsPerCollateral,L3,ch1_loan,Is there one set of conditions per collateral?
+NHGRules,L4,ch1_loan,"With NHG: which rules apply, and which one wins?"
+InterestOnlyMaximum,L6,ch1_loan,"Is interest-only allowed for this collateral, and within the maximum?"
+InterestOnlyEndDate,L7,ch1_loan,Does every interest-only mortgage have an end date?
+InterestOnlyAfterIncrease,L8,ch1_loan,"When the loan is increased, how much existing interest-only may stay?"
+AssessmentRate,L9,ch1_loan,Which assessment rate applies to each loan part?
+FinancingBurden,L10,ch1_loan,"Is the financing burden within the permitted burden, now and after a change within 10 years?"
+ExcludedAmounts,L11,ch1_loan,Which amounts stay outside the affordability test?
+MaximumMortgage,L12,ch1_loan,What is the maximum mortgage based on the collateral?
+ProductRange,L14,ch1_loan,"Which products can be requested, with which product rules?"
+BridgingMaximum,L15,ch1_loan,What is the maximum bridging mortgage?
+StandaloneBridging,L16,ch1_loan,Is a stand-alone bridging mortgage possible?
+DoubleCosts,L17,ch1_loan,"How long are the double costs, and must they be included?"
+ConstructionDeposit,L18,ch1_loan,"Is a construction deposit possible, and for how long?"
+LoanDocuments,L19,ch1_loan,Which documents are needed?
+MinAge,CQ1,ch2_applicant,Who can be an applicant?
+ApplicantOwnerAndResident,CQ2,ch2_applicant,When must the applicant be owner and resident of the home?
+OwnersAreDebtors,CQ3,ch2_applicant,Which persons must be debtors on the loan?
+NumberOfDebtors,CQ4,ch2_applicant,"How many debtors are allowed, through which channel and under which conditions?"
+ResidenceAndNationality,CQ5,ch2_applicant,Does the applicant meet the residence and nationality or residence-document requirement?
+DebtorDocument,CQ6,ch2_applicant,"Does this person's residence document allow them to be a debtor, and does their income count?"
+RegisterHit,CQ7,ch2_applicant,What follows from a hit in the EVA or SFH register?
+RiskRating,CQ8,ch2_applicant,Is the application acceptable given its Rabo Risk Rating?
+CreditChecks,CQ9,ch2_applicant,Which credit checks are required for this applicant?
+CreditCodes,CQ10,ch2_applicant,"Does a BKR code or arrears notification block the application, and does an exception apply?"
+CheckValidity,CQ11,ch2_applicant,Are the results of the checks valid on the offer date?
+RequiredDocuments,CQ12,ch2_applicant,Which documents are needed for this applicant?
+IncomeKindKnown,I1,ch3_income,"Which kinds of income are accepted, and how is the assessment income of each determined?"
+IncomeInEuro,I2,ch3_income,Is the income in euros?
+PensionDate,I3,ch3_income,Which AOW date is used: the standard AOW age or the definitive date?
+IBLUse,I5,ch3_income,May IBL be used?
+EmployerStatementIncome,I6,ch3_income,"Which components of the employer statement count, and how much (overtime and commission, bonus)?"
+ContractType,I7,ch3_income,"Which contract type applies, and what is its assessment income?"
+LabourMarketScan,I8,ch3_income,"May the labour market scan be used, and what does it give?"
+UntaxedIncome,I9,ch3_income,Untaxed income: which grossing-up factor?
+TaxBox,I10,ch3_income,Foreign or untaxed income: is the test in box 1 or box 3?
+FutureIncome,I11,ch3_income,"May future income within 6 months, or income after parental leave, be used?"
+TotalAssessmentIncome,I17,ch3_income,What is the total assessment income per applicant and of the application?
+ObligationCorrection,V1,ch4_obligations,"Which obligations are corrected, and is one paid off before the loan starts (with proof)?"
+BKRCredit,V2,ch4_obligations,"What is the yearly correction of a BKR credit, by its code?"
+SmallOverdraft,V3,ch4_obligations,What is the correction of an overdraft of EUR 250 or less?
+HomeLoanAnnuity,V4,ch4_obligations,What is the correction of a loan on the own home or on another home (annuity)?
+FamilyLoanGift,V5,ch4_obligations,"Does a family loan with a gift construction meet the conditions, so that it is not corrected?"
+ActualBurden,V6,ch4_obligations,What is the correction of an obligation to the own company or another loan not in BKR?
+StudentLoanDUO,V7,ch4_obligations,"What is the correction of a DUO student loan, and which grossing-up factor applies?"
+GroundRent,V9,ch4_obligations,"What is the correction of ground rent (canon, retribution), by the period until its revision?"
+RentAndLivingIn,V11,ch4_obligations,What is the correction of rent or living-in costs when the property is not the main residence?
+PaymentPause,V12,ch4_obligations,Is the payment pause account stopped?
+TotalObligations,V13,ch4_obligations,What is the total yearly correction of the application?
+CollateralTypeKnown,O1,ch5_collateral,"What type of collateral is this property, and is that type accepted?"
+GeneralConditions,O2,ch5_collateral,Does the property meet the general conditions for every collateral?
+ExtraHomeConditions,O3,ch5_collateral,"Is an extra home possible, and under which conditions?"
+ValuationMethodKnown,O4,ch5_collateral,Which valuation methods are allowed for this collateral and situation?
+DesktopValuation,O5,ch5_collateral,"Is a Rabobank Desktop Taxatie (Plus) of Calcasa allowed here, and if not, why?"
+ValuationReportRequirements,O6,ch5_collateral,"Does the valuation report meet the requirements for this type (validation, valuer, second valuer, split values)?"
+CollateralLendingLimit,O7,ch5_collateral,"What is the maximum lending limit for this collateral and valuation method, and on which value?"
+InterestOnlyForType,O8,ch5_collateral,Is interest-only allowed for this collateral?
+TermForType,O9,ch5_collateral,Does the collateral limit the term of the loan?
+TypeConditions,O10,ch5_collateral,"Does the property meet the conditions of its type (use, area, ownership, registration, mooring, letting)?"
+OnlyNHGOrPlus,O11,ch5_collateral,Is the collateral only possible with NHG or with Plus conditions?
+NewBuildConditions,O12,ch5_collateral,"Which kind of new-build is this, and does it meet the new-build conditions?"
+NewBuildValue,O13,ch5_collateral,"What is the value of a new-build home, and when is a valuation report required?"
+LandRights,O14,ch5_collateral,"Is there leasehold (erfpacht) or a right of superficies (opstal), and must a specialist assess it?"
+UsufructConditions,O15,ch5_collateral,Is usufruct or a right of use on the collateral acceptable?
+PurchaseClauses,O16,ch5_collateral,"Is a purchase clause or purchase solution acceptable (anti-speculation clause, KoopGarant, ...)?"
+MortgageRank,O17,ch5_collateral,"Is the mortgage right in first rank, and on which properties (bridging)?"
+BuildingInsurance,O18,ch5_collateral,"Is building insurance in place, and is the proposition still open (conscientious objectors)?"
+PledgedAccountConditions,O19,ch5_collateral,"Can a savings or deposit account be pledged instead of repaying, and under which conditions?"
+DeviationRoute,X1,ch6_explain,"Which Explain route applies, and is the route Afwijkingen still possible?"
+ExplainGeneralRules,X2,ch6_explain,"Do the general rules for a custom solution hold (Explain form, no letting, one collateral, purpose of the loan)?"
+ExplainCombination,X3,ch6_explain,Is the combination of custom solutions and exceptions allowed?
+CustomSolutionNHG,X4,ch6_explain,"Can this custom solution be combined with NHG, and what applies then?"
+NonAnnuityOutcome,X5,ch6_explain,Does the non-annuity affordability test pass?
+CapitalBuffer,X6,ch6_explain,Is the minimum capital buffer there?
+SeniorDefinition,X7,ch6_explain,Is the applicant a senior?
+SeniorFixedRate,X8,ch6_explain,"Do the senior conditions hold (minimum fixed-rate period, at most 80% from the pension age)?"
+SeniorLTV,X9,ch6_explain,Does the chosen custom solution meet its additional conditions?
+CheaperLivingSeniors,X11,ch6_explain,"Does a solution with private wealth meet its conditions (target group, assets, limits, withdrawals)?"
+TemporaryShortfallSeniors,X12,ch6_explain,"Does a collateral exception apply, and do its conditions hold?"
