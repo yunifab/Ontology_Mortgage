@@ -46,9 +46,10 @@ There are **two pipelines and one hand-off**. The build pipeline (1-3) **writes*
 
 ## Skills
 
-Step-by-step procedures for an assistant are in `.github/skills/` at the root of the repository (Copilot and Claude
-both read them). Each one reads the chapter's `modelling/<chapter>/STATUS.md` first and updates it last, so the work
-can continue in a new session or by another person: **the state of a chapter is in that file, not in a chat.**
+Step-by-step procedures for an assistant are in `.agent/skills/<skill>/SKILL.md` at the root of the repository.
+**Before a task in the table below, open the matching `SKILL.md` and follow it.** Each one reads the chapter's
+`modelling/<chapter>/STATUS.md` first and updates it last, so the work can continue in a new session or by another
+person: **the state of a chapter is in that file, not in a chat.**
 
 | skill | pipeline | when |
 |---|---|---|
