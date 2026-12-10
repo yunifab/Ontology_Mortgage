@@ -1,6 +1,6 @@
-Copied on 2026-12-08 from modelling/
-Git commit: 36229b9
-Not committed at that moment: bij3_documents/core.ttl, bij3_documents/rule_catalog.ttl, bij3_documents/chunk_links.ttl, bij3_documents/shapes.ttl, bij3_documents/rules.dlog
+Copied on 2026-12-10 from modelling/
+Git commit: 8169cc6
+Not committed at that moment: shared/sources.ttl, ch1_loan/chunk_links.ttl, ch2_applicant/chunk_links.ttl, ch3_income/chunk_links.ttl, ch4_obligations/chunk_links.ttl, ch5_collateral/chunk_links.ttl, ch6_explain/chunk_links.ttl, bb_servicing/chunk_links.ttl, bij3_documents/chunk_links.ttl, ch3_income/shapes.ttl, ch4_obligations/shapes.ttl, ch6_explain/shapes.ttl, bb_servicing/shapes.ttl, bij3_documents/shapes.ttl
 
 Source files (sha256, first 12 characters):
   c1ae56707842  shared/core.ttl
@@ -8,40 +8,40 @@ Source files (sha256, first 12 characters):
   50ed1935d1cd  shared/countries.ttl
   b1ad30d5dc14  shared/chunks.ttl
   df3bc748a2e0  shared/provenance.ttl
-  95fcffded131  shared/sources.ttl
+  a1de7f569dba  shared/sources.ttl
   7234d39a1e7a  ch1_loan/core.ttl
   52980a0b4f90  ch1_loan/rule_catalog.ttl
-  3b7738f52655  ch1_loan/chunk_links.ttl
+  0bc3686646d7  ch1_loan/chunk_links.ttl
   1ab2b28808da  ch2_applicant/core.ttl
   d34b3aec0749  ch2_applicant/rule_catalog.ttl
-  eb68848919a9  ch2_applicant/chunk_links.ttl
+  397e8e76d79a  ch2_applicant/chunk_links.ttl
   90e6b3c9a9b2  ch3_income/core.ttl
   d92b1c668cc5  ch3_income/rule_catalog.ttl
-  f7cff1bc72ef  ch3_income/chunk_links.ttl
+  8fad9a4953e4  ch3_income/chunk_links.ttl
   0a58765ce47f  ch4_obligations/core.ttl
   c41eec23d2f9  ch4_obligations/rule_catalog.ttl
-  36465632f1cb  ch4_obligations/chunk_links.ttl
+  39f06b05dfd8  ch4_obligations/chunk_links.ttl
   cc067d902d57  ch5_collateral/core.ttl
   27f48436fa1f  ch5_collateral/rule_catalog.ttl
-  c90f7b94d8e4  ch5_collateral/chunk_links.ttl
+  d77462ff32b4  ch5_collateral/chunk_links.ttl
   7fc89756d022  ch6_explain/core.ttl
   581da43a6853  ch6_explain/rule_catalog.ttl
-  2f3be854a5f0  ch6_explain/chunk_links.ttl
+  a402e5a604a3  ch6_explain/chunk_links.ttl
   cffdf3482ced  bb_servicing/core.ttl
   448d57de44d3  bb_servicing/rule_catalog.ttl
-  df4abdb701ab  bb_servicing/chunk_links.ttl
+  4ae752635b1f  bb_servicing/chunk_links.ttl
   ab27cdac2cb4  bij3_documents/core.ttl
   f38cb48af50f  bij3_documents/rule_catalog.ttl
-  2196f8efc6b1  bij3_documents/chunk_links.ttl
+  f45d362b6f80  bij3_documents/chunk_links.ttl
   999cc1b0a406  shared/shapes.ttl
   2992ae328220  ch1_loan/shapes.ttl
   b1738f9091a4  ch2_applicant/shapes.ttl
-  1330b341d6f8  ch3_income/shapes.ttl
-  be89223af7de  ch4_obligations/shapes.ttl
+  1c835efadd30  ch3_income/shapes.ttl
+  3db4b8825330  ch4_obligations/shapes.ttl
   0c8894d29c19  ch5_collateral/shapes.ttl
-  1ff56dedfe1b  ch6_explain/shapes.ttl
-  4bc09f0e27f7  bb_servicing/shapes.ttl
-  1877379435f0  bij3_documents/shapes.ttl
+  fe5d4ace14af  ch6_explain/shapes.ttl
+  9a4fed4d7749  bb_servicing/shapes.ttl
+  52b137c38278  bij3_documents/shapes.ttl
   0583b7b0df40  shared/findings.dlog
   fded69ef3b13  ch1_loan/rules.dlog
   7ea1f5eeed71  ch2_applicant/rules.dlog

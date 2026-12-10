@@ -13,11 +13,11 @@ Read `ontology/modelling/<chapter>/STATUS.md`. Steps 1-7 must be `approved`; if 
 
 ## Step 8: register and build
 
-1. If the chapter is not yet in `ontology/creation/chapters.py`, add one entry, following the docstring of that file
+1. If the chapter is not yet in `ontology/build/chapters.py`, add one entry, following the docstring of that file
    (`folder`, `title`, `review`, `shapes`, `rules_doc: "generic"`, `vocab_doc: "generic"`, and `documents` if its
    chunks come from more than one document). Every build and check script reads this list.
-2. `python creation/build.py`: rebuilds every generated file and `model/`.
-3. `python creation/check.py --tests` (about 4 minutes, needs RDFox). It must end with **ALL CHECKS PASSED**.
+2. `python build/build.py`: rebuilds every generated file and `model/`.
+3. `python build/check.py --tests` (about 4 minutes, needs RDFox). It must end with **ALL CHECKS PASSED**.
    If anything fails, report the failure and fix the **source**, never a generated file; then run it again.
 4. Read `model/MODEL_VERSION.txt` and report the rule count from the build.
 
@@ -30,7 +30,7 @@ Read `ontology/modelling/<chapter>/STATUS.md`. Steps 1-7 must be `approved`; if 
    questions from `STATUS.md`).
 3. Does the answer pipeline need anything? Usually not: `model/` is rebuilt and the LLM translation reads the new
    rules. If the chapter answers ground-truth questions that were `none` before, say so: re-scoring is a separate
-   task (skill `ontology-answer`), and `questions/questions.csv` is **not** changed by this skill.
+   task (skill `ontology-answer`), and `answer/questions/questions.csv` is **not** changed by this skill.
 
 ## After
 

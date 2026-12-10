@@ -6,7 +6,7 @@ description: GUIDE step 1 for the mortgage ontology. Write the competency questi
 # Step 1: competency questions
 
 Run commands from `ontology/`. The detailed instructions for the content are in
-`ontology/creation/prompts/01_competency_questions.md`: follow that prompt exactly; this skill adds what to do
+`ontology/build/prompts/01_competency_questions.md`: follow that prompt exactly; this skill adds what to do
 around it.
 
 ## Before
@@ -17,7 +17,7 @@ around it.
 
 ## Inputs
 
-- The policy chunks: `python creation/scripts/show_chunks.py "<section>" --doc <ab|bb>` (one call per section in
+- The policy chunks: `python build/scripts/show_chunks.py "<section>" --doc <ab|bb>` (one call per section in
   `STATUS.md`). Read them in full; the chunks are the only source. The search matches any section path that
   **contains** the text (`"4.2"` also finds 1.4.2 and 2.4.2): keep only the chunks whose path is your section, or
   search by the section title instead.

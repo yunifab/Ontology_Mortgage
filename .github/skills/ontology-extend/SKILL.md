@@ -13,7 +13,7 @@ Read `ontology/AGENTS.md` once per session if you have not.
 
 ## 1. Find or create the chapter
 
-- Existing chapters are listed in `ontology/creation/chapters.py` (folders in `ontology/modelling/`).
+- Existing chapters are listed in `ontology/build/chapters.py` (folders in `ontology/modelling/`).
 - **Continuing:** open `ontology/modelling/<chapter>/STATUS.md`. If a chapter exists without one, create it from
   [references/status-template.md](references/status-template.md) and fill in the steps already done by looking at
   which source files exist (do not guess approvals: mark them `done, approval not recorded`).
@@ -21,22 +21,22 @@ Read `ontology/AGENTS.md` once per session if you have not.
   (2) the policy section(s) and document (`ab` Acceptatiebeleid, `bb` Beheerbeleid), (3) the letter for the
   competency questions; it must not clash with L, CQ, I, V, O, X, B, DL. Create the folder and its `STATUS.md` from
   the template. For a new policy **document**, its chunks must be in `data/passages.parquet` and its sections in
-  `data/sections.jsonl` first: check with `python creation/scripts/show_chunks.py "<section>" --doc <doc>`.
+  `data/sections.jsonl` first: check with `python build/scripts/show_chunks.py "<section>" --doc <doc>`.
 
 ## 2. Make sure the starting point is clean
 
-From `ontology/`: `python creation/check.py`. It must end with **ALL CHECKS PASSED**. If it does not, stop and
+From `ontology/`: `python build/check.py`. It must end with **ALL CHECKS PASSED**. If it does not, stop and
 report: do not start on a broken base. Record the result and date in `STATUS.md` under "Log".
 
 ## 3. Say what is next, then hand over
 
-The steps and their skills (the method is `ontology/creation/GUIDE.md`):
+The steps and their skills (the method is `ontology/build/GUIDE.md`):
 
 | GUIDE step | skill | writes |
 |---|---|---|
 | 1 | `ontology-competency-questions` | `competency_questions.md` |
 | 2-4 | `ontology-model` | `vocabulary.csv`, `conceptual_model.md`, `fibo_mapping.md`, `core.ttl` |
-| 5-7 | `ontology-rules` | `rule_catalog.ttl`, `rules.dlog`, `chunk_links.csv`, `creation/tests/test_rules_<chapter>.py` |
+| 5-7 | `ontology-rules` | `rule_catalog.ttl`, `rules.dlog`, `chunk_links.csv`, `build/tests/test_rules_<chapter>.py` |
 | 8-9 | `ontology-register` | `chapters.py` entry, generated files, `EXPERT_REVIEW.md`, `build_log.md` entry |
 
 The next step is the first one in `STATUS.md` that is not `approved`. A step whose output exists but is not approved

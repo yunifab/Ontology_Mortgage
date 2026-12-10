@@ -6,18 +6,18 @@ description: GUIDE steps 5-7 for the mortgage ontology. Write a chapter's rules 
 # Steps 5-7: rules, chunk links, tests
 
 Three steps, **each followed by a review**. Do one step per run of this skill. Run commands from `ontology/`.
-The content of each step is specified by its prompt in `ontology/creation/prompts/`; follow it exactly.
+The content of each step is specified by its prompt in `ontology/build/prompts/`; follow it exactly.
 
 ## Before
 
 1. Read `ontology/modelling/<chapter>/STATUS.md`. Steps 1-4 must be `approved`; if not, stop and say so.
 2. Pick the first of steps 5, 6, 7 that is not `approved`. If it is `waiting for review`, tell the person what to
    review and stop. Otherwise set it to `in progress`.
-3. RDFox must be running for the tests (`python creation/check.py` says "RDFox: running").
+3. RDFox must be running for the tests (`python build/check.py` says "RDFox: running").
 
 ## Step 5: rules (`05_rules.md`)
 
-- Inputs: the chunks (`python creation/scripts/show_chunks.py "<section>" --doc <ab|bb>`), the approved questions
+- Inputs: the chunks (`python build/scripts/show_chunks.py "<section>" --doc <ab|bb>`), the approved questions
   and `core.ttl`, `ontology/modelling/shared/findings.ttl`, the examples
   `ontology/modelling/ch4_obligations/rule_catalog.ttl` and `rules.dlog`.
 - One rule per checkable competency question, **same number**.
@@ -35,19 +35,19 @@ The content of each step is specified by its prompt in `ontology/creation/prompt
 - Inputs: the approved `rule_catalog.ttl`, the chunks **with their ids**, the example
   `ontology/modelling/ch4_obligations/chunk_links.csv`.
 - Exactly one `quote` link per rule: the chunk that contains its quote.
-- Check: `python creation/build.py` (it stops on a quote that is not in its chunk; for a new chapter this needs the
+- Check: `python build/build.py` (it stops on a quote that is not in its chunk; for a new chapter this needs the
   `chapters.py` entry, so register it now and tell the person). Then read `modelling/unlinked_chunks.csv` for this
   chapter's sections: for every unlinked chunk say "expected" (introduction, definitions, lists) or "gap", and put
   the gaps in "Open questions".
 
 ## Step 7: tests (`07_tests.md`)
 
-- Inputs: the approved catalogue, Datalog and `core.ttl`, the example `ontology/creation/tests/test_rules_ch4.py`.
+- Inputs: the approved catalogue, Datalog and `core.ttl`, the example `ontology/build/tests/test_rules_ch4.py`.
 - A clean application with no findings of this chapter; per reason one case that changes **one** fact; the boundary
   (exactly at the limit is fine, just over is violated).
 - The expected outcome comes from the **policy text**, not from running the rules. If a test fails, check the policy
   first, then the rule; never change the expectation to make it pass without saying so.
-- Check: `python -m pytest creation/tests/test_rules_<chapter>.py`. Report passed / failed, and for each failure
+- Check: `python -m pytest build/tests/test_rules_<chapter>.py`. Report passed / failed, and for each failure
   whether the rule or the test is wrong and why.
 
 ## After each step: stop for review

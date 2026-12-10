@@ -6,7 +6,7 @@ description: GUIDE steps 2-4 for the mortgage ontology. Write the controlled voc
 # Steps 2-4: vocabulary, conceptual model, core.ttl
 
 Three steps, **each followed by a review**. Do one step per run of this skill. Run commands from `ontology/`.
-The content of each step is specified by its prompt in `ontology/creation/prompts/`; follow it exactly.
+The content of each step is specified by its prompt in `ontology/build/prompts/`; follow it exactly.
 
 ## Before
 
@@ -17,12 +17,12 @@ The content of each step is specified by its prompt in `ontology/creation/prompt
 
 ## Step 2: vocabulary (`02_vocabulary.md`)
 
-- Inputs: the chunks (`python creation/scripts/show_chunks.py "<section>" --doc <ab|bb>`), the approved
+- Inputs: the chunks (`python build/scripts/show_chunks.py "<section>" --doc <ab|bb>`), the approved
   `competency_questions.md`, **all existing terms** in `ontology/model/vocabulary.csv`, the example
   `ontology/modelling/ch4_obligations/vocabulary.csv`.
 - **Reuse before you add.** Search `model/vocabulary.csv` for every candidate term, in Dutch and English
   (`grep -i "<word>" model/vocabulary.csv`). Two names for one thing is the most common mistake.
-- Check: `python creation/build.py` writes `VOCABULARY.md` (for a chapter already in `chapters.py`; for a new chapter
+- Check: `python build/build.py` writes `VOCABULARY.md` (for a chapter already in `chapters.py`; for a new chapter
   the build reads it only after step 8, so check by hand that the CSV has the 16 columns and unique ids). Every term
   has a `policy_section`; every term the questions use is in the vocabulary or reused.
 

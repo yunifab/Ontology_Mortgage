@@ -2,7 +2,10 @@
 
 A diary of how we improve the domain ontology, in plain language.
 For each step: **what** we did, **why**, **what we learned**, and **what is open**.
-The log of the whole project is [`BUILD_LOG.md`](../../BUILD_LOG.md).
+The log of the earlier project (RAG and GraphRAG) is `BUILD_LOG.md` in the experimentation repository.
+
+**Folders since 10 December 2026:** `creation/` is now `build/`, and the answer and evaluation files moved into
+`answer/` and `evaluation/` (see `../AGENTS.md`). The entries below keep the paths as they were at the time.
 
 **Approach:** LOT as the process, competency questions as requirements and tests, reuse ideas from NeOn.
 One small policy area at a time; we start with Acceptatiebeleid chapter 2 (Aanvrager).

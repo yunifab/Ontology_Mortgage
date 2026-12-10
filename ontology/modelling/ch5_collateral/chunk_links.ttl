@@ -1,4 +1,4 @@
-# Generated from chunk_links.csv by creation/scripts/export_chunk_links.py; do not edit.
+# Generated from chunk_links.csv by build/scripts/export_chunk_links.py; do not edit.
 @prefix chunk: <https://linq.example.org/passage/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix pol: <https://linq.example.org/ontology/rabo-policy#> .

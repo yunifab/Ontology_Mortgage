@@ -5,5 +5,5 @@ pyarrow>=14      # reads passages.parquet (the levels)
 jupyter          # to open and run the notebook
 rdflib>=7.0      # the build scripts, the checks, and the LLM translation
 groq>=0.30       # the LLM translation (consistency.py llm); needs GROQ_API_KEY
-pytest>=8.0      # the rule tests (creation/tests), run by creation/check.py --tests
-openpyxl         # optional: the Excel review files (creation/scripts/make_expert_review.py without --md-only)
+pytest>=8.0      # the rule tests (build/tests), run by build/check.py --tests
+openpyxl         # optional: the Excel review files (build/scripts/make_expert_review.py without --md-only)

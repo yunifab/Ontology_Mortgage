@@ -9,4 +9,4 @@ variable.
 | `passages.parquet` | the policy chunks of the team (chunking `structure-v2`); every rule links to its chunks | `PASSAGES` |
 | `sections.jsonl` | the policy sections with their text (id, title, pages, text); the rule tests check quotes against it | `SECTIONS` |
 
-`python creation/check.py` says whether both are found.
+`python build/check.py` says whether both are found.

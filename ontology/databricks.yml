@@ -68,7 +68,7 @@ resources:
         - task_key: check
           job_cluster_key: small
           spark_python_task:
-            python_file: ./creation/job.py
+            python_file: ./build/job.py
             parameters: ["check", "--passages", "${var.passages}", "--sections", "${var.sections}"]
           libraries:
             - pypi: { package: "rdflib>=7.0" }
@@ -81,7 +81,7 @@ resources:
             - task_key: check                       # only when the check passed
           job_cluster_key: small
           spark_python_task:
-            python_file: ./creation/job.py
+            python_file: ./build/job.py
             parameters: ["build", "--passages", "${var.passages}", "--sections", "${var.sections}",
                          "--out", "${var.model_out}", "--commit", "${bundle.git.commit}"]
           libraries:

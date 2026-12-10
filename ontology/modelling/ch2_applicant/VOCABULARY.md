@@ -1,6 +1,6 @@
 # Vocabulary of chapter 2 (Applicant)
 
-Generated from `vocabulary.csv` by `creation/scripts/export_vocabulary_ch2.py`; do not edit.
+Generated from `vocabulary.csv` by `build/scripts/export_vocabulary_ch2.py`; do not edit.
 
 **Draft: 101 terms, 0 approved.** Definitions: 4 quoted from a source, 60 paraphrased from a source, 9 for our own grouping names, 28 to verify, 0 verified by an expert. All need expert approval.
 
