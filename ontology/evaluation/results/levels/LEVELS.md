@@ -86,6 +86,65 @@ out of the OWL model that steps 3-4 of the build produce, and only 70 of the 670
 show little value, the honest reading is "*this derived* taxonomy adds little". A taxonomy or thesaurus made on
 purpose, as its own build step, could score differently.
 
+## A first reading of the results (12 December 2026)
+
+Our own metric, not the team lead's scoring: **did each level find the policy pieces that hold the answer?**
+(`answer/questions/ground_truth_passages.csv`). 30 of the 31 questions can be scored; one has no answer pieces in the
+policy. Data: the files in this folder (runs of 6 December).
+
+| level | share of needed pieces found | questions with *all* pieces found | pieces handed over |
+|---|---|---|---|
+| 1 word list | 0.40 | 8 | 5 |
+| 2 + metadata | **0.60** | 12 | 5 |
+| 3 + taxonomy | 0.63 | 13 | 5 |
+| 4 + thesaurus | 0.58 | 11 | 5 |
+| 5 full ontology | **0.94** | 26 | **8.5** |
+
+Per step, question by question:
+
+| step | better | worse | same |
+|---|---|---|---|
+| 1 → 2 (metadata) | **14** | 2 | 14 |
+| 2 → 3 (taxonomy) | 4 | 1 | 25 |
+| 3 → 4 (thesaurus) | 1 | **4** | 25 |
+| 4 → 5 (ontology) | **17** | 1 | 12 |
+
+Per question type (share of needed pieces found):
+
+| type | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| lookup | 0.50 | 0.82 | 0.82 | 0.75 | 1.00 |
+| coded_filter | 0.33 | 0.52 | 0.55 | 0.55 | 0.94 |
+| judgement | 0.37 | 0.55 | 0.60 | 0.60 | 0.98 |
+| derived | 0.40 | 0.50 | 0.50 | 0.30 | 0.80 |
+
+**What we believe**
+
+- **Metadata is a real signal.** It helps 14 questions and hurts 2, across every question type, and it is cheap: only
+  "where does this term come from", recorded while building the vocabulary.
+- **The full ontology is the biggest step**, most of all for the case questions (judgement: 0.60 → 0.98).
+
+**What we do not believe yet**
+
+- **Taxonomy and thesaurus: no signal, only noise.** With 30 questions, "4 better, 1 worse" or "1 better, 4 worse"
+  can be chance. Fairly: *these derived versions* add nothing measurable (they are read out of the model, not built on
+  purpose; see above).
+- **Level 1 is too low.** Among many tied pieces it picks arbitrarily (S01: 26 pieces tie). Part of the metadata
+  gain is really "metadata breaks the ties"; with a fair tie-break, level 1 would score higher and the metadata step
+  would look smaller.
+
+**What is inflated**
+
+- **Level 5's 0.94 is not a fair comparison yet:** it hands over 8.5 pieces instead of 5 (more chances to hit), and it
+  is the **curated** translation, prepared by hand with the expected answers visible: a best case, not what a product
+  would do. The direction of the jump from 4 to 5 is real; its size is too large. The real-world number needs the LLM
+  translation.
+
+**Overall.** There is enough signal for a story: the vocabulary with metadata is cheap and clearly helps; the rules
+are where the big value is; taxonomy and thesaurus, as we have them, add nothing yet. Before the numbers are relied
+on, fix three things: (1) a fair tie-break at level 1; (2) the same number of pieces at every level; (3) report per
+question type, with the curated level 5 clearly labelled as a best case.
+
 ## The method
 
 The 31 ground-truth questions, answered by retrieval at six levels. Each level adds one building block of the
