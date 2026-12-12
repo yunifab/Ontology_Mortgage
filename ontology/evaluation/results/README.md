@@ -19,6 +19,9 @@ Every question is answered in three ways. The file names say which.
 
 ## Top level: the main results (curated translation, 1 run)
 
+**All files at the top level use the curated translation** (the step from question to case facts prepared by hand,
+then frozen), one run. The file names do not say so. The LLM translation ("automatic") is only in `consistency/`.
+
 | file | what |
 |---|---|
 | `ontology_eval_sparql.parquet`, `ontology_eval_rdfox.parquet`, `ontology_eval_assemble.parquet` | the answers per method, **the files the evaluation team reads**. 31 rows; columns: `question_id`, `method`, `level`, `question`, `ground_truth`, `ground_truth_context`, `ontology_answer`, `ontology_context`, `context_passage_ids`, `coverage` |
