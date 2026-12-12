@@ -1,5 +1,47 @@
 # Retrieval per building block of the ontology pipeline
 
+## In plain words
+
+**The problem.** A mortgage advisor asks a question, for example *"What is the longest term for a mortgage loan?"*
+The answer is somewhere in the Rabobank policy (about 130 pages across the two PDFs). Before anyone, a person or an
+AI, can answer, **the right piece of the policy has to be found first**. This experiment is only about that finding
+step.
+
+**The ontology as building blocks.** The ontology is not one thing: it is built up in layers, and each layer adds
+knowledge about the words in the policy.
+
+1. **Word list** (controlled vocabulary): the official terms, with all their spellings and synonyms.
+   *"looptijd" = "term" = "duration"*
+2. **Labels** (metadata): where each term comes from in the policy. *"looptijd" is explained in chapter 1.1*
+3. **Family tree** (taxonomy): which term is a kind of which. *"existing loan" is a kind of "loan"*
+4. **Related words** (thesaurus): which terms belong together. *"loan" goes with "loan part"*
+5. **Full model with rules** (ontology): the rules themselves, which can work out an answer.
+   *"a loan part may run at most 30 years"*
+
+**The experiment.** Think of a library where you must find the right book for a question, and you get better tools
+step by step:
+
+- First only the **word list**: look for books that contain the words of the question.
+- Then also the **labels**: "this word is explained on shelf 1.1".
+- Then the **family tree**: also look under broader and narrower words.
+- Then the **related words**: also look under words that belong together.
+- Finally the **full model**: it does not just search, it reasons its way to the answer.
+
+Each of the 31 questions is run through all these levels (6 runs: the last level has two variants), and each time we
+check: **did it find the right piece of the policy?** Comparing the levels shows **how much each building block
+helps**. For example, if level 2 finds the right page where level 1 did not, the labels were worth adding.
+
+Levels 1-4 only **find** text; they do not write an answer. Only level 5 gives a real answer.
+
+**Why it matters.** It shows which parts of the ontology are worth the effort: a building block that adds little needs
+little investment; one that makes a big difference is where the value is.
+
+**In the files.** `level_name` is the label of the level. In the column `ontology_context`, each line says which
+building block it comes from: `[Term]` (word list), `[Metadata]` (labels), `[Taxonomie]` (family tree), `[Thesaurus]`
+(related words), then the policy pieces found, `[Passage ...]`. The ids of those pieces are in `ontology_chunk_ids`.
+
+## The method
+
 The 31 ground-truth questions, answered by retrieval at six levels. Each level adds one building block of the
 ontology pipeline (vocabulary → metadata → taxonomy → thesaurus → ontology), so scoring the levels shows what each
 block adds. This is retrieval only: no answers are generated here.
