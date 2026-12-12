@@ -36,7 +36,7 @@ chapters use. **Sources** are written (by a person, with an LLM's draft); **gene
 | 6 | `chunk_links.csv` | which policy chunk each rule comes from | [06](prompts/06_chunk_links.md) |
 | 7 | `build/tests/test_rules_<chapter>.py` | small cases per rule: the expected outcome | [07](prompts/07_tests.md) |
 
-Generated: `chunk_links.ttl`, `shapes.ttl` (for most chapters), `RULES.md`, `VOCABULARY.md`, `EXPERT_REVIEW.md`,
+Generated: `chunk_links.ttl`, `shapes.ttl` (for most chapters), `RULES.md`, `VOCABULARY.md`, `VOCABULARY_SOURCES.md`, `EXPERT_REVIEW.md`,
 `shared/sources.ttl`, `unlinked_chunks.csv`, and everything in `model/` (the combined ontology the QA pipeline uses).
 
 ## The steps

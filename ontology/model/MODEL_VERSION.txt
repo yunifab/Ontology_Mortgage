@@ -1,6 +1,6 @@
-Copied on 2026-12-10 from modelling/
-Git commit: 8169cc6
-Not committed at that moment: shared/sources.ttl, ch1_loan/chunk_links.ttl, ch2_applicant/chunk_links.ttl, ch3_income/chunk_links.ttl, ch4_obligations/chunk_links.ttl, ch5_collateral/chunk_links.ttl, ch6_explain/chunk_links.ttl, bb_servicing/chunk_links.ttl, bij3_documents/chunk_links.ttl, ch3_income/shapes.ttl, ch4_obligations/shapes.ttl, ch6_explain/shapes.ttl, bb_servicing/shapes.ttl, bij3_documents/shapes.ttl
+Copied on 2026-12-12 from modelling/
+Git commit: 518e99e
+Not committed at that moment: none
 
 Source files (sha256, first 12 characters):
   c1ae56707842  shared/core.ttl

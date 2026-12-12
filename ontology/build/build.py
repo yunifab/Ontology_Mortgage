@@ -8,7 +8,7 @@ Generated (do not edit by hand):
     modelling/*/chunk_links.ttl      the links rule -> policy chunk, after checking every quote is in its chunk
     modelling/shared/sources.ttl     the policy document, its sections, and which sections each rule comes from
     modelling/*/shapes.ttl           data checks (chapters 3, 4, 6 and the Beheerbeleid; 1, 2 and 5 are written by hand)
-    modelling/*/RULES.md, VOCABULARY.md, modelling/EXPERT_REVIEW.md      the documents for the expert review
+    modelling/*/RULES.md, VOCABULARY.md, modelling/VOCABULARY_SOURCES.md, modelling/EXPERT_REVIEW.md      the documents for the expert review
     model/                           the combined ontology the QA pipeline uses (ontology.ttl, rules.dlog, shapes.ttl,
                                      vocabulary.csv, sections.csv, MODEL_VERSION.txt)
     translation/competency_questions.csv   the competency question per rule, for the LLM translation (v2)
@@ -32,7 +32,7 @@ STEPS = ([["export_chunk_links.py"], ["export_sources.py"]]
          + [["export_shapes.py", c["folder"], c["shapes"]] for c in CHAPTERS if c["shapes"]]
          + [RULES_DOC.get(c["rules_doc"], ["export_rules.py", c["folder"], c["title"]]) for c in CHAPTERS]
          + [["export_vocabulary_ch2.py"] if c["vocab_doc"] == "ch2" else ["export_vocabulary.py", c["folder"], c["title"]] for c in CHAPTERS]
-         + [["make_expert_review.py", "--md-only"], ["sync_team_ontology.py"],
+         + [["export_vocabulary_sources.py"], ["make_expert_review.py", "--md-only"], ["sync_team_ontology.py"],
             ["export_competency_questions.py"], ["report_coverage.py"]])
 
 

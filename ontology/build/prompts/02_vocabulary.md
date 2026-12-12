@@ -18,6 +18,8 @@ for one thing**: it splits the model, and a question finds only half of it.
 - **Attach:** `model/vocabulary.csv` (every existing term: reuse these), the approved
   `modelling/<chapter>/competency_questions.md`, and `modelling/ch4_obligations/vocabulary.csv` (the example of the form).
 - **Paste:** the chunks of the section (`python build/scripts/show_chunks.py "<section>" --doc <ab|bb>`).
+- **Look up:** the source PDFs in `data/sources/` (the glossary, Bijlage 2, is in `rabobank_mortgage.pdf`); which
+  documents count as a source: `modelling/VOCABULARY_SOURCES.md`.
 
 ## Technique
 
@@ -45,9 +47,16 @@ for one thing**: it splits the model, and a question finds only half of it.
    - `word`: a role, a quantity, a notion (assessment income, linked loan).
    - `class`: a grouping we need for modelling that the policy does not name.
    - `organisation or system`: AFM, KvK, BKR.
-5. **Write the definitions.** Where the policy defines the term, take its words: `verified` = `quoted` (word for
-   word) or `paraphrased` (shortened). Where it does not, write your own and mark it `Own draft` / `to verify`.
-   The Dutch definition comes from the text; the English one translates it.
+5. **Write the definitions.** Look for one in this order and take the first you find:
+   1. the policy glossary (Bijlage 2): `definition_source` = `Policy glossary "<entry>" (Bijlage 2, page <n>)`;
+   2. the policy text of a section: `Policy AB-<section>` or `Policy BB-<section>`;
+   3. an outside document the policy refers to, for a term the policy does not explain (BKR rules, NHG rules):
+      `BKR, Algemeen Reglement CKI, 20 November 2026, art. <n>`, `NHG Voorwaarden en normen 2026, <part>`;
+   4. FIBO;
+   5. none: write your own, `Own draft` (or `Own draft, after AB-<section>`).
+   `verified` = `quoted` (word for word), `paraphrased` (shortened), or `to verify` for an own draft. The Dutch
+   definition comes from the text; the English one translates it. The start of `definition_source` decides the
+   source in `VOCABULARY_SOURCES.md`; a new outside document is registered as in `data/README.md`.
 6. **Propose a model term** in `model_term`, in the style of the existing ones: classes `core:CapitalCase`,
    properties `core:lowerCase`, fixed values with the prefix of their kind (`core:ObSmallOverdraft`). It is a
    proposal: step 3 and 4 decide.
