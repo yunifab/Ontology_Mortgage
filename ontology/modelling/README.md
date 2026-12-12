@@ -26,7 +26,7 @@ Each folder here models one part of them.
 
 | Folder | Appendix |
 |---|---|
-| `bij2_definitions` | Bijlage 2, the definition list (in progress; see its `STATUS.md`) |
+| `bij2_definitions` | Bijlage 2, the definition list |
 | `bij3_documents` | Bijlage 3, the document list |
 
 **Not from one part:** `shared/` holds the basic terms every folder uses (application, applicant, loan, house),
