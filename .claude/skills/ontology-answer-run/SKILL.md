@@ -1,12 +1,12 @@
 ---
-name: ontology-answer
+name: ontology-answer-run
 description: Answer the 31 ground-truth questions with the mortgage ontology and score them (curated translation, three methods sparql / rdfox / assemble), then compare with the reference scores. Use when someone asks to run, re-run, score or evaluate the ontology on the ground truth, to check whether a model change changed the answers, or to explain the results.
 ---
 
 # Answer and score the ground-truth questions
 
 This is the **answer** pipeline: it only reads `ontology/model/`. If the model must change first, that is the build
-pipeline (skill `ontology-extend`). Run commands from `ontology/`. Background: `ontology/README.md` ("Answering
+pipeline (skill `ontology-build-0-start`). Run commands from `ontology/`. Background: `ontology/README.md` ("Answering
 questions") and `ontology/evaluation/RESULTS.md`.
 
 ## What runs

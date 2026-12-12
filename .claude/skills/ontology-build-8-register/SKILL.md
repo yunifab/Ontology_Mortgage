@@ -1,5 +1,5 @@
 ---
-name: ontology-register
+name: ontology-build-8-register
 description: GUIDE steps 8-9 for the mortgage ontology. Register a finished chapter in chapters.py, rebuild the combined model, run every check and rule test, prepare the expert review and write the build log entry. Use when a chapter's STATUS.md says steps 1-7 are approved, or when someone asks to build, release or hand over a chapter for expert review.
 ---
 
@@ -30,7 +30,7 @@ Read `ontology/modelling/<chapter>/STATUS.md`. Steps 1-7 must be `approved`; if 
    questions from `STATUS.md`).
 3. Does the answer pipeline need anything? Usually not: `model/` is rebuilt and the LLM translation reads the new
    rules. If the chapter answers ground-truth questions that were `none` before, say so: re-scoring is a separate
-   task (skill `ontology-answer`), and `answer/questions/questions.csv` is **not** changed by this skill.
+   task (skill `ontology-answer-run`), and `answer/questions/questions.csv` is **not** changed by this skill.
 
 ## After
 

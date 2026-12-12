@@ -1,5 +1,5 @@
 ---
-name: ontology-extend
+name: ontology-build-0-start
 description: Start or continue modelling a part of the mortgage policy in the ontology (a new section, chapter, appendix or policy document). Use when someone asks to add, extend or continue the ontology, asks "where are we" with a chapter, or picks the work up in a new session. It reads or creates the chapter's STATUS.md, says which step is next, and hands over to the step skill.
 ---
 
@@ -34,10 +34,10 @@ The steps and their skills (the method is `ontology/build/GUIDE.md`):
 
 | GUIDE step | skill | writes |
 |---|---|---|
-| 1 | `ontology-competency-questions` | `competency_questions.md` |
-| 2-4 | `ontology-model` | `vocabulary.csv`, `conceptual_model.md`, `fibo_mapping.md`, `core.ttl` |
-| 5-7 | `ontology-rules` | `rule_catalog.ttl`, `rules.dlog`, `chunk_links.csv`, `build/tests/test_rules_<chapter>.py` |
-| 8-9 | `ontology-register` | `chapters.py` entry, generated files, `EXPERT_REVIEW.md`, `build_log.md` entry |
+| 1 | `ontology-build-1-competency-questions` | `competency_questions.md` |
+| 2-4 | `ontology-build-2-model` | `vocabulary.csv`, `conceptual_model.md`, `fibo_mapping.md`, `core.ttl` |
+| 5-7 | `ontology-build-5-rules` | `rule_catalog.ttl`, `rules.dlog`, `chunk_links.csv`, `build/tests/test_rules_<chapter>.py` |
+| 8-9 | `ontology-build-8-register` | `chapters.py` entry, generated files, `EXPERT_REVIEW.md`, `build_log.md` entry |
 
 The next step is the first one in `STATUS.md` that is not `approved`. A step whose output exists but is not approved
 is **waiting for review**: tell the person what to read and do not start the next step.

@@ -47,20 +47,20 @@ There are **two pipelines and one hand-off**. The build pipeline (1-3) **writes*
 ## Skills
 
 Step-by-step procedures for an assistant are in `.claude/skills/<skill>/SKILL.md` at the root of the repository
-(Claude Code and Copilot in VS Code load them from there).
+(Claude Code and Copilot in VS Code load them from there; overview: `.claude/skills/README.md`).
 **Before a task in the table below, open the matching `SKILL.md` and follow it.** Each one reads the chapter's
 `modelling/<chapter>/STATUS.md` first and updates it last, so the work can continue in a new session or by another
 person: **the state of a chapter is in that file, not in a chat.**
 
 | skill | pipeline | when |
 |---|---|---|
-| `ontology-extend` | build | start or continue a chapter: reads or creates `STATUS.md`, says what is next |
-| `ontology-competency-questions` | build | GUIDE step 1 |
-| `ontology-model` | build | GUIDE steps 2-4: vocabulary, conceptual model and FIBO, `core.ttl` |
-| `ontology-rules` | build | GUIDE steps 5-7: rules, chunk links, tests |
-| `ontology-register` | build | GUIDE steps 8-9: register, build, all checks, expert review, build log |
-| `ontology-answer` | answer | answer and score the 31 questions, compare with the reference |
-| `ontology-llm-translation` | answer | change and measure the automatic LLM translation |
+| `ontology-build-0-start` | build | start or continue a chapter: reads or creates `STATUS.md`, says what is next |
+| `ontology-build-1-competency-questions` | build | GUIDE step 1 |
+| `ontology-build-2-model` | build | GUIDE steps 2-4: vocabulary, conceptual model and FIBO, `core.ttl` |
+| `ontology-build-5-rules` | build | GUIDE steps 5-7: rules, chunk links, tests |
+| `ontology-build-8-register` | build | GUIDE steps 8-9: register, build, all checks, expert review, build log |
+| `ontology-answer-run` | answer | answer and score the 31 questions, compare with the reference |
+| `ontology-answer-llm-translation` | answer | change and measure the automatic LLM translation |
 
 The skills follow the prompts in `build/prompts/`; when a step's content changes, change the prompt, not the skill.
 

@@ -1,5 +1,5 @@
 ---
-name: ontology-llm-translation
+name: ontology-answer-llm-translation
 description: Work on the automatic LLM translation of the mortgage ontology QA (question -> route, rules, case facts), and measure it against the curated translation: dev check on held-out questions, consistency over runs, diagnostics. Use when someone asks to improve or test the LLM translation, the translation prompts, or the consistency experiment.
 ---
 

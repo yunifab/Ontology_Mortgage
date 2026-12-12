@@ -1,33 +1,100 @@
 # Prompt 02: controlled vocabulary
 
-**Attach:** `model/vocabulary.csv` (every existing term: reuse these), `modelling/<chapter>/competency_questions.md`,
-and one existing `modelling/ch4_obligations/vocabulary.csv` (as the example of the form).
-**Paste:** the chunks of the section.
+## Goal
 
----
+The controlled vocabulary is the list of agreed words: **one concept, one id**, with its Dutch and English name,
+its definition and where that definition comes from. It sits between the policy's language and the model:
 
-Write the **controlled vocabulary** of section `<section>`: the terms the competency questions and the rules need.
+- step 3 decides how these terms relate (classes, properties, values);
+- step 4 turns them into OWL, with the labels and definitions from here;
+- the expert reviews the definitions; the LLM translation uses the labels to find terms in a question.
 
-Output: rows for `modelling/<chapter>/vocabulary.csv` with exactly these columns:
+It follows "enumerate the important terms" from Ontology Development 101 (Noy & McGuinness, 2001), and the thesaurus
+idea of SKOS (one preferred label, synonyms, broader and narrower terms). The worst mistake here is **two names
+for one thing**: it splits the model, and a question finds only half of it.
+
+## Inputs
+
+- **Attach:** `model/vocabulary.csv` (every existing term: reuse these), the approved
+  `modelling/<chapter>/competency_questions.md`, and `modelling/ch4_obligations/vocabulary.csv` (the example of the form).
+- **Paste:** the chunks of the section (`python build/scripts/show_chunks.py "<section>" --doc <ab|bb>`).
+
+## Technique
+
+1. **Collect candidate terms.** Take every noun phrase in the approved questions, and in the Check 1 statements
+   marked `in`: the things a case has (a loan, an obligation), the values in a list (each business form, each
+   energy measure), the quantities (assessment income), the outcomes, the roles.
+2. **Keep only what a question needs.** A term stays if a competency question needs it: to state a fact of a case,
+   a value, an outcome, or something to look up. Drop words the questions do not use.
+3. **Search before you add.** For every candidate, search the existing vocabulary in Dutch and in English, for the
+   word stem and for synonyms, in the labels **and** in the definitions:
+   `grep -i "<stem>" model/vocabulary.csv`. Then decide:
+
+   | what you find | what to do |
+   |---|---|
+   | a term with the same meaning | **reuse** it: no new row; list it under "Reused terms" in `STATUS.md` |
+   | the same word with another meaning | a new term, with `not_to_confuse_with` naming the other, and say why |
+   | a broader or narrower term | a new term; say the relation in `question_or_note` (step 3 links them) |
+   | the same meaning, but an own-draft definition where this section gives the official one | reuse it; put "update the definition in its own chapter" under "Open questions" in `STATUS.md` |
+   | nothing | a new term |
+
+4. **Choose the kind.**
+   - `thing`: something a case has or is about (a loan, an obligation, a property).
+   - `kind`: a closed list of options; `fixed value`: one option of such a list. **If the policy lists options,
+     make a `kind` with one `fixed value` per option.**
+   - `word`: a role, a quantity, a notion (assessment income, linked loan).
+   - `class`: a grouping we need for modelling that the policy does not name.
+   - `organisation or system`: AFM, KvK, BKR.
+5. **Write the definitions.** Where the policy defines the term, take its words: `verified` = `quoted` (word for
+   word) or `paraphrased` (shortened). Where it does not, write your own and mark it `Own draft` / `to verify`.
+   The Dutch definition comes from the text; the English one translates it.
+6. **Propose a model term** in `model_term`, in the style of the existing ones: classes `core:CapitalCase`,
+   properties `core:lowerCase`, fixed values with the prefix of their kind (`core:ObSmallOverdraft`). It is a
+   proposal: step 3 and 4 decide.
+7. **Write `not_to_confuse_with`** for every term that looks like another one, in name or meaning. Check the
+   other direction too.
+
+## Output
+
+Rows for `modelling/<chapter>/vocabulary.csv`, with exactly these 16 columns:
 `id,kind,term_en,term_nl,synonyms_en,synonyms_nl,definition_en,definition_nl,definition_source,verified,not_to_confuse_with,policy_section,model_term,status,owner,question_or_note`
 
 - `id`: CamelCase, unique in the whole ontology.
 - `kind`: `thing`, `fixed value`, `word`, `class`, `kind` or `organisation or system`.
 - `term_nl`: the word the policy uses; `term_en`: its English label.
-- `definition_en` / `definition_nl`: one sentence each, from the policy where it defines the term.
-- `definition_source`: where the definition comes from, for example `Policy AB-4.2`, `Policy glossary "..." (Bijlage 2)`, or `Own draft`.
-- `verified`: `quoted` (word for word from the policy), `paraphrased`, `to verify` (own draft) or `modelling term`.
-- `policy_section`: the section id, for example `AB-4.2` or `BB-2.6.1`.
-- `model_term`: the term in the model it will become, for example `core:FinancialObligation` or `pol:SmallOverdraft`.
+- `definition_source`: for example `Policy AB-4.2`, `Policy glossary "..." (Bijlage 2)` or `Own draft`.
+- `verified`: `quoted`, `paraphrased`, `to verify` (own draft) or `modelling term`.
+- `policy_section`: the section id, for example `AB-4.2` or `BIJ-B2`.
 - `status`: `draft`. Leave `owner` empty.
+- `question_or_note`: the competency question(s) the term is for, and anything the reviewer should know.
 
-Rules:
-- **Reuse first.** If a term of the attached `model/vocabulary.csv` means the same thing, do not add a new one: say
-  in `question_or_note` that the existing term is reused. Two names for one thing is the worst mistake here.
-- Every term needs a `policy_section`. Do not define terms from general knowledge without saying so (`Own draft`, `to verify`).
-- Write `not_to_confuse_with` when two terms look alike (for example the annuity test and the non-annuity test).
+Plus, in `modelling/<chapter>/STATUS.md`, the section **"Reused terms"**: for each concept of the section that is
+an existing term, the term and its chapter.
 
-Before you return, check: every term used in the competency questions is in the vocabulary or reused; the ids are unique.
+## Rules
 
-Chunks:
-<paste>
+- **Reuse first.** Never add a term that means the same as an existing one.
+- Every term has a `policy_section`. No definitions from general knowledge without `Own draft` / `to verify`.
+- Do not change another chapter's `vocabulary.csv` in this step: write the change down as an open question.
+
+## Check
+
+Done when all of these hold. Report the counts (new terms, reused terms, per `verified` value).
+
+- The file has the 16 columns; every id is unique, and none is already in `model/vocabulary.csv`:
+
+  ```bash
+  python -c "import pandas as pd; d=pd.read_csv('modelling/<chapter>/vocabulary.csv'); v=pd.read_csv('model/vocabulary.csv'); print(len(d.columns), d.id.is_unique, sorted(set(d.id) & set(v.concept)))"
+  ```
+
+  It must print `16 True []`.
+- Every term has a `policy_section`.
+- Every term a competency question uses is new here or listed under "Reused terms".
+- The readable table: `python build/build.py` writes `VOCABULARY.md` for a chapter in `build/chapters.py`; for a
+  new chapter, run `python build/scripts/export_vocabulary.py <chapter> "<title>"`. Read it.
+
+## Examples
+
+- `modelling/ch4_obligations/vocabulary.csv`: a chapter with mostly new terms.
+- `modelling/bij2_definitions/vocabulary.csv` with the "Reused terms" table in its `STATUS.md`: a section where
+  most terms already exist.
