@@ -1,8 +1,17 @@
-# One question through every level: UC1-01 (a houseboat)
+# Two questions through every level
 
-A worked example of the levels experiment (`LEVELS.md`): one real question from the 31, and what each level hands
-over. Dutch text is translated into English here. The data is in `levels_eval.csv` (rows `UC1-01`) and
+Worked examples of the levels experiment (`LEVELS.md`): two real questions from the 31, and what each level hands
+over. Dutch text is translated into English here. The data is in `levels_eval.csv` (rows `UC1-01` and `S10`) and
 `answer/questions/ground_truth_passages.csv`.
+
+1. [UC1-01, a houseboat](#example-1-uc1-01-a-houseboat): a case question; each building block helps.
+2. [S10, revaluation above €3 million](#example-2-s10-revaluation-above-3-million): a fact question; the building
+   blocks after the word list make it worse.
+
+Together they show why the results should be read **per question**: the same building block can help one question
+and hurt another.
+
+# Example 1: UC1-01, a houseboat
 
 ## The question
 
@@ -90,3 +99,78 @@ The levels before only hand over text. Level 5 also **does the work**:
 
 **One caveat:** level 5 hands over 11 pieces instead of 5, so it has more chances to find the right ones. A fair
 comparison keeps the amount of context in mind (see "Before scoring" in `LEVELS.md`).
+
+# Example 2: S10, revaluation above €3 million
+
+## The question
+
+> *How often must the collateral be revalued if a customer's total loan is above three million euros?*
+
+Question type: `lookup` (one stated fact).
+
+**The expected answer:** every 3 years, with a valuation report that follows the rules of the Acceptance policy.
+
+The answer is in **one policy piece**, in the Beheerbeleid, section BB-1.6 (`56a37c6a2b59092e:00012`):
+
+> "Collateral where the applicant's total loan is more than €3 million is revalued every 3 years with a valuation
+> report."
+
+## Which words the word list recognises
+
+Only two: **"loan"** and **"collateral"**. Both are very common: "loan" is in 117 of the 485 pieces, "collateral" in
+130. The words that really matter, **"revalue"** and **"3 million"**, are **not** in the word list. That turns out to
+decide everything.
+
+## What each level hands over
+
+### Level 1: word list. Found it
+
+- It looks for pieces containing "loan" and "collateral".
+- The right piece (BB-1.6) is one of them and lands in the top 5, at place 2.
+- The other four are noise: the version history and servicing tables.
+
+### Level 2: + where each word comes from (metadata). Lost it
+
+- The metadata says: "loan" is defined in **Bijlage 2** (the definition list), "collateral" in **section 5.5** (types
+  of collateral).
+- So pieces from Bijlage 2 and section 5.5 get extra points. The top 5 is now the definition list (definitions of
+  "conscientious objector", "entrepreneur", ...) and a piece about pledging a savings account.
+- The answer, in BB-1.6, gets **no** extra points and drops out.
+
+### Level 3: + family tree (taxonomy). Still lost
+
+- New lines: "existing loan is a kind of loan", "requested loan is a kind of loan", "mortgage loan with a third party
+  is a kind of loan".
+- They pull in pieces about interest-only and maximum loan amounts. Still not the answer.
+
+### Level 4: + related words (thesaurus). Still lost
+
+- New lines: "loan is related to loan part", "loan is related to home".
+- More general loan pieces (assessment rate, affordability test). Still not the answer.
+
+### Level 5: the full ontology with rules. Found it, exactly
+
+- The question goes straight to **rule B8, "Revaluation"**. The context is one rule and one piece: "A loan above
+  €3 million is revalued every 3 years. Limits in the model: every 3 years; threshold €3,000,000", and the exact
+  policy piece from BB-1.6.
+- Nothing else: no noise.
+
+## In one table
+
+| level | found the answer piece? | noise in the pieces handed over |
+|---|---|---|
+| 1 word list | yes (place 2 of 5) | 4 of 5 |
+| 2 + where the words come from | no | 5 of 5 |
+| 3 + family tree | no | 5 of 5 |
+| 4 + related words | no | 5 of 5 |
+| 5 full ontology | yes (the only piece) | none |
+
+## What this example shows
+
+- **Building blocks can hurt.** Metadata points to where a *word* is defined, not to where the *answer* is. "Loan" is
+  defined in the definition list, but this answer is in a servicing rule. For general words, metadata sends the
+  search to the wrong place.
+- **The word list is only as good as its words.** "Revalue" is not a term, so the search can only use the two
+  vaguest words of the question.
+- **The ontology wins by knowing the rule, not the words.** Level 5 knows there is a rule about revaluation above
+  €3 million and goes straight there.

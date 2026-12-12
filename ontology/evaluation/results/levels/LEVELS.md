@@ -40,7 +40,8 @@ little investment; one that makes a big difference is where the value is.
 building block it comes from: `[Term]` (word list), `[Metadata]` (labels), `[Taxonomie]` (family tree), `[Thesaurus]`
 (related words), then the policy pieces found, `[Passage ...]`. The ids of those pieces are in `ontology_chunk_ids`.
 
-**A worked example:** [`EXAMPLE.md`](EXAMPLE.md) follows one question (UC1-01, a houseboat) through every level.
+**A worked example:** [`EXAMPLE.md`](EXAMPLE.md) follows two questions through every level: UC1-01 (a houseboat), where every
+building block helps, and S10 (revaluation), where the blocks after the word list make it worse.
 
 ## Where the taxonomy and thesaurus come from
 

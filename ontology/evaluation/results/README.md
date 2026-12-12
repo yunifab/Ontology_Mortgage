@@ -57,7 +57,7 @@ ontology pipeline.
 | 5h | level 5 where the ontology covers the question, level 4 where it does not |
 
 One CSV per level (`level1_cv.csv` ... `level5h_ontology_with_fallback.csv`), all scored together in
-`levels_eval.csv`. In plain words, the method and the caveats: `levels/LEVELS.md`. One question through every level: `levels/EXAMPLE.md`.
+`levels_eval.csv`. In plain words, the method and the caveats: `levels/LEVELS.md`. Two questions through every level: `levels/EXAMPLE.md`.
 
 ## How these files are made
 
