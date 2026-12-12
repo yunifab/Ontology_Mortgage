@@ -29,7 +29,7 @@ There are **two pipelines and one hand-off**. The build pipeline (1-3) **writes*
 | folder | files | role |
 |---|---|---|
 | `modelling/<chapter>/` | `competency_questions.md`, `vocabulary.csv`, `conceptual_model.md`, `fibo_mapping.md`, `core.ttl`, `rule_catalog.ttl`, `rules.dlog`, `chunk_links.csv`, `STATUS.md` | **sources** of one chapter, and its progress |
-| `modelling/` | `shared/`, `build_log.md`, `EXPERT_REVIEW.md`, `VOCABULARY_SOURCES.md` | what all chapters share; the diary; the review for the expert; which documents the definitions come from |
+| `modelling/` | `README.md` (which folder comes from which PDF), `shared/`, `build_log.md`, `EXPERT_REVIEW.md`, `VOCABULARY_SOURCES.md` | what all chapters share; the diary; the review for the expert; which documents the definitions come from |
 | `build/` | `GUIDE.md`, `prompts/01-07` | the method: one prompt per step |
 | `build/` | `chapters.py` | the one list of chapters; every build and check script reads it |
 | `build/` | `build.py`, `scripts/` | turn the sources into the generated files and `model/` |
