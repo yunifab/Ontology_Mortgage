@@ -40,6 +40,49 @@ little investment; one that makes a big difference is where the value is.
 building block it comes from: `[Term]` (word list), `[Metadata]` (labels), `[Taxonomie]` (family tree), `[Thesaurus]`
 (related words), then the policy pieces found, `[Passage ...]`. The ids of those pieces are in `ontology_chunk_ids`.
 
+## Where the taxonomy and thesaurus come from
+
+Not from keywords: from the **structure of the finished OWL model**. Two stages.
+
+**Stage 1: the build turns the model into columns of the vocabulary.** During `python build/build.py`, the script
+`build/scripts/sync_team_ontology.py` (function `vocabulary`) reads the model (`core.ttl` of every chapter) and fills
+three columns of `model/vocabulary.csv`:
+
+| in the model it sees ... | example in `core.ttl` | it writes ... |
+|---|---|---|
+| a class that is a subclass of another (`rdfs:subClassOf`) | `core:ExistingLoan rdfs:subClassOf core:Loan` | ExistingLoan: **broader** = Loan |
+| a value that belongs to a list (a value *of type* a class) | `core:ObStudentLoan a core:ObligationKind` | ObStudentLoan: **broader** = ObligationKind |
+| a relation between two classes (an object property with a domain and a range) | `core:hasPart` goes from `Loan` to `LoanPart` | Loan and LoanPart: **related** to each other |
+
+**Narrower** is broader turned around: if ExistingLoan's broader is Loan, Loan's narrower is ExistingLoan. The result
+for "lening" (`Loan`):
+
+```
+Loan | broader: - | narrower: ExistingLoan; RequestedLoan; ThirdPartyLoan | related: LoanPart; Property
+```
+
+So here **taxonomy** = the class hierarchy of the model (what is a kind of what), and **thesaurus** = the relations of
+the model (which terms are connected). **Metadata** = the `source_sections` and `status` columns, which the vocabulary
+records for each term in step 2 of the build.
+
+**Stage 2: the levels use those columns** (`evaluation/levels.py`), per question:
+
+1. Level 1: find the vocabulary terms in the question by their spellings (S01: "looptijd" and "lening").
+2. Level 2: also the policy sections those terms come from (`source_sections`).
+3. Level 3: the `broader` and `narrower` terms of the terms found (for Loan: ExistingLoan, RequestedLoan,
+   ThirdPartyLoan): also their policy pieces, at half weight, and lines like
+   `[Taxonomie] bestaande lening is een soort lening`.
+4. Level 4: the same with `related` (LoanPart, Property), at weight 0.3: `[Thesaurus] lening is gerelateerd aan
+   leningdeel`.
+
+The levels stack: level 3 is vocabulary + metadata + taxonomy, so level 3 minus level 2 is what the taxonomy adds on
+top of the blocks before it.
+
+**What this means for the results.** The taxonomy and thesaurus are not separate things anyone wrote: they are read
+out of the OWL model that steps 3-4 of the build produce, and only 70 of the 670 terms have a related term. If they
+show little value, the honest reading is "*this derived* taxonomy adds little". A taxonomy or thesaurus made on
+purpose, as its own build step, could score differently.
+
 ## The method
 
 The 31 ground-truth questions, answered by retrieval at six levels. Each level adds one building block of the
