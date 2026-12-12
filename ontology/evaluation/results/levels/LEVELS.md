@@ -112,6 +112,24 @@ Columns: `id, level, level_name, question_type, question, ground_truth, ground_t
 ontology_chunk_ids, coverage, terms_found`. `ontology_context` and `ontology_chunk_ids` are JSON lists.
 `terms_found` lists the vocabulary terms found in the question (levels 1-4).
 
+**What differs between the level files.** Only the context; the question and the expected answer are the same in
+every file.
+
+| column | same in all levels? | why |
+|---|---|---|
+| `id`, `question`, `question_type`, `ground_truth`, `ground_truth_context`, `coverage` | same | the question and the expected answer do not change |
+| `level`, `level_name` | different | only the label of the level |
+| `terms_found` | same in levels 1-4, empty at level 5 | levels 1-4 all start by finding the same terms in the question; level 5 finds them another way (curated) |
+| **`ontology_context`** | **different** | **what each level hands over: the result** |
+| **`ontology_chunk_ids`** | **different** | **which policy pieces were found** |
+
+Every level finds the same terms; what changes is what it does with them: level 1 looks for pieces that contain those
+words, level 2 also in the policy sections the terms come from, level 3 also under broader and narrower terms, level 4
+also under related terms, and level 5 uses the full ontology with rules. Example, S01: the piece with the answer
+(AB-1.1, "the term of a loan is at most 30 years") is first at level 2 and third at level 3, because the taxonomy term
+"mortgage loan with a third party" pulls two interest-only pieces above it. That difference is only in
+`ontology_context` and `ontology_chunk_ids`, the two columns that are scored.
+
 `question_type` follows the slide from Connected Data London: `lookup` (one stated fact), `coded_filter` (depends on
 a code or category), `derived` (a calculation), `judgement` (a case against several rules). These tags are a first
 draft (9 / 9 / 5 / 8 questions).
