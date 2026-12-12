@@ -1,0 +1,15 @@
+rule,chunk_id,basis,part,note
+MainResidenceDefinition,69ec6e3ca84c53de:00265,quote,,
+MainResidenceDefinition,56a37c6a2b59092e:00102,section,,BIJ-B2 Eigen woning als hoofdverblijf (BB copy)
+EnergyMeasureCounts,69ec6e3ca84c53de:00265,quote,,
+EnergyMeasureCounts,56a37c6a2b59092e:00102,section,,BIJ-B2 Energiebesparende maatregelen (BB copy)
+EntrepreneurDefinition,69ec6e3ca84c53de:00267,quote,,
+EntrepreneurDefinition,56a37c6a2b59092e:00105,section,,BIJ-B2 Ondernemer (BB copy)
+InactiveCompanyDefinition,69ec6e3ca84c53de:00267,quote,,
+InactiveCompanyDefinition,56a37c6a2b59092e:00104,section,,BIJ-B2 Niet-actieve materiele onderneming (VPB) (BB copy)
+InactiveCompanyDefinition,69ec6e3ca84c53de:00266,definition,core:InactiveCompanyIB,BIJ-B2 Niet-actieve onderneming (IB) (AB copy)
+InactiveCompanyDefinition,56a37c6a2b59092e:00103,definition,core:InactiveCompanyIB,BIJ-B2 Niet-actieve onderneming (IB) (BB copy)
+OtherObligations,69ec6e3ca84c53de:00267,quote,,
+OtherObligations,56a37c6a2b59092e:00105,section,,BIJ-B2 Overige financiele verplichtingen (BB copy)
+NetFinancingIncrease,69ec6e3ca84c53de:00269,quote,,
+NetFinancingIncrease,56a37c6a2b59092e:00106,section,,BIJ-B2 Verhoging netto financiering (BB copy)

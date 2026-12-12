@@ -1,6 +1,6 @@
 Copied on 2026-12-12 from modelling/
-Git commit: 85ef307
-Not committed at that moment: none
+Git commit: 4400c03
+Not committed at that moment: bij2_definitions/core.ttl, bij2_definitions/rule_catalog.ttl, bij2_definitions/chunk_links.ttl, bij2_definitions/shapes.ttl, bij2_definitions/rules.dlog
 
 Source files (sha256, first 12 characters):
   c1ae56707842  shared/core.ttl
@@ -33,6 +33,9 @@ Source files (sha256, first 12 characters):
   ab27cdac2cb4  bij3_documents/core.ttl
   f38cb48af50f  bij3_documents/rule_catalog.ttl
   f45d362b6f80  bij3_documents/chunk_links.ttl
+  2501c7970da6  bij2_definitions/core.ttl
+  adf2915ee991  bij2_definitions/rule_catalog.ttl
+  46b72870431e  bij2_definitions/chunk_links.ttl
   999cc1b0a406  shared/shapes.ttl
   2992ae328220  ch1_loan/shapes.ttl
   b1738f9091a4  ch2_applicant/shapes.ttl
@@ -42,6 +45,7 @@ Source files (sha256, first 12 characters):
   fe5d4ace14af  ch6_explain/shapes.ttl
   9a4fed4d7749  bb_servicing/shapes.ttl
   52b137c38278  bij3_documents/shapes.ttl
+  ca428b77ecb9  bij2_definitions/shapes.ttl
   0583b7b0df40  shared/findings.dlog
   fded69ef3b13  ch1_loan/rules.dlog
   7ea1f5eeed71  ch2_applicant/rules.dlog
@@ -51,3 +55,4 @@ Source files (sha256, first 12 characters):
   20a399c094c9  ch6_explain/rules.dlog
   93ba18d881d2  bb_servicing/rules.dlog
   88df33107d5a  bij3_documents/rules.dlog
+  c9f044ed65c7  bij2_definitions/rules.dlog

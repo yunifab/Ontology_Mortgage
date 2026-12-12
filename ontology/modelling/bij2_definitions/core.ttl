@@ -1,0 +1,88 @@
+# Mortgage core model: Bijlage 2, the definition list (DRAFT). Load together with ../shared/core.ttl and the core.ttl
+# of chapters 1-6 and the Beheerbeleid: most terms of the list are modelled there (STATUS.md, "Reused terms").
+# Choices DEF-D1 to DEF-D9 are PROPOSED. The list itself (one pol:DefinitionEntry per definition) is data: rule_catalog.ttl.
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix sps:  <https://spec.edmcouncil.org/fibo/ontology/BE/SoleProprietorships/SoleProprietorships/> .
+@prefix ptr:  <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> .
+@prefix plc:  <https://spec.edmcouncil.org/fibo/ontology/BE/PrivateLimitedCompanies/PrivateLimitedCompanies/> .
+@prefix breg: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/BusinessRegistries/> .
+
+<https://linq.example.org/ontology/mortgage-core-bij2> a owl:Ontology ; rdfs:label "Mortgage core model, Bijlage 2 the definition list (draft)"@en ;
+    owl:versionInfo "0.1.0-draft (2026-12-12), FIBO commit 33a92cd34" .
+
+dct:source a owl:AnnotationProperty . skos:prefLabel a owl:AnnotationProperty . skos:definition a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------- classes
+core:EnergyMeasureKind a owl:Class ;
+    skos:prefLabel "kind of energy-saving measure"@en, "soort energiebesparende maatregel"@nl ;
+    skos:definition "One of the measures in the glossary list of energy-saving measures."@en, "Eén van de maatregelen uit de definitie Energiebesparende maatregelen."@nl ;
+    dct:source "BIJ-B2" .
+core:EnergyMeasure a owl:Class ;
+    skos:prefLabel "energy-saving measure in a case"@en, "energiebesparende maatregel in een aanvraag"@nl ;
+    skos:definition "One measure taken in or for the home of the application, with its kind."@en, "Eén maatregel die in of voor de woning van de aanvraag wordt getroffen, met de soort."@nl ;
+    dct:source "BIJ-B2" .
+core:BusinessForm a owl:Class ;
+    skos:prefLabel "legal form of the business"@en, "rechtsvorm van het bedrijf"@nl ;
+    skos:definition "The legal form of the applicant's own business, as listed in the glossary definition of Ondernemer."@en, "De rechtsvorm van het eigen bedrijf van de aanvrager, zoals genoemd in de definitie Ondernemer."@nl ;
+    dct:source "BIJ-B2" .
+core:InactiveCompanyKind a owl:Class ;
+    skos:prefLabel "kind of inactive company"@en, "soort niet-actieve onderneming"@nl ;
+    skos:definition "The two definitions of an inactive company in the glossary: for income tax (IB) and for corporate tax (VPB)."@en, "De twee definities van een niet-actieve onderneming in de definitielijst: voor de inkomstenbelasting (IB) en voor de vennootschapsbelasting (VPB)."@nl ;
+    dct:source "BIJ-B2" .
+
+# ---------------------------------------------------------------- fixed values (DEF-D4, DEF-D5)
+core:MeasureFacadeInsulation a core:EnergyMeasureKind ; skos:prefLabel "facade insulation"@en, "gevelisolatie"@nl ; dct:source "BIJ-B2" .
+core:MeasureRoofInsulation a core:EnergyMeasureKind ; skos:prefLabel "roof insulation"@en, "dakisolatie"@nl ; dct:source "BIJ-B2" .
+core:MeasureFloorInsulation a core:EnergyMeasureKind ; skos:prefLabel "floor insulation"@en, "vloerisolatie"@nl ; dct:source "BIJ-B2" .
+core:MeasurePipeInsulation a core:EnergyMeasureKind ; skos:prefLabel "pipe insulation"@en, "leidingisolatie"@nl ; dct:source "BIJ-B2" .
+core:MeasureHRGlazing a core:EnergyMeasureKind ; skos:prefLabel "high-efficiency glazing (at least HR++)"@en, "hoog rendement beglazing (ten minste HR ++)"@nl ; dct:source "BIJ-B2" .
+core:MeasureDoorsAndFrames a core:EnergyMeasureKind ; skos:prefLabel "energy-efficient doors, frames and equal construction parts"@en, "energiezuinige deuren, kozijnen en daarmee gelijk te stellen constructieonderdelen"@nl ; dct:source "BIJ-B2" .
+core:MeasureShowerHeatRecovery a core:EnergyMeasureKind ; skos:prefLabel "shower heat recovery system"@en, "douche-warmteterugwinningsysteem"@nl ; dct:source "BIJ-B2" .
+core:MeasureVentilation a core:EnergyMeasureKind ; skos:prefLabel "energy-efficient ventilation system"@en, "energiezuinig ventilatiesysteem"@nl ; dct:source "BIJ-B2" .
+core:MeasureHeatPump a core:EnergyMeasureKind ; skos:prefLabel "heat pump"@en, "warmtepomp"@nl ; dct:source "BIJ-B2" .
+core:MeasureSolarPanels a core:EnergyMeasureKind ; skos:prefLabel "solar panels"@en, "zonnepanelen"@nl ; dct:source "BIJ-B2" .
+core:MeasureNotListed a core:EnergyMeasureKind ; skos:prefLabel "a measure not on the list"@en, "maatregel die niet in de lijst staat"@nl ; dct:source "BIJ-B2" .
+core:FormSoleProprietorship a core:BusinessForm ; skos:prefLabel "sole proprietorship"@en, "eenmanszaak"@nl ; skos:relatedMatch sps:SoleProprietorship ; dct:source "BIJ-B2" .
+core:FormVOF a core:BusinessForm ; skos:prefLabel "general partnership (vof)"@en, "vennootschap onder firma (vof)"@nl ; skos:relatedMatch ptr:GeneralPartnership ; dct:source "BIJ-B2" .
+core:FormMaatschap a core:BusinessForm ; skos:prefLabel "professional partnership (maatschap)"@en, "maatschap"@nl ; skos:relatedMatch ptr:Partnership ; dct:source "BIJ-B2" .
+core:FormCV a core:BusinessForm ; skos:prefLabel "limited partnership (CV)"@en, "commanditaire vennootschap (CV)"@nl ; skos:relatedMatch ptr:LimitedPartnership ; dct:source "BIJ-B2" .
+core:FormBVNV a core:BusinessForm ; skos:prefLabel "private or public limited company (BV/NV)"@en, "besloten of naamloze vennootschap (BV/NV)"@nl ; skos:relatedMatch plc:PrivateLimitedCompany ; dct:source "BIJ-B2" .
+core:InactiveCompanyIB a core:InactiveCompanyKind ; skos:prefLabel "inactive company (income tax)"@en, "niet-actieve onderneming (IB)"@nl ;
+    skos:definition "The company no longer takes part in economic traffic and is no longer a source of income."@en, "De onderneming neemt niet (meer) deel aan het economische verkeer. Er is geen sprake meer van een bron van inkomen."@nl ; dct:source "BIJ-B2" .
+core:InactiveCompanyVPB a core:InactiveCompanyKind ; skos:prefLabel "inactive asset-holding company (corporate tax)"@en, "niet-actieve materiële onderneming (VPB)"@nl ;
+    skos:definition "A BV that only manages wealth (cash, securities, a building or holiday home, a loan to the shareholder or family), has an obligation to pay a pension or old-age provision, and has no other business activities."@en, "De BV houdt zich bezig met het beheren van vermogen en heeft de verplichting om pensioen of een oudedagsverplichting uit te betalen; geen andere bedrijfsactiviteiten."@nl ; dct:source "BIJ-B2" .
+
+# ---------------------------------------------------------------- properties: the facts a case gives
+core:residentialUseAllowed a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "may be lived in under the Environment Act"@en, "volgens de omgevingswet mag in de woning worden gewoond"@nl ; dct:source "BIJ-B2" .   # DEF2
+core:box1Home a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Property ; rdfs:range xsd:boolean ;
+    skos:prefLabel "fiscally a box 1 home"@en, "fiscaal een box 1 woning"@nl ; dct:source "BIJ-B2" .   # DEF2
+core:hasEnergyMeasure a owl:ObjectProperty ; rdfs:domain core:Property ; rdfs:range core:EnergyMeasure ;
+    skos:prefLabel "has energy-saving measure"@en, "heeft energiebesparende maatregel"@nl ; dct:source "BIJ-B2" .   # DEF3
+core:measureKind a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain core:EnergyMeasure ; rdfs:range core:EnergyMeasureKind ;
+    skos:prefLabel "kind of measure"@en, "soort maatregel"@nl ; dct:source "BIJ-B2" .   # DEF3
+core:kvkRegistered a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain people:Person ; rdfs:range xsd:boolean ;
+    skos:prefLabel "own business registered with the Chamber of Commerce"@en, "eigen bedrijf ingeschreven bij de Kamer van Koophandel"@nl ; dct:source "BIJ-B2" .   # DEF4
+core:businessForm a owl:ObjectProperty ; rdfs:domain people:Person ; rdfs:range core:BusinessForm ;
+    skos:prefLabel "legal form of the own business"@en, "rechtsvorm van het eigen bedrijf"@nl ; dct:source "BIJ-B2" .   # DEF4
+core:companyManagesWealthOnly a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the company (BV) manages wealth"@en, "de BV houdt zich bezig met het beheren van vermogen"@nl ; dct:source "BIJ-B2" .   # DEF5
+core:companyPensionObligation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the company (BV) must pay a pension or old-age obligation"@en, "de BV heeft de verplichting om pensioen of een oudedagsverplichting uit te betalen"@nl ; dct:source "BIJ-B2" .   # DEF5
+core:companyOtherActivities a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:Application ; rdfs:range xsd:boolean ;
+    skos:prefLabel "the company (BV) has other business activities"@en, "de BV heeft andere bedrijfsactiviteiten"@nl ; dct:source "BIJ-B2" .   # DEF5
+core:withRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:FinancialObligation ; rdfs:range xsd:boolean ;
+    skos:prefLabel "loan at Rabobank"@en, "lening bij Rabobank"@nl ; dct:source "BIJ-B2" .   # DEF6
+core:withdrawnAmount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range xsd:decimal ;
+    skos:prefLabel "amount withdrawn from the build-up product"@en, "onttrokken bedrag uit het opbouwproduct"@nl ; dct:source "BIJ-B2" .   # DEF7
+core:repaidOnLinkedLoan a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain core:BuildUpProduct ; rdfs:range xsd:decimal ;
+    skos:prefLabel "part of the withdrawal repaid on the linked loan"@en, "deel van de onttrekking dat wordt afgelost op de gekoppelde lening"@nl ; dct:source "BIJ-B2" .   # DEF7
+core:kvkRegistered skos:relatedMatch breg:BusinessRegistryEntry .

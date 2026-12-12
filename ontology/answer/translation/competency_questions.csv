@@ -9,6 +9,12 @@ ChangeInterestOnly,B9,bb_servicing,"How much interest-only may stay or be added 
 DischargeServicing,B10,bb_servicing,Discharge of joint liability: which conditions hold?
 DeathContinuation,B11,bb_servicing,"Death: who may continue the loan, under which tests, and which documents show the heirs?"
 UnauthorisedLetting,B14,bb_servicing,Unauthorised letting: which changes are still possible?
+MainResidenceDefinition,DEF2,bij2_definitions,"Is the home an own home as main residence: may it be lived in under the Omgevingswet, does the applicant live there or will they live there permanently, is it a box 1 home, and is the loan a box 1 or box 3 loan?"
+EnergyMeasureCounts,DEF3,bij2_definitions,"Does a measure count as an energy-saving measure (it is on the list; doors, frames and similar parts only together with HR++ glazing; an energy-efficient ventilation system only together with other measures)?"
+EntrepreneurDefinition,DEF4,bij2_definitions,"Is the applicant an entrepreneur (alone or with others an own business: sole proprietorship, vof, maatschap, CV, or director-major shareholder of a BV or NV; as long as the business is registered with the KvK)?"
+InactiveCompanyDefinition,DEF5,bij2_definitions,"Is the company not active: for income tax (it no longer takes part in economic traffic and is no source of income), or for corporate tax (the BV only manages wealth, has a pension or old-age obligation, and has no other activities)?"
+OtherObligations,DEF6,bij2_definitions,"Which obligations are the other financial obligations (the burdens of chapter 4, except the existing and the new Rabobank loan)?"
+NetFinancingIncrease,DEF7,bij2_definitions,"Is there an increase of the net financing (a withdrawal from the build-up product that is not repaid on the linked loan), and what is the net financing (gross financing minus built-up value)?"
 DocumentValidity,DL2,bij3_documents,Is every needed document valid on the offer date (document date plus its validity period)?
 PayslipValidity,DL3,bij3_documents,"Until when is a payslip or payment specification valid, for monthly and for 4-weekly pay?"
 DocumentDeviationAllowed,DL5,bij3_documents,"May a document that is missing, or does not meet its requirements, be deviated from (another document with the same information, or the four conditions)?"

@@ -691,3 +691,37 @@ the definitions (Bijlage 2, 8), version history (5), the approved leasehold term
   extra work, higher building costs, pledged account, capital buffer, gross obligo, WOZ valuation): data for lookups only.
 - **The evaluation was not rerun.** The saved results (`results/`, `runs/`) are for v1. A rerun with this version would
   also return document chunks: the new rules list needed documents for the income and collateral of a case.
+
+## 2026-12-12: Bijlage 2, the definition list (both PDFs)
+
+The first part built with the skills in `.claude/skills/` (`ontology-build-*`) and the state in
+`bij2_definitions/STATUS.md`, on branch `pilot-bij2`. Step 1 was reviewed by the project owner; steps 2-9 were done
+without a review per step, at the owner's request.
+
+**What we did**
+- **Scope:** the 28 definitions of Bijlage 2, in the Acceptatiebeleid and the separate Beheerbeleid PDF (the same text,
+  word for word; a test checks it).
+- **Competency questions** DEF1 (a lookup of every definition) and DEF2-DEF7 (the criteria inside six definitions that
+  no chapter checked yet); check table of 46 statements, 7 already checked elsewhere; expert questions DEF-E1 to DEF-E8.
+- **Vocabulary:** 22 definitions reuse an existing term; 29 new terms (energy-measure kinds, business forms, the two
+  inactive-company kinds, the facts of the main-residence definition). `Entrepreneur` (ch3) now has the Bijlage 2
+  definition.
+- **Model (DEF-D1 to DEF-D9, proposed):** the list is data, 28 `pol:DefinitionEntry` rows (the term, the exact text,
+  the vocabulary concept and the model terms it defines). Case facts: may be lived in, box 1 home, energy measures with
+  a kind, KvK registration, business form, the three facts of an inactive BV, whether an obligation is at Rabobank, and
+  the withdrawal from a build-up product.
+- **Rules:** DEF2 main residence, DEF3 energy-saving measures (on the list; doors and frames only with HR++ glazing;
+  ventilation only with another measure), DEF4 entrepreneur (KvK), DEF5 inactive company for the dividend exception,
+  DEF6 other financial obligations (derived amount), DEF7 increase of the net financing (and the gross and net
+  financing). 17 reasons, 12 assumptions.
+- **Tests:** 40 (clean case, one fact per reason, the boundary of a withdrawal, the list against both PDFs).
+- **Scripts:** `export_competency_questions.py` accepts a three-letter question number (DEF1 was skipped);
+  `make_expert_review.py` reads decisions numbered `<letter>-D<n>` (Bijlage 3's DL-D1 to DL-D13 were missing too).
+
+**Now:** 9 parts, 124 rules, 1457 Datalog statements; 478 of 485 chunks linked (was 470). The 7 unlinked chunks are the
+version history (5), the approved leasehold terms (Bijlage 1, 1) and the introduction (1). All 1056 tests pass.
+
+**Open**
+- The design choices DEF-D1 to DEF-D9 and the expert questions DEF-E1 to DEF-E8.
+- **The evaluation was not rerun for delivery.** A run of the curated translation gives the same recall and full
+  evidence sets as the reference; the precision of "reasoning only" is 0.030 (reference 0.038, with Bijlage 3 and 2).

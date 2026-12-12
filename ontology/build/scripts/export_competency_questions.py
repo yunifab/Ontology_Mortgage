@@ -24,7 +24,7 @@ def rows() -> list[tuple]:
     out, seen = [], set()
     for f in sorted(MODELLING.glob("*/competency_questions.md")):
         for line in f.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"\|\s*(?:\*\*)?([A-Z]{1,2}Q?\d+)(?:\*\*)?\s*\|\s*([^|]+?)\s*\|", line)
+            m = re.match(r"\|\s*(?:\*\*)?([A-Z]{1,3}Q?\d+)(?:\*\*)?\s*\|\s*([^|]+?)\s*\|", line)
             if m and m.group(1) in ids and "?" in m.group(2) and ids[m.group(1)] not in seen:
                 seen.add(ids[m.group(1)])
                 out.append((ids[m.group(1)], m.group(1), f.parent.name, m.group(2).strip()))

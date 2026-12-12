@@ -2,7 +2,7 @@
 
 Made by `build/scripts/export_vocabulary_sources.py` from every chapter's `vocabulary.csv` (column `definition_source`); edit the CSVs. The source of each single term is in the chapter's `VOCABULARY.md`, column *Source*.
 
-**642 terms in 8 chapters.** 413 defined from the Rabobank policy, 39 from outside documents, 190 own drafts. None is approved by an expert yet.
+**671 terms in 9 chapters.** 438 defined from the Rabobank policy, 39 from outside documents, 194 own drafts. None is approved by an expert yet.
 
 ## How a term gets its definition
 
@@ -25,14 +25,14 @@ The PDFs are in `data/sources/` (not in git; see `data/README.md` for where to g
 
 | Source | Version | File in `data/sources/` | Terms | Used for |
 |---|---|---|---|---|
-| Rabobank policy, glossary (Bijlage 2, Definitielijst) | 14 September 2026 | `rabobank_mortgage.pdf` | 21 | The policy's own definitions. Tried first. |
+| Rabobank policy, glossary (Bijlage 2, Definitielijst) | 14 September 2026 | `rabobank_mortgage.pdf` | 45 | The policy's own definitions. Tried first. |
 | Rabobank Beheerbeleid (servicing policy), chapter text | 14 September 2026 | `beheerbeleid-14092026.pdf` | 54 | Where a servicing section explains a term. |
-| Rabobank Acceptatiebeleid (acceptance policy), chapter text and Bijlage 3 | 14 September 2026 | `rabobank_mortgage.pdf` | 338 | Where a chapter explains a term in its own text. |
+| Rabobank Acceptatiebeleid (acceptance policy), chapter text and Bijlage 3 | 14 September 2026 | `rabobank_mortgage.pdf` | 339 | Where a chapter explains a term in its own text. |
 | BKR, Algemeen Reglement CKI | 20 November 2026 | `bkr_algemeen_reglement_cki_2026-11-20_NL.pdf` | 26 | BKR agreement types (HY, RN, RO, ...), arrears code A, recovery code H, special codes 1-5. The policy uses them (AB-2.4.3, AB-4.1) without explaining them. |
 | NHG, Voorwaarden en normen 2026-1 | 2026-1 | `nhg_voorwaarden_en_normen_2026_NL.pdf` | 3 | NHG terms and the NHG limit, which the policy refers to. |
 | FIBO (Financial Industry Business Ontology) | the FIBO clone named in fibo_mapping.md |  | 1 | One definition. FIBO is mainly used to link terms (step 3, fibo_mapping.md), not for definitions. |
 | Web pages (secondary) | date read is in the term's source |  | 9 | One-off, where no official text could be opened (law BW 3:201 and 3:226, HDN, TRHK). Weak: replace with the official text when found. |
-| Own draft (written by the LLM, no document) |  |  | 190 | No document defines the term. Marked 'to verify' (or 'modelling term' for our own grouping names); the expert must check it. |
+| Own draft (written by the LLM, no document) |  |  | 194 | No document defines the term. Marked 'to verify' (or 'modelling term' for our own grouping names); the expert must check it. |
 
 Not used for the vocabulary: the ABN AMRO, Fannie Mae and EBA documents (examples for the earlier experiment) and `ontology101.pdf` (the method, not the vocabulary).
 
@@ -42,13 +42,14 @@ Not used for the vocabulary: the ABN AMRO, Fannie Mae and EBA documents (example
 |---|---|---|---|---|---|---|---|---|---|
 | The loan (`ch1_loan`) | 65 | 11 | 1 | 25 | 0 | 0 | 0 | 2 | 26 |
 | Applicant (`ch2_applicant`) | 101 | 2 | 0 | 34 | 26 | 2 | 1 | 7 | 29 |
-| Income (`ch3_income`) | 81 | 0 | 0 | 61 | 0 | 0 | 0 | 0 | 20 |
+| Income (`ch3_income`) | 81 | 1 | 0 | 61 | 0 | 0 | 0 | 0 | 19 |
 | Financial obligations (`ch4_obligations`) | 45 | 0 | 0 | 28 | 0 | 0 | 0 | 0 | 17 |
 | Collateral and valuation (`ch5_collateral`) | 109 | 8 | 0 | 38 | 0 | 1 | 0 | 0 | 62 |
 | Explain (`ch6_explain`) | 76 | 0 | 0 | 55 | 0 | 0 | 0 | 0 | 21 |
 | Beheerbeleid (`bb_servicing`) | 62 | 0 | 53 | 0 | 0 | 0 | 0 | 0 | 9 |
 | Bijlage 3, the document list (`bij3_documents`) | 103 | 0 | 0 | 97 | 0 | 0 | 0 | 0 | 6 |
-| **All** | **642** | **21** | **54** | **338** | **26** | **3** | **1** | **9** | **190** |
+| Bijlage 2, the definition list (`bij2_definitions`) | 29 | 23 | 0 | 1 | 0 | 0 | 0 | 0 | 5 |
+| **All** | **671** | **45** | **54** | **339** | **26** | **3** | **1** | **9** | **194** |
 
 Column names are the source ids: `glossary` Rabobank policy, glossary (Bijlage 2, Definitielijst); `policy-bb` Rabobank Beheerbeleid (servicing policy), chapter text; `policy-ab` Rabobank Acceptatiebeleid (acceptance policy), chapter text and Bijlage 3; `bkr` BKR, Algemeen Reglement CKI; `nhg` NHG, Voorwaarden en normen 2026-1; `fibo` FIBO (Financial Industry Business Ontology); `web` Web pages (secondary); `own` Own draft (written by the LLM, no document).
 

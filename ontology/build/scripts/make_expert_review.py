@@ -50,7 +50,7 @@ def decisions(chapter: str) -> list[dict]:
     text = (MOD / chapter / "conceptual_model.md").read_text(encoding="utf-8")
     out = []
     for line in text.splitlines():
-        m = re.match(r"^\| (CD\d+|LD\d+|D\d+) \| (.+?) \| (.+?) \| (.+?) \|$", line)
+        m = re.match(r"^\| (CD\d+|LD\d+|D\d+|[A-Z]+-D\d+) \| (.+?) \| (.+?) \| (.+?) \|$", line)
         if m:
             out.append({"id": m.group(1), "decision": m.group(2).replace("**", ""), "why": m.group(3), "alternative": m.group(4)})
     return out

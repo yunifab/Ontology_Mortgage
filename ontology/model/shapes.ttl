@@ -10,6 +10,7 @@
 @prefix shp3: <https://linq.example.org/ontology/shapes-ch6#> .
 @prefix shp4: <https://linq.example.org/ontology/shapes-chbb#> .
 @prefix shp5: <https://linq.example.org/ontology/shapes-chbij3#> .
+@prefix shp6: <https://linq.example.org/ontology/shapes-chbij2#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 core:AdvisorShape a sh:NodeShape ;
@@ -1892,6 +1893,66 @@ shp4:ApplicationChbbShape a sh:NodeShape ;
             sh:message "'the deceased left a testament': at most one value, a boolean"@en ;
             sh:path core:hasTestament ] ;
     sh:targetClass core:Application .
+
+shp6:ApplicationChbij2Shape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the company (BV) manages wealth': at most one value, a boolean"@en ;
+            sh:path core:companyManagesWealthOnly ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the company (BV) has other business activities': at most one value, a boolean"@en ;
+            sh:path core:companyOtherActivities ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the company (BV) must pay a pension or old-age obligation': at most one value, a boolean"@en ;
+            sh:path core:companyPensionObligation ] ;
+    sh:targetClass core:Application .
+
+shp6:BuildUpProductChbij2Shape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "'amount withdrawn from the build-up product': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:withdrawnAmount ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "'part of the withdrawal repaid on the linked loan': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:repaidOnLinkedLoan ] ;
+    sh:targetClass core:BuildUpProduct .
+
+shp6:EnergyMeasureChbij2Shape a sh:NodeShape ;
+    sh:property [ sh:class core:EnergyMeasureKind ;
+            sh:maxCount 1 ;
+            sh:message "'kind of measure': at most one value, a core:EnergyMeasureKind"@en ;
+            sh:path core:measureKind ] ;
+    sh:targetClass core:EnergyMeasure .
+
+shp6:FinancialObligationChbij2Shape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'loan at Rabobank': at most one value, a boolean"@en ;
+            sh:path core:withRabobank ] ;
+    sh:targetClass core:FinancialObligation .
+
+shp6:PersonChbij2Shape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'own business registered with the Chamber of Commerce': at most one value, a boolean"@en ;
+            sh:path core:kvkRegistered ] ;
+    sh:targetClass people:Person .
+
+shp6:PropertyChbij2Shape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'may be lived in under the Environment Act': at most one value, a boolean"@en ;
+            sh:path core:residentialUseAllowed ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'fiscally a box 1 home': at most one value, a boolean"@en ;
+            sh:path core:box1Home ] ;
+    sh:targetClass core:Property .
 
 shp5:DocumentChbij3Shape a sh:NodeShape ;
     sh:property [ sh:class core:DocumentType ;

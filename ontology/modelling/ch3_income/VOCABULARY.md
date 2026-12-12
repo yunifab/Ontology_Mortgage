@@ -2,7 +2,7 @@
 
 Made from `vocabulary.csv`; edit the CSV.
 
-**Draft: 81 terms, 0 approved.** Definitions: 2 quoted from a source, 59 paraphrased from a source, 4 for our own grouping names, 16 to verify, 0 verified by an expert. All need expert approval.
+**Draft: 81 terms, 0 approved.** Definitions: 2 quoted from a source, 60 paraphrased from a source, 4 for our own grouping names, 15 to verify, 0 verified by an expert. All need expert approval.
 
 ## Things
 
@@ -66,7 +66,7 @@ Made from `vocabulary.csv`; edit the CSV.
 | **disability benefit** / uitkering bij arbeidsongeschiktheid | WAO, IVA or Wajong benefit, and a supplement paid because of WAO or IVA.<br>*Een WAO-, IVA- of Wajong-uitkering, en een aanvulling die wordt uitgekeerd vanwege WAO of IVA.* | WAO; IVA; Wajong |  | Policy AB-3.8 (paraphrased) |  |
 | **earning capacity** / verdiencapaciteit | The yearly income the labour market scan expects the applicant can earn.<br>*Het jaarinkomen dat de aanvrager volgens de Arbeidsmarktscan kan verdienen.* |  |  | Own draft (to verify) |  |
 | **employer pension** / werkgeverspensioen | A pension built up with an employer, paid by a Dutch pension institution.<br>*Een pensioen opgebouwd bij een werkgever, uitgekeerd door een Nederlandse pensioeninstantie.* |  |  | Policy AB-3.6.2 (paraphrased) |  |
-| **entrepreneur** / ondernemer | An applicant with income from their own business (sole proprietorship or director-shareholder).<br>*Een aanvrager met inkomen uit een eigen onderneming (IB-onderneming of directeur/aandeelhouder).* |  |  | Own draft (to verify) |  |
+| **entrepreneur** / ondernemer | An applicant who, alone or with others, has an own business (such as a sole proprietorship, vof, maatschap or CV) or is director-major shareholder of a BV or NV; as long as the business is registered with the KvK.<br>*De aanvrager heeft alleen of samen met anderen een eigen bedrijf, zoals een eenmanszaak, vennootschap onder firma (vof), maatschap, commanditaire vennootschap (CV) of is een directeur-grootaandeelhouder (BV/NV); zolang er sprake is van een inschrijving bij de Kamer van Koophandel.* |  |  | Policy glossary "Ondernemer" (Bijlage 2) (paraphrased) | Definition from Bijlage 2 (bij2_definitions, DEF4); the business forms and the KvK registration are modelled there. |
 | **expat allowance** / allowance bij expats | A payment for the extra costs of living and working abroad; it counts if it is fixed, lasting, unconditional and freely spendable.<br>*Een tegemoetkoming voor de extra kosten van wonen en werken in het buitenland; telt mee als deze vast, bestendig, onvoorwaardelijk en vrij besteedbaar is.* | household allowance; expatriation allowance; cost of living adjustment; correctiecoëfficiënt | expense allowance | Policy AB-3.1.2 (paraphrased) |  |
 | **expense allowance** / onkostenvergoeding | A payment for costs, such as health costs, pension compensation, travel and representation; it does not count.<br>*Een vergoeding voor kosten, zoals ziektekosten, pensioencompensatie, reis- en representatiekosten; telt niet mee.* |  | expat allowance | Policy AB-3.1.2 (paraphrased) | Not a fact in the model: it is simply not entered. |
 | **fixed income components** / vaste inkomensbestanddelen | Gross yearly salary, holiday pay, fixed 13th month, fixed end-of-year payment and structural flexible budget.<br>*Het bruto jaarsalaris, vakantietoeslag, vaste 13e maand, vaste eindejaarsuitkering en structureel flexibel budget.* |  |  | Policy AB-3.1.1, footnote (quoted) |  |

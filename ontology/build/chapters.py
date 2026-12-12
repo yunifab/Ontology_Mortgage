@@ -23,6 +23,8 @@ CHAPTERS = [
     {"folder": "bb_servicing", "title": "Beheerbeleid", "review": "Beheerbeleid", "shapes": "bb", "rules_doc": "generic", "vocab_doc": "generic"},
     {"folder": "bij3_documents", "title": "Bijlage 3, the document list", "review": "Bijlage 3. Document list", "shapes": "bij3",
      "rules_doc": "generic", "vocab_doc": "generic", "documents": ["ab", "bb"]},
+    {"folder": "bij2_definitions", "title": "Bijlage 2, the definition list", "review": "Bijlage 2. Definition list", "shapes": "bij2",
+     "rules_doc": "generic", "vocab_doc": "generic", "documents": ["ab", "bb"]},
 ]
 
 FOLDERS = [c["folder"] for c in CHAPTERS]

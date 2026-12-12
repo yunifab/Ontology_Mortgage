@@ -2,6 +2,7 @@
 @prefix adoc: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/> .
 @prefix app: <https://spec.edmcouncil.org/fibo/ontology/LOAN/LoansGeneral/LoanApplications/> .
 @prefix asmt: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Assessments/> .
+@prefix breg: <https://spec.edmcouncil.org/fibo/ontology/FBC/FunctionalEntities/BusinessRegistries/> .
 @prefix caa: <https://spec.edmcouncil.org/fibo/ontology/FBC/ProductsAndServices/ClientsAndAccounts/> .
 @prefix cdoc: <https://www.omg.org/spec/Commons/Documents/> .
 @prefix chunk: <https://linq.example.org/passage/> .
@@ -21,15 +22,18 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix own: <https://spec.edmcouncil.org/fibo/ontology/FND/OwnershipAndControl/Ownership/> .
 @prefix people: <https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/> .
+@prefix plc: <https://spec.edmcouncil.org/fibo/ontology/BE/PrivateLimitedCompanies/PrivateLimitedCompanies/> .
 @prefix pol: <https://linq.example.org/ontology/rabo-policy#> .
 @prefix pp: <https://spec.edmcouncil.org/fibo/ontology/SEC/Funds/PensionPlans/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix ptr: <https://spec.edmcouncil.org/fibo/ontology/BE/Partnerships/Partnerships/> .
 @prefix rate: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Ratings/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rep: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> .
 @prefix rp: <https://spec.edmcouncil.org/fibo/ontology/FND/Places/RealProperty/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sps: <https://spec.edmcouncil.org/fibo/ontology/BE/SoleProprietorships/SoleProprietorships/> .
 @prefix src: <https://linq.example.org/policy/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -185,11 +189,6 @@ core:AnnuityMortgage a core:LoanProduct ;
         "Annuïteitenhypotheek"@nl ;
     pol:interestOnlyKind pol:None ;
     pol:requestable true .
-
-core:AnnuityTest a core:AffordabilityTestKind ;
-    dcterms:source "AB-1.2" ;
-    skos:prefLabel "annuity affordability test"@en,
-        "annuïtaire I/L-toets"@nl .
 
 core:BasisConditions a core:ConditionSet ;
     dcterms:source "AB-1.1.1" ;
@@ -353,22 +352,6 @@ core:ChgGenerationDischarge a core:ChangeType ;
     pol:ioEndDate pol:NoEndDateRequired ;
     pol:ioMaximum pol:KeepExisting ;
     pol:tableSource "BB-2.4.2" .
-
-core:ChgIncreaseNetFinancing a core:ChangeType ;
-    dcterms:source "BB-2.1.1" ;
-    skos:prefLabel "increase of the net financing"@en,
-        "verhoging netto financiering"@nl ;
-    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00024,
-        chunk:56a37c6a2b59092e-00025,
-        chunk:56a37c6a2b59092e-00026 ;
-    pol:advice pol:AdviceYes ;
-    pol:affordabilityTest pol:AnnuityTestRequired ;
-    pol:applicantTest pol:FullTest ;
-    pol:collateralTest pol:CollateralTest ;
-    pol:costs pol:ClosingCosts ;
-    pol:ioEndDate pol:EndDateAllParts ;
-    pol:ioMaximum pol:MaxForExtension ;
-    pol:tableSource "BB-2.1.1" .
 
 core:ChgLeaseholdRenewal a core:ChangeType ;
     dcterms:source "BB-2.7.4" ;
@@ -761,12 +744,6 @@ core:EnergyBudgetPurpose a core:PurposeKind ;
         "Energiebespaarbudget"@nl ;
     prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00023 .
 
-core:EnergyProvisionsPurpose a core:PurposeKind ;
-    dcterms:source "AB-1.3" ;
-    skos:prefLabel "energy-saving provisions"@en,
-        "energiebesparende voorzieningen"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00022 .
-
 core:ExcRiskRating a core:ExplainReason ;
     dcterms:source "AB-6.2.1.1" ;
     skos:prefLabel "exception: Rabo Risk Rating R17-R20 or unjustified default"@en,
@@ -783,6 +760,36 @@ core:ForeignCheckViaBKR a core:CheckType ;
     skos:prefLabel "foreign check via BKR"@en,
         "buitenlandse toets via BKR"@nl ;
     pol:validityPeriod "P1M"^^xsd:yearMonthDuration .
+
+core:FormBVNV a core:BusinessForm ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "private or public limited company (BV/NV)"@en,
+        "besloten of naamloze vennootschap (BV/NV)"@nl ;
+    skos:relatedMatch plc:PrivateLimitedCompany .
+
+core:FormCV a core:BusinessForm ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "limited partnership (CV)"@en,
+        "commanditaire vennootschap (CV)"@nl ;
+    skos:relatedMatch ptr:LimitedPartnership .
+
+core:FormMaatschap a core:BusinessForm ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "professional partnership (maatschap)"@en,
+        "maatschap"@nl ;
+    skos:relatedMatch ptr:Partnership .
+
+core:FormSoleProprietorship a core:BusinessForm ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "sole proprietorship"@en,
+        "eenmanszaak"@nl ;
+    skos:relatedMatch sps:SoleProprietorship .
+
+core:FormVOF a core:BusinessForm ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "general partnership (vof)"@en,
+        "vennootschap onder firma (vof)"@nl ;
+    skos:relatedMatch ptr:GeneralPartnership .
 
 core:FourWeeklyPay a core:PayFrequency ;
     dcterms:source "BIJ-B3.1" ;
@@ -971,6 +978,58 @@ core:LinearMortgage a core:LoanProduct ;
     pol:interestOnlyKind pol:None ;
     pol:requestable true .
 
+core:MeasureDoorsAndFrames a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "energy-efficient doors, frames and equal construction parts"@en,
+        "energiezuinige deuren, kozijnen en daarmee gelijk te stellen constructieonderdelen"@nl ;
+    pol:countsOnlyWith core:MeasureHRGlazing .
+
+core:MeasureFacadeInsulation a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "facade insulation"@en,
+        "gevelisolatie"@nl .
+
+core:MeasureFloorInsulation a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "floor insulation"@en,
+        "vloerisolatie"@nl .
+
+core:MeasureHeatPump a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "heat pump"@en,
+        "warmtepomp"@nl .
+
+core:MeasureNotListed a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "a measure not on the list"@en,
+        "maatregel die niet in de lijst staat"@nl .
+
+core:MeasurePipeInsulation a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "pipe insulation"@en,
+        "leidingisolatie"@nl .
+
+core:MeasureRoofInsulation a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "roof insulation"@en,
+        "dakisolatie"@nl .
+
+core:MeasureShowerHeatRecovery a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "shower heat recovery system"@en,
+        "douche-warmteterugwinningsysteem"@nl .
+
+core:MeasureSolarPanels a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "solar panels"@en,
+        "zonnepanelen"@nl .
+
+core:MeasureVentilation a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "energy-efficient ventilation system"@en,
+        "energiezuinig ventilatiesysteem"@nl ;
+    pol:countsOnlyWithOtherMeasure true .
+
 core:MeasuresAmount a core:ExcludedKind ;
     dcterms:source "AB-1.2.2" ;
     skos:prefLabel "energy-saving measures"@en,
@@ -986,11 +1045,6 @@ core:NecessaryImprovementPurpose a core:PurposeKind ;
     skos:prefLabel "necessary home improvement"@en,
         "noodzakelijke woningverbetering"@nl ;
     prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00027 .
-
-core:NonAnnuityTest a core:AffordabilityTestKind ;
-    dcterms:source "AB-1.3" ;
-    skos:prefLabel "non-annuity affordability test"@en,
-        "niet-annuïtaire I/L-toets"@nl .
 
 core:NonTemporaryStay a core:PurposeOfStay ;
     dcterms:source "AB-2.3" ;
@@ -1452,6 +1506,13 @@ core:businessFinancingNeeded a owl:DatatypeProperty,
     skos:prefLabel "financing with security on the business buildings or land is needed"@en,
         "financiering met zekerheid op de bedrijfsopstallen of gronden is nodig"@nl .
 
+core:businessForm a owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain people:Person ;
+    rdfs:range core:BusinessForm ;
+    skos:prefLabel "legal form of the own business"@en,
+        "rechtsvorm van het eigen bedrijf"@nl .
+
 core:buyOutAmount a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     dcterms:source "AB-6.1.1.2, AB-6.2.1.3" ;
@@ -1523,14 +1584,6 @@ core:connectionCosts a owl:DatatypeProperty,
     rdfs:range xsd:decimal ;
     skos:prefLabel "utility connection costs"@en,
         "aansluitkosten nutsvoorzieningen"@nl .
-
-core:conscientiousObjector a owl:DatatypeProperty,
-        owl:FunctionalProperty ;
-    dcterms:source "AB-5.1.3" ;
-    rdfs:domain people:Person ;
-    rdfs:range xsd:boolean ;
-    skos:prefLabel "conscientious objector to insurance"@en,
-        "gemoedsbezwaard"@nl .
 
 core:constructionContract a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -2070,6 +2123,13 @@ core:hasDocumentDeviation a owl:ObjectProperty ;
     skos:prefLabel "has document deviation"@en,
         "heeft afwijking document"@nl .
 
+core:hasEnergyMeasure a owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Property ;
+    rdfs:range core:EnergyMeasure ;
+    skos:prefLabel "has energy-saving measure"@en,
+        "heeft energiebesparende maatregel"@nl .
+
 core:hasEvidenceKind a owl:ObjectProperty ;
     dcterms:source "AB-2.4.3" ;
     rdfs:domain core:Evidence ;
@@ -2427,14 +2487,6 @@ core:loanRatePct a owl:DatatypeProperty,
     skos:prefLabel "(assessment) rate for the remaining fixed period, in %"@en,
         "(toets)rente bij de (resterende) rentevaste periode, in %"@nl .
 
-core:lodgerOnly a owl:DatatypeProperty,
-        owl:FunctionalProperty ;
-    dcterms:source "AB-5.5.15" ;
-    rdfs:domain core:Property ;
-    rdfs:range xsd:boolean ;
-    skos:prefLabel "only one room let under the Hospitaregeling"@en,
-        "alleen 1 kamer verhuurd onder de Hospitaregeling"@nl .
-
 core:maximumSalePrice a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     dcterms:source "AB-5.3.1" ;
@@ -2442,6 +2494,14 @@ core:maximumSalePrice a owl:DatatypeProperty,
     rdfs:range xsd:boolean ;
     skos:prefLabel "there is a maximum sale price"@en,
         "er geldt een maximum verkoopprijs"@nl .
+
+core:measureKind a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:EnergyMeasure ;
+    rdfs:range core:EnergyMeasureKind ;
+    skos:prefLabel "kind of measure"@en,
+        "soort maatregel"@nl .
 
 core:monthlyAmount a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -2734,14 +2794,6 @@ core:payoffProof a owl:DatatypeProperty,
     skos:prefLabel "a proof of the payoff is present"@en,
         "er is een bewijsstuk van de aflossing"@nl .
 
-core:permanentLiving a owl:DatatypeProperty,
-        owl:FunctionalProperty ;
-    dcterms:source "AB-5.5.13" ;
-    rdfs:domain core:Property ;
-    rdfs:range xsd:boolean ;
-    skos:prefLabel "lived in permanently"@en,
-        "permanent bewoond"@nl .
-
 core:permitIrrevocable a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     dcterms:source "AB-5.5.1.1" ;
@@ -2839,15 +2891,6 @@ core:recoveryCode a owl:DatatypeProperty ;
     skos:prefLabel "recovery code"@en,
         "herstelcode"@nl .
 
-core:refinances a owl:ObjectProperty ;
-    dcterms:source "AB-1.3" ;
-    rdfs:domain core:RequestedLoan ;
-    rdfs:range core:ExistingLoan ;
-    skos:definition "Relates a requested loan to the existing loan it replaces."@en,
-        "Verbindt een aangevraagde lening met de bestaande lening die wordt overgesloten."@nl ;
-    skos:prefLabel "refinances"@en,
-        "sluit over"@nl .
-
 core:registeredAmount a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     dcterms:source "AB-4.1" ;
@@ -2911,6 +2954,14 @@ core:rentalYears a owl:DatatypeProperty,
     rdfs:range xsd:decimal ;
     skos:prefLabel "years the applicant has let the recreation home"@en,
         "jaren dat de aanvrager de recreatiewoning verhuurt"@nl .
+
+core:repaidOnLinkedLoan a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:BuildUpProduct ;
+    rdfs:range xsd:decimal ;
+    skos:prefLabel "part of the withdrawal repaid on the linked loan"@en,
+        "deel van de onttrekking dat wordt afgelost op de gekoppelde lening"@nl .
 
 core:replacementPresentOrExplained a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -3190,6 +3241,14 @@ core:weightedAssessmentRate a owl:DatatypeProperty,
     skos:prefLabel "average weighted assessment rate of the application, in %"@en,
         "gemiddelde gewogen toetsrente van de aanvraag, in %"@nl .
 
+core:withRabobank a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:FinancialObligation ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "loan at Rabobank"@en,
+        "lening bij Rabobank"@nl .
+
 core:withoutProbation a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     dcterms:source "AB-3.1.5" ;
@@ -3256,8 +3315,8 @@ core:yearsUntilPensionAge a owl:DatatypeProperty,
     skos:relatedMatch pp:PublicPensionPlan .
 
 <https://linq.example.org/ontology/mortgage-model> a owl:Ontology ;
-    rdfs:label "Mortgage ontology, chapters 1, 2, 3, 4, 5, 6, bb, bij3 (draft)"@en ;
-    rdfs:comment "Generated from modelling/: shared, ch1_loan, ch2_applicant, ch3_income, ch4_obligations, ch5_collateral, ch6_explain, bb_servicing, bij3_documents. Do not edit."@en .
+    rdfs:label "Mortgage ontology, chapters 1, 2, 3, 4, 5, 6, bb, bij3, bij2 (draft)"@en ;
+    rdfs:comment "Generated from modelling/: shared, ch1_loan, ch2_applicant, ch3_income, ch4_obligations, ch5_collateral, ch6_explain, bb_servicing, bij3_documents, bij2_definitions. Do not edit."@en .
 
 pol:AFMRate a pol:RateKind ;
     skos:prefLabel "AFM assessment rate"@en,
@@ -4883,6 +4942,293 @@ pol:Deed_NotIrrevocable a pol:Reason ;
         "De Groninger akte is nog niet onherroepelijk"@nl ;
     pol:reasonOf pol:MortgageRank ;
     pol:reasonOutcome pol:Violated .
+
+pol:Def_AOWleeftijd a pol:DefinitionEntry ;
+    pol:definedTerm "AOW-leeftijd"@nl ;
+    pol:definesConcept "StatePensionAgeStandard" ;
+    pol:definesTerm pol:standardPensionAgeYears ;
+    pol:definitionInChunk "56a37c6a2b59092e:00102",
+        "69ec6e3ca84c53de:00265" ;
+    pol:entryNumber 3 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De huidige maximale AOW-leeftijd is 67 jaar en 3 maanden. Dit wordt standaard gebruikt als de ingangsdatum AOW. Bereikt de aanvrager binnen 5 jaar de AOW-leeftijd? Dan wordt de definitief vastgestelde AOW-leeftijd gebruikt."@nl .
+
+pol:Def_Aflossingsvrijlenenproducten a pol:DefinitionEntry ;
+    pol:definedTerm "Aflossingsvrij lenen (producten)"@nl ;
+    pol:definesConcept "InterestOnly" ;
+    pol:definitionInChunk "56a37c6a2b59092e:00102",
+        "69ec6e3ca84c53de:00265" ;
+    pol:entryNumber 1 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "- Aflossingsvrije hypotheek (met/zonder einddatum) - Hypotheekkrediet, KeuzePlus Hypotheek, Rabo OverwaardePlan en Opeetconstructie - Rabo OpbouwHypotheek, OpMaat Hypotheek (A variant), SpaarZeker Hypotheek of SpaarOptimaal Hypotheek met een aflossingsvrij gedeelte - OpMaat Hypotheek (C variant) - OverbruggingsHypotheek - Cumulenthypotheek - Flexibele Beleggingshypotheek - Aflossingsvrije lening met gemengde verzekering"@nl .
+
+pol:Def_AnnuitaireILtoets a pol:DefinitionEntry ;
+    pol:definedTerm "Annuïtaire I/L-toets"@nl ;
+    pol:definesConcept "AnnuityTest" ;
+    pol:definesTerm core:AnnuityTest ;
+    pol:definitionInChunk "56a37c6a2b59092e:00102",
+        "69ec6e3ca84c53de:00265" ;
+    pol:entryNumber 2 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Toetsing op basis van het annuïtaire aflosschema. De annuïtaire I/L-toets is akkoord als de totale financieringslasten niet hoger zijn dan de toegestane financieringslast."@nl .
+
+pol:Def_Eigenwoningalshoofdverblijf a pol:DefinitionEntry ;
+    pol:definedTerm "Eigen woning als hoofdverblijf"@nl ;
+    pol:definesConcept "MainResidence; Box1Home" ;
+    pol:definesTerm core:MainResidence,
+        core:box1Home,
+        core:residentialUseAllowed ;
+    pol:definitionInChunk "56a37c6a2b59092e:00102",
+        "69ec6e3ca84c53de:00265" ;
+    pol:entryNumber 4 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Een particuliere woning waarin volgens de omgevingswet gewoond mag worden en waar de aanvrager permanent gaat wonen of al woont. De woning is fiscaal een box 1 woning, de lening is een box 1 of box 3 lening."@nl .
+
+pol:Def_Energiebesparendemaatregelen a pol:DefinitionEntry ;
+    pol:definedTerm "Energiebesparende maatregelen"@nl ;
+    pol:definesConcept "EnergyMeasures; EnergyMeasureKind" ;
+    pol:definesTerm core:EnergyMeasureKind,
+        core:EnergyProvisionsPurpose ;
+    pol:definitionInChunk "56a37c6a2b59092e:00102",
+        "69ec6e3ca84c53de:00265" ;
+    pol:entryNumber 5 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Gevelisolatie, dakisolatie, vloerisolatie, leidingisolatie, hoog rendement beglazing (ten minste HR ++), energiezuinige deuren, kozijnen en daarmee gelijk te stellen constructieonderdelen indien deze maatregelen worden getroffen in combinatie met hoog rendement beglazing (ten minste HR ++), douche-warmteterugwinningsysteem, energiezuinig ventilatiesysteem indien deze maatregel wordt getroffen in combinatie met andere energiebesparende maatregelen, warmtepompen en zonnepanelen."@nl .
+
+pol:Def_Gemoedsbezwaarde a pol:DefinitionEntry ;
+    pol:definedTerm "Gemoedsbezwaarde"@nl ;
+    pol:definesConcept "ConscientiousObjector" ;
+    pol:definesTerm core:conscientiousObjector ;
+    pol:definitionInChunk "56a37c6a2b59092e:00103",
+        "69ec6e3ca84c53de:00266" ;
+    pol:entryNumber 6 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Een persoon is gemoedsbezwaard als deze zich vanuit levensovertuiging niet wilt verzekeren. Een levensovertuiging is de manier waarop iemand tegen het leven aankijkt. Bijvoorbeeld als het gaat om politiek, geloof en normen en waarden. Een gemoedsbezwaarde heeft ontheffing van de Sociale Verzekeringsbank om (verplichte) verzekeringen af te sluiten."@nl .
+
+pol:Def_Inkomenslastentoets a pol:DefinitionEntry ;
+    pol:definedTerm "Inkomens-/lastentoets"@nl ;
+    pol:definesConcept "AffordabilityTest" ;
+    pol:definesTerm core:AffordabilityTest ;
+    pol:definitionInChunk "56a37c6a2b59092e:00103",
+        "69ec6e3ca84c53de:00266" ;
+    pol:entryNumber 7 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De inkomens-/lastentoets bestaat uit een annuïtaire I/L-toets of een niet-annuïtaire I/L-toets. In het beleid is de annuïtaire I/L-toets het uitgangspunt. Tenzij vermeld staat dat de niet-annuïtaire I/L-toets ook is toegestaan."@nl .
+
+pol:Def_Kamerverhuur a pol:DefinitionEntry ;
+    pol:definedTerm "Kamerverhuur"@nl ;
+    pol:definesConcept "RoomLetting" ;
+    pol:definesTerm core:lodgerOnly ;
+    pol:definitionInChunk "56a37c6a2b59092e:00103",
+        "69ec6e3ca84c53de:00266" ;
+    pol:entryNumber 8 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Kamerverhuur is de verhuur van een onzelfstandige woonruimte. Er is sprake van een onzelfstandige woonruimte als de woning geen eigen toegang heeft of als de keuken en toilet wordt gedeeld met bewoners van andere kamers."@nl .
+
+pol:Def_Koopoplossing a pol:DefinitionEntry ;
+    pol:definedTerm "Koopoplossing"@nl ;
+    pol:definesConcept "PurchaseSolution" ;
+    pol:definesTerm core:PurchaseSolution ;
+    pol:definitionInChunk "56a37c6a2b59092e:00103",
+        "69ec6e3ca84c53de:00266" ;
+    pol:entryNumber 9 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De koopoplossing is een verzamelnaam voor oplossingen die door verschillende organisaties zijn bedacht om onder voorwaarden het kopen van woningen aantrekkelijker te maken."@nl .
+
+pol:Def_Lening a pol:DefinitionEntry ;
+    pol:definedTerm "Lening"@nl ;
+    pol:definesConcept "Loan" ;
+    pol:definesTerm core:Loan ;
+    pol:definitionInChunk "56a37c6a2b59092e:00103",
+        "69ec6e3ca84c53de:00266" ;
+    pol:entryNumber 10 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Onder lening worden alle leningen verstaan die betrekking hebben op de aanvraag, zowel de leningen voor de financiering als de leningen die gecorrigeerd worden in de aanvraag."@nl .
+
+pol:Def_Maatwerk a pol:DefinitionEntry ;
+    pol:definedTerm "Maatwerk"@nl ;
+    pol:definesConcept "CustomSolution" ;
+    pol:definesTerm core:CustomSolution ;
+    pol:definitionInChunk "56a37c6a2b59092e:00103",
+        "69ec6e3ca84c53de:00266" ;
+    pol:entryNumber 11 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De mogelijkheid om op basis van de TRHK in specifieke situaties en onder bepaalde voorwaarden, af te wijken van de toetsing via een annuïtaire I/L-toets."@nl .
+
+pol:Def_Marktwaarde a pol:DefinitionEntry ;
+    pol:definedTerm "Marktwaarde"@nl ;
+    pol:definesConcept "MarketValue" ;
+    pol:definesTerm core:PropertyValue ;
+    pol:definitionInChunk "56a37c6a2b59092e:00103",
+        "69ec6e3ca84c53de:00266" ;
+    pol:entryNumber 12 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Met marktwaarde wordt de actuele waarde van het onderpand bedoeld die is bepaald volgens de regels uit het beleid bij het betreffende onderpand."@nl .
+
+pol:Def_NietactievematerieleondernemingVPB a pol:DefinitionEntry ;
+    pol:definedTerm "Niet-actieve materiële onderneming (VPB)"@nl ;
+    pol:definesConcept "InactiveCompanyVPB" ;
+    pol:definesTerm core:InactiveCompanyVPB ;
+    pol:definitionInChunk "56a37c6a2b59092e:00104",
+        "69ec6e3ca84c53de:00267" ;
+    pol:entryNumber 14 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De BV houdt zich bezig met het beheren van vermogen, zoals liquide middelen, een effectenportefeuille, een pand/vakantiehuis of een lening aan de aandeelhouder of aan directe familie. De BV heeft daarnaast de verplichting om pensioen of een oudedagsverplichting uit te betalen. De BV heeft geen andere bedrijfsactiviteiten."@nl .
+
+pol:Def_NietactieveondernemingIB a pol:DefinitionEntry ;
+    pol:definedTerm "Niet-actieve onderneming (IB)"@nl ;
+    pol:definesConcept "InactiveCompanyIB" ;
+    pol:definesTerm core:InactiveCompanyIB ;
+    pol:definitionInChunk "56a37c6a2b59092e:00103",
+        "69ec6e3ca84c53de:00266" ;
+    pol:entryNumber 13 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De onderneming neemt niet (meer) deel aan het economische verkeer. Er is geen sprake meer van een bron van inkomen."@nl .
+
+pol:Def_NietannuitaireILtoets a pol:DefinitionEntry ;
+    pol:definedTerm "Niet-annuïtaire I/L-toets"@nl ;
+    pol:definesConcept "NonAnnuityTest" ;
+    pol:definesTerm core:NonAnnuityTest ;
+    pol:definitionInChunk "56a37c6a2b59092e:00104",
+        "69ec6e3ca84c53de:00267" ;
+    pol:entryNumber 15 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Toetsing op basis van de werkelijke hypotheeklasten. De niet-annuïtaire I/L-toets is akkoord als de werkelijke hypotheeklasten en overige financiële verplichtingen lager zijn dan de toegestane financieringslast."@nl .
+
+pol:Def_Nutsvoorzieningen a pol:DefinitionEntry ;
+    pol:definedTerm "Nutsvoorzieningen"@nl ;
+    pol:definesConcept "Utilities" ;
+    pol:definesTerm core:connectedToUtilities ;
+    pol:definitionInChunk "56a37c6a2b59092e:00104",
+        "69ec6e3ca84c53de:00267" ;
+    pol:entryNumber 16 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Voorzieningen (zoals verwarming, water, energie, glasvezel/coax) die door nutsbedrijven geleverd worden."@nl .
+
+pol:Def_Ondernemer a pol:DefinitionEntry ;
+    pol:definedTerm "Ondernemer"@nl ;
+    pol:definesConcept "Entrepreneur; BusinessForm; KvKRegistration" ;
+    pol:definesTerm core:BusinessForm,
+        core:IncDirectorMajor,
+        core:IncSoleTrader,
+        core:kvkRegistered ;
+    pol:definitionInChunk "56a37c6a2b59092e:00105",
+        "69ec6e3ca84c53de:00267" ;
+    pol:entryNumber 17 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De aanvrager heeft alleen of samen met anderen een eigen bedrijf, zoals een eenmanszaak, vennootschap onder firma (vof), maatschap, commanditaire vennootschap (CV) of is een directeur-grootaandeelhouder (BV/ NV). De aanvrager is een ondernemer zolang er sprake is van een inschrijving bij de Kamer van Koophandel is er sprake van een ondernemer."@nl .
+
+pol:Def_Onderpandalsgeheel a pol:DefinitionEntry ;
+    pol:definedTerm "Onderpand als geheel"@nl ;
+    pol:definesConcept "CollateralAsAWhole" ;
+    pol:definesTerm core:applicantsOwnWhole ;
+    pol:definitionInChunk "56a37c6a2b59092e:00105",
+        "69ec6e3ca84c53de:00267" ;
+    pol:entryNumber 18 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De woning en de bijbehorende (bedrijfs)opstallen en omliggende gronden en/of percelen die via het omgevingsplan verbonden zijn met elkaar (onlosmakelijk verbonden)."@nl .
+
+pol:Def_Overheidsuitkering a pol:DefinitionEntry ;
+    pol:definedTerm "Overheidsuitkering"@nl ;
+    pol:definesConcept "GovernmentBenefit" ;
+    pol:definesTerm core:IncGovernmentBenefit ;
+    pol:definitionInChunk "56a37c6a2b59092e:00105",
+        "69ec6e3ca84c53de:00267" ;
+    pol:entryNumber 19 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Een door de overheid geregelde uitkering."@nl .
+
+pol:Def_Overigefinancieleverplichtingen a pol:DefinitionEntry ;
+    pol:definedTerm "Overige financiële verplichtingen"@nl ;
+    pol:definesConcept "OtherFinancialObligations" ;
+    pol:definesTerm pol:otherObligationsBurden ;
+    pol:definitionInChunk "56a37c6a2b59092e:00105",
+        "69ec6e3ca84c53de:00267" ;
+    pol:entryNumber 20 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Lasten vastgesteld volgens hoofdstuk 4, met uitzondering van de bestaande en nieuwe lening bij Rabobank."@nl .
+
+pol:Def_Oversluitenbestaandelening a pol:DefinitionEntry ;
+    pol:definedTerm "Oversluiten bestaande lening"@nl ;
+    pol:definesConcept "Refinancing" ;
+    pol:definesTerm core:refinances ;
+    pol:definitionInChunk "56a37c6a2b59092e:00105",
+        "69ec6e3ca84c53de:00267" ;
+    pol:entryNumber 21 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Het wijzigen van de bestaande hypothecaire lening of voorwaarden bij Rabobank."@nl .
+
+pol:Def_Retributie a pol:DefinitionEntry ;
+    pol:definedTerm "Retributie"@nl ;
+    pol:definesConcept "Retribution" ;
+    pol:definitionInChunk "56a37c6a2b59092e:00105",
+        "69ec6e3ca84c53de:00268" ;
+    pol:entryNumber 22 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Vergoeding aan gemeente voor een verleende dienst of voor het ter beschikking stellen van een bezit, bijvoorbeeld voor het recht van opstal of een standplaats."@nl .
+
+pol:Def_Toetsinkomen a pol:DefinitionEntry ;
+    pol:definedTerm "Toetsinkomen"@nl ;
+    pol:definesConcept "AssessmentIncome" ;
+    pol:definesTerm core:assessmentIncome ;
+    pol:definitionInChunk "56a37c6a2b59092e:00105",
+        "69ec6e3ca84c53de:00268" ;
+    pol:entryNumber 23 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Het totale inkomen dat de aanvrager kan gebruiken om de hypotheeklasten te betalen conform beleid."@nl .
+
+pol:Def_ToetsrenteAFMtoetsrente a pol:DefinitionEntry ;
+    pol:definedTerm "Toetsrente (AFM toetsrente)"@nl ;
+    pol:definesConcept "AssessmentRate; AFMRate" ;
+    pol:definesTerm pol:AssessmentRate ;
+    pol:definitionInChunk "56a37c6a2b59092e:00105",
+        "69ec6e3ca84c53de:00268" ;
+    pol:entryNumber 24 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De toetsrente van de lening wordt bepaald op basis van de (resterende) rentevaste periode. Als de resterende rentevaste periode langer vaststaat dan 10 jaar, dan wordt de huidige rente gebruikt. Is de periode korter? Dan wordt de AFM toetsrente gebruikt. Wordt de lening binnen 10 jaar afgelost en staat de rente vast tot het einde van de looptijd? Dan kan de huidige rente gebruikt worden. De AFM toetsrente wordt door de AFM vastgesteld en gepubliceerd op haar website."@nl .
+
+pol:Def_Transformatiebouw a pol:DefinitionEntry ;
+    pol:definedTerm "Transformatiebouw"@nl ;
+    pol:definesConcept "TransformationBuild" ;
+    pol:definesTerm core:TransformationBuild ;
+    pol:definitionInChunk "56a37c6a2b59092e:00106",
+        "69ec6e3ca84c53de:00268" ;
+    pol:entryNumber 25 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Het veranderen van een gebouw waardoor het een andere gebruikersfunctie krijgt (bijvoorbeeld een kantoorpand verbouwen naar appartement)."@nl .
+
+pol:Def_Turnkeywoning a pol:DefinitionEntry ;
+    pol:definedTerm "Turnkey woning"@nl ;
+    pol:definesConcept "TurnkeyHome" ;
+    pol:definesTerm core:TurnkeyBuild ;
+    pol:definitionInChunk "56a37c6a2b59092e:00106",
+        "69ec6e3ca84c53de:00268" ;
+    pol:entryNumber 26 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Een turnkey woning is een nieuwbouwwoning of tranformatiebouwwoning die bij overdracht volledig afgebouwd en gebruiksklaar is."@nl .
+
+pol:Def_Uitzondering a pol:DefinitionEntry ;
+    pol:definedTerm "Uitzondering"@nl ;
+    pol:definesConcept "ExplainException" ;
+    pol:definesTerm core:ExplainReason ;
+    pol:definitionInChunk "56a37c6a2b59092e:00106",
+        "69ec6e3ca84c53de:00269" ;
+    pol:entryNumber 27 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "De mogelijkheid om in specifieke situaties af te wijken van de regels uit het Acceptatiebeleid."@nl .
+
+pol:Def_Verhogingnettofinanciering a pol:DefinitionEntry ;
+    pol:definedTerm "Verhoging netto financiering"@nl ;
+    pol:definesConcept "ChgIncreaseNetFinancing; BuildUpWithdrawal; GrossFinancing" ;
+    pol:definesTerm core:ChgIncreaseNetFinancing,
+        core:withdrawnAmount,
+        pol:grossFinancing,
+        pol:netFinancing ;
+    pol:definitionInChunk "56a37c6a2b59092e:00106",
+        "69ec6e3ca84c53de:00269" ;
+    pol:entryNumber 28 ;
+    pol:inList pol:DefinitionList ;
+    pol:policyDefinition "Er is sprake van een volledige of gedeeltelijke onttrekking uit het opbouwproduct. Deze opgebouwde waarde wordt niet of niet volledig afgelost op de gekoppelde lening. Het totale leningbedrag (‘bruto financiering’) blijft gelijk, maar door de onttrekking wordt de netto financiering verhoogd. Bruto financiering minus opgebouwde waarde = netto financiering"@nl .
 
 pol:Deposit_TooLong a pol:Reason ;
     skos:prefLabel "Construction deposit is longer than the maximum"@en,
@@ -7557,6 +7903,42 @@ pol:EndDate_Unknown a pol:Reason ;
     pol:reasonOf pol:InterestOnlyEndDate ;
     pol:reasonOutcome pol:MissingFact .
 
+pol:Energy_KindUnknown a pol:Reason ;
+    skos:prefLabel "The kind of the measure is unknown"@en,
+        "De soort maatregel is onbekend"@nl ;
+    pol:reasonOf pol:EnergyMeasureCounts ;
+    pol:reasonOutcome pol:MissingFact .
+
+pol:Energy_NotListed a pol:Reason ;
+    skos:prefLabel "The measure is not on the list of energy-saving measures"@en,
+        "De maatregel staat niet in de lijst energiebesparende maatregelen"@nl ;
+    pol:reasonOf pol:EnergyMeasureCounts ;
+    pol:reasonOutcome pol:Violated .
+
+pol:Energy_VentilationAlone a pol:Reason ;
+    skos:prefLabel "An energy-efficient ventilation system without another energy-saving measure"@en,
+        "Een energiezuinig ventilatiesysteem zonder andere energiebesparende maatregel"@nl ;
+    pol:reasonOf pol:EnergyMeasureCounts ;
+    pol:reasonOutcome pol:Violated .
+
+pol:Energy_WithoutGlazing a pol:Reason ;
+    skos:prefLabel "Doors, frames or equal parts without HR++ glazing"@en,
+        "Deuren, kozijnen of gelijk te stellen onderdelen zonder HR++ beglazing"@nl ;
+    pol:reasonOf pol:EnergyMeasureCounts ;
+    pol:reasonOutcome pol:Violated .
+
+pol:Entr_NotRegistered a pol:Reason ;
+    skos:prefLabel "The own business is not registered with the KvK: not an entrepreneur"@en,
+        "Het eigen bedrijf is niet ingeschreven bij de KvK: geen ondernemer"@nl ;
+    pol:reasonOf pol:EntrepreneurDefinition ;
+    pol:reasonOutcome pol:Violated .
+
+pol:Entr_RegistrationUnknown a pol:Reason ;
+    skos:prefLabel "It is unknown whether the own business is registered with the KvK"@en,
+        "Het is onbekend of het eigen bedrijf is ingeschreven bij de KvK"@nl ;
+    pol:reasonOf pol:EntrepreneurDefinition ;
+    pol:reasonOutcome pol:MissingFact .
+
 pol:Excluded_TooMuch a pol:Reason ;
     skos:prefLabel "More is left out of the test than allowed"@en,
         "Er wordt meer buiten de toets gelaten dan toegestaan"@nl ;
@@ -8285,6 +8667,36 @@ pol:IO_NotForType a pol:Reason ;
     pol:reasonOf pol:InterestOnlyForType ;
     pol:reasonOutcome pol:Violated .
 
+pol:Inactive_NoOtherActivities a pol:DefinitionCondition ;
+    skos:prefLabel "The BV has no other business activities"@en,
+        "De BV heeft geen andere bedrijfsactiviteiten"@nl ;
+    pol:conditionFact core:companyOtherActivities ;
+    pol:conditionFailReason pol:Inactive_OtherActivities ;
+    pol:conditionOf pol:InactiveCompanyDefinition ;
+    pol:conditionValue false .
+
+pol:Inactive_Pension a pol:DefinitionCondition ;
+    skos:prefLabel "The BV must pay a pension or old-age obligation"@en,
+        "De BV heeft de verplichting om pensioen of een oudedagsverplichting uit te betalen"@nl ;
+    pol:conditionFact core:companyPensionObligation ;
+    pol:conditionFailReason pol:Inactive_NoPension ;
+    pol:conditionOf pol:InactiveCompanyDefinition ;
+    pol:conditionValue true .
+
+pol:Inactive_Unknown a pol:Reason ;
+    skos:prefLabel "A fact of the definition of an inactive company is unknown"@en,
+        "Een kenmerk uit de definitie niet-actieve onderneming is onbekend"@nl ;
+    pol:reasonOf pol:InactiveCompanyDefinition ;
+    pol:reasonOutcome pol:MissingFact .
+
+pol:Inactive_WealthOnly a pol:DefinitionCondition ;
+    skos:prefLabel "The BV manages wealth"@en,
+        "De BV houdt zich bezig met het beheren van vermogen"@nl ;
+    pol:conditionFact core:companyManagesWealthOnly ;
+    pol:conditionFailReason pol:Inactive_NotWealth ;
+    pol:conditionOf pol:InactiveCompanyDefinition ;
+    pol:conditionValue true .
+
 pol:IncDocs_Needed a pol:Reason ;
     skos:prefLabel "Document needed for the income"@en,
         "Document nodig voor het inkomen"@nl ;
@@ -8638,6 +9050,36 @@ pol:LoanDoc_Valuation a pol:Reason ;
     pol:reasonOf pol:LoanDocuments ;
     pol:reasonOutcome pol:DocumentNeeded .
 
+pol:MainRes_Box1 a pol:DefinitionCondition ;
+    skos:prefLabel "The home is fiscally a box 1 home"@en,
+        "De woning is fiscaal een box 1 woning"@nl ;
+    pol:conditionFact core:box1Home ;
+    pol:conditionFailReason pol:MainRes_NotBox1 ;
+    pol:conditionOf pol:MainResidenceDefinition ;
+    pol:conditionValue true .
+
+pol:MainRes_Permanent a pol:DefinitionCondition ;
+    skos:prefLabel "The applicant lives or will live there permanently"@en,
+        "De aanvrager gaat er permanent wonen of woont er al"@nl ;
+    pol:conditionFact core:permanentLiving ;
+    pol:conditionFailReason pol:MainRes_NotPermanent ;
+    pol:conditionOf pol:MainResidenceDefinition ;
+    pol:conditionValue true .
+
+pol:MainRes_Residential a pol:DefinitionCondition ;
+    skos:prefLabel "The home may be lived in under the Omgevingswet"@en,
+        "In de woning mag volgens de omgevingswet gewoond worden"@nl ;
+    pol:conditionFact core:residentialUseAllowed ;
+    pol:conditionFailReason pol:MainRes_NotResidential ;
+    pol:conditionOf pol:MainResidenceDefinition ;
+    pol:conditionValue true .
+
+pol:MainRes_Unknown a pol:Reason ;
+    skos:prefLabel "A fact of the definition of main residence is unknown"@en,
+        "Een kenmerk uit de definitie eigen woning als hoofdverblijf is onbekend"@nl ;
+    pol:reasonOf pol:MainResidenceDefinition ;
+    pol:reasonOutcome pol:MissingFact .
+
 pol:Membership_AboveSecurityValue a pol:Reason ;
     skos:prefLabel "The loan is above the security value"@en,
         "De lening is hoger dan de zekerheidswaarde"@nl ;
@@ -8738,6 +9180,18 @@ pol:NHG_Unknown a pol:Reason ;
     skos:prefLabel "Unknown whether the application is with NHG"@en,
         "Onbekend of de aanvraag met NHG is"@nl ;
     pol:reasonOf pol:NHGRules ;
+    pol:reasonOutcome pol:MissingFact .
+
+pol:NetInc_NotRequested a pol:Reason ;
+    skos:prefLabel "The withdrawal increases the net financing, but the change is not requested as such"@en,
+        "De onttrekking verhoogt de netto financiering, maar de wijziging is niet zo aangevraagd"@nl ;
+    pol:reasonOf pol:NetFinancingIncrease ;
+    pol:reasonOutcome pol:Violated .
+
+pol:NetInc_RepaidUnknown a pol:Reason ;
+    skos:prefLabel "It is unknown how much of the withdrawal is repaid on the linked loan"@en,
+        "Het is onbekend hoeveel van de onttrekking wordt afgelost op de gekoppelde lening"@nl ;
+    pol:reasonOf pol:NetFinancingIncrease ;
     pol:reasonOutcome pol:MissingFact .
 
 pol:NewBuild_CPOProject a pol:Reason ;
@@ -9063,6 +9517,12 @@ pol:Only_Plus a pol:Reason ;
         "Dit type is alleen met Plusvoorwaarden mogelijk"@nl ;
     pol:reasonOf pol:OnlyNHGOrPlus ;
     pol:reasonOutcome pol:Violated .
+
+pol:OtherObl_LenderUnknown a pol:Reason ;
+    skos:prefLabel "It is unknown whether a loan on a home is at Rabobank"@en,
+        "Het is onbekend of een lening op een woning bij Rabobank is"@nl ;
+    pol:reasonOf pol:OtherObligations ;
+    pol:reasonOutcome pol:MissingFact .
 
 pol:Outcome_Arrears a pol:Reason ;
     skos:prefLabel "There are current payment arrears"@en,
@@ -9960,6 +10420,20 @@ pol:appliesToChange a owl:ObjectProperty ;
     skos:prefLabel "applies to"@en,
         "geldt voor"@nl .
 
+pol:appliesToExplainReason a owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:Rule ;
+    rdfs:range core:ExplainReason ;
+    skos:prefLabel "applies to the Explain reason"@en,
+        "geldt voor de Explain-reden"@nl .
+
+pol:appliesToIncomeKind a owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:Rule ;
+    rdfs:range core:IncomeKind ;
+    skos:prefLabel "applies to kind of income"@en,
+        "geldt voor soort inkomen"@nl .
+
 pol:appliesToKind a owl:ObjectProperty ;
     rdfs:domain pol:IncomeCondition ;
     rdfs:range core:IncomeKind ;
@@ -10075,6 +10549,13 @@ pol:changeMustBe a owl:DatatypeProperty ;
     skos:prefLabel "must be"@en,
         "moet zijn"@nl .
 
+pol:changeTypeFor a owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:Rule ;
+    rdfs:range core:ChangeType ;
+    skos:prefLabel "type of change it leads to"@en,
+        "type wijziging waartoe het leidt"@nl .
+
 pol:channelAboveThat a owl:ObjectProperty ;
     rdfs:domain pol:Rule ;
     rdfs:range core:Channel .
@@ -10106,11 +10587,42 @@ pol:collateralTest a owl:ObjectProperty ;
     skos:prefLabel "collateral test"@en,
         "toetsing onderpand"@nl .
 
+pol:conditionFact a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionCondition ;
+    skos:prefLabel "on fact"@en,
+        "op kenmerk"@nl .
+
+pol:conditionFailReason a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionCondition ;
+    rdfs:range pol:Reason ;
+    skos:prefLabel "reason when not met"@en,
+        "reden bij niet voldaan"@nl .
+
+pol:conditionOf a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionCondition ;
+    rdfs:range pol:Rule ;
+    skos:prefLabel "condition of"@en,
+        "voorwaarde van"@nl .
+
 pol:conditionReason a owl:ObjectProperty ;
     rdfs:domain pol:BoolCondition ;
     rdfs:range pol:Reason ;
     skos:prefLabel "reason when violated"@en,
         "reden bij overtreding"@nl .
+
+pol:conditionValue a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionCondition ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "must be"@en,
+        "moet zijn"@nl .
 
 pol:conditionsAboveThat a owl:ObjectProperty ;
     rdfs:domain pol:Rule ;
@@ -10154,6 +10666,20 @@ pol:countedPart a owl:ObjectProperty .
 
 pol:countingLabel a owl:ObjectProperty .
 
+pol:countsOnlyWith a owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:EnergyMeasureKind ;
+    rdfs:range core:EnergyMeasureKind ;
+    skos:prefLabel "counts only together with"@en,
+        "telt alleen in combinatie met"@nl .
+
+pol:countsOnlyWithOtherMeasure a owl:DatatypeProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:EnergyMeasureKind ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "counts only together with another energy-saving measure"@en,
+        "telt alleen in combinatie met andere energiebesparende maatregelen"@nl .
+
 pol:countsUntil a owl:ObjectProperty ;
     rdfs:domain core:IncomeKind ;
     rdfs:range pol:CountsMoment ;
@@ -10175,6 +10701,39 @@ pol:deductible a owl:ObjectProperty .
 pol:deduction a owl:DatatypeProperty .
 
 pol:deductionUnclear a owl:DatatypeProperty .
+
+pol:definedTerm a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionEntry ;
+    rdfs:range rdf:langString ;
+    skos:prefLabel "term as in the list"@en,
+        "begrip zoals in de lijst"@nl .
+
+pol:definesConcept a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionEntry ;
+    rdfs:range xsd:string ;
+    skos:definition "The id of the term in the controlled vocabulary (vocabulary.csv of a chapter); several are separated by a semicolon."@en,
+        "Het id van het begrip in de vocabulaire (vocabulary.csv van een hoofdstuk); meerdere gescheiden door een puntkomma."@nl ;
+    skos:prefLabel "concept of the vocabulary"@en,
+        "begrip in de vocabulaire"@nl .
+
+pol:definesTerm a owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionEntry ;
+    skos:prefLabel "defines term of the model"@en,
+        "definieert begrip van het model"@nl .
+
+pol:definitionInChunk a owl:DatatypeProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionEntry ;
+    rdfs:range xsd:string ;
+    skos:definition "The chunk with this definition, in the Acceptatiebeleid and in the Beheerbeleid (the same text)."@en,
+        "Het fragment met deze definitie, in het Acceptatiebeleid en in het Beheerbeleid (dezelfde tekst)."@nl ;
+    skos:prefLabel "in policy chunk"@en,
+        "in beleidsfragment"@nl .
 
 pol:definitiveWithinYears a owl:DatatypeProperty ;
     rdfs:domain pol:Rule ;
@@ -10282,6 +10841,14 @@ pol:energyCap a owl:DatatypeProperty ;
 pol:energyCosts a owl:DatatypeProperty .
 
 pol:energyUnclear a owl:DatatypeProperty .
+
+pol:entryNumber a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionEntry ;
+    rdfs:range xsd:integer ;
+    skos:prefLabel "row in the list"@en,
+        "regel in de lijst"@nl .
 
 pol:everyYears a owl:DatatypeProperty ;
     rdfs:domain pol:Rule ;
@@ -10448,6 +11015,13 @@ pol:hit a owl:ObjectProperty ;
     rdfs:domain core:Application ;
     rdfs:range core:RegisterHit .
 
+pol:inList a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionEntry ;
+    skos:prefLabel "in list"@en,
+        "in lijst"@nl .
+
 pol:incomeAllowed a owl:ObjectProperty ;
     rdfs:domain core:ResidenceDocumentType ;
     rdfs:range pol:DocumentEffect .
@@ -10567,6 +11141,13 @@ pol:labelRoom a owl:DatatypeProperty ;
     rdfs:range xsd:decimal ;
     prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00014,
         chunk:69ec6e3ca84c53de-00015 .
+
+pol:lenderNeededFor a owl:ObjectProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:Rule ;
+    rdfs:range core:ObligationKind ;
+    skos:prefLabel "lender needed for the kind of obligation"@en,
+        "geldverstrekker nodig voor de soort verplichting"@nl .
 
 pol:lettingAllowed a owl:DatatypeProperty ;
     rdfs:domain core:CollateralType ;
@@ -11084,6 +11665,16 @@ pol:personAssessmentIncome a owl:DatatypeProperty ;
     skos:prefLabel "assessment income of the applicant (derived)"@en,
         "toetsinkomen van de aanvrager (afgeleid)"@nl .
 
+pol:policyDefinition a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain pol:DefinitionEntry ;
+    rdfs:range rdf:langString ;
+    skos:definition "The text of the definition, word for word as in the policy."@en,
+        "De tekst van de omschrijving, letterlijk zoals in het beleid."@nl ;
+    skos:prefLabel "definition as in the policy"@en,
+        "omschrijving zoals in het beleid"@nl .
+
 pol:policyPart a owl:DatatypeProperty ;
     rdfs:domain pol:PolicySection ;
     skos:prefLabel "part of the policy"@en,
@@ -11335,10 +11926,6 @@ pol:solutionBasis a owl:ObjectProperty ;
 pol:standalone a owl:DatatypeProperty .
 
 pol:standardPensionAgeExtraMonths a owl:DatatypeProperty ;
-    rdfs:domain pol:Rule ;
-    rdfs:range xsd:integer .
-
-pol:standardPensionAgeYears a owl:DatatypeProperty ;
     rdfs:domain pol:Rule ;
     rdfs:range xsd:integer .
 
@@ -11716,6 +12303,11 @@ country:SI a loc:Country ;
 
 country:SK a loc:Country ;
     skos:prefLabel "Slovakia"@en .
+
+core:AnnuityTest a core:AffordabilityTestKind ;
+    dcterms:source "AB-1.2" ;
+    skos:prefLabel "annuity affordability test"@en,
+        "annuïtaire I/L-toets"@nl .
 
 core:BKRCheck a core:CheckType,
         core:DocumentType ;
@@ -12128,6 +12720,12 @@ core:DocWillRegisterExtract a core:DocumentType ;
     skos:relatedMatch cdoc:Certificate ;
     core:evidenceFor core:heirsDocumentPresent .
 
+core:EnergyProvisionsPurpose a core:PurposeKind ;
+    dcterms:source "AB-1.3" ;
+    skos:prefLabel "energy-saving provisions"@en,
+        "energiebesparende voorzieningen"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00022 .
+
 core:ExcLegacyCollateral a core:ExplainReason ;
     dcterms:source "AB-6.2.1.3" ;
     skos:prefLabel "exception: existing customer with a collateral no longer in the policy"@en,
@@ -12144,6 +12742,22 @@ core:ExcNoCompletionGuarantee a core:ExplainReason ;
         "uitzondering afbouwgarantie ontbreekt"@nl ;
     prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00365 .
 
+core:InactiveCompanyIB a core:InactiveCompanyKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "The company no longer takes part in economic traffic and is no longer a source of income."@en,
+        "De onderneming neemt niet (meer) deel aan het economische verkeer. Er is geen sprake meer van een bron van inkomen."@nl ;
+    skos:prefLabel "inactive company (income tax)"@en,
+        "niet-actieve onderneming (IB)"@nl ;
+    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00103,
+        chunk:69ec6e3ca84c53de-00266 .
+
+core:InactiveCompanyVPB a core:InactiveCompanyKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "A BV that only manages wealth (cash, securities, a building or holiday home, a loan to the shareholder or family), has an obligation to pay a pension or old-age provision, and has no other business activities."@en,
+        "De BV houdt zich bezig met het beheren van vermogen en heeft de verplichting om pensioen of een oudedagsverplichting uit te betalen; geen andere bedrijfsactiviteiten."@nl ;
+    skos:prefLabel "inactive asset-holding company (corporate tax)"@en,
+        "niet-actieve materiële onderneming (VPB)"@nl .
+
 core:IncAnw a core:IncomeKind ;
     dcterms:source "AB-3.7" ;
     skos:broader core:IncGroupBenefit ;
@@ -12154,17 +12768,6 @@ core:IncAnw a core:IncomeKind ;
     pol:countsUntil pol:WhileReceived ;
     pol:determinedBy pol:ByGrossYearAmount ;
     pol:tableSource "AB-3.7" .
-
-core:IncDirectorMajor a core:IncomeKind ;
-    dcterms:source "AB-3.2" ;
-    skos:broader core:IncGroupBusiness ;
-    skos:prefLabel "director-shareholder with more than 25%"@en,
-        "directeur/aandeelhouder voor meer dan 25%"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00082,
-        chunk:69ec6e3ca84c53de-00297 ;
-    pol:countsUntil pol:UntilPensionAge ;
-    pol:determinedBy pol:ByIncomeStatement ;
-    pol:tableSource "AB-3.2" .
 
 core:IncDividendMinor a core:IncomeKind ;
     dcterms:source "AB-3.2" ;
@@ -12186,21 +12789,15 @@ core:IncPartnerRemuneration a core:IncomeKind ;
     pol:determinedBy pol:ByIncomeStatement ;
     pol:tableSource "AB-3.2" .
 
-core:IncSoleTrader a core:IncomeKind ;
-    dcterms:source "AB-3.2" ;
-    skos:broader core:IncGroupBusiness ;
-    skos:prefLabel "income from a sole proprietorship (IB)"@en,
-        "inkomen uit een IB-onderneming"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00081,
-        chunk:69ec6e3ca84c53de-00297 ;
-    pol:countsUntil pol:UntilPensionAge ;
-    pol:determinedBy pol:ByIncomeStatement ;
-    pol:tableSource "AB-3.2" .
-
 core:Letting a core:IntendedUse ;
     dcterms:source "AB-2.2" ;
     skos:prefLabel "home for letting"@en,
         "woning voor verhuur"@nl .
+
+core:MeasureHRGlazing a core:EnergyMeasureKind ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "high-efficiency glazing (at least HR++)"@en,
+        "hoog rendement beglazing (ten minste HR ++)"@nl .
 
 core:MooringPart a core:ValuePart ;
     dcterms:source "AB-5.5.12" ;
@@ -12212,6 +12809,11 @@ core:NHGRemissionLetter a core:DocumentType,
     dcterms:source "AB-2.4.3" ;
     skos:prefLabel "NHG letter confirming the remission"@en,
         "bevestigingsbrief NHG van kwijtschelding"@nl .
+
+core:NonAnnuityTest a core:AffordabilityTestKind ;
+    dcterms:source "AB-1.3" ;
+    skos:prefLabel "non-annuity affordability test"@en,
+        "niet-annuïtaire I/L-toets"@nl .
 
 core:ObFamilyLoan a core:ObligationKind ;
     dcterms:source "AB-4.3.1" ;
@@ -12229,15 +12831,6 @@ core:ObLivingIn a core:ObligationKind ;
         chunk:69ec6e3ca84c53de-00325 ;
     pol:correctedBy pol:ByMinimumMonthly ;
     pol:tableSource "AB-4.11" .
-
-core:ObOtherHomeLoan a core:ObligationKind ;
-    dcterms:source "AB-4.4" ;
-    skos:prefLabel "loan on another home"@en,
-        "lening voor een andere woning"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00117,
-        chunk:69ec6e3ca84c53de-00319 ;
-    pol:correctedBy pol:ByAnnuity ;
-    pol:tableSource "AB-4.4" .
 
 core:ObOtherLoan a core:ObligationKind ;
     dcterms:source "AB-4.6" ;
@@ -12403,14 +12996,6 @@ core:applicantStays a owl:DatatypeProperty ;
     skos:prefLabel "applicant stays in the home"@en,
         "aanvrager blijft in de woning wonen"@nl .
 
-core:applicantsOwnWhole a owl:DatatypeProperty,
-        owl:FunctionalProperty ;
-    dcterms:source "AB-5.5.8" ;
-    rdfs:domain core:Property ;
-    rdfs:range xsd:boolean ;
-    skos:prefLabel "the applicants together own 100% of the collateral as a whole"@en,
-        "de aanvragers zijn samen 100% eigenaar van het onderpand als geheel"@nl .
-
 core:applicationDate a owl:DatatypeProperty ;
     rdfs:domain core:Application ;
     rdfs:range xsd:date ;
@@ -12428,15 +13013,6 @@ core:arrearsReported a owl:DatatypeProperty ;
         "Of in een kredietregistratie een achterstand (code A) is gemeld."@nl ;
     skos:prefLabel "arrears reported"@en,
         "achterstand gemeld"@nl .
-
-core:assessmentIncome a owl:DatatypeProperty ;
-    dcterms:source "AB-1.2" ;
-    rdfs:domain core:AffordabilityTest ;
-    rdfs:range xsd:decimal ;
-    skos:definition "The assessment income used in a test; input until chapter 3 is modelled."@en,
-        "Het toetsinkomen in een toets; invoer totdat hoofdstuk 3 is gemodelleerd."@nl ;
-    skos:prefLabel "assessment income"@en,
-        "toetsinkomen"@nl .
 
 core:atMoment a owl:ObjectProperty ;
     dcterms:source "AB-1.2.1" ;
@@ -12566,6 +13142,30 @@ core:codeRegistrationDate a owl:DatatypeProperty ;
     skos:prefLabel "code registration date"@en,
         "datum registratie codering"@nl .
 
+core:companyManagesWealthOnly a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Application ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "the company (BV) manages wealth"@en,
+        "de BV houdt zich bezig met het beheren van vermogen"@nl .
+
+core:companyOtherActivities a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Application ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "the company (BV) has other business activities"@en,
+        "de BV heeft andere bedrijfsactiviteiten"@nl .
+
+core:companyPensionObligation a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Application ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "the company (BV) must pay a pension or old-age obligation"@en,
+        "de BV heeft de verplichting om pensioen of een oudedagsverplichting uit te betalen"@nl .
+
 core:companyWealthSavings a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     dcterms:source "AB-6.2.1.2" ;
@@ -12608,13 +13208,13 @@ core:conditionsExpired a owl:DatatypeProperty ;
     skos:prefLabel "dissolving conditions expired"@en,
         "ontbindende voorwaarden verlopen"@nl .
 
-core:connectedToUtilities a owl:DatatypeProperty,
+core:conscientiousObjector a owl:DatatypeProperty,
         owl:FunctionalProperty ;
-    dcterms:source "AB-5.5" ;
-    rdfs:domain core:Property ;
+    dcterms:source "AB-5.1.3" ;
+    rdfs:domain people:Person ;
     rdfs:range xsd:boolean ;
-    skos:prefLabel "connected to utilities"@en,
-        "aangesloten op nutsvoorzieningen"@nl .
+    skos:prefLabel "conscientious objector to insurance"@en,
+        "gemoedsbezwaard"@nl .
 
 core:contractRefersToLaw a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -13069,6 +13669,15 @@ core:issuedBy a owl:DatatypeProperty ;
     skos:prefLabel "issued by"@en,
         "afgegeven door"@nl .
 
+core:kvkRegistered a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain people:Person ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "own business registered with the Chamber of Commerce"@en,
+        "eigen bedrijf ingeschreven bij de Kamer van Koophandel"@nl ;
+    skos:relatedMatch breg:BusinessRegistryEntry .
+
 core:labelValidUntil a owl:DatatypeProperty ;
     dcterms:source "BIJ-B3.2" ;
     rdfs:domain core:EnergyLabel ;
@@ -13128,6 +13737,14 @@ core:loanInBox3 a owl:DatatypeProperty,
     rdfs:range xsd:boolean ;
     skos:prefLabel "the loan is placed in box 3"@en,
         "de lening wordt in box 3 geplaatst"@nl .
+
+core:lodgerOnly a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "AB-5.5.15" ;
+    rdfs:domain core:Property ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "only one room let under the Hospitaregeling"@en,
+        "alleen 1 kamer verhuurd onder de Hospitaregeling"@nl .
 
 core:monthsUntilCompletion a owl:DatatypeProperty ;
     dcterms:source "AB-1.4.1.3" ;
@@ -13425,6 +14042,14 @@ core:pensionInEuro a owl:DatatypeProperty,
     skos:prefLabel "the pension is received in euros"@en,
         "de pensioenuitkering wordt ontvangen in euro's"@nl .
 
+core:permanentLiving a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "AB-5.5.13" ;
+    rdfs:domain core:Property ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "lived in permanently"@en,
+        "permanent bewoond"@nl .
+
 core:permittedFinancingBurden a owl:DatatypeProperty ;
     dcterms:source "AB-1.2" ;
     rdfs:domain core:AffordabilityTest ;
@@ -13518,6 +14143,15 @@ core:receivedUntilPensionAge a owl:DatatypeProperty,
     rdfs:range xsd:boolean ;
     skos:prefLabel "the income is received until at least the AOW age"@en,
         "het inkomen wordt ontvangen tot minimaal de AOW-leeftijd"@nl .
+
+core:refinances a owl:ObjectProperty ;
+    dcterms:source "AB-1.3" ;
+    rdfs:domain core:RequestedLoan ;
+    rdfs:range core:ExistingLoan ;
+    skos:definition "Relates a requested loan to the existing loan it replaces."@en,
+        "Verbindt een aangevraagde lening met de bestaande lening die wordt overgesloten."@nl ;
+    skos:prefLabel "refinances"@en,
+        "sluit over"@nl .
 
 core:registrationConcerns a owl:ObjectProperty ;
     dcterms:source "AB-2.4.3" ;
@@ -13905,6 +14539,14 @@ core:withNHG a owl:DatatypeProperty ;
     skos:prefLabel "with NHG"@en,
         "met NHG"@nl .
 
+core:withdrawnAmount a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:BuildUpProduct ;
+    rdfs:range xsd:decimal ;
+    skos:prefLabel "amount withdrawn from the build-up product"@en,
+        "onttrokken bedrag uit het opbouwproduct"@nl .
+
 core:withinGiftExemption a owl:DatatypeProperty,
         owl:FunctionalProperty ;
     dcterms:source "AB-4.3.1" ;
@@ -13947,24 +14589,6 @@ pol:AnnuityIfBox3OrHigherCosts a pol:SchemaValue ;
     skos:prefLabel "annuity test if a loan moves to box 3 or the monthly costs rise"@en,
         "annuïtaire I/L-toets als de lening naar box 3 verschuift of de maandlast hoger wordt"@nl ;
     pol:rank 3 .
-
-pol:AssessmentRate a pol:Rule ;
-    dcterms:identifier "L9" ;
-    dcterms:source "AB-1.2",
-        "BIJ-B2" ;
-    skos:editorialNote "The AFM rate itself is not in the model: it changes per quarter."@en ;
-    skos:prefLabel "Assessment rate per loan part"@en,
-        "Toetsrente per leningdeel"@nl ;
-    skos:scopeNote "Says which rate applies: the current rate if the interest is fixed for more than 10 years, or if the part is repaid periodically within 10 years with the interest fixed until the end; otherwise the AFM rate. Missing if this cannot be determined."@en ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00011,
-        chunk:69ec6e3ca84c53de-00268,
-        src:AB-1.2,
-        src:BIJ-B2 ;
-    pol:assumption "Exactly 10 years: the AFM rate. (L-E4)"@en,
-        "Within 10 years means a term of at most 120 months. (L-E4)"@en ;
-    pol:fixedMonthsForCurrentRate 120 ;
-    pol:policyQuote "De toetsrente wordt bepaald per leningdeel op basis van de resterende rentevaste periode."@nl ;
-    pol:quoteChunk chunk:69ec6e3ca84c53de-00011 .
 
 pol:BKRCredit a pol:Rule ;
     dcterms:identifier "V2" ;
@@ -15046,6 +15670,24 @@ pol:IBLUse a pol:Rule ;
     pol:policyQuote "IBL wordt geaccepteerd als de aanvrager op het moment van de aanvraag in loondienst is."@nl ;
     pol:quoteChunk chunk:69ec6e3ca84c53de-00056 .
 
+pol:Inactive_NoPension a pol:Reason ;
+    skos:prefLabel "Not inactive: the BV has no pension or old-age obligation"@en,
+        "Niet niet-actief: de BV heeft geen pensioen- of oudedagsverplichting"@nl ;
+    pol:reasonOf pol:InactiveCompanyDefinition ;
+    pol:reasonOutcome pol:Violated .
+
+pol:Inactive_NotWealth a pol:Reason ;
+    skos:prefLabel "Not inactive: the BV does not (only) manage wealth"@en,
+        "Niet niet-actief: de BV houdt zich niet bezig met het beheren van vermogen"@nl ;
+    pol:reasonOf pol:InactiveCompanyDefinition ;
+    pol:reasonOutcome pol:Violated .
+
+pol:Inactive_OtherActivities a pol:Reason ;
+    skos:prefLabel "Not inactive: the BV has other business activities"@en,
+        "Niet niet-actief: de BV heeft andere bedrijfsactiviteiten"@nl ;
+    pol:reasonOf pol:InactiveCompanyDefinition ;
+    pol:reasonOutcome pol:Violated .
+
 pol:IncomeInEuro a pol:Rule ;
     dcterms:identifier "I2" ;
     dcterms:source "AB-3" ;
@@ -15137,6 +15779,24 @@ pol:InterestOnlyNotAllowed a pol:SchemaValue ;
     skos:prefLabel "interest-only is not allowed"@en,
         "aflossingsvrij lenen is niet toegestaan"@nl .
 
+pol:MainRes_NotBox1 a pol:Reason ;
+    skos:prefLabel "The home is not a box 1 home"@en,
+        "De woning is fiscaal geen box 1 woning"@nl ;
+    pol:reasonOf pol:MainResidenceDefinition ;
+    pol:reasonOutcome pol:Violated .
+
+pol:MainRes_NotPermanent a pol:Reason ;
+    skos:prefLabel "The applicant does not live there permanently"@en,
+        "De aanvrager woont er niet permanent"@nl ;
+    pol:reasonOf pol:MainResidenceDefinition ;
+    pol:reasonOutcome pol:Violated .
+
+pol:MainRes_NotResidential a pol:Reason ;
+    skos:prefLabel "The home may not be lived in under the Omgevingswet"@en,
+        "In de woning mag volgens de omgevingswet niet gewoond worden"@nl ;
+    pol:reasonOf pol:MainResidenceDefinition ;
+    pol:reasonOutcome pol:Violated .
+
 pol:MaxAlways a pol:SchemaValue ;
     skos:prefLabel "30% / EUR 150,000 applies"@en,
         "30% / EUR 150.000 geldt"@nl .
@@ -15158,6 +15818,22 @@ pol:MaxNotApplicable a pol:SchemaValue ;
         "niet van toepassing"@nl .
 
 pol:Never a pol:DocumentEffect .
+
+pol:OtherObligations a pol:Rule ;
+    dcterms:identifier "DEF6" ;
+    dcterms:source "BIJ-B2" ;
+    skos:editorialNote "The non-annuity test that uses this amount is checked in chapter 6 (X5) and the Beheerbeleid (B6)."@en ;
+    skos:prefLabel "Other financial obligations: the burdens of chapter 4 without the loans at Rabobank"@en,
+        "Overige financiële verplichtingen: de lasten van hoofdstuk 4 zonder de leningen bij Rabobank"@nl ;
+    skos:scopeNote "Derives the yearly amount of other financial obligations: the sum of the yearly corrections of chapter 4 of the applicants' obligations that are not at Rabobank. Missing if it is unknown whether a loan on a home is at Rabobank (it is then counted)."@en ;
+    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00105,
+        chunk:69ec6e3ca84c53de-00267 ;
+    pol:assumption "A loan on a home whose lender is unknown is counted as another obligation, and reported as a missing fact."@en,
+        "The new loan at Rabobank is not an obligation of chapter 4; an existing Rabobank loan that is recorded as an obligation is marked core:withRabobank."@en ;
+    pol:lenderNeededFor core:ObOtherHomeLoan,
+        core:ObOwnHomeLoan ;
+    pol:policyQuote "Lasten vastgesteld volgens hoofdstuk 4, met uitzondering van de bestaande en nieuwe lening bij Rabobank."@nl ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00267 .
 
 pol:PaymentPause a pol:Rule ;
     dcterms:identifier "V12" ;
@@ -15356,6 +16032,40 @@ pol:employerStatementIncome a owl:DatatypeProperty ;
     rdfs:range xsd:decimal ;
     skos:prefLabel "income from the employer statement (derived)"@en,
         "inkomen uit de werkgeversverklaring (afgeleid)"@nl .
+
+pol:grossFinancing a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Application ;
+    rdfs:range xsd:decimal ;
+    skos:definition "The total loan amount of the existing loan: the sum of its loan parts."@en,
+        "Het totale leningbedrag van de bestaande lening: de som van de leningdelen."@nl ;
+    skos:prefLabel "gross financing"@en,
+        "bruto financiering"@nl .
+
+pol:netFinancing a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Application ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Gross financing minus the value built up in the linked build-up products."@en,
+        "Bruto financiering minus opgebouwde waarde in de gekoppelde opbouwproducten."@nl ;
+    skos:prefLabel "net financing"@en,
+        "netto financiering"@nl .
+
+pol:otherObligationsBurden a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Application ;
+    rdfs:range xsd:decimal ;
+    skos:definition "The burdens determined under chapter 4, except the existing and the new loan with Rabobank: the sum of the yearly corrections of the other obligations."@en,
+        "Lasten vastgesteld volgens hoofdstuk 4, met uitzondering van de bestaande en nieuwe lening bij Rabobank: de som van de jaarlijkse correcties van de overige verplichtingen."@nl ;
+    skos:prefLabel "other financial obligations (yearly)"@en,
+        "overige financiële verplichtingen (per jaar)"@nl .
+
+pol:standardPensionAgeYears a owl:DatatypeProperty ;
+    rdfs:domain pol:Rule ;
+    rdfs:range xsd:integer .
 
 pol:validityPeriod a owl:DatatypeProperty ;
     rdfs:comment "How long a check result is valid (BIJ-B3.3). Valid if: check date <= offer date < check date + period."@en ;
@@ -15592,6 +16302,20 @@ chunk:56a37c6a2b59092e-00098 a pol:PolicyChunk ;
     pol:chunkingVersion "structure-v2" ;
     pol:sectionId "bb-5.1" ;
     pol:textSha256 "a39e12430280815cb542e8cd7ae1284b8bdf1ee6b27c8bc57fa735959f115792" .
+
+chunk:56a37c6a2b59092e-00104 a pol:PolicyChunk ;
+    dcterms:isPartOf src:BIJ-B2 ;
+    pol:chunkId "56a37c6a2b59092e:00104" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "bb-bijlage-2" ;
+    pol:textSha256 "d06152e5ccfa0de33fd758ccce63f0fa3672f1454ee8ddd0d757b2c3b7d90cd5" .
+
+chunk:56a37c6a2b59092e-00106 a pol:PolicyChunk ;
+    dcterms:isPartOf src:BIJ-B2 ;
+    pol:chunkId "56a37c6a2b59092e:00106" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "bb-bijlage-2" ;
+    pol:textSha256 "3f902de79beb1500b277c9d4cd0070e1b345c02d9f5f2ef23e24cf95b404dc5b" .
 
 chunk:56a37c6a2b59092e-00107 a pol:PolicyChunk ;
     dcterms:isPartOf src:BIJ-B3 ;
@@ -16649,6 +17373,22 @@ core:ChgDeathCreditRoom a core:ChangeType ;
     pol:ioMaximum pol:MaxForCreditRoom ;
     pol:tableSource "BB-3.2.1" .
 
+core:ChgIncreaseNetFinancing a core:ChangeType ;
+    dcterms:source "BB-2.1.1" ;
+    skos:prefLabel "increase of the net financing"@en,
+        "verhoging netto financiering"@nl ;
+    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00024,
+        chunk:56a37c6a2b59092e-00025,
+        chunk:56a37c6a2b59092e-00026 ;
+    pol:advice pol:AdviceYes ;
+    pol:affordabilityTest pol:AnnuityTestRequired ;
+    pol:applicantTest pol:FullTest ;
+    pol:collateralTest pol:CollateralTest ;
+    pol:costs pol:ClosingCosts ;
+    pol:ioEndDate pol:EndDateAllParts ;
+    pol:ioMaximum pol:MaxForExtension ;
+    pol:tableSource "BB-2.1.1" .
+
 core:CollateralTypeGroup a owl:Class ;
     dcterms:source "AB-5.5" ;
     skos:definition "A name for several collateral types that belong together, such as farmhouse or business dwelling."@en,
@@ -16737,6 +17477,13 @@ core:DocWOZValueDesk a core:DocumentType ;
         "WOZ-waardeloket"@nl ;
     core:evidenceFor core:ByWOZ .
 
+core:EnergyMeasure a owl:Class ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "One measure taken in or for the home of the application, with its kind."@en,
+        "Eén maatregel die in of voor de woning van de aanvraag wordt getroffen, met de soort."@nl ;
+    skos:prefLabel "energy-saving measure in a case"@en,
+        "energiebesparende maatregel in een aanvraag"@nl .
+
 core:ExcZoning a core:ExplainReason ;
     dcterms:source "AB-6.2.1.3" ;
     skos:prefLabel "exception: zoning plan"@en,
@@ -16756,6 +17503,13 @@ core:Farmhouse a core:CollateralTypeGroup ;
         "Een (voormalige) boerderij die als woning wordt gebruikt."@nl ;
     skos:prefLabel "farmhouse"@en,
         "woonboerderij"@nl .
+
+core:InactiveCompanyKind a owl:Class ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "The two definitions of an inactive company in the glossary: for income tax (IB) and for corporate tax (VPB)."@en,
+        "De twee definities van een niet-actieve onderneming in de definitielijst: voor de inkomstenbelasting (IB) en voor de vennootschapsbelasting (VPB)."@nl ;
+    skos:prefLabel "kind of inactive company"@en,
+        "soort niet-actieve onderneming"@nl .
 
 core:IncAOW a core:IncomeKind ;
     dcterms:source "AB-3.6.1" ;
@@ -16846,19 +17600,14 @@ core:IncWajong a core:IncomeKind ;
     pol:determinedBy pol:ByGrossYearAmount ;
     pol:tableSource "AB-3.8" .
 
-core:MainResidence a core:IntendedUse ;
-    dcterms:source "AB-2.2" ;
-    skos:prefLabel "own home as main residence"@en,
-        "eigen woning als hoofdverblijf"@nl .
-
-core:ObOwnHomeLoan a core:ObligationKind ;
-    dcterms:source "AB-4.3" ;
-    skos:prefLabel "loan on the own home"@en,
-        "lening met betrekking tot de eigen woning"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00317,
-        chunk:69ec6e3ca84c53de-00318 ;
+core:ObOtherHomeLoan a core:ObligationKind ;
+    dcterms:source "AB-4.4" ;
+    skos:prefLabel "loan on another home"@en,
+        "lening voor een andere woning"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00117,
+        chunk:69ec6e3ca84c53de-00319 ;
     pol:correctedBy pol:ByAnnuity ;
-    pol:tableSource "AB-4.3" .
+    pol:tableSource "AB-4.4" .
 
 core:ObRent a core:ObligationKind ;
     dcterms:source "AB-4.10" ;
@@ -16899,13 +17648,38 @@ core:SolRefinanceResidualDebt a core:CustomSolution ;
     pol:solutionBasis pol:NonAnnuityBasis ;
     pol:tableSource "AB-6.1.1.2" .
 
-core:TurnkeyBuild a core:NewBuildKind ;
-    dcterms:source "AB-5.5.1.2" ;
-    skos:definition "A new-build or transformation home that is fully finished and ready to use at transfer; land and home are delivered and paid at once."@en,
-        "Een nieuwbouwwoning of transformatiebouwwoning die bij overdracht volledig afgebouwd en gebruiksklaar is; grond en woning worden in één keer geleverd en betaald."@nl ;
-    skos:prefLabel "turnkey home"@en,
-        "turnkey woning"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00330 .
+core:applicantsOwnWhole a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "AB-5.5.8" ;
+    rdfs:domain core:Property ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "the applicants together own 100% of the collateral as a whole"@en,
+        "de aanvragers zijn samen 100% eigenaar van het onderpand als geheel"@nl .
+
+core:assessmentIncome a owl:DatatypeProperty ;
+    dcterms:source "AB-1.2" ;
+    rdfs:domain core:AffordabilityTest ;
+    rdfs:range xsd:decimal ;
+    skos:definition "The assessment income used in a test; input until chapter 3 is modelled."@en,
+        "Het toetsinkomen in een toets; invoer totdat hoofdstuk 3 is gemodelleerd."@nl ;
+    skos:prefLabel "assessment income"@en,
+        "toetsinkomen"@nl .
+
+core:box1Home a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Property ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "fiscally a box 1 home"@en,
+        "fiscaal een box 1 woning"@nl .
+
+core:connectedToUtilities a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "AB-5.5" ;
+    rdfs:domain core:Property ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "connected to utilities"@en,
+        "aangesloten op nutsvoorzieningen"@nl .
 
 core:giftAgreement a owl:DatatypeProperty,
         owl:FunctionalProperty ;
@@ -16970,6 +17744,14 @@ core:privateBankingClient a owl:DatatypeProperty,
     rdfs:range xsd:boolean ;
     skos:prefLabel "the applicant is in the target group Sr. PB or Wealth Management"@en,
         "de aanvrager valt onder de doelgroep Sr. PB of Wealth Management"@nl .
+
+core:residentialUseAllowed a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    dcterms:source "BIJ-B2" ;
+    rdfs:domain core:Property ;
+    rdfs:range xsd:boolean ;
+    skos:prefLabel "may be lived in under the Environment Act"@en,
+        "volgens de omgevingswet mag in de woning worden gewoond"@nl .
 
 core:rightOn a owl:ObjectProperty ;
     dcterms:source "AB-2.2" ;
@@ -17063,6 +17845,24 @@ pol:ApplicantTestLevel a pol:Rule ;
     pol:maxRating 16 ;
     pol:policyQuote "Aanvragen met een RRR 1 t/m 16 mogen geaccepteerd worden."@nl ;
     pol:quoteChunk chunk:56a37c6a2b59092e-00007 .
+
+pol:AssessmentRate a pol:Rule ;
+    dcterms:identifier "L9" ;
+    dcterms:source "AB-1.2",
+        "BIJ-B2" ;
+    skos:editorialNote "The AFM rate itself is not in the model: it changes per quarter."@en ;
+    skos:prefLabel "Assessment rate per loan part"@en,
+        "Toetsrente per leningdeel"@nl ;
+    skos:scopeNote "Says which rate applies: the current rate if the interest is fixed for more than 10 years, or if the part is repaid periodically within 10 years with the interest fixed until the end; otherwise the AFM rate. Missing if this cannot be determined."@en ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00011,
+        chunk:69ec6e3ca84c53de-00268,
+        src:AB-1.2,
+        src:BIJ-B2 ;
+    pol:assumption "Exactly 10 years: the AFM rate. (L-E4)"@en,
+        "Within 10 years means a term of at most 120 months. (L-E4)"@en ;
+    pol:fixedMonthsForCurrentRate 120 ;
+    pol:policyQuote "De toetsrente wordt bepaald per leningdeel op basis van de resterende rentevaste periode."@nl ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00011 .
 
 pol:BenefitIncome a pol:Rule ;
     dcterms:identifier "I15" ;
@@ -17202,6 +18002,22 @@ pol:EndDateNewOnly a pol:SchemaValue ;
     skos:prefLabel "an end date only for the new interest-only mortgage"@en,
         "een einddatum alleen voor de nieuwe Aflossingsvrije hypotheek"@nl .
 
+pol:EntrepreneurDefinition a pol:Rule ;
+    dcterms:identifier "DEF4" ;
+    dcterms:source "BIJ-B2" ;
+    skos:editorialNote "The business forms (eenmanszaak, vof, maatschap, CV, BV/NV) are recorded (core:businessForm) but not checked: the policy lists them with 'zoals' (such as)."@en ;
+    skos:prefLabel "An applicant with income from an own business is registered with the KvK"@en,
+        "Een aanvrager met inkomen uit een eigen bedrijf is ingeschreven bij de KvK"@nl ;
+    skos:scopeNote "For an applicant with income of a sole proprietorship or as director-major shareholder: the own business is registered with the KvK. Violated if not registered; missing if unknown."@en ;
+    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00105,
+        chunk:69ec6e3ca84c53de-00267 ;
+    pol:appliesToIncomeKind core:IncDirectorMajor,
+        core:IncSoleTrader ;
+    pol:assumption "Income as an entrepreneur without a KvK registration is reported as violated: the applicant is not an entrepreneur under the definition. (Question DEF-E1)"@en,
+        "The definition applies to the kinds of income of a sole proprietorship (IB) and of a director-major shareholder (more than 25%); a director-shareholder with 25% or less is not a director-major shareholder."@en ;
+    pol:policyQuote "De aanvrager is een ondernemer zolang er sprake is van een inschrijving bij de Kamer van Koophandel is er sprake van een ondernemer."@nl ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00267 .
+
 pol:ExcludedAmounts a pol:Rule ;
     dcterms:identifier "L11" ;
     dcterms:source "AB-1.2.2" ;
@@ -17283,6 +18099,20 @@ pol:NHGRules a pol:Rule ;
     pol:policyQuote "Dan gelden zowel de regels uit het Acceptatiebeleid als de voorwaarden en normen van NHG."@nl ;
     pol:quoteChunk chunk:69ec6e3ca84c53de-00007 ;
     pol:stricterRuleWins pol:AcceptancePolicy .
+
+pol:NetFinancingIncrease a pol:Rule ;
+    dcterms:identifier "DEF7" ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "A withdrawal from a build-up product that is not repaid is an increase of the net financing"@en,
+        "Een onttrekking uit een opbouwproduct die niet wordt afgelost is een verhoging netto financiering"@nl ;
+    skos:scopeNote "For a build-up product linked to a part of the existing loan with a withdrawal: if the withdrawal is larger than what is repaid on the linked loan, the change is an increase of the net financing and must be requested as that change (Beheerbeleid). Violated if another change is requested; missing if the amount repaid is unknown. Also derives the gross financing (sum of the loan parts) and the net financing (gross minus built-up value)."@en ;
+    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00106,
+        chunk:69ec6e3ca84c53de-00269 ;
+    pol:assumption "If the change is not requested as an increase of the net financing, it is reported as violated: its testing schema (Beheerbeleid 2.1.1) must be used."@en,
+        "Not (fully) repaid means: the amount repaid on the linked loan is lower than the amount withdrawn. (Question DEF-E4)"@en ;
+    pol:changeTypeFor core:ChgIncreaseNetFinancing ;
+    pol:policyQuote "Deze opgebouwde waarde wordt niet of niet volledig afgelost op de gekoppelde lening."@nl ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00269 .
 
 pol:NewBuildValue a pol:Rule ;
     dcterms:identifier "O13" ;
@@ -17860,6 +18690,27 @@ chunk:56a37c6a2b59092e-00100 a pol:PolicyChunk ;
     pol:chunkingVersion "structure-v2" ;
     pol:sectionId "bb-5.2" ;
     pol:textSha256 "1a33e96f8b83ad1a0ded911599497af3cb0d8d3f6715269cc25fbbe51ef4d580" .
+
+chunk:56a37c6a2b59092e-00102 a pol:PolicyChunk ;
+    dcterms:isPartOf src:BIJ-B2 ;
+    pol:chunkId "56a37c6a2b59092e:00102" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "bb-bijlage-2" ;
+    pol:textSha256 "bd859dbd8e2b2b35befe8cc7711970082d28a075a280f9d53ba5af92ab31f6de" .
+
+chunk:56a37c6a2b59092e-00103 a pol:PolicyChunk ;
+    dcterms:isPartOf src:BIJ-B2 ;
+    pol:chunkId "56a37c6a2b59092e:00103" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "bb-bijlage-2" ;
+    pol:textSha256 "33f1be01016e8ba8ab78f91eac82acd5045f3238d3fa30eeff95a6d180a538d6" .
+
+chunk:56a37c6a2b59092e-00105 a pol:PolicyChunk ;
+    dcterms:isPartOf src:BIJ-B2 ;
+    pol:chunkId "56a37c6a2b59092e:00105" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "bb-bijlage-2" ;
+    pol:textSha256 "815ebed07d3ecd64dffa733eadf96f2d006aef464d05be8b4468b43757d7080e" .
 
 chunk:56a37c6a2b59092e-00110 a pol:PolicyChunk ;
     dcterms:isPartOf src:BIJ-B3 ;
@@ -18764,12 +19615,19 @@ chunk:69ec6e3ca84c53de-00261 a pol:PolicyChunk ;
     pol:sectionId "ab-6.2.1.3-aankoop-of-verhoging-van-een-lidmaatscha" ;
     pol:textSha256 "c4f719c2fe284aac5c66f9c268816e2c48645a40c120ed75b19d23d258fb2b2b" .
 
-chunk:69ec6e3ca84c53de-00265 a pol:PolicyChunk ;
+chunk:69ec6e3ca84c53de-00266 a pol:PolicyChunk ;
     dcterms:isPartOf src:BIJ-B2 ;
-    pol:chunkId "69ec6e3ca84c53de:00265" ;
+    pol:chunkId "69ec6e3ca84c53de:00266" ;
     pol:chunkingVersion "structure-v2" ;
     pol:sectionId "ab-bijlage-2" ;
-    pol:textSha256 "c4378293a94e95cede1305641a05fde0158ef8b4a55f8bd71e0fd3c8cc15bb18" .
+    pol:textSha256 "0b89917e4aaba8f0d3c32bb1b0c71f2041a13beaf01bb0329608dff2e62664cc" .
+
+chunk:69ec6e3ca84c53de-00269 a pol:PolicyChunk ;
+    dcterms:isPartOf src:BIJ-B2 ;
+    pol:chunkId "69ec6e3ca84c53de:00269" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-2" ;
+    pol:textSha256 "0bb9df9c83311221552272b100ea152a159ca650865d12195a7f5582ae3833a1" .
 
 chunk:69ec6e3ca84c53de-00273 a pol:PolicyChunk ;
     dcterms:isPartOf src:BIJ-B3 ;
@@ -19503,15 +20361,16 @@ core:ExplainRequest a owl:Class ;
     skos:prefLabel "Explain request"@en,
         "Explain-verzoek"@nl .
 
-core:IncGovernmentBenefit a core:IncomeKind ;
-    dcterms:source "AB-3.9" ;
-    skos:broader core:IncGroupBenefit ;
-    skos:prefLabel "other government benefit"@en,
-        "andere overheidsuitkering"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00311 ;
+core:IncDirectorMajor a core:IncomeKind ;
+    dcterms:source "AB-3.2" ;
+    skos:broader core:IncGroupBusiness ;
+    skos:prefLabel "director-shareholder with more than 25%"@en,
+        "directeur/aandeelhouder voor meer dan 25%"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00082,
+        chunk:69ec6e3ca84c53de-00297 ;
     pol:countsUntil pol:UntilPensionAge ;
-    pol:determinedBy pol:ByGrossYearAmount ;
-    pol:tableSource "AB-3.9" .
+    pol:determinedBy pol:ByIncomeStatement ;
+    pol:tableSource "AB-3.2" .
 
 core:IncGroupRental a core:IncomeGroup ;
     skos:prefLabel "income from rental"@en,
@@ -19527,6 +20386,17 @@ core:IncPartnerAlimony a core:IncomeKind ;
     pol:countsUntil pol:WhileReceived ;
     pol:determinedBy pol:ByGrossYearAmount ;
     pol:tableSource "AB-3.5" .
+
+core:IncSoleTrader a core:IncomeKind ;
+    dcterms:source "AB-3.2" ;
+    skos:broader core:IncGroupBusiness ;
+    skos:prefLabel "income from a sole proprietorship (IB)"@en,
+        "inkomen uit een IB-onderneming"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00081,
+        chunk:69ec6e3ca84c53de-00297 ;
+    pol:countsUntil pol:UntilPensionAge ;
+    pol:determinedBy pol:ByIncomeStatement ;
+    pol:tableSource "AB-3.2" .
 
 core:Investigation a owl:Class ;
     dcterms:source "AB-2.4.1" ;
@@ -19545,6 +20415,11 @@ core:Leasehold a owl:Class ;
         "Een zakelijk recht om andermans grond te houden en te gebruiken, meestal tegen een canon."@nl ;
     skos:prefLabel "leasehold"@en,
         "recht van erfpacht"@nl .
+
+core:MainResidence a core:IntendedUse ;
+    dcterms:source "AB-2.2" ;
+    skos:prefLabel "own home as main residence"@en,
+        "eigen woning als hoofdverblijf"@nl .
 
 core:ObAlimonyPaid a core:ObligationKind ;
     dcterms:source "AB-4.8" ;
@@ -19592,6 +20467,15 @@ core:ObOwnCompany a core:ObligationKind ;
     pol:correctedBy pol:ByActualBurden ;
     pol:tableSource "AB-4.5" .
 
+core:ObOwnHomeLoan a core:ObligationKind ;
+    dcterms:source "AB-4.3" ;
+    skos:prefLabel "loan on the own home"@en,
+        "lening met betrekking tot de eigen woning"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00317,
+        chunk:69ec6e3ca84c53de-00318 ;
+    pol:correctedBy pol:ByAnnuity ;
+    pol:tableSource "AB-4.3" .
+
 core:PayFrequency a owl:Class ;
     dcterms:source "BIJ-B3.1" ;
     skos:definition "How often salary is paid: per month or per 4 weeks; it decides when the 3 months of a payslip start."@en,
@@ -19627,13 +20511,13 @@ core:TaxBox a owl:Class ;
     skos:prefLabel "tax box"@en,
         "box"@nl .
 
-core:TransformationBuild a core:NewBuildKind ;
-    dcterms:source "AB-5.5.1" ;
-    skos:definition "Changing a building so that it gets another use, for example turning an office into apartments; only with project build."@en,
-        "Het veranderen van een gebouw waardoor het een andere gebruikersfunctie krijgt (bijvoorbeeld een kantoorpand verbouwen naar appartement); alleen bij projectbouw."@nl ;
-    skos:prefLabel "transformation build"@en,
-        "transformatiebouw"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00329 .
+core:TurnkeyBuild a core:NewBuildKind ;
+    dcterms:source "AB-5.5.1.2" ;
+    skos:definition "A new-build or transformation home that is fully finished and ready to use at transfer; land and home are delivered and paid at once."@en,
+        "Een nieuwbouwwoning of transformatiebouwwoning die bij overdracht volledig afgebouwd en gebruiksklaar is; grond en woning worden in één keer geleverd en betaald."@nl ;
+    skos:prefLabel "turnkey home"@en,
+        "turnkey woning"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00330 .
 
 pol:BuildingInsurance a pol:Rule ;
     dcterms:identifier "O18" ;
@@ -20583,6 +21467,16 @@ core:IncEmployerPension a core:IncomeKind ;
     pol:determinedBy pol:ByGrossYearAmount ;
     pol:tableSource "AB-3.6.2" .
 
+core:IncGovernmentBenefit a core:IncomeKind ;
+    dcterms:source "AB-3.9" ;
+    skos:broader core:IncGroupBenefit ;
+    skos:prefLabel "other government benefit"@en,
+        "andere overheidsuitkering"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00311 ;
+    pol:countsUntil pol:UntilPensionAge ;
+    pol:determinedBy pol:ByGrossYearAmount ;
+    pol:tableSource "AB-3.9" .
+
 core:IncGroupOther a core:IncomeGroup ;
     skos:prefLabel "income from other work, PGB and alimony"@en,
         "inkomen uit overige werkzaamheden, PGB en alimentatie"@nl .
@@ -20647,6 +21541,14 @@ core:SolCheaperLivingSeniors a core:CustomSolution ;
     pol:seniorRequired true ;
     pol:solutionBasis pol:NonAnnuityBasis ;
     pol:tableSource "AB-6.1.1.2" .
+
+core:TransformationBuild a core:NewBuildKind ;
+    dcterms:source "AB-5.5.1" ;
+    skos:definition "Changing a building so that it gets another use, for example turning an office into apartments; only with project build."@en,
+        "Het veranderen van een gebouw waardoor het een andere gebruikersfunctie krijgt (bijvoorbeeld een kantoorpand verbouwen naar appartement); alleen bij projectbouw."@nl ;
+    skos:prefLabel "transformation build"@en,
+        "transformatiebouw"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00329 .
 
 core:ValueSituation a owl:Class ;
     dcterms:source "AB-1.3" ;
@@ -20769,6 +21671,20 @@ pol:DocumentValidity a pol:Rule ;
         chunk:69ec6e3ca84c53de-00274 ;
     pol:policyQuote "Op het moment van uitbrengen van de offerte zijn de documenten geldig."@nl ;
     pol:quoteChunk chunk:56a37c6a2b59092e-00109 .
+
+pol:EnergyMeasureCounts a pol:Rule ;
+    dcterms:identifier "DEF3" ;
+    dcterms:source "BIJ-B2" ;
+    skos:editorialNote "Which construction parts are 'daarmee gelijk te stellen' is not decided: the case gives the kind (question DEF-E3)."@en ;
+    skos:prefLabel "An energy-saving measure is on the list and meets its combination condition"@en,
+        "Een energiebesparende maatregel staat in de lijst en voldoet aan de combinatie-eis"@nl ;
+    skos:scopeNote "For each energy-saving measure of the property: it counts if its kind is on the list; doors, frames and equal parts only if HR++ glazing is among the measures of the same property; an energy-efficient ventilation system only if another measure of the list is among them. Violated if not on the list or without its combination; missing if the kind is unknown."@en ;
+    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00102,
+        chunk:69ec6e3ca84c53de-00265 ;
+    pol:assumption "'In combinatie met' means: among the measures of the same property in this application; glazing that is already there does not count. (Question DEF-E7)"@en,
+        "A measure that does not count is reported as violated: its costs are not energy-saving measures (for example for the extra financing of chapter 1)."@en ;
+    pol:policyQuote "Gevelisolatie, dakisolatie, vloerisolatie, leidingisolatie, hoog rendement beglazing (ten minste HR ++), energiezuinige deuren, kozijnen en daarmee gelijk te stellen constructieonderdelen indien deze maatregelen worden getroffen in combinatie met hoog rendement beglazing (ten minste HR ++), douche-warmteterugwinningsysteem, energiezuinig ventilatiesysteem indien deze maatregel wordt getroffen in combinatie met andere energiebesparende maatregelen, warmtepompen en zonnepanelen."@nl ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00265 .
 
 pol:FinancingBurden a pol:Rule ;
     dcterms:identifier "L10" ;
@@ -21416,15 +22332,6 @@ src:BB-4.1.2 a pol:PolicySection ;
     pol:page 58 ;
     pol:policyPart "Beheerbeleid"@nl .
 
-src:BIJ-B2 a pol:PolicySection ;
-    dcterms:identifier "BIJ-B2" ;
-    dcterms:isPartOf src:RaboAcceptatieEnBeheerbeleid-2026-09 ;
-    dcterms:title "Bijlage 2 | Definitielijst"@nl ;
-    skos:prefLabel "BIJ-B2 Bijlage 2 | Definitielijst"@nl ;
-    pol:page 63,
-        64 ;
-    pol:policyPart "Bijlagen"@nl .
-
 prov:Activity a owl:Class ;
     skos:prefLabel "activity"@en,
         "activiteit"@nl .
@@ -21534,21 +22441,6 @@ core:IntendedUse a owl:Class ;
         "De manier waarop een woning wordt gebruikt nadat de lening is verstrekt."@nl ;
     skos:prefLabel "intended use"@en,
         "beoogd gebruik"@nl .
-
-core:Loan a owl:Class ;
-    dcterms:source "BIJ-B2" ;
-    skos:definition "All loans that concern the application: the loans for the financing and the loans that are taken into account in the application."@en,
-        "Alle leningen die betrekking hebben op de aanvraag, zowel de leningen voor de financiering als de leningen die gecorrigeerd worden in de aanvraag."@nl ;
-    skos:prefLabel "loan"@en,
-        "lening"@nl ;
-    skos:relatedMatch ln:Loan .
-
-core:PurchaseSolution a owl:Class ;
-    dcterms:source "AB-5.3.2" ;
-    skos:definition "A collective name for schemes by various organisations that make buying a home more attractive under conditions."@en,
-        "Een verzamelnaam voor oplossingen die door verschillende organisaties zijn bedacht om onder voorwaarden het kopen van woningen aantrekkelijker te maken."@nl ;
-    skos:prefLabel "purchase solution"@en,
-        "koopoplossing"@nl .
 
 core:TestMoment a owl:Class ;
     dcterms:source "AB-1.2.1" ;
@@ -22076,6 +22968,21 @@ core:IncomeGroup a owl:Class ;
     skos:prefLabel "group of income kinds"@en,
         "groep van inkomenssoorten"@nl .
 
+core:Loan a owl:Class ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "All loans that concern the application: the loans for the financing and the loans that are taken into account in the application."@en,
+        "Alle leningen die betrekking hebben op de aanvraag, zowel de leningen voor de financiering als de leningen die gecorrigeerd worden in de aanvraag."@nl ;
+    skos:prefLabel "loan"@en,
+        "lening"@nl ;
+    skos:relatedMatch ln:Loan .
+
+core:PurchaseSolution a owl:Class ;
+    dcterms:source "AB-5.3.2" ;
+    skos:definition "A collective name for schemes by various organisations that make buying a home more attractive under conditions."@en,
+        "Een verzamelnaam voor oplossingen die door verschillende organisaties zijn bedacht om onder voorwaarden het kopen van woningen aantrekkelijker te maken."@nl ;
+    skos:prefLabel "purchase solution"@en,
+        "koopoplossing"@nl .
+
 core:RiskRating a owl:Class ;
     dcterms:source "AB-2.4.2" ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -22400,6 +23307,20 @@ chunk:69ec6e3ca84c53de-00232 a pol:PolicyChunk ;
     pol:sectionId "ab-6.1.1.2-herfinancieren-aflossingsvrij-op-einddat" ;
     pol:textSha256 "7443fc9c4f30b01485a1a8e2696a6fb7dda81bcc770c454d171bcb95629928c9" .
 
+chunk:69ec6e3ca84c53de-00265 a pol:PolicyChunk ;
+    dcterms:isPartOf src:BIJ-B2 ;
+    pol:chunkId "69ec6e3ca84c53de:00265" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-2" ;
+    pol:textSha256 "c4378293a94e95cede1305641a05fde0158ef8b4a55f8bd71e0fd3c8cc15bb18" .
+
+chunk:69ec6e3ca84c53de-00267 a pol:PolicyChunk ;
+    dcterms:isPartOf src:BIJ-B2 ;
+    pol:chunkId "69ec6e3ca84c53de:00267" ;
+    pol:chunkingVersion "structure-v2" ;
+    pol:sectionId "ab-bijlage-2" ;
+    pol:textSha256 "572085d5f410d4af5f9c3195871d021ec9faa0c12221479a2688994c1aef4242" .
+
 chunk:69ec6e3ca84c53de-00338 a pol:PolicyChunk ;
     dcterms:isPartOf src:BIJ-B3 ;
     pol:chunkId "69ec6e3ca84c53de:00338" ;
@@ -22469,6 +23390,13 @@ src:BB-4.1.1 a pol:PolicySection ;
     skos:prefLabel "BB-4.1.1 Verhuur op basis van de diplomatenclausule"@nl ;
     pol:page 57 ;
     pol:policyPart "Beheerbeleid"@nl .
+
+core:BusinessForm a owl:Class ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "The legal form of the applicant's own business, as listed in the glossary definition of Ondernemer."@en,
+        "De rechtsvorm van het eigen bedrijf van de aanvrager, zoals genoemd in de definitie Ondernemer."@nl ;
+    skos:prefLabel "legal form of the business"@en,
+        "rechtsvorm van het bedrijf"@nl .
 
 core:CheckType a owl:Class ;
     dcterms:source "AB-2.4" ;
@@ -22626,6 +23554,37 @@ pol:ExceptionLegacyCollateral a pol:Rule ;
     pol:policyQuote "De maximale verstrekkingsnorm is 90% van de marktwaarde uit het taxatierapport."@nl ;
     pol:quoteChunk chunk:69ec6e3ca84c53de-00257 .
 
+pol:InactiveCompanyDefinition a pol:Rule ;
+    dcterms:identifier "DEF5" ;
+    dcterms:source "BIJ-B2" ;
+    skos:prefLabel "The company of the dividend exception is a non-active asset-holding company"@en,
+        "De onderneming bij de uitzondering dividend is een niet-actieve materiële onderneming"@nl ;
+    skos:scopeNote "For an application that uses the Explain exception for dividend from an inactive company (chapter 6): the BV manages wealth, has an obligation to pay a pension or old-age provision, and has no other business activities. Violated if one of these fails; missing for each that is unknown."@en ;
+    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00104,
+        chunk:69ec6e3ca84c53de-00267 ;
+    pol:appliesToExplainReason core:ExcDividend ;
+    pol:assumption "All three parts must hold, also the pension or old-age obligation. (Question DEF-E8)"@en,
+        "Only the corporate tax (VPB) definition is checked: dividend is paid by a BV. The income tax (IB) definition is a lookup. (Decision DEF-D5)"@en ;
+    pol:partChunk chunk:56a37c6a2b59092e-00103,
+        chunk:69ec6e3ca84c53de-00266 ;
+    pol:policyQuote "De BV houdt zich bezig met het beheren van vermogen, zoals liquide middelen, een effectenportefeuille, een pand/vakantiehuis of een lening aan de aandeelhouder of aan directe familie."@nl ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00267 .
+
+pol:MainResidenceDefinition a pol:Rule ;
+    dcterms:identifier "DEF2" ;
+    dcterms:source "BIJ-B2" ;
+    skos:editorialNote "'De lening is een box 1 of box 3 lening' is not checked: every loan is in one of the two boxes (question DEF-E2)."@en,
+        "'Particuliere woning' (a private home, not a business property) is not checked here: chapter 5 checks the type of collateral."@en ;
+    skos:prefLabel "An own home as main residence meets the definition"@en,
+        "Een eigen woning als hoofdverblijf voldoet aan de definitie"@nl ;
+    skos:scopeNote "For a property with intended use 'own home as main residence': it may be lived in under the Omgevingswet, the applicant lives or will live there permanently, and it is fiscally a box 1 home. Violated if one of these is no; missing for each that is unknown."@en ;
+    prov:wasDerivedFrom chunk:56a37c6a2b59092e-00102,
+        chunk:69ec6e3ca84c53de-00265 ;
+    pol:assumption "'Lived in permanently' is the fact of chapter 5 (core:permanentLiving); it covers 'gaat wonen of al woont'."@en,
+        "A property with intended use main residence that does not meet the definition is reported as violated: the rules for an own home as main residence do not apply to it. (Question DEF-E6)"@en ;
+    pol:policyQuote "Een particuliere woning waarin volgens de omgevingswet gewoond mag worden en waar de aanvrager permanent gaat wonen of al woont."@nl ;
+    pol:quoteChunk chunk:69ec6e3ca84c53de-00265 .
+
 pol:NonAnnuityBasis a core:SolutionBasis ;
     dcterms:source "AB-6.1.1" ;
     skos:prefLabel "on the non-annuity affordability test"@en,
@@ -22775,28 +23734,6 @@ src:BB-3.2.1 a pol:PolicySection ;
     pol:page 53,
         54 ;
     pol:policyPart "Beheerbeleid"@nl .
-
-core:AffordabilityTest a owl:Class ;
-    dcterms:source "AB-1.2" ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:atMoment ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:hasTestKind ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:assessmentIncome ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:totalFinancingBurden ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:permittedFinancingBurden ] ;
-    skos:definition "The annuity or the non-annuity test; the annuity test is the starting point."@en,
-        "De inkomens-/lastentoets bestaat uit een annuïtaire I/L-toets of een niet-annuïtaire I/L-toets; de annuïtaire is het uitgangspunt."@nl ;
-    skos:prefLabel "affordability test"@en,
-        "inkomens-/lastentoets"@nl .
 
 core:ChgDischargeJointLiability a core:ChangeType ;
     dcterms:source "BB-3.1" ;
@@ -22996,6 +23933,28 @@ src:BB-2 a pol:PolicySection ;
     pol:page 47 ;
     pol:policyPart "Beheerbeleid"@nl .
 
+core:AffordabilityTest a owl:Class ;
+    dcterms:source "AB-1.2" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:atMoment ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:hasTestKind ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:assessmentIncome ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:totalFinancingBurden ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:permittedFinancingBurden ] ;
+    skos:definition "The annuity or the non-annuity test; the annuity test is the starting point."@en,
+        "De inkomens-/lastentoets bestaat uit een annuïtaire I/L-toets of een niet-annuïtaire I/L-toets; de annuïtaire is het uitgangspunt."@nl ;
+    skos:prefLabel "affordability test"@en,
+        "inkomens-/lastentoets"@nl .
+
 core:Apartment a core:CollateralType ;
     dcterms:source "AB-5.5.3" ;
     skos:definition "A home that is a separate part of a building divided into apartment rights."@en,
@@ -23019,34 +23978,6 @@ core:Apartment a core:CollateralType ;
     pol:requiredValuation pol:ReqNWWI ;
     pol:tableSource "AB-5.5.3" ;
     pol:usufructAllowed true .
-
-core:BuildUpProduct a owl:Class ;
-    dcterms:source "AB-1.1.3" ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:surrenderValue ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:pledged ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:buildUpKind ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:atRabobankOrInterpolis ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:targetCapital ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:contributed ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:currentBuildUpValue ] ;
-    skos:definition "A product in which capital is built up to repay a loan."@en,
-        "Een product waarin kapitaal wordt opgebouwd om een lening af te lossen."@nl ;
-    skos:prefLabel "build-up product"@en,
-        "opbouwproduct"@nl .
 
 core:BusinessDwellingPrivate a core:CollateralType ;
     dcterms:source "AB-5.5.7" ;
@@ -23428,6 +24359,13 @@ pol:DUOBracket a owl:Class ;
     skos:prefLabel "bracket of the DUO grossing-up table"@en,
         "klasse van de bruteringstabel DUO"@nl .
 
+pol:DefinitionCondition a owl:Class ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "One criterion inside a definition of the list: a yes/no fact and the value it must have."@en,
+        "Eén criterium uit een definitie van de lijst: een ja/nee-kenmerk en de waarde die het moet hebben."@nl ;
+    skos:prefLabel "condition of a definition"@en,
+        "voorwaarde uit een definitie"@nl .
+
 pol:ExceptionMembershipRight a pol:Rule ;
     dcterms:identifier "X21" ;
     dcterms:source "AB-6.2.1.3" ;
@@ -23475,6 +24413,34 @@ src:AB-6.2.1.2 a pol:PolicySection ;
     pol:page 37,
         38 ;
     pol:policyPart "Acceptatiebeleid"@nl .
+
+core:BuildUpProduct a owl:Class ;
+    dcterms:source "AB-1.1.3" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:surrenderValue ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:pledged ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:buildUpKind ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:atRabobankOrInterpolis ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:targetCapital ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:contributed ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:currentBuildUpValue ] ;
+    skos:definition "A product in which capital is built up to repay a loan."@en,
+        "Een product waarin kapitaal wordt opgebouwd om een lening af te lossen."@nl ;
+    skos:prefLabel "build-up product"@en,
+        "opbouwproduct"@nl .
 
 core:ChgVacancyActLetting a core:ChangeType ;
     dcterms:source "BB-4.1.2" ;
@@ -23754,14 +24720,14 @@ src:AB-3 a pol:PolicySection ;
     pol:page 16 ;
     pol:policyPart "Acceptatiebeleid"@nl .
 
-core:ExcDividend a core:ExplainReason ;
-    dcterms:source "AB-6.2.1.2" ;
-    skos:prefLabel "exception: dividend from an inactive company"@en,
-        "uitzondering dividend uit een niet-actieve onderneming"@nl ;
-    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00250,
-        chunk:69ec6e3ca84c53de-00363 ;
-    pol:needsFreeWealth true ;
-    pol:onIncome true .
+src:BIJ-B2 a pol:PolicySection ;
+    dcterms:identifier "BIJ-B2" ;
+    dcterms:isPartOf src:RaboAcceptatieEnBeheerbeleid-2026-09 ;
+    dcterms:title "Bijlage 2 | Definitielijst"@nl ;
+    skos:prefLabel "BIJ-B2 Bijlage 2 | Definitielijst"@nl ;
+    pol:page 63,
+        64 ;
+    pol:policyPart "Bijlagen"@nl .
 
 core:FoundationCosts a owl:Class ;
     dcterms:source "AB-5.5.1.6" ;
@@ -23812,24 +24778,14 @@ core:DocPurchaseAgreement a core:DocumentType ;
         "koopovereenkomst"@nl ;
     skos:relatedMatch ctr:WrittenContract .
 
-core:PropertyValue a owl:Class ;
-    dcterms:source "AB-1.3" ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:byMethod ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:inSituation ],
-        [ a owl:Restriction ;
-            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
-            owl:onProperty core:valueAmount ] ;
-    skos:definition "An amount that a property is worth in a given situation."@en,
-        "Een bedrag dat een woning in een bepaalde situatie waard is."@nl ;
-    skos:prefLabel "property value"@en,
-        "waarde van een woning"@nl ;
-    skos:relatedMatch asmt:Appraisal,
-        asmt:MarketValue,
-        lev:CollateralValuation .
+core:ExcDividend a core:ExplainReason ;
+    dcterms:source "AB-6.2.1.2" ;
+    skos:prefLabel "exception: dividend from an inactive company"@en,
+        "uitzondering dividend uit een niet-actieve onderneming"@nl ;
+    prov:wasDerivedFrom chunk:69ec6e3ca84c53de-00250,
+        chunk:69ec6e3ca84c53de-00363 ;
+    pol:needsFreeWealth true ;
+    pol:onIncome true .
 
 core:RequestedLoan a owl:Class ;
     dcterms:source "AB-2.2" ;
@@ -23913,12 +24869,24 @@ core:Houseboat a core:CollateralType ;
     pol:tableSource "AB-5.5.12" ;
     pol:usufructAllowed false .
 
-core:ObligationKind a owl:Class ;
-    dcterms:source "AB-4" ;
-    skos:definition "The kind of an obligation; it decides how its yearly burden is corrected."@en,
-        "De soort van een verplichting; deze bepaalt hoe de jaarlast wordt gecorrigeerd."@nl ;
-    skos:prefLabel "kind of obligation"@en,
-        "soort verplichting"@nl .
+core:PropertyValue a owl:Class ;
+    dcterms:source "AB-1.3" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:byMethod ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:inSituation ],
+        [ a owl:Restriction ;
+            owl:maxCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onProperty core:valueAmount ] ;
+    skos:definition "An amount that a property is worth in a given situation."@en,
+        "Een bedrag dat een woning in een bepaalde situatie waard is."@nl ;
+    skos:prefLabel "property value"@en,
+        "waarde van een woning"@nl ;
+    skos:relatedMatch asmt:Appraisal,
+        asmt:MarketValue,
+        lev:CollateralValuation .
 
 pol:AnnuityTestRequired a pol:SchemaValue ;
     skos:prefLabel "annuity affordability test"@en,
@@ -23964,6 +24932,13 @@ core:EnergyLabelClass a owl:Class ;
     skos:prefLabel "energy label class"@en,
         "energielabelklasse"@nl .
 
+core:EnergyMeasureKind a owl:Class ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "One of the measures in the glossary list of energy-saving measures."@en,
+        "Eén van de maatregelen uit de definitie Energiebesparende maatregelen."@nl ;
+    skos:prefLabel "kind of energy-saving measure"@en,
+        "soort energiebesparende maatregel"@nl .
+
 core:IncTemporaryNoIntent a core:IncomeKind ;
     dcterms:source "AB-3.1.3" ;
     skos:broader core:IncGroupEmployment ;
@@ -23981,6 +24956,13 @@ core:IncTemporaryNoIntent a core:IncomeKind ;
     pol:countsUntil pol:UntilPensionAge ;
     pol:determinedBy pol:ByEmploymentRules ;
     pol:tableSource "AB-3.1.3" .
+
+core:ObligationKind a owl:Class ;
+    dcterms:source "AB-4" ;
+    skos:definition "The kind of an obligation; it decides how its yearly burden is corrected."@en,
+        "De soort van een verplichting; deze bepaalt hoe de jaarlast wordt gecorrigeerd."@nl ;
+    skos:prefLabel "kind of obligation"@en,
+        "soort verplichting"@nl .
 
 pol:ChangeDocuments a pol:Rule ;
     dcterms:identifier "DL10" ;
@@ -24096,13 +25078,6 @@ pol:RentalIncome a pol:Rule ;
     pol:quoteChunk chunk:69ec6e3ca84c53de-00102 ;
     pol:recreationShare 0.50 .
 
-core:ExplainReason a owl:Class ;
-    dcterms:source "AB-6.2.1.1" ;
-    skos:definition "A situation in which the policy allows an Explain request."@en,
-        "Een situatie waarin het beleid een Explain-verzoek toestaat."@nl ;
-    skos:prefLabel "Explain reason"@en,
-        "reden voor Explain"@nl .
-
 core:LoanProduct a owl:Class ;
     dcterms:source "AB-1.4" ;
     skos:definition "A product of which a loan part can be."@en,
@@ -24155,6 +25130,13 @@ pol:ObligationDocuments a pol:Rule ;
     pol:policyQuote "BKR-toets uitgevoerd met de volgende gegevens: geboortenaam en -datum, postcode en huisnummer"@nl ;
     pol:quoteChunk chunk:69ec6e3ca84c53de-00316 .
 
+core:ExplainReason a owl:Class ;
+    dcterms:source "AB-6.2.1.1" ;
+    skos:definition "A situation in which the policy allows an Explain request."@en,
+        "Een situatie waarin het beleid een Explain-verzoek toestaat."@nl ;
+    skos:prefLabel "Explain reason"@en,
+        "reden voor Explain"@nl .
+
 pol:ChangeCondition a owl:Class ;
     skos:prefLabel "condition of a type of change"@en,
         "voorwaarde bij een type wijziging"@nl .
@@ -24163,12 +25145,6 @@ pol:IncomeCondition a owl:Class ;
     skos:definition "A fact of an income that must have a given value for the kinds the condition applies to; if not, the income does not count."@en ;
     skos:prefLabel "condition of a kind of income"@en,
         "voorwaarde bij een soort inkomen"@nl .
-
-core:CustomSolution a owl:Class ;
-    dcterms:source "AB-6.1" ;
-    skos:definition "A described way to deviate from the annuity affordability test, with its own additional conditions: on the non-annuity test (6.1.1) or with private wealth (6.1.2)."@en ;
-    skos:prefLabel "custom solution"@en,
-        "maatwerkoplossing"@nl .
 
 pol:BoolCondition a owl:Class ;
     skos:definition "A fact of the property that must have a given value for the types the condition applies to."@en ;
@@ -24195,6 +25171,19 @@ pol:SolutionConditions a pol:Rule ;
     pol:policyQuote "Bij een maatwerkoplossing gelden aanvullende voorwaarden."@nl ;
     pol:quoteChunk chunk:69ec6e3ca84c53de-00214 .
 
+core:CustomSolution a owl:Class ;
+    dcterms:source "AB-6.1" ;
+    skos:definition "A described way to deviate from the annuity affordability test, with its own additional conditions: on the non-annuity test (6.1.1) or with private wealth (6.1.2)."@en ;
+    skos:prefLabel "custom solution"@en,
+        "maatwerkoplossing"@nl .
+
+pol:DefinitionList a owl:NamedIndividual ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "The appendix that defines the terms used in the policy; the same list is in the Acceptatiebeleid and the Beheerbeleid."@en,
+        "De bijlage met de definities van begrippen uit het beleid; dezelfde lijst staat in het Acceptatiebeleid en het Beheerbeleid."@nl ;
+    skos:prefLabel "definition list"@en,
+        "definitielijst"@nl .
+
 core:CollateralType a owl:Class ;
     dcterms:source "AB-5" ;
     skos:closeMatch dbt:Collateral ;
@@ -24210,6 +25199,13 @@ core:LeaseholdConditions a owl:Class ;
         "Een benoemde set algemene erfpachtvoorwaarden van een grondeigenaar, zoals een gemeente."@nl ;
     skos:prefLabel "leasehold conditions"@en,
         "erfpachtvoorwaarden"@nl .
+
+pol:DefinitionEntry a owl:Class ;
+    dcterms:source "BIJ-B2" ;
+    skos:definition "One row of the definition list (Bijlage 2): a term, its definition as in the policy, and the term of the model it defines."@en,
+        "Eén regel uit de definitielijst (Bijlage 2): een begrip, de omschrijving zoals in het beleid, en het begrip van het model dat het definieert."@nl ;
+    skos:prefLabel "definition in the definition list"@en,
+        "definitie uit de definitielijst"@nl .
 
 core:IncomeKind a owl:Class ;
     dcterms:source "AB-3" ;
@@ -24245,6 +25241,9 @@ pol:SolutionCondition a owl:Class ;
     skos:prefLabel "condition of a custom solution or exception"@en,
         "voorwaarde bij maatwerk of een uitzondering"@nl .
 
+loc:Country a owl:Class ;
+    rdfs:label "country"@en .
+
 core:ChangeType a owl:Class ;
     dcterms:source "BB-2" ;
     skos:definition "A kind of change that the applicant requests on an existing loan; its testing schema is data."@en ;
@@ -24258,9 +25257,6 @@ core:FinancialObligation a owl:Class ;
     skos:prefLabel "financial obligation"@en,
         "financiële verplichting"@nl ;
     skos:relatedMatch dbt:Debt .
-
-loc:Country a owl:Class ;
-    rdfs:label "country"@en .
 
 pol:TypeConditions a pol:Rule ;
     dcterms:identifier "O10" ;

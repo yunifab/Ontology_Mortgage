@@ -1,0 +1,100 @@
+@prefix core: <https://linq.example.org/ontology/mortgage-core#> .
+@prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Bijlage 2, the definition list: rules DEF2-DEF7 (DRAFT). DEF1 is answered by the data. Conditions, combinations and
+# kinds: rule_catalog.ttl. Uses chapter 4 (pol:applicantObligation, pol:yearlyCorrection) and chapter 6
+# (pol:explainReasonUsed). An unknown fact gives missingFact.
+
+# DEF2 (BIJ-B2): own home as main residence
+[?app, pol:mainResidence, ?h] :- [?app, core:concernsProperty, ?h], [?h, core:hasIntendedUse, core:MainResidence] .
+[?app, pol:checked, pol:MainResidenceDefinition] :- [?app, pol:mainResidence, ?h] .
+[?f, pol:because, pol:MainRes_NotResidential], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:mainResidence, ?h], [pol:MainRes_Residential, pol:conditionValue, ?v], [?h, core:residentialUseAllowed, ?x], FILTER(?x != ?v),
+    SKOLEM("finding", ?app, pol:MainRes_NotResidential, ?h, ?f) .
+[?f, pol:because, pol:MainRes_NotPermanent], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:mainResidence, ?h], [pol:MainRes_Permanent, pol:conditionValue, ?v], [?h, core:permanentLiving, ?x], FILTER(?x != ?v),
+    SKOLEM("finding", ?app, pol:MainRes_NotPermanent, ?h, ?f) .
+[?f, pol:because, pol:MainRes_NotBox1], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:mainResidence, ?h], [pol:MainRes_Box1, pol:conditionValue, ?v], [?h, core:box1Home, ?x], FILTER(?x != ?v),
+    SKOLEM("finding", ?app, pol:MainRes_NotBox1, ?h, ?f) .
+# a missing fact: one line per fact (a variable predicate would make the program unstratified)
+[?f, pol:because, pol:MainRes_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:residentialUseAllowed] :-
+    [?app, pol:mainResidence, ?h], NOT EXISTS ?x IN [?h, core:residentialUseAllowed, ?x], SKOLEM("finding", ?app, pol:MainRes_Unknown, ?h, core:residentialUseAllowed, ?f) .
+[?f, pol:because, pol:MainRes_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:permanentLiving] :-
+    [?app, pol:mainResidence, ?h], NOT EXISTS ?x IN [?h, core:permanentLiving, ?x], SKOLEM("finding", ?app, pol:MainRes_Unknown, ?h, core:permanentLiving, ?f) .
+[?f, pol:because, pol:MainRes_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h], [?f, pol:detail, core:box1Home] :-
+    [?app, pol:mainResidence, ?h], NOT EXISTS ?x IN [?h, core:box1Home, ?x], SKOLEM("finding", ?app, pol:MainRes_Unknown, ?h, core:box1Home, ?f) .
+
+# DEF3 (BIJ-B2): energy-saving measures, on the list and with their combination
+[?app, pol:checked, pol:EnergyMeasureCounts] :- [?app, core:concernsProperty, ?h], [?h, core:hasEnergyMeasure, ?m] .
+[?m, pol:notListed, true] :- [?h, core:hasEnergyMeasure, ?m], [?m, core:measureKind, core:MeasureNotListed] .
+[?m, pol:notListed, true] :- [?h, core:hasEnergyMeasure, ?m], [?m, core:measureKind, ?k], NOT [?k, a, core:EnergyMeasureKind] .
+[?h, pol:listedMeasureKind, ?k] :- [?h, core:hasEnergyMeasure, ?m], [?m, core:measureKind, ?k], [?k, a, core:EnergyMeasureKind],
+    FILTER(?k != core:MeasureNotListed) .
+[?h, pol:otherMeasureThan, ?k] :- [?h, pol:listedMeasureKind, ?k], [?h, pol:listedMeasureKind, ?o], FILTER(?o != ?k) .
+[?f, pol:because, pol:Energy_NotListed], [?f, pol:findingOn, ?app], [?f, pol:about, ?m] :-
+    [?app, core:concernsProperty, ?h], [?h, core:hasEnergyMeasure, ?m], [?m, pol:notListed, true],
+    SKOLEM("finding", ?app, pol:Energy_NotListed, ?m, ?f) .
+[?f, pol:because, pol:Energy_WithoutGlazing], [?f, pol:findingOn, ?app], [?f, pol:about, ?m] :-
+    [?app, core:concernsProperty, ?h], [?h, core:hasEnergyMeasure, ?m], [?m, core:measureKind, ?k], [?k, pol:countsOnlyWith, ?need],
+    NOT [?h, pol:listedMeasureKind, ?need], SKOLEM("finding", ?app, pol:Energy_WithoutGlazing, ?m, ?f) .
+[?f, pol:because, pol:Energy_VentilationAlone], [?f, pol:findingOn, ?app], [?f, pol:about, ?m] :-
+    [?app, core:concernsProperty, ?h], [?h, core:hasEnergyMeasure, ?m], [?m, core:measureKind, ?k], [?k, pol:countsOnlyWithOtherMeasure, true],
+    NOT [?h, pol:otherMeasureThan, ?k], SKOLEM("finding", ?app, pol:Energy_VentilationAlone, ?m, ?f) .
+[?f, pol:because, pol:Energy_KindUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?m] :-
+    [?app, core:concernsProperty, ?h], [?h, core:hasEnergyMeasure, ?m], NOT EXISTS ?k IN [?m, core:measureKind, ?k],
+    SKOLEM("finding", ?app, pol:Energy_KindUnknown, ?m, ?f) .
+
+# DEF4 (BIJ-B2): an entrepreneur is registered with the KvK
+[?app, pol:entrepreneurApplicant, ?p] :- [?app, core:hasApplicant, ?p], [?i, core:incomeOf, ?p], [?i, core:ofIncomeKind, ?k],
+    [pol:EntrepreneurDefinition, pol:appliesToIncomeKind, ?k] .
+[?app, pol:checked, pol:EntrepreneurDefinition] :- [?app, pol:entrepreneurApplicant, ?p] .
+[?f, pol:because, pol:Entr_NotRegistered], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:entrepreneurApplicant, ?p], [?p, core:kvkRegistered, false], SKOLEM("finding", ?app, pol:Entr_NotRegistered, ?p, ?f) .
+[?f, pol:because, pol:Entr_RegistrationUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?p] :-
+    [?app, pol:entrepreneurApplicant, ?p], NOT EXISTS ?x IN [?p, core:kvkRegistered, ?x],
+    SKOLEM("finding", ?app, pol:Entr_RegistrationUnknown, ?p, ?f) .
+
+# DEF5 (BIJ-B2): the company of the dividend exception is a non-active asset-holding company (VPB)
+[?app, pol:inactiveCompanyCheck, true] :- [?app, pol:explainReasonUsed, ?r], [pol:InactiveCompanyDefinition, pol:appliesToExplainReason, ?r] .
+[?app, pol:checked, pol:InactiveCompanyDefinition] :- [?app, pol:inactiveCompanyCheck, true] .
+[?f, pol:because, pol:Inactive_NotWealth], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:inactiveCompanyCheck, true], [pol:Inactive_WealthOnly, pol:conditionValue, ?v], [?app, core:companyManagesWealthOnly, ?x],
+    FILTER(?x != ?v), SKOLEM("finding", ?app, pol:Inactive_NotWealth, ?app, ?f) .
+[?f, pol:because, pol:Inactive_NoPension], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:inactiveCompanyCheck, true], [pol:Inactive_Pension, pol:conditionValue, ?v], [?app, core:companyPensionObligation, ?x],
+    FILTER(?x != ?v), SKOLEM("finding", ?app, pol:Inactive_NoPension, ?app, ?f) .
+[?f, pol:because, pol:Inactive_OtherActivities], [?f, pol:findingOn, ?app], [?f, pol:about, ?app] :-
+    [?app, pol:inactiveCompanyCheck, true], [pol:Inactive_NoOtherActivities, pol:conditionValue, ?v], [?app, core:companyOtherActivities, ?x],
+    FILTER(?x != ?v), SKOLEM("finding", ?app, pol:Inactive_OtherActivities, ?app, ?f) .
+[?f, pol:because, pol:Inactive_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app], [?f, pol:detail, core:companyManagesWealthOnly] :-
+    [?app, pol:inactiveCompanyCheck, true], NOT EXISTS ?x IN [?app, core:companyManagesWealthOnly, ?x], SKOLEM("finding", ?app, pol:Inactive_Unknown, core:companyManagesWealthOnly, ?f) .
+[?f, pol:because, pol:Inactive_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app], [?f, pol:detail, core:companyPensionObligation] :-
+    [?app, pol:inactiveCompanyCheck, true], NOT EXISTS ?x IN [?app, core:companyPensionObligation, ?x], SKOLEM("finding", ?app, pol:Inactive_Unknown, core:companyPensionObligation, ?f) .
+[?f, pol:because, pol:Inactive_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?app], [?f, pol:detail, core:companyOtherActivities] :-
+    [?app, pol:inactiveCompanyCheck, true], NOT EXISTS ?x IN [?app, core:companyOtherActivities, ?x], SKOLEM("finding", ?app, pol:Inactive_Unknown, core:companyOtherActivities, ?f) .
+
+# DEF6 (BIJ-B2): other financial obligations = the yearly corrections of chapter 4 without the loans at Rabobank
+[?app, pol:checked, pol:OtherObligations] :- [?app, pol:applicantObligation, ?o] .
+[?app, pol:otherObligation, ?o] :- [?app, pol:applicantObligation, ?o], NOT [?o, core:withRabobank, true] .
+[?app, pol:otherObligationsBurden, ?t] :- AGGREGATE([?app, pol:otherObligation, ?o], [?o, pol:yearlyCorrection, ?y] ON ?app BIND SUM(?y) AS ?t) .
+[?f, pol:because, pol:OtherObl_LenderUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?o] :-
+    [?app, pol:applicantObligation, ?o], [?o, core:ofObligationKind, ?k], [pol:OtherObligations, pol:lenderNeededFor, ?k],
+    NOT EXISTS ?x IN [?o, core:withRabobank, ?x], SKOLEM("finding", ?app, pol:OtherObl_LenderUnknown, ?o, ?f) .
+
+# DEF7 (BIJ-B2): increase of the net financing; gross and net financing of the existing loan
+[?app, pol:existingBuildUp, ?b] :- [?app, core:takesIntoAccount, ?l], [?l, core:hasPart, ?x], [?x, core:linkedTo, ?b] .
+[?app, pol:grossFinancing, ?g] :- AGGREGATE([?app, core:takesIntoAccount, ?l], [?l, core:hasPart, ?x], [?x, core:partAmount, ?a] ON ?app BIND SUM(?a) AS ?g) .
+[?app, pol:builtUpTotal, ?v] :- AGGREGATE([?app, pol:existingBuildUp, ?b], [?b, core:currentBuildUpValue, ?c] ON ?app BIND SUM(?c) AS ?v) .
+[?app, pol:netFinancing, ?n] :- [?app, pol:grossFinancing, ?g], [?app, pol:builtUpTotal, ?v], BIND(?g - ?v AS ?n) .
+[?app, pol:netFinancing, ?g] :- [?app, pol:grossFinancing, ?g], NOT EXISTS ?v IN [?app, pol:builtUpTotal, ?v] .
+[?app, pol:checked, pol:NetFinancingIncrease] :- [?app, pol:existingBuildUp, ?b], [?b, core:withdrawnAmount, ?w] .
+[?app, pol:netFinancingIncreased, ?b] :- [?app, pol:existingBuildUp, ?b], [?b, core:withdrawnAmount, ?w], [?b, core:repaidOnLinkedLoan, ?r],
+    FILTER(?w > ?r) .
+[?f, pol:because, pol:NetInc_NotRequested], [?f, pol:findingOn, ?app], [?f, pol:about, ?b] :-
+    [?app, pol:netFinancingIncreased, ?b], [pol:NetFinancingIncrease, pol:changeTypeFor, ?c], NOT [?app, core:requestsChange, ?c],
+    SKOLEM("finding", ?app, pol:NetInc_NotRequested, ?b, ?f) .
+[?f, pol:because, pol:NetInc_RepaidUnknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?b] :-
+    [?app, pol:existingBuildUp, ?b], [?b, core:withdrawnAmount, ?w], NOT EXISTS ?r IN [?b, core:repaidOnLinkedLoan, ?r],
+    SKOLEM("finding", ?app, pol:NetInc_RepaidUnknown, ?b, ?f) .
