@@ -11,6 +11,9 @@ what an earlier conversation said; if it is not in `STATUS.md`, it did not happe
 
 Read `ontology/AGENTS.md` once per session if you have not.
 
+**Ask the person's name** once per session, if you do not know it: `STATUS.md` records who started the chapter and
+who approved each step, and you cannot know it otherwise.
+
 ## 1. Find or create the chapter
 
 - Existing chapters are listed in `ontology/build/chapters.py` (folders in `ontology/modelling/`).
@@ -19,14 +22,27 @@ Read `ontology/AGENTS.md` once per session if you have not.
   which source files exist (do not guess approvals: mark them `done, approval not recorded`).
 - **New chapter or document:** ask the person for (1) the folder name (`ch7_<topic>`, `bb_<topic>`, `bij<n>_<topic>`),
   (2) the policy section(s) and document (`ab` Acceptatiebeleid, `bb` Beheerbeleid), (3) the letter for the
-  competency questions; it must not clash with L, CQ, I, V, O, X, B, DL. Create the folder and its `STATUS.md` from
-  the template. For a new policy **document**, its chunks must be in `data/passages.parquet` and its sections in
-  `data/sections.jsonl` first: check with `python build/scripts/show_chunks.py "<section>" --doc <doc>`.
+  competency questions. Explain each in one plain sentence (the letter is the prefix of the question numbers, like V
+  in V1, V2; the rules get the same numbers later). Propose values; the person confirms.
+  - **The letter must be new.** List the letters in use (questions and design choices), do not rely on a list:
+    `grep -hoE "^\| (\*\*)?[A-Z]{1,3}Q?[0-9]+" modelling/*/competency_questions.md | grep -oE "[A-Z]+" | sort -u` and
+    `grep -hoE "^\| ([A-Z]+-)?[A-Z]*D[0-9]+ " modelling/*/conceptual_model.md | sort -u`. Avoid a letter that is the
+    start of another (D clashes with the design choices D1-D7 of chapter 2); up to three letters are fine (DEF).
+  - **Is the section in both documents?** The appendices are in the Acceptatiebeleid and in the Beheerbeleid PDF.
+    Run `python build/scripts/show_chunks.py "<title or number in the heading, e.g. Bijlage 2 or 4.2>"` without
+    `--doc`: it lists the chunks of both documents. If the section is in both, both are in scope
+    (`documents: ["ab", "bb"]` in `chapters.py` at step 8), and step 1 says whether the texts are the same.
+  - Create the folder and its `STATUS.md` from the template. For a new policy **document**, its chunks must be in
+    `data/passages.parquet` and its sections in `data/sections.jsonl` first: check with `show_chunks.py`.
 
 ## 2. Make sure the starting point is clean
 
 From `ontology/`: `python build/check.py`. It must end with **ALL CHECKS PASSED**. If it does not, stop and
 report: do not start on a broken base. Record the result and date in `STATUS.md` under "Log".
+
+If the check cannot find the data (`passages.parquet`, `sections.jsonl`), the policy text is not in `ontology/data/`:
+set `ONTOLOGY_DATA` to the folder that has them (`data/README.md` says where to get them). A chapter that is not yet
+in `chapters.py` does not affect the check.
 
 ## 3. Say what is next, then hand over
 
@@ -49,5 +65,9 @@ needs from them. Then follow the step skill.
 
 - One step at a time. After each step: run its check, update `STATUS.md`, and **stop** for a person to read and
   approve. Approval is recorded in `STATUS.md` with the name and date the person gives you.
+- **Only if the person explicitly asks** to go on without a review per step: do the steps in a row, mark each
+  `done, not reviewed` (never `approved`), keep design choices `proposed`, write any choice you made for them under
+  "Decisions" saying so, and note the request in "Log". Every check still has to pass. In this mode the step
+  skills accept `done, not reviewed` where they ask for `approved`.
 - Design choices stay `proposed` until a person agrees; record agreed ones in `STATUS.md` under "Decisions".
 - Questions you cannot answer from the policy go to "Open questions" in `STATUS.md`, not into the model as guesses.

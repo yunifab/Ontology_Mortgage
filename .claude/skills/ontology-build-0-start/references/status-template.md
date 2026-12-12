@@ -3,10 +3,10 @@
 The state of the modelling of this chapter. Every ontology skill reads this file first and updates it last.
 Keep it short: details belong in the source files and in `modelling/build_log.md`.
 
-- **Chapter:** <title, as in build/chapters.py>
-- **Policy:** <document: ab / bb> · sections <for example AB-4.1 to AB-4.5>
-- **Question letter:** <for example V>
-- **Started:** <date> by <name>
+- **Chapter:** <title, as it will be in build/chapters.py>
+- **Policy:** <document(s): ab / bb / ab and bb> · sections <for example AB-4.1 to AB-4.5>
+- **Question letter:** <for example V; not one of the letters already in use>
+- **Started:** <date> by <name of the person, as they gave it>, with <assistant>
 
 ## Steps
 
@@ -18,11 +18,12 @@ Keep it short: details belong in the source files and in `modelling/build_log.md
 | 4 | model | `core.ttl` | not started | |
 | 5 | rules | `rule_catalog.ttl`, `rules.dlog` | not started | |
 | 6 | chunk links | `chunk_links.csv` | not started | |
-| 7 | tests | `build/tests/test_rules_<chapter>.py` | not started | |
+| 7 | tests | `build/tests/test_rules_<short id, as ch4, bb, bij3>.py` | not started | |
 | 8 | register and build | `build/chapters.py`, generated files | not started | |
 | 9 | expert review and log | `EXPERT_REVIEW.md`, `build_log.md` | not started | |
 
-Status values: `not started`, `in progress`, `waiting for review`, `approved`, `changes requested`.
+Status values: `not started`, `in progress`, `waiting for review`, `approved`, `changes requested`, and
+`done, not reviewed` (only when the person asked to go on without a review per step; say so under "Log").
 
 ## Decisions
 
@@ -32,6 +33,14 @@ Design choices a person agreed to (`<letter>-D1`, ...), one line each with the d
 ## Open questions
 
 For the person or the mortgage expert. Remove a line when it is answered, and say where the answer went.
+
+## Reused terms
+
+Filled in step 2: each term of the section that already exists in `model/vocabulary.csv`, and the term (and chapter)
+it is. New terms are in `vocabulary.csv`; a reused term has no row there, so it is recorded here.
+
+| term in the policy (nl) | term of the model | chapter |
+|---|---|---|
 
 ## Log
 

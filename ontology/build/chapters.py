@@ -4,7 +4,8 @@ document), add one entry here; see build/GUIDE.md, step 8.
     folder        the folder in modelling/ with the chapter's source files
     title         the title in VOCABULARY.md and RULES.md
     review        the name in the expert review (modelling/EXPERT_REVIEW.md)
-    shapes        the argument for export_shapes.py if shapes.ttl is generated from core.ttl; None if written by hand
+    shapes        the argument for export_shapes.py if shapes.ttl is generated from core.ttl (a short id, e.g. "bij2");
+                  None if shapes.ttl is written by hand (it must exist: the build combines every chapter's shapes.ttl)
     rules_doc     which script writes RULES.md: "generic" (export_rules.py), or the older chapter scripts "ch1" / "ch2"
     vocab_doc     which script writes VOCABULARY.md: "generic" (export_vocabulary.py), or "ch2" (export_vocabulary_ch2.py)
     documents     (optional) the policy documents its chunks come from, for example ["ab", "bb"]; default: "bb" for a

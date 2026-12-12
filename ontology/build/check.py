@@ -31,10 +31,12 @@ def report(status: str, what: str, detail: str = "") -> None:
 def generated(root: Path) -> list[Path]:
     """Every file build.py writes (MODEL_VERSION.txt is left out of the comparison: it has the date and git commit)."""
     m = root / "modelling"
-    files = list(m.glob("*/chunk_links.ttl")) + [m / "shared" / "sources.ttl", m / "EXPERT_REVIEW.md", m / "VOCABULARY_SOURCES.md"]
     from chapters import CHAPTERS
+    # only registered chapters: a chapter still being built (not yet in chapters.py) is not rebuilt, so not compared
+    files = [m / c["folder"] / "chunk_links.ttl" for c in CHAPTERS]
+    files += [m / "shared" / "sources.ttl", m / "EXPERT_REVIEW.md", m / "VOCABULARY_SOURCES.md"]
     files += [m / c["folder"] / "shapes.ttl" for c in CHAPTERS if c["shapes"]]
-    files += list(m.glob("*/RULES.md")) + list(m.glob("*/VOCABULARY.md")) + [m / "ch2_applicant" / "vocabulary.ttl"]
+    files += [m / c["folder"] / f for c in CHAPTERS for f in ("RULES.md", "VOCABULARY.md")] + [m / "ch2_applicant" / "vocabulary.ttl"]
     files += [root / "model" / f for f in ("ontology.ttl", "rules.dlog", "shapes.ttl", "vocabulary.csv", "sections.csv")]
     files += [root / "answer" / "translation" / "competency_questions.csv", m / "unlinked_chunks.csv"]
     return sorted(f for f in files if f.exists())

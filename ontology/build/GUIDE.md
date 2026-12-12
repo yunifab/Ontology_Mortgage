@@ -50,7 +50,8 @@ Print the chunks of the section: `python build/scripts/show_chunks.py "4.2" --do
 [prompt 01](prompts/01_competency_questions.md). Every statement in the text that can be checked gets a question;
 the prompt also asks for a check table (statement -> question, or "belongs elsewhere").
 **Check:** read the table; nothing checkable in the text is left without a question. Number the questions with the
-chapter's letter (L, I, V, O, X, B, or a new one): the rule for a question gets the same number later.
+chapter's letter (a new one: the skill `ontology-build-0-start` lists the letters in use): the rule for a question
+gets the same number later.
 
 ### 2. Vocabulary
 

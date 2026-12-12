@@ -1,6 +1,6 @@
 Copied on 2026-12-12 from modelling/
-Git commit: 4400c03
-Not committed at that moment: bij2_definitions/core.ttl, bij2_definitions/rule_catalog.ttl, bij2_definitions/chunk_links.ttl, bij2_definitions/shapes.ttl, bij2_definitions/rules.dlog
+Git commit: 5bfff45
+Not committed at that moment: none
 
 Source files (sha256, first 12 characters):
   c1ae56707842  shared/core.ttl

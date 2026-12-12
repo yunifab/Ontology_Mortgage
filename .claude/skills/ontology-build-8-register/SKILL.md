@@ -16,10 +16,13 @@ Read `ontology/modelling/<chapter>/STATUS.md`. Steps 1-7 must be `approved`; if 
 1. If the chapter is not yet in `ontology/build/chapters.py`, add one entry, following the docstring of that file
    (`folder`, `title`, `review`, `shapes`, `rules_doc: "generic"`, `vocab_doc: "generic"`, and `documents` if its
    chunks come from more than one document). Every build and check script reads this list.
+   For `shapes`, give a short id (`"bij2"`) so the build generates `shapes.ttl`: `None` means a hand-written
+   `shapes.ttl`, and the build stops if there is none.
 2. `python build/build.py`: rebuilds every generated file and `model/`.
 3. `python build/check.py --tests` (about 4 minutes, needs RDFox). It must end with **ALL CHECKS PASSED**.
    If anything fails, report the failure and fix the **source**, never a generated file; then run it again.
-4. Read `model/MODEL_VERSION.txt` and report the rule count from the build.
+4. Read `model/MODEL_VERSION.txt` and report the rule count from the build, and how many chunks are still not linked
+   (`modelling/unlinked_chunks.csv`).
 
 ## Step 9: expert review and log
 
@@ -31,6 +34,11 @@ Read `ontology/modelling/<chapter>/STATUS.md`. Steps 1-7 must be `approved`; if 
 3. Does the answer pipeline need anything? Usually not: `model/` is rebuilt and the LLM translation reads the new
    rules. If the chapter answers ground-truth questions that were `none` before, say so: re-scoring is a separate
    task (skill `ontology-answer-run`), and `answer/questions/questions.csv` is **not** changed by this skill.
+4. Check that the answers did not change by accident: run `notebooks/pipeline.ipynb` (curated translation; it writes
+   to `evaluation/runs/`, not to the delivered `evaluation/results/`) and report its comparison with the reference.
+   New rules may add chunks to the "reasoning only" answers; a change in recall is a finding to report.
+5. `make_expert_review.py` refuses to overwrite `review/Expert_review.xlsx` (the expert may have filled it in): the
+   build updates `EXPERT_REVIEW.md` only. Say so; a new Excel file is made only when the person asks.
 
 ## After
 

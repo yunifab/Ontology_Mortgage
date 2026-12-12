@@ -86,7 +86,13 @@ The logic pattern:
 - **A fact the case does not give is `pol:MissingFact`, never `pol:Violated`.**
 - `skos:scopeNote` on every rule: when it applies, what makes it violated, what makes it missing.
 - Every reading of the text the rule depends on is a `pol:assumption`.
-- Declare new `pol:` properties with domain, range and labels.
+- Declare new `pol:` properties with domain, range and labels. Do not reuse a `pol:` property of another chapter
+  whose domain is a different class (for example `pol:fromChunk` belongs to Bijlage 3's document rows): declare your
+  own.
+- **No variable in the predicate position** (`[?x, ?p, ?v]`) in a rule with `NOT` or an aggregate: it depends on
+  every predicate, findings included, and RDFox rejects the program as not stratified. Write one rule per fact.
+- A helper (`pol:mainResidence`, `pol:otherObligation`) must not have the name of another chapter's helper: the
+  rules of all chapters run together.
 
 ## Check
 
@@ -96,6 +102,8 @@ Done when all of these hold. Report the number of rules, reasons and assumptions
   The Datalog is loaded by the chapter's tests in step 7.
 - Every reason is produced by a rule in `rules.dlog`; every rule has a `pol:checked` line.
 - Every term the rules use is declared (in this `core.ttl` or another chapter's).
+- No helper clashes: for each new `pol:` name in `rules.dlog`, `grep -l "pol:<name>\b" modelling/*/rules.dlog` finds
+  only this chapter.
 - Every quote is in a chunk, word for word: search the `show_chunks.py` output. The build checks it for good in step 6.
 
 ## Examples

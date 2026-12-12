@@ -19,18 +19,24 @@ The content of each step is specified by its prompt in `ontology/build/prompts/`
 
 - Follow the prompt's **Inputs** and **Technique**; write its **Output**. Its **Rules** are non-negotiable: the
   checks and the expert review depend on them (exact quotes, limits as data, missing is not violated).
+- Load the Datalog in RDFox before the review (the tests of step 7 do it; earlier, load it in a scratch datastore):
+  a rule set that is not stratified is only found there.
 - Check: every item of the prompt's **Check** section; report the counts.
 
 ## Step 6: chunk links (`06_chunk_links.md`)
 
 - Follow the prompt's **Inputs** and **Technique**; write its **Output**.
-- For a new chapter, `build.py` needs its entry in `build/chapters.py`: register it now and tell the person.
+- `build.py` checks the quotes of registered chapters only. Until step 8, check them as the prompt says (every quote
+  in its chunk); the step 7 tests check them too.
 - Put every gap from `modelling/unlinked_chunks.csv` under "Open questions" in `STATUS.md`.
 - Check: every item of the prompt's **Check** section; report the counts.
 
 ## Step 7: tests (`07_tests.md`)
 
-- Follow the prompt's **Inputs** and **Technique**; write its **Output**.
+- Follow the prompt's **Inputs** and **Technique**; write its **Output**. Name the file with the chapter's short id,
+  like the others: `test_rules_ch4.py`, `test_rules_bb.py`, `test_rules_bij3.py`.
+- Add the chapter to the file's own list of chapters it loads (`CHAPTERS` in the test): the tests run before the
+  chapter is registered.
 - If a test fails, check the policy first, then the rule; never change the expectation to make it pass without
   saying so.
 - Check: every item of the prompt's **Check** section; report passed / failed and, per failure, whether the rule or

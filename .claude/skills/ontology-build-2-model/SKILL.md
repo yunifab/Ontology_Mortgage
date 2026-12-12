@@ -18,18 +18,26 @@ The content of each step is specified by its prompt in `ontology/build/prompts/`
 ## Step 2: vocabulary (`02_vocabulary.md`)
 
 - Follow the prompt's **Inputs** and **Technique**; write its **Output**, including the "Reused terms" table in
-  `STATUS.md`.
+  `STATUS.md` (a reused term has no row in `vocabulary.csv`, so the table is the only record of it).
+- The chapter is not in `chapters.py` yet, so the build does not make its `VOCABULARY.md`: run
+  `python build/scripts/export_vocabulary.py <chapter> "<title>"` and give that file to the reviewer.
+- A reused term whose definition is an own draft while this section gives the official one: propose updating it in
+  its own chapter (under "Open questions"); change it only when the person agrees.
 - Check: every item of the prompt's **Check** section; report the counts.
 
 ## Step 3: conceptual model and FIBO (`03_conceptual_model.md`)
 
 - Follow the prompt's **Inputs** and **Technique**; write its **Output**.
 - Every design choice is numbered (`<letter>-D1`, ...) and marked **proposed**. You never mark one agreed.
+- Settle here what step 2 left open, for example a term that turns out to be an existing property (then drop it from
+  `vocabulary.csv` and add it to "Reused terms").
 - Check: every item of the prompt's **Check** section; report the counts.
 
 ## Step 4: core.ttl (`04_core_ttl.md`)
 
 - Use only the design choices under "Decisions" in `STATUS.md`.
+- Every `model_term` in `vocabulary.csv` must exist after this step (in this `core.ttl`, another chapter's, or as a
+  `pol:` term that step 5 declares); the chapter's tests check it.
 - Follow the prompt's **Inputs** and **Technique**; write its **Output**.
 - Check: every item of the prompt's **Check** section; report the counts.
 

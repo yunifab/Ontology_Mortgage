@@ -20,6 +20,13 @@ around it.
 Follow `ontology/build/prompts/01_competency_questions.md`: its **Inputs**, its **Technique** step by step, and
 write the file its **Output** describes.
 
+- **Search what exists first.** In a section whose terms are mostly modelled already (a definition list, an
+  appendix), most statements are checked by another chapter: mark them `elsewhere` with that question's number, and
+  ask questions only for what no chapter checks yet.
+- **A section in both documents:** paste the chunks of both and say in the header whether the texts are the same.
+- Write the expert questions exactly as `- **<letter>-E1.** ...` under `## Questions for the expert`: the expert
+  review is generated from that form.
+
 ## Check
 
 Run every item of the prompt's **Check** section and report the counts. There is no script for this step: the
