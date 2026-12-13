@@ -41,6 +41,29 @@ chose and the rules that were **broken** (or need Explain).
 Whether the right pieces stay in can't be measured here (no gold pieces). It has to be checked on the 31 test
 questions at the next checkpoint. The risk: a needed piece belongs to a rule that only reported a missing fact.
 
+**Done, and checked on the 31 (13 December 2026).** The ontology method now hands over pieces only from the rules the
+translation chose and the rules that were broken or need Explain (`PIECES = "broken"` in `answer/llm_ontology.py`;
+the option `pieces` of `run_question_llm` in `answer/ontology_qa.py`). The other methods (sparql, rdfox, assemble,
+curated) are unchanged. Measured with the **same translations** as the run before (`consistency.py ontology 1
+--reuse evaluation/runs/ontology_check/ontology_r1`, output in `evaluation/runs/ontology_pieces/`), so the only
+difference is the fix:
+
+| 31 test questions | recall | precision | **F1** | all pieces found | pieces handed over |
+|---|---|---|---|---|---|
+| before (all pieces) | 0.798 | 0.356 | **0.413** | 20 | 16.8 |
+| after (only broken rules) | 0.787 | 0.451 | **0.527** | 20 | 7.7 |
+| case questions only (10): before → after | 0.883 → 0.850 | 0.078 → 0.365 | **0.141 → 0.483** | 7 → 7 | 36.2 → 8.8 |
+
+10 questions better, 0 worse, 20 the same (the fact questions do not change). One needed piece was lost, as feared:
+Q2 (*"A customer extends the term in 2031 and has €180,000 interest-only on a €800,000 home. May he keep that
+amount?"*). The rule that holds the answer, ChangeInterestOnly, was not chosen by the translation and only reported a
+missing fact ("the interest-only mortgage must get an end date"), so its piece no longer comes along. A better rule
+choice would bring it back.
+
+Note for comparisons: the case path of the ontology method is the automatic assemble, so the same fix would help
+assemble too. The 0.41 vs 0.34 comparison of the two methods in `evaluation/runs/ontology_check/` was made before this
+fix; compare them again with the fix on both before concluding which method is better.
+
 ## 2. Wrong or missing case facts (prompt)
 
 4 wrong verdicts, and 2 calculations with no or a wrong result. The patterns:
@@ -100,8 +123,7 @@ Cheap fix: always put the handful of general rules in the shortlist (maximum loa
 
 ## What to fix, in order
 
-1. **Only the pieces of broken rules** (design, no LLM). It affects every case question, and it is a small change in
-   `ontology_qa.py` and easy to check. Then check on the 31 test questions that recall holds.
+1. ~~**Only the pieces of broken rules**~~ **Done**: F1 0.41 → 0.53 on the 31 test questions (section 1).
 2. **The case-facts prompt** (`translate_v2.md`): the four rules above. Check on these practice questions: the 4 wrong
    verdicts and UC1-03 / UC4-02.
 3. **Always include the general rules in the shortlist** (code, small).

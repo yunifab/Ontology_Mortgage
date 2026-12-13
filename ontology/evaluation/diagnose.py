@@ -35,7 +35,6 @@ from dev_check import decisive, verdict  # noqa: E402
 from route_check import DEV_PATH, examples_in_prompt  # noqa: E402
 
 OUT = paths.RUNS / "diagnose"
-KEEP = {"Violated", "NeedsExplain"}
 
 
 def questions() -> list[dict]:
@@ -48,23 +47,9 @@ def questions() -> list[dict]:
 
 def run_context(rdfox, q: dict, t: dict, only_broken: bool) -> dict:
     """The assemble context for this translation; with only_broken, the rules that only report missing facts or
-    needed documents keep their lines in the context but do not bring their policy pieces."""
-    original = qa.rdfox_case
-
-    def trimmed(s, qq):
-        out = original(s, qq)
-        names = [r for r in s.rules_used if r not in t.get("rules", [])]
-        broken = {f["rule"] for f in (s.findings(names) if names else []) if f["outcome_iri"] in KEEP}
-        s.rules_used[:] = [r for r in s.rules_used if r in t.get("rules", []) or r in broken]
-        return out
-
-    if only_broken:
-        qa.rdfox_case = trimmed
-    try:
-        return qa.run_question_llm(qa.Recorder(True, rdfox, "assemble"), {"id": f"DEV-{q['id']}", "question": q["question"]},
-                                   t, lambda question, passages, method: "")
-    finally:
-        qa.rdfox_case = original
+    needed documents keep their lines in the context but do not bring their policy pieces (pieces="broken")."""
+    return qa.run_question_llm(qa.Recorder(True, rdfox, "assemble"), {"id": f"DEV-{q['id']}", "question": q["question"]},
+                               t, lambda question, passages, method: "", pieces="broken" if only_broken else "all")
 
 
 def run() -> None:

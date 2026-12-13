@@ -1098,6 +1098,8 @@ def sparql_case(s, q) -> str:
             "casus. De regels die gelden: " + "; ".join(f"{r['label']} ({ref(r)})" for r in rules) + ".")
 
 
+BROKEN = {"Violated", "NeedsExplain"}  # the outcomes whose rules bring their policy pieces when pieces="broken"
+
 OUTCOME_ORDER = [("Violated", "Geschonden"), ("NeedsExplain", "Alleen via Explain"), ("DocumentNeeded", "Document nodig"),
                  ("MissingFact", "Gegeven ontbreekt")]
 
@@ -1114,6 +1116,9 @@ def rdfox_case(s, q) -> str:
     derived = [f"{local(r['s'])}: {local(r['p'])} = {value_text(local(r['p']), r['o'])}" for r in rows]
     for d in derived:
         s.add(f"[Afgeleid door de regels] {d}")
+    if getattr(s, "pieces", "all") == "broken":  # only rules that were broken (or need Explain) bring their pieces
+        broken = {f["rule"] for f in fs if f["outcome_iri"] in BROKEN}
+        names = [n for n in names if n in broken]
     for name in names:
         if name not in s.rules_used:
             s.rules_used.append(name)
@@ -1183,7 +1188,7 @@ def run_lookup(s: "Session", lk: dict) -> None:
         s.add(f"[Lijst uit het model] {local(prop)} = {value}: " + ("; ".join(r["l"] for r in rows) if rows else "geen"))
 
 
-def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer) -> dict:
+def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer, pieces: str = "all") -> dict:
     """One question with an automatic LLM translation (see llm_translation.py) instead of the curated one.
 
     tr: {"route", "rules", "sparql", "abox"} from the LLM, already checked: unknown rules removed, the A-box with its
@@ -1191,6 +1196,8 @@ def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer) -> dict:
     the catalogue, RDFox reasons, s.finish() collects the chunks. Only the answer text differs: rdfox keeps its generic
     output (rdfox_case); sparql and assemble get an answer written by the LLM from the context (write_answer).
     Errors (a SPARQL query or an A-box that RDFox rejects) are part of the result, in "errors".
+    pieces: "all" (default): every rule with a finding brings its policy pieces; "broken": besides the rules of the
+    translation, only the rules that were violated or need Explain do (the findings stay in the context either way).
     """
     empty = {"contexts": [], "queries": [], "chunks": [], "provenance": {"rules": [], "findings": []}, "errors": []}
     method, errors = rec.method, []
@@ -1206,6 +1213,7 @@ def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer) -> dict:
                     **{**empty, "errors": errors}}
         abox = ""
         s = rec.session(q["id"], None)
+    s.pieces = pieces
     try:
         if method != "rdfox":  # like the curated path: rdfox uses only what the reasoning derived
             for name in tr.get("rules", []):

@@ -26,6 +26,7 @@ import llm_translation_v2 as v2
 ROUTE_PROMPT = v1.PROMPTS / "route.md"
 LOOKUP_PROMPT = v1.PROMPTS / "lookup.md"
 VOTES = v2.VOTES
+PIECES = "broken"  # policy pieces only from the chosen rules and the broken ones (evaluation/DIAGNOSIS.md, section 1)
 # A question that gives an amount, an age or a number of years describes a situation: a case. Measured on the practice
 # questions (route_check.py dev 1 fact): with needs_case alone 7 of 33 case questions escalated; with this signal 29 of 33,
 # and 1 of 14 fact questions (harmless: it is still answered).
@@ -134,4 +135,5 @@ def translate(q: dict, log_path, run: str) -> dict:
 def settings() -> dict:
     return {**v2.settings(), "method": "ontology (router, fact path, case path v2, escalation)",
             "route_prompt": "translation/prompts/route.md", "route_prompt_sha": v1.sha(ROUTE_PROMPT.read_text(encoding="utf-8")),
-            "lookup_prompt": "translation/prompts/lookup.md", "lookup_prompt_sha": v1.sha(LOOKUP_PROMPT.read_text(encoding="utf-8"))}
+            "lookup_prompt": "translation/prompts/lookup.md", "lookup_prompt_sha": v1.sha(LOOKUP_PROMPT.read_text(encoding="utf-8")),
+            "pieces": PIECES}

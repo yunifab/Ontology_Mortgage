@@ -67,6 +67,9 @@ METHODS_OF = {"ontology": ("ontology",)}   # the ontology method answers in one 
 ALL_METHODS = qa.METHODS + ("ontology",)
 
 
+REUSE = None  # --reuse <run folder>: take the translations of that run (no translation LLM calls), to test a change after it
+
+
 def run(translation: str, n: int) -> None:
     rdfox = qa.RDFox()
     if not rdfox.available():
@@ -93,8 +96,12 @@ def run(translation: str, n: int) -> None:
             manifest["llm"] = module.settings()
             log = out / "llm_calls.jsonl"
             log.unlink(missing_ok=True)
+            saved = {}
+            if REUSE:
+                saved = {t["id"]: t for t in map(json.loads, (REUSE / "translations.jsonl").read_text(encoding="utf-8").splitlines())}
+                manifest["translations_reused_from"] = str(REUSE.relative_to(HERE))
             for q in questions:
-                translations[q["id"]] = module.translate(q, log, out.name)
+                translations[q["id"]] = saved[q["id"]] if REUSE else module.translate(q, log, out.name)
                 t = translations[q["id"]]
                 print(f"{out.name} translate {q['id']}: {t['route']} {t['rules']}"
                       + (f" | path {t['path']}{' (escalated: ' + t['escalation_reason'] + ')' if t['escalated'] else ''}" if "path" in t else ""))
@@ -112,7 +119,8 @@ def run(translation: str, n: int) -> None:
                     r = qa.run_question(rec, q)
                 else:
                     holder["id"] = q["id"]
-                    r = qa.run_question_llm(rec, q, translations[q["id"]], writer)
+                    r = qa.run_question_llm(rec, q, translations[q["id"]], writer,
+                                            pieces=getattr(module, "PIECES", "all") if method == "ontology" else "all")
                 rows.append(eval_row(q, method, r, translation, i))
             qa.write_parquet(out / f"ontology_eval_{method}.parquet", rows)
             print(f"{out.name} {method}: {len(rows)} questions")
@@ -383,6 +391,10 @@ if __name__ == "__main__":
         i = sys.argv.index("--runs")
         RUNS = (HERE / sys.argv[i + 1]).resolve()
         RUNS.mkdir(parents=True, exist_ok=True)
+        del sys.argv[i:i + 2]
+    if "--reuse" in sys.argv:  # reuse the translations of this run folder, relative to the ontology folder
+        i = sys.argv.index("--reuse")
+        REUSE = (HERE / sys.argv[i + 1]).resolve()
         del sys.argv[i:i + 2]
     cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
     if cmd in ("curated", "llm", "llm2", "ontology"):
