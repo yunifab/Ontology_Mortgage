@@ -106,6 +106,18 @@ Not every error is a prompt problem:
 | case answers hand over too many pieces (up to 47) | most case questions | design: hand over only the pieces of rules that fired or were broken |
 | final answer wording | — | `translation/prompts/answer.md`; matters less when only the context is scored |
 
+### What to do first
+
+1. **Diagnose on the practice questions** (`answer/translation/dev_questions.csv`), not on the 31 test questions, so
+   the test stays a fair test. For each miss, record which row of the table above it falls into.
+2. **Fix the biggest bucket first.**
+3. **Check the fix on the practice questions**, then run the 31 once as a checkpoint. Run them 3 times only at the
+   freeze.
+
+Expectation, to be confirmed by the diagnosis: the "too many pieces" fix and the shortlist will give more than
+rewording the prompts. The diagnosis takes little effort, tells you for sure, and gives a clear story of where the
+errors come from.
+
 The examples come from the run in `evaluation/runs/ontology_check/llm2_r1` (local, not in git): `translations.jsonl`
 for step 1, `ontology_eval_<method>.parquet` for step 2. Dutch text from the context is translated into English
 here.
