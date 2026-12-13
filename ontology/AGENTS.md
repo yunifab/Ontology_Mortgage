@@ -37,6 +37,7 @@ There are **two pipelines and one hand-off**. The build pipeline (1-3) **writes*
 | `build/` | `job.py` (and `../databricks.yml`) | the Databricks job: check -> build |
 | `model/` | `ontology.ttl`, `rules.dlog`, `shapes.ttl`, `vocabulary.csv`, `releases/v1/` | the hand-off (**generated**), and frozen versions |
 | `answer/` | `ontology_qa.py` | answers the questions with three methods: sparql, rdfox, assemble |
+| `answer/` | `METHODS.md` | how the methods use the one LLM translation, with two worked examples |
 | `answer/questions/` | `ground_truth.csv`, `questions.csv`, `aboxes/`, `QUESTIONS.md` | the 31 questions and the **curated translation** (frozen) |
 | `answer/` | `llm_translation.py` (v1), `llm_translation_v2.py`, `translation/` | the automatic LLM translation and its prompts |
 | `evaluation/` | `RESULTS.md`, `CONSISTENCY.md` | how good the answers are, and what was tried |
