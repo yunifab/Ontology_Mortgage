@@ -231,6 +231,43 @@ out of the OWL model that steps 3-4 of the build produce, and only 70 of the 670
 show little value, the honest reading is "*this derived* taxonomy adds little". A taxonomy or thesaurus made on
 purpose, as its own build step, could score differently.
 
+## The results in simple words
+
+Picture each level as a librarian with a slightly better toolkit than the last. For each of the 30 questions, every
+librarian may hand you the same number of pages. Then we check how many of the right pages they gave you, and how
+much junk came with them. The score combines both and runs from 0 (useless) to 1 (perfect).
+
+| librarian | what they know | score |
+|---|---|---|
+| 1 | the official word list: they search for the words in your question | 0.21 |
+| 2 | + where each word is explained in the policy | 0.31 |
+| 3 | + which word is a kind of which ("houseboat is a kind of collateral") | 0.36 |
+| 4 | + which words belong together ("loan" goes with "loan part") | 0.33 |
+| 5 | the full ontology: they know the rules, not just the words | **0.41** |
+
+**What it means:**
+
+1. **Knowing where a word is explained is the cheap win.** Going from 1 to 2 helped 11 questions and hurt only 2.
+   It costs almost nothing, since the information is written down while the word list is made.
+2. **Knowing "is a kind of" helps a little.** It made 5 questions better and 2 worse. That is positive but small,
+   and with only 30 questions it could be luck.
+3. **Knowing "belongs together" makes things worse.** It helped no question and hurt 3. The links are too general:
+   "loan" connects to almost everything, so the librarian brings back general pages instead of the right one.
+4. **Knowing the rules is the best overall.** The biggest gain is on simple fact questions like "what is the longest
+   term for a loan?". The other librarians search for matching words and often grab the wrong page. Librarian 5
+   knows there is a rule about the maximum term and goes straight to its page. On fact questions the score jumps
+   from 0.44 to 0.72.
+5. **On customer cases, the rules do not find better pages.** With enough pages allowed, word search also finds the
+   right ones. Librarian 5's real value there is that they also give the answer: "the loan is €5,000 too high,
+   interest-only is not allowed, the term is too long." This score does not count that; the team lead's scoring of
+   the context might.
+
+**One caution:** level 5 uses an LLM, and LLM results move by about 3 points from run to run. This is one run, so
+treat the level-5 number as a good sign, not a final number.
+
+**In one sentence:** the word list with "where each word comes from" is cheap and clearly useful, the rules are where
+the biggest value is, and the "related words" layer does not pay off as currently built.
+
 ## Results (13 December 2026)
 
 Our own metric, not the team lead's scoring: **did each level find the policy pieces that hold the answer?**
