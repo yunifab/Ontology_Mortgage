@@ -43,6 +43,141 @@ building block it comes from: `[Term]` (word list), `[Metadata]` (labels), `[Tax
 **A worked example:** [`EXAMPLE.md`](EXAMPLE.md) follows two questions through every level: UC1-01 (a houseboat), where every
 building block helps, and S10 (revaluation), where the blocks after the word list make it worse.
 
+## Level by level, step by step
+
+One question followed through all five levels, to show the technique of each. The question (UC1-01, see also
+`EXAMPLE.md`):
+
+> A customer buys a **houseboat** with a **fixed mooring** rented from the municipality. The boat is valued at
+> €300,000 and the **mooring** at €50,000; according to the **valuation report** the boat's **expected lifespan** is
+> 25 years. The customer asks for €320,000, of which €80,000 **interest-only**, with a **term** of 30 years. Is this
+> acceptable? Name every rule that is broken.
+
+The answer needs four policy pieces, all in section 5.5.12 (houseboats): **A** what counts as a houseboat, **B**
+maximum 90% of the boat and the mooring, **C** interest-only not allowed, **D** repay within the expected lifespan.
+
+**Levels 1-4 do not answer the question.** They only pick 5 pieces of the policy text that might hold the answer;
+the evaluation checks whether those are the right pieces. Only level 5 works out an answer.
+
+### Level 1: word list (controlled vocabulary)
+
+**The technique is like Ctrl+F**, done automatically:
+
+1. **Pick the words to search for.** The controlled vocabulary is a list of the official mortgage words (670 terms,
+   in `model/vocabulary.csv`, with their synonyms). The computer highlights every word of the question that is on
+   that list: the bold words above. Words not on the list ("municipality", the amounts, "broken") are ignored, and
+   "valued at" is not recognised as "market value": only the exact words count.
+2. **Ctrl+F each highlighted word in the policy.** The policy is cut into 485 small pieces of text; for each piece,
+   the computer checks which of the words it contains.
+3. **Rank the pieces.** A piece with more of the words ranks higher, and a **rare word counts more than a common
+   one**: a rare word points to the right place, a common word points everywhere.
+
+   | word | in how many of the 485 pieces | weight (rarer = higher) |
+   |---|---|---|
+   | expected lifespan | 2 | 5.19 |
+   | houseboat | 10 | 3.89 |
+   | mooring | 10 | 3.89 |
+   | term | 46 | 2.44 |
+   | valuation report | 63 | 2.13 |
+   | interest-only | 67 | 2.07 |
+
+   A piece's score is the sum of the weights of the words it contains (the technical name of the weight: IDF,
+   inverse document frequency).
+4. **Hand over the top 5 pieces**, with the definitions of the highlighted words.
+
+Result: piece D (about 19 points: it contains five of the words) is found. A and B contain only "houseboat" and
+"mooring" (7.78 points) and end at places 7 and 8; C, the one sentence "Interest-only borrowing is not allowed",
+contains one common word (2.07 points) and ends far down. **1 of 4.** Level 1 favours pieces that mention many of the
+question's words, whether or not they are about what is asked.
+
+### Level 2: + metadata (where each word comes from)
+
+**Added knowledge:** for each word, the section of the policy it comes from, recorded while building the vocabulary.
+Houseboat, mooring and expected lifespan come from section 5.5.12; term from 1.1; interest-only from 1.1.3; valuation
+report from 5.4.
+
+**The technique:** level 1, plus **bonus points for every piece in a section that one of the words comes from**,
+even if the piece does not contain the word.
+
+Result: three words point to section 5.5.12, so every piece there gets a big bonus, and A and B move into the top 5.
+C gets the bonus too, but so do the other pieces of 5.5.12, and it still has only one common word: it stays just
+below. **3 of 4.**
+
+It helps when the question's words come from the same section as the answer, as here. It hurts when the words are
+general: in the revaluation question (S10), "loan" comes from the definition list and "collateral" from section 5.5,
+while the answer is in servicing section 1.6, so the bonus goes to the wrong pieces.
+
+### Level 3: + taxonomy (the family tree)
+
+**Added knowledge:** what each word is a kind of: "houseboat is a kind of collateral type", "valuation report is a
+kind of valuation method".
+
+**The technique:** level 2, plus **also search the family words, at half points**, with their section bonus at half
+points too ("collateral type" comes from chapter 5, so all 82 pieces of chapter 5 get a small push). Lines like
+"houseboat is a kind of collateral type" are added to what is handed over.
+
+Result: every piece rises a little and C comes closer to the top 5. In the saved run of 6 December C got in at
+place 5 (**4 of 4**). In a run with today's model it ends at place 6: since Bijlage 3 was added, "valuation report" is
+also a document type, and its family word "document type" pushes a document-list piece up. Adding words to the
+vocabulary changes what the search finds.
+
+It helps when the family word leads to the right section; it hurts when the family word is general (S01: "mortgage
+loan with a third party is a kind of loan" pulls in interest-only pieces above the answer).
+
+### Level 4: + thesaurus (related words)
+
+**Added knowledge:** which words belong together, read out of the relations of the model: "a loan has loan parts"
+makes "loan" and "loan part" related.
+
+**The technique:** level 3, plus **also search the related words, at lower points** (0.3 of a question word, against
+0.5 for a family word): they are less closely tied to the question.
+
+Result for the houseboat question: **nothing changes.** None of its words has a related word, so the 5 pieces are
+the same as at level 3. That is typical: only 70 of the 670 terms have a related word. Where it does change something
+(S01: "loan" is related to "loan part" and "home"), it mostly brings in general pieces: over all 30 questions level 4
+helped 1 and hurt 4.
+
+### Level 5: the full ontology with rules
+
+Levels 1-4 search for text with more and more knowledge about words. Level 5 **does not search for words at all**:
+it treats the question as a case and applies the policy rules to it, the way an underwriter would.
+
+1. **Turn the question into facts:** type of collateral houseboat with a fixed mooring; boat €300,000 and mooring
+   €50,000 (valuation report); expected lifespan 25 years; loan part 1 €80,000 interest-only, 30 years; loan part 2
+   €240,000 repaid monthly, 30 years. In the **curated** version this step was done by hand, once per question, then
+   frozen: that is why level 5 is a best case. In the LLM version an LLM does it.
+2. **Pick the rules that apply:** maximum loan for the collateral, interest-only allowed for the type, term allowed
+   for the type, conditions of the type. Each carries its limits as data (houseboat: at most 90% of boat and mooring;
+   interest-only not allowed; within the lifespan, mooring within 20 years).
+3. **Let the reasoning engine (RDFox) apply the rules to the facts:** maximum 90% x €300,000 + 90% x €50,000 =
+   €315,000 against €320,000 requested: not allowed; interest-only for a houseboat: not allowed; 30 years, longer than
+   the lifespan and the 20 years for the mooring: not allowed; unknown whether the boat is in the ship register and has
+   a shore connection: missing facts.
+4. **Hand over the evidence:** the facts, the rules with their exact policy quote, the calculated values, the
+   outcomes, and **the policy pieces linked to those rules** (recorded when each rule was built). The pieces are not
+   found by searching: they come with the rules.
+
+Result: **4 of 4**, and the answer itself: the €315,000 maximum, three broken rules and the two missing facts, just
+as the expected answer says.
+
+| | levels 1-4 | level 5 |
+|---|---|---|
+| how pieces are chosen | by matching words | by the rules that apply to the case |
+| needed pieces found | 1 to 4 of 4 | 4 of 4 |
+| pieces handed over | 5 | 11 (every piece linked to the rules used) |
+| works out the answer? | no | yes |
+
+Two caveats: step 1 was done by hand (a best case), and level 5 hands over more pieces, so a fair comparison with
+levels 1-4 has to take that into account.
+
+**The whole ladder in one line each:**
+
+- Level 1: highlight the question's official words, Ctrl+F them, hand over the 5 pieces with the most hits.
+- Level 2: + bonus points for pieces in the section a word comes from.
+- Level 3: + also search what the words are a kind of, at half points.
+- Level 4: + also search the words they are connected to, at low points.
+- Level 5: turn the question into facts, apply the rules, hand over the rules, their outcomes and their pieces.
+
 ## Where the taxonomy and thesaurus come from
 
 Not from keywords: from the **structure of the finished OWL model**. Two stages.
