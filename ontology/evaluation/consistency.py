@@ -9,6 +9,10 @@ answer templates in ontology_qa.py). An upper bound, not a human baseline.
     python consistency.py curated 3   # 3 runs with the curated translation (needs RDFox)
     python consistency.py llm 3       # 3 runs with the automatic LLM translation, version 1 (needs RDFox and GROQ_API_KEY)
     python consistency.py llm2 3      # 3 runs with the improved LLM translation, version 2 (llm_translation_v2.py)
+    python consistency.py ontology 1  # the "ontology" method (llm_ontology.py): router, fact path, case path (v2),
+                                      # escalation; automatic only, one method "ontology"
+    ... --runs runs/<folder>          # (any command) put the runs in another folder, e.g. to compare on today's model
+                                      # without touching the delivered runs
     python consistency.py report      # metrics over all runs in runs/ -> runs/summary.csv, runs/per_question.csv
     python consistency.py export      # the delivered set: curated and automatic (llm2), 3 runs x 3 methods,
                                       # -> results/consistency/ (parquet per run and method, scores, consistency)
@@ -59,39 +63,49 @@ def eval_row(q: dict, method: str, r: dict, translation: str, run: int) -> dict:
             "translation": translation, "run": run, "errors": list(r.get("errors", []))}
 
 
+METHODS_OF = {"ontology": ("ontology",)}   # the ontology method answers in one way; the others in the three of qa.METHODS
+ALL_METHODS = qa.METHODS + ("ontology",)
+
+
 def run(translation: str, n: int) -> None:
     rdfox = qa.RDFox()
     if not rdfox.available():
         sys.exit("RDFox is not running")
     questions = qa.read_questions()
+    methods = METHODS_OF.get(translation, qa.METHODS)
     for i in range(1, n + 1):
         out = RUNS / f"{translation}_r{i}"
-        if all((out / f"ontology_eval_{m}.parquet").exists() for m in qa.METHODS):
+        if all((out / f"ontology_eval_{m}.parquet").exists() for m in methods):
             print(f"{out.name}: done already")
             continue
         out.mkdir(parents=True, exist_ok=True)
         manifest = {"translation": translation, "run": i, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                    "methods": list(qa.METHODS), "questions": len(questions), "rdfox_endpoint": rdfox.endpoint,
+                    "methods": list(methods), "questions": len(questions), "rdfox_endpoint": rdfox.endpoint,
                     **model_version()}
         translations = {}
-        if translation in ("llm", "llm2"):
+        if translation in ("llm", "llm2", "ontology"):
             import llm_translation as llm
             module = llm
             if translation == "llm2":
                 import llm_translation_v2 as module
+            if translation == "ontology":
+                import llm_ontology as module
             manifest["llm"] = module.settings()
             log = out / "llm_calls.jsonl"
             log.unlink(missing_ok=True)
             for q in questions:
                 translations[q["id"]] = module.translate(q, log, out.name)
-                print(f"{out.name} translate {q['id']}: {translations[q['id']]['route']} {translations[q['id']]['rules']}")
+                t = translations[q["id"]]
+                print(f"{out.name} translate {q['id']}: {t['route']} {t['rules']}"
+                      + (f" | path {t['path']}{' (escalated: ' + t['escalation_reason'] + ')' if t['escalated'] else ''}" if "path" in t else ""))
             with open(out / "translations.jsonl", "w", encoding="utf-8") as f:
                 for qid, t in translations.items():
                     f.write(json.dumps({"id": qid, **t}, ensure_ascii=False) + "\n")
             holder = {}
             writer = llm.answer_writer(log, out.name, holder)
-        for method in qa.METHODS:
-            rec = qa.Recorder(True, rdfox, method)
+        for method in methods:
+            # the ontology method answers like the automatic assemble: the rules and lookups, with case facts the reasoning
+            rec = qa.Recorder(True, rdfox, "assemble" if method == "ontology" else method)
             rows = []
             for q in questions:
                 if translation == "curated":
@@ -143,11 +157,11 @@ def outcomes(context) -> tuple:
 
 def report() -> None:
     import pandas as pd
-    runs = sorted(p for p in RUNS.glob("*_r*") if p.is_dir() and re.fullmatch(r"(curated|llm2?)_r\d+", p.name))
+    runs = sorted(p for p in RUNS.glob("*_r*") if p.is_dir() and re.fullmatch(r"(curated|llm2?|ontology)_r\d+", p.name))
     data = {}
     for p in runs:
         tr, n = p.name.rsplit("_r", 1)
-        for m in qa.METHODS:
+        for m in ALL_METHODS:
             f = p / f"ontology_eval_{m}.parquet"
             if f.exists():
                 data.setdefault((tr, m), {})[int(n)] = pd.read_parquet(f)
@@ -365,8 +379,13 @@ def runs_layout() -> None:
     print(f"wrote runs/method_*/<agentic|llm>/run<n>_<time>/ and a copy in {UPLOAD}")
 
 if __name__ == "__main__":
+    if "--runs" in sys.argv:   # another folder for the runs, relative to the ontology folder
+        i = sys.argv.index("--runs")
+        RUNS = (HERE / sys.argv[i + 1]).resolve()
+        RUNS.mkdir(parents=True, exist_ok=True)
+        del sys.argv[i:i + 2]
     cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
-    if cmd in ("curated", "llm", "llm2"):
+    if cmd in ("curated", "llm", "llm2", "ontology"):
         run(cmd, int(sys.argv[2]) if len(sys.argv) > 2 else 3)
     elif cmd == "diagnose":
         diagnose()
