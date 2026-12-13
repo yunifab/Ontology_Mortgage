@@ -1,0 +1,118 @@
+# Diagnosis of the automatic ontology method (practice questions, 13 December 2026)
+
+**Goal.** Before improving the LLM translation, find out where the errors come from, so the biggest problem is fixed
+first. Done on the **63 practice questions** (`answer/translation/dev_questions.csv`), not on the 31 test questions,
+so the test stays a fair test.
+
+**How.** `python evaluation/diagnose.py` ran the ontology method once on every practice question (router, fact path or
+case path, RDFox; no answer writer, since the context is the product). The practice questions have no gold policy
+pieces, only a question type and, for cases, an expected verdict (accept / reject). So the script records what it can
+check automatically, and each miss was then reviewed by hand (by Claude, reading the question, the facts the LLM wrote
+and the rule outcomes). Output: `evaluation/runs/diagnose/` (local, not in git).
+
+## The result in one table
+
+| bucket | how many | examples | fixed by |
+|---|---|---|---|
+| **too many policy pieces** for cases | **every case** (43): on average 27 pieces | UC1-04: 31 pieces | design (no LLM): see below. Simulated: 27 → **8** pieces |
+| **wrong or missing case facts** | **4** of 29 cases with an expected verdict, plus 2 calculations | UC1-05, UC6-04, UC8-02 | prompt (`translate_v2.md`) |
+| **no "the policy doesn't say" answer** | 8 unanswerable questions: all get rules, 3 get a confident verdict | UC8-08 | prompt + design |
+| **needed rule not in the shortlist** | 22 questions; the LLM picked the rule anyway from the list of names | CollateralLendingLimit (14×), MaxTerm (8×) | code (shortlist) |
+| **router: fact question sent to the case path** | 2 of 47 | UC6-07, UC7-07 | prompt (`route.md`); harmless here |
+| **wrong rule picked** on fact questions | 0 of 19 | — | — |
+| not an error (the expected verdict is too strict) | 2 | UC2-03, UC5-03 | — |
+
+**Verdicts:** 23 of 29 cases with an expected verdict are right. Of the 6 wrong, 4 come from wrong facts and 2 are not real errors (section 5).
+
+## 1. Too many policy pieces (design, not prompt)
+
+A case answer runs **all** the rules of the ontology on the customer's facts. Every rule that has something to say
+adds its policy pieces, even when all it says is "this fact is missing" or "this document is needed". That's why a
+case hands over 27 pieces on average, up to 45.
+
+**The fix, simulated:** keep the lines in the context, but take policy pieces only from the rules the translation
+chose and the rules that were **broken** (or need Explain).
+
+| path | pieces now | only broken rules |
+|---|---|---|
+| fact (20 questions) | 4.0 | 4.0 (no change) |
+| case (43 questions) | 27.3 | **8.3** |
+
+Whether the right pieces stay in can't be measured here (no gold pieces). It has to be checked on the 31 test
+questions at the next checkpoint. The risk: a needed piece belongs to a rule that only reported a missing fact.
+
+## 2. Wrong or missing case facts (prompt)
+
+4 wrong verdicts, and 2 calculations with no or a wrong result. The patterns:
+
+| pattern | question (in English) | what the LLM wrote | effect |
+|---|---|---|---|
+| **forgot which value belongs to which part** | UC1-05: houseboat, boat €300,000, mooring €50,000, loan €315,000 over 20 years. *Expected: accept* | the two values without "this is the boat" / "this is the mooring" | the maximum per part can't be calculated → "loan above the maximum" → reject ❌ |
+| | UC1-03: the same houseboat, "what is the maximum loan?" | the same omission | no maximum calculated at all ❌ |
+| **one loan instead of a loan per part** | UC1-04: the same houseboat, €315,000 annuity over 25 years. *Expected: reject (the mooring must be repaid within 20 years)* | one loan part of €315,000 for 25 years, not tied to the boat or the mooring | the 20-year mooring limit is never checked → accept ❌. Also an ontology question: the rule only checks the mooring limit when the loan is split per part |
+| **made up "no" for facts the question doesn't give** | UC6-04: diplomat clause, lived 12 months in the home again, 2 years in Belgium for a Dutch employer. *Expected: accept* | "no signed lease with dates", "no eviction clause", "not in box 3" and 4 more, all set to **no** | 7 conditions "not met" → reject ❌. These facts are **unknown**, not "no": the ontology's own rule is "missing is not violated" |
+| **wrong code for a named thing** | UC8-02: chalet, NRVT valuation report. *Expected: accept* | "report validated by NWWI" instead of "valuer NRVT" | "the report does not meet the requirement for this type" → reject ❌ |
+| **dropped numbers, invented details** | UC4-02: home €300,000 before and €320,000 after renovation; energy-saving measures cost €45,000. Maximum mortgage? | only €320,000; the €45,000 is gone; "solar panels" is invented | the extra room for energy-saving measures is never calculated (likely wrong; a person should confirm the expected amount) |
+
+What the prompt needs to say more clearly (from these cases):
+
+1. A houseboat has two values: say which is the boat and which is the mooring.
+2. Leave a fact out when the question doesn't give it. Never write "no" for it.
+3. Keep every amount from the question (costs, values before and after).
+4. Map named valuers and reports to their own code (NRVT, NWWI, Calcasa, …).
+
+## 3. No "the policy doesn't say" answer (prompt + design)
+
+The 8 unanswerable practice questions ask things the policy doesn't cover (for example *"How much does a desktop
+valuation cost the customer?"*, *"How many working days does Rabobank need to decide on an Explain application?"*).
+The method always finds the nearest rule and hands it over. For 5 that is harmless (1 to 6 pieces of a related rule).
+For 3 it gives a **confident verdict** the policy doesn't support:
+
+- UC8-08: *"A customer buys a chalet for €150,000, borrows €135,000 and wants to live there permanently. Is that
+  allowed?"* → accept, 35 pieces;
+- UC2-08 (accept, 38 pieces) and UC7-08 (reject, 8 pieces).
+
+There is no way yet for the method to say "this isn't in the policy". Adding one needs a prompt change (the router or
+the translation may answer "not covered") and a design choice (what to hand over then: nothing, or the nearest rule
+with a warning).
+
+## 4. The shortlist misses general rules (code)
+
+Before choosing rules, the LLM sees the 25 rules that best match the question's words (BM25 over the rule cards),
+plus the bare names of all other rules. In 22 questions the LLM needed a rule from outside the 25. It did find it in
+the list of names, so **no wrong answer came from this in this run**. But the shortlist keeps missing the same general
+rules: CollateralLendingLimit (14 times) and MaxTerm (8 times). Their cards share few words with the questions.
+
+Cheap fix: always put the handful of general rules in the shortlist (maximum loan, maximum term, interest-only).
+
+## 5. Router (prompt), and what is not an error
+
+- **Router:** 2 of 47 fact questions went to the case path (UC6-07 *"after the 3 years of the diplomat clause the
+  customer wants to keep renting out his home: what happens to the mortgage?"*; UC7-07). The case path wrote no or few
+  facts, so the context is nearly the same. Low priority.
+- **Fact questions:** all 19 got plausible rules (for example *"Can someone aged 17 be a co-applicant?"* → MinAge;
+  *"In which tax box is the loan placed under the diplomat clause?"* → DiplomatClause + TaxBox). The fact path is in
+  good shape: few pieces (4 on average), the right rules.
+- **Not errors:** UC2-03 asks only whether the interest-only limit is met. It is, but a side rule (that product can't
+  be newly requested) also fires, so the automatic verdict says reject. UC5-03 is a general question ("may a customer
+  combine …?") with no customer facts. The context holds the rule that lists the allowed combinations, so it can be
+  answered.
+
+## What to fix, in order
+
+1. **Only the pieces of broken rules** (design, no LLM). It affects every case question, and it is a small change in
+   `ontology_qa.py` and easy to check. Then check on the 31 test questions that recall holds.
+2. **The case-facts prompt** (`translate_v2.md`): the four rules above. Check on these practice questions: the 4 wrong
+   verdicts and UC1-03 / UC4-02.
+3. **Always include the general rules in the shortlist** (code, small).
+4. **A "not in the policy" answer** (prompt + design): needs a decision on what to hand over.
+5. Router: leave as it is for now.
+
+**My guess before the diagnosis**, in `answer/METHODS.md`, was that the "too many pieces" fix and the shortlist
+would matter more than the prompt. Half right. The pieces fix is the biggest. But the shortlist caused no wrong answer
+in this run, while the **case-facts prompt** caused every real wrong verdict. So the prompt does matter, and these
+cases show exactly what it has to say.
+
+**Limits.** One run (the LLM varies between runs); the review of each miss is one reader's judgement (Claude's), and
+the expected verdicts of the practice questions are themselves a draft; for the calculations only clear errors are
+counted.

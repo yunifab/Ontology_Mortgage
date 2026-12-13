@@ -114,7 +114,7 @@ Not every error is a prompt problem:
 3. **Check the fix on the practice questions**, then run the 31 once as a checkpoint. Run them 3 times only at the
    freeze.
 
-Expectation, to be confirmed by the diagnosis: the "too many pieces" fix and the shortlist will give more than
+The diagnosis is done: see `evaluation/DIAGNOSIS.md`. The expectation before it: the "too many pieces" fix and the shortlist will give more than
 rewording the prompts. The diagnosis takes little effort, tells you for sure, and gives a clear story of where the
 errors come from.
 

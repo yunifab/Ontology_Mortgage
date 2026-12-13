@@ -42,6 +42,7 @@ There are **two pipelines and one hand-off**. The build pipeline (1-3) **writes*
 | `answer/` | `llm_translation.py` (v1), `llm_translation_v2.py`, `translation/` | the automatic LLM translation and its prompts |
 | `evaluation/` | `RESULTS.md`, `CONSISTENCY.md` | how good the answers are, and what was tried |
 | `evaluation/` | `consistency.py`, `dev_check.py`, `levels.py` | score runs, LLM dev check, retrieval per level |
+| `evaluation/` | `diagnose.py`, `DIAGNOSIS.md` | where the automatic method's errors come from (practice questions) |
 | `evaluation/results/` | `ontology_eval_<method>.parquet`, `predictions.csv`, `rdfox_results*.csv`, `reference_summary.csv` | delivered results (in git) |
 | `evaluation/runs/` | one folder per run | experiment runs (local, **not in git**) |
 
