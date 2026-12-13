@@ -73,11 +73,36 @@ ex:check1 a core:RiskRatingCheck ; core:resultsInRating ex:rating1 .
 ex:rating1 a core:RiskRating ; core:ratingValue 12 .
 ```
 
+Parts you may need besides the template:
+
+```
+# a valuation report by a named valuer: the valuer is its own fixed value (a ValuerKind)
+ex:waarde core:byMethod core:ByReport ; core:byValuer core:ValuerNRVT .   # or core:ValuerEMCI, ...
+# a value per part of the collateral (houseboat: the boat and the mooring), one node per part
+ex:woning core:hasValue ex:waardeBoot , ex:waardeLigplaats .
+ex:waardeBoot a core:PropertyValue ; core:ofPart core:BoatPart ; core:valueAmount 300000.0 ; core:inSituation core:CurrentSituation .
+ex:waardeLigplaats a core:PropertyValue ; core:ofPart core:MooringPart ; core:valueAmount 50000.0 .
+# a value before and after a renovation: one node per situation
+ex:waardeNa a core:PropertyValue ; core:valueAmount 320000.0 ; core:inSituation core:AfterRenovation .
+# what the loan pays for, with its cost (for example energy-saving measures)
+ex:lening core:hasPurpose ex:doel1 .
+ex:doel1 a core:FinancingPurpose ; core:ofKind core:EnergyProvisionsPurpose ; core:purposeAmount 25000.0 .
+```
+
 Rules for the facts:
 - Use only terms that exist: the classes, properties and fixed values in the rule cards and the lists below.
   A person is `people:Person`; the loan of the application is `core:RequestedLoan`.
 - Write only what the question says. Do not invent amounts, dates or results. A fact the question does not give stays
   out: the rules report it as missing, which is the correct outcome.
+- **Not mentioned is not "no".** Write `false` only when the question says that something is not so. A condition the
+  question does not mention stays out, even when a rule card lists it: writing `false` makes the rule report it as
+  violated, which is wrong.
+- **Keep every amount and value of the question**, each on its own node: values per part of the collateral
+  (`core:ofPart`), values before and after a renovation (`core:inSituation`), and costs the loan pays for
+  (`core:hasPurpose` with `core:purposeAmount`). Do not add details the question does not give (no kind of measure,
+  no product) to fill a node.
+- **A named thing gets its own fixed value**: a named valuer or report type (NRVT, E.M.C.I., ...) is `core:byValuer`
+  with that valuer, not another property that sounds similar. Look it up in the fixed values below.
 - If a rule card lists a fact that the question states, add it, on the node the card says (domain -> range).
 - Amounts are decimals (`400000.0`), shares are decimals (`0.3`), counts and months are integers, yes/no is
   `true` / `false`. A term in years is months (30 years = `360`). If only a year is given, use 1 January of that year.

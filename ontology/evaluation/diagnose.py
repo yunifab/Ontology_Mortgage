@@ -1,7 +1,8 @@
 """Diagnosis of the automatic "ontology" method on the practice questions (translation/dev_questions.csv).
 
-    python evaluation/diagnose.py          # all practice questions, 1 run -> runs/diagnose/
-    python evaluation/diagnose.py report   # the summary again, from the saved run (no LLM)
+    python evaluation/diagnose.py [name]          # all practice questions, 1 run -> runs/diagnose/<name>.jsonl
+    python evaluation/diagnose.py report [name]   # the summary again, from the saved run (no LLM)
+    name: default dev_r1 (the first diagnosis); use a new name after a change, to compare
 
 The practice questions have no gold policy pieces, only a question type and, for cases, an expected verdict. So for
 each question this records what can be checked automatically, and leaves the rest to a person (DIAGNOSIS.md):
@@ -52,12 +53,12 @@ def run_context(rdfox, q: dict, t: dict, only_broken: bool) -> dict:
                                t, lambda question, passages, method: "", pieces="broken" if only_broken else "all")
 
 
-def run() -> None:
+def run(name: str = "dev_r1") -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    log = OUT / "llm_calls.jsonl"
+    log = OUT / f"{name}_llm_calls.jsonl"
     log.unlink(missing_ok=True)
     rdfox = qa.RDFox()
-    with open(OUT / "dev_r1.jsonl", "w", encoding="utf-8") as f:
+    with open(OUT / f"{name}.jsonl", "w", encoding="utf-8") as f:
         for q in questions():
             t = lo.translate({"id": f"DEV-{q['id']}", "question": q["question"]}, log, "diagnose")
             now = run_context(rdfox, q, t, False)
@@ -79,12 +80,12 @@ def run() -> None:
             print(f"{q['id']:7} {q['type']:15} path {str(row['path']):4} (exp {str(q['expected_path']):4}) "
                   f"verdict {row['verdict']:15} (exp {q['expected_verdict'] or '-':12}) rules {row['rules'][:4]} "
                   f"pieces {row['pieces_now']} -> {row['pieces_only_broken']}", flush=True)
-    (OUT / "settings.json").write_text(json.dumps(lo.settings(), indent=2, ensure_ascii=False), encoding="utf-8")
-    report()
+    (OUT / f"{name}_settings.json").write_text(json.dumps(lo.settings(), indent=2, ensure_ascii=False), encoding="utf-8")
+    report(name)
 
 
-def report() -> None:
-    rows = [json.loads(x) for x in (OUT / "dev_r1.jsonl").read_text(encoding="utf-8").splitlines()]
+def report(name: str = "dev_r1") -> None:
+    rows = [json.loads(x) for x in (OUT / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()]
     scored = [r for r in rows if r["expected_path"] and not r["router_example"]]
     print(f"\n{len(rows)} practice questions ({len(scored)} with an expected path, router examples left out)")
     wrong_path = [r["id"] for r in scored if r["path"] != r["expected_path"]]
@@ -106,4 +107,8 @@ def report() -> None:
 
 
 if __name__ == "__main__":
-    report() if sys.argv[1:] == ["report"] else run()
+    args = sys.argv[1:]
+    if args[:1] == ["report"]:
+        report(*args[1:2])
+    else:
+        run(*args[:1])

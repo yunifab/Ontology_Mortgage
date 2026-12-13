@@ -161,3 +161,35 @@ cases show exactly what it has to say.
 **Limits.** One run (the LLM varies between runs); the review of each miss is one reader's judgement (Claude's), and
 the expected verdicts of the practice questions are themselves a draft; for the calculations only clear errors are
 counted.
+
+## Facts prompt, iteration 1 (13 December 2026)
+
+Four instructions added to `answer/translation/prompts/translate_v2.md` (not mentioned is not "no"; keep every amount
+on its own node; a named valuer is its own fixed value; with a short template for values per part, before/after a
+renovation, and costs as a financing purpose). Run on the 63 practice questions: `python evaluation/diagnose.py
+facts_v1` (output `evaluation/runs/diagnose/facts_v1.jsonl`), compared with the first run (`dev_r1`).
+
+**In numbers:** right verdicts 23 → 22 of 29. Invented "no" facts 21 → 4. So the verdict count did not improve, but
+the facts did, and the cleaner facts uncovered problems that were hidden before.
+
+| question | before → after | why |
+|---|---|---|
+| UC1-05 houseboat, 20 years | wrong → **right** | the values are complete now |
+| UC6-04 diplomat clause, 12 months | wrong → **right** | no more invented "no" conditions |
+| UC1-04 houseboat, 25 years | wrong → right, **by accident** | the LLM put "boat / mooring" on the loan parts instead of the values and invented a desktop valuation; the reject comes from that, not from the 20-year mooring rule |
+| UC6-01 diplomat clause, back 6 months ago | right → wrong | before, it was right **for the wrong reason** (invented "no" conditions). Now those are gone, but the LLM also dropped "the customer requests diplomat letting", so the rule does not run |
+| UC8-03, UC8-05 recreation home, NRVT report | right → wrong | the LLM now writes the NRVT valuer correctly. Then the ontology says the report requirement is **not met**, because it does not know whether the standard residential report model was used. That is an **ontology bug**: an unknown fact should be reported as missing, not as violated (ch5, rule ValuationReportRequirements, `reportFactsKnown`). UC8-02 is wrong for the same reason |
+| UC3-07 Calcasa desktop valuation | right → wrong | over-applied instruction: the LLM invented an NRVT valuer for a desktop valuation |
+| UC5-02 Explain combination | right → wrong | the LLM wrote no facts at all this time (run-to-run variation) |
+
+Still not fixed: UC4-02 (the energy-measure cost is still not written as a financing purpose, and "solar panels" is
+again invented) and UC1-03 (the two values again without "boat / mooring", so no total maximum).
+
+**What iteration 2 needs:**
+
+1. In the ontology (a modelling change, for a person to approve): ValuationReportRequirements should report a
+   **missing fact** when the report facts are only partly known (valuer known, model unknown), not a violation.
+2. In the prompt: a valuer only when the question **names** one (a desktop valuation is a method, not a valuer);
+   "boat / mooring" (`core:ofPart`) goes on the **values**, not on the loan parts; keep the request itself (for
+   example "requests diplomat letting", `core:requestsChange`) when the question says what the customer wants; one
+   short example with a renovation cost as a financing purpose.
