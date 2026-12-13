@@ -1,0 +1,31 @@
+level,level_name,group,questions,recall,precision,f1,full_evidence_sets,mean_pieces
+1,controlled vocabulary,all,30,0.518,0.178,0.206,11,16.7
+1,controlled vocabulary,lookup,8,0.438,0.234,0.277,3,2.8
+1,controlled vocabulary,coded_filter,9,0.299,0.214,0.194,2,11.2
+1,controlled vocabulary,judgement,8,0.606,0.154,0.204,2,26.5
+1,controlled vocabulary,derived,5,0.9,0.062,0.114,4,33.4
+2,+ metadata,all,30,0.685,0.272,0.311,15,16.8
+2,+ metadata,lookup,8,0.604,0.391,0.438,5,2.8
+2,+ metadata,coded_filter,9,0.499,0.344,0.34,2,11.3
+2,+ metadata,judgement,8,0.777,0.2,0.27,3,26.5
+2,+ metadata,derived,5,1.0,0.066,0.123,5,33.4
+3,+ taxonomy,all,30,0.747,0.318,0.361,17,16.8
+3,+ taxonomy,lookup,8,0.604,0.391,0.438,5,2.8
+3,+ taxonomy,coded_filter,9,0.65,0.441,0.45,3,11.6
+3,+ taxonomy,judgement,8,0.84,0.263,0.332,4,26.5
+3,+ taxonomy,derived,5,1.0,0.066,0.123,5,33.4
+4,+ thesaurus,all,30,0.674,0.294,0.331,14,16.8
+4,+ thesaurus,lookup,8,0.5,0.312,0.348,4,2.8
+4,+ thesaurus,coded_filter,9,0.65,0.441,0.45,3,11.6
+4,+ thesaurus,judgement,8,0.84,0.263,0.332,4,26.5
+4,+ thesaurus,derived,5,0.733,0.048,0.088,3,33.4
+5,+ ontology and KG (reasoning),all,30,0.798,0.356,0.413,20,16.8
+5,+ ontology and KG (reasoning),lookup,8,0.875,0.688,0.723,7,2.8
+5,+ ontology and KG (reasoning),coded_filter,9,0.652,0.303,0.371,4,11.6
+5,+ ontology and KG (reasoning),judgement,8,0.906,0.272,0.349,7,26.5
+5,+ ontology and KG (reasoning),derived,5,0.767,0.052,0.097,2,33.4
+5h,"+ ontology and KG, level 4 where not covered",all,30,0.798,0.356,0.413,20,16.8
+5h,"+ ontology and KG, level 4 where not covered",lookup,8,0.875,0.688,0.723,7,2.8
+5h,"+ ontology and KG, level 4 where not covered",coded_filter,9,0.652,0.303,0.371,4,11.6
+5h,"+ ontology and KG, level 4 where not covered",judgement,8,0.906,0.272,0.349,7,26.5
+5h,"+ ontology and KG, level 4 where not covered",derived,5,0.767,0.052,0.097,2,33.4

@@ -1,0 +1,39 @@
+{
+  "run": "evaluation/runs/ontology_check/ontology_r1",
+  "manifest": {
+    "translation": "ontology",
+    "run": 1,
+    "started": "2026-12-13T13:52:45",
+    "methods": [
+      "ontology"
+    ],
+    "questions": 31,
+    "rdfox_endpoint": "http://localhost:12110",
+    "ontology_ttl_sha": "b0e79e18ed38",
+    "rules_dlog_sha": "bdea8ba765ab",
+    "model_version_txt": "Copied on 2026-12-12 from modelling/ / Git commit: 5bfff45",
+    "llm": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "temperature": 0.0,
+      "reasoning_effort": "provider default",
+      "version": 2,
+      "votes": 3,
+      "shortlist": 25,
+      "correction_rounds": 1,
+      "translate_prompt": "translation/prompts/translate_v2.md",
+      "translate_prompt_sha": "b05827e58d90",
+      "answer_prompt": "translation/prompts/answer.md (unchanged)",
+      "answer_prompt_sha": "0597ff34defd",
+      "competency_questions_sha": "7fce4c804e7e",
+      "method": "ontology (router, fact path, case path v2, escalation)",
+      "route_prompt": "translation/prompts/route.md",
+      "route_prompt_sha": "b12009ca09bd",
+      "lookup_prompt": "translation/prompts/lookup.md",
+      "lookup_prompt_sha": "6e0248acd105"
+    },
+    "finished": "2026-12-13T13:57:44"
+  },
+  "no_rule_no_lookup": [],
+  "copied_from": "evaluation/runs/ontology_check/ontology_r1"
+}

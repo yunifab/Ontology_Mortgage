@@ -53,11 +53,13 @@ ontology pipeline.
 | 2 | + metadata (the policy sections of the terms) |
 | 3 | + taxonomy (broader and narrower terms) |
 | 4 | + thesaurus (related terms) |
-| 5 | + ontology and rules |
-| 5h | level 5 where the ontology covers the question, level 4 where it does not |
+| 5 | + ontology and rules: the automatic **ontology** method (LLM translation, no curated translation) |
+| 5h | level 5, or level 4 when the translation found no rule and no lookup |
 
-One CSV per level (`level1_cv.csv` ... `level5h_ontology_with_fallback.csv`), all scored together in
-`levels_eval.csv`. In plain words, the method and the caveats: `levels/LEVELS.md`. Two questions through every level: `levels/EXAMPLE.md`.
+Every level hands over the same number of pieces per question as level 5. **For the team lead:** one parquet per
+level (`ontology_eval_level1_cv.parquet` ... `ontology_eval_level5h_ontology_with_fallback.parquet`), with the same
+columns as the top-level files. For reading: one CSV per level, all levels together in `levels_eval.csv`, our own
+scores in `levels_scores.csv`, and the run behind level 5 in `level5_source.json`. In plain words, the method and the caveats: `levels/LEVELS.md`. Two questions through every level: `levels/EXAMPLE.md`.
 
 ## How these files are made
 
@@ -65,7 +67,7 @@ One CSV per level (`level1_cv.csv` ... `level5h_ontology_with_fallback.csv`), al
 |---|---|
 | top level | `python answer/ontology_qa.py` (RDFox running), or `notebooks/pipeline.ipynb` with `WRITE_DELIVERY = True`. **This overwrites the delivered files**: do it only when a new delivery is agreed |
 | `consistency/` | `python evaluation/consistency.py export`, from the runs in `evaluation/runs/` (local, not in git) |
-| `levels/` | `evaluation/levels.py` (section 9 of `notebooks/ontology_qa.ipynb`) |
+| `levels/` | `python evaluation/levels.py evaluation/runs/<folder>/ontology_r1` (level 5 from that ontology-method run), or `python evaluation/levels.py` to redo levels 1-4 with the delivered level 5 (section 9 of `notebooks/ontology_qa.ipynb`) |
 
 To check a change without touching these files, run `notebooks/pipeline.ipynb` as it is: it writes to
 `evaluation/runs/` and compares with `reference_summary.csv`.

@@ -4,13 +4,19 @@
     level 2  + metadata              where each term comes from: its policy section, document, version, status
     level 3  + taxonomy              broader and narrower terms
     level 4  + thesaurus             related terms
-    level 5  + ontology / KG         classes, rules, the case facts (A-box) and reasoning in RDFox (ontology_qa.py)
-    level 5h + fallback              level 5 where the ontology covers the question, level 4 where it does not
+    level 5  + ontology / KG         the "ontology" method: automatic LLM translation (router, fact path, case path),
+                                     rules, case facts and reasoning in RDFox (answer/llm_ontology.py)
+    level 5h + fallback              level 5, or level 4 when the translation found no rule and no lookup
 
 Levels 1-4 use no RDFox and no LLM. They all start the same way: find the vocabulary terms in the question
 (text matching on labels and synonyms, with a simple Dutch suffix rule), then rank the team's chunks
-(passages.parquet). Each level only adds what its building block knows, and returns the top K chunks.
-Level 5 is the answer pipeline of ontology_qa.py: its question routing and A-boxes are hand-made ("oracle").
+(passages.parquet). Each level only adds what its building block knows, and returns the top N chunks, where N is
+the number of chunks level 5 handed over for that question: every level gets the same budget per question.
+Level 5 is read from one run of the automatic "ontology" method (evaluation/consistency.py ontology 1); no curated
+translation is used anywhere.
+
+Ties (chunks with the same score) are broken by how densely the chunk mentions the question's terms (term
+occurrences per word), then by file order.
 
 Scoring a chunk (levels 1-4), for each term t found in the question, weighted by how rare t is in the chunks (idf):
     level 1: + idf(t)        if the chunk contains t (any spelling)
@@ -165,8 +171,27 @@ def terms_in(question: str) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ the levels
 
-def retrieve(question: str, level: int) -> dict:
-    """Levels 1-4: the terms found, the top K chunks and the context passages."""
+@lru_cache(maxsize=None)
+def occurrences(concept: str, i: int) -> int:
+    """How often chunk i mentions the term (any spelling)."""
+    c = chunks()[i]
+    n = 0
+    for f in vocabulary()[concept]["forms"]:
+        if f.code or (len(f.phrase) == 1 and len(f.text) <= 5):
+            n += len(re.findall(rf"(?<![A-Za-z0-9]){re.escape(f.text)}(?![A-Za-z0-9])", c["text"]))
+        elif f.phrase:
+            k = len(f.phrase)
+            n += sum(c["stems"][j:j + k] == f.phrase for j in range(len(c["stems"]) - k + 1))
+    return n
+
+
+def density(terms: list[str], i: int) -> float:
+    """Tie-break: occurrences of the question's terms per word of the chunk."""
+    return sum(occurrences(t, i) for t in terms) / max(len(chunks()[i]["stems"]), 1)
+
+
+def retrieve(question: str, level: int, k: int = K) -> dict:
+    """Levels 1-4: the terms found, the top k chunks and the context passages."""
     voc = vocabulary()
     found = terms_in(question)
     scores: dict[int, float] = {}
@@ -189,7 +214,7 @@ def retrieve(question: str, level: int) -> dict:
                 if x not in found:
                     add(x, WEIGHT[rel], level >= 2)
                     expansions.append((rel, t, x))
-    top = sorted(scores, key=lambda i: (-scores[i], i))[:K]
+    top = sorted(scores, key=lambda i: (-scores[i], -density(found, i), i))[:k]
 
     passages = []
     for t in found:
@@ -216,47 +241,128 @@ def retrieve(question: str, level: int) -> dict:
             "expansions": expansions}
 
 
-def run_levels(write: bool = True) -> list[dict]:
-    """All questions at all levels. Writes results/levels/levels_eval.csv and one file per level."""
-    with open(paths.QUESTIONS / "questions.csv", encoding="utf-8", newline="") as f:
-        plan = {r["id"]: r for r in csv.DictReader(f)}
+NAMES = {"1": "level1_cv", "2": "level2_metadata", "3": "level3_taxonomy", "4": "level4_thesaurus",
+         "5": "level5_ontology", "5h": "level5h_ontology_with_fallback"}
+LEVEL5_FILE = RESULTS / "ontology_eval_level5_ontology.parquet"
+TEAM_COLUMNS = ["question_id", "method", "level", "question", "ground_truth", "ground_truth_context", "ontology_answer",
+                "ontology_context", "context_passage_ids", "coverage"]  # as in evaluation/results/ontology_eval_*.parquet
+
+
+def level5_source(run: str | None) -> tuple[Path, dict]:
+    """The ontology-method run that level 5 reads: a run folder (evaluation/runs/...), else the delivered level 5."""
+    if run:
+        folder = Path(run) if Path(run).is_absolute() else paths.TEAM / run
+        manifest = folder / "manifest.json"
+        info = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
+        return folder / "ontology_eval_ontology.parquet", {"run": str(folder.relative_to(paths.TEAM)), "manifest": info}
+    if not LEVEL5_FILE.exists():
+        raise FileNotFoundError("no level 5 yet: pass run='evaluation/runs/<folder>/ontology_r1'")
+    source = RESULTS / "level5_source.json"
+    return LEVEL5_FILE, json.loads(source.read_text(encoding="utf-8")) if source.exists() else {}
+
+
+def run_levels(write: bool = True, run: str | None = None) -> list[dict]:
+    """All questions at all levels. Writes results/levels/: levels_eval.csv, one csv and one parquet per level,
+    levels_scores.csv. run: the ontology-method run folder for level 5 (default: reuse the delivered level 5)."""
     import pandas as pd
-    level5 = {r["question_id"]: r for r in pd.read_parquet(paths.RESULTS / "ontology_eval_assemble.parquet").to_dict("records")}  # made by ontology_qa.run_all()
-    with open(paths.QUESTIONS / "ground_truth.csv", encoding="utf-8-sig", newline="") as f:
-        gt = list(csv.DictReader(f))
+    with open(paths.QUESTIONS / "questions.csv", encoding="utf-8", newline="") as f:
+        qtype = {r["id"]: r["question_type"] for r in csv.DictReader(f)}  # a label of the question, not a translation
+    l5_path, l5_info = level5_source(run)
+    level5 = {r["question_id"]: r for r in pd.read_parquet(l5_path).to_dict("records")}
+    translations = {}
+    if run:
+        tfile = l5_path.parent / "translations.jsonl"
+        translations = {t["id"]: t for t in map(json.loads, tfile.read_text(encoding="utf-8").splitlines())}
+        l5_info["no_rule_no_lookup"] = sorted(q for q, t in translations.items() if not t.get("rules") and not t.get("lookups"))
+    no_rule = set(l5_info.get("no_rule_no_lookup", []))
+
     rows = []
-    for g in gt:
-        q, p = g["id"], plan[g["id"]]
+    for q, l5 in level5.items():
+        l5_ids = list(l5["context_passage_ids"])
+        budget = max(len(l5_ids), 1)
+        base = {"id": q, "difficulty": l5["level"], "question_type": qtype.get(q, ""), "question": l5["question"],
+                "ground_truth": l5["ground_truth"], "ground_truth_context": list(l5["ground_truth_context"]),
+                "coverage": l5["coverage"], "pieces": budget}
         level4 = None
         for code, name in LEVELS:
             if code in ("1", "2", "3", "4"):
-                r = retrieve(g["question"], int(code))
-                context, chunk_ids, terms = json.dumps(r["contexts"], ensure_ascii=False), json.dumps(r["chunk_ids"]), r["terms"]
+                r = retrieve(l5["question"], int(code), budget)
+                row = {"context": r["contexts"], "chunk_ids": r["chunk_ids"], "terms": r["terms"], "answer": ""}
                 if code == "4":
-                    level4 = (context, chunk_ids, terms)
-            elif code == "5" or p["route"] != "none":
-                l5 = level5[q]
-                context = json.dumps(list(l5["ontology_context"]), ensure_ascii=False)
-                chunk_ids, terms = json.dumps(list(l5["context_passage_ids"])), []
-            else:  # 5h, not covered: fall back to level 4
-                context, chunk_ids, terms = level4
-            rows.append({"id": q, "level": code, "level_name": name, "level_question_type": p["question_type"],
-                         "question": g["question"], "ground_truth": g["ground_truth"],
-                         "ground_truth_context": g["context"], "ontology_context": context,
-                         "ontology_chunk_ids": chunk_ids, "coverage": p["coverage"],
-                         "terms_found": "; ".join(terms)})
-    for r in rows:
-        r["question_type"] = r.pop("level_question_type")
+                    level4 = row
+            elif code == "5" or q not in no_rule:
+                row = {"context": list(l5["ontology_context"]), "chunk_ids": l5_ids, "terms": [],
+                       "answer": l5["ontology_answer"]}
+            else:
+                row = level4
+            rows.append({**base, "level": code, "level_name": name, **row})
+
     if write:
         RESULTS.mkdir(parents=True, exist_ok=True)
+        if run:  # keep level 5 with the delivery, in the team's columns
+            l5 = pd.read_parquet(l5_path).assign(method=NAMES["5"])
+            l5[TEAM_COLUMNS].to_parquet(LEVEL5_FILE, index=False)
+            l5_info["copied_from"] = l5_info.get("run")
+            (RESULTS / "level5_source.json").write_text(json.dumps(l5_info, indent=2, ensure_ascii=False), encoding="utf-8")
         columns = ["id", "level", "level_name", "question_type", "question", "ground_truth", "ground_truth_context",
-                   "ontology_context", "ontology_chunk_ids", "coverage", "terms_found"]
-        write_csv(RESULTS / "levels_eval.csv", rows, columns)
-        names = {"1": "level1_cv", "2": "level2_metadata", "3": "level3_taxonomy", "4": "level4_thesaurus",
-                 "5": "level5_ontology", "5h": "level5h_ontology_with_fallback"}
+                   "ontology_context", "ontology_chunk_ids", "coverage", "pieces", "terms_found"]
+        flat = [{"id": r["id"], "level": r["level"], "level_name": r["level_name"], "question_type": r["question_type"],
+                 "question": r["question"], "ground_truth": r["ground_truth"],
+                 "ground_truth_context": json.dumps(r["ground_truth_context"], ensure_ascii=False),
+                 "ontology_context": json.dumps(r["context"], ensure_ascii=False),
+                 "ontology_chunk_ids": json.dumps(r["chunk_ids"]), "coverage": r["coverage"], "pieces": r["pieces"],
+                 "terms_found": "; ".join(r["terms"])} for r in rows]
+        write_csv(RESULTS / "levels_eval.csv", flat, columns)
         for code, _ in LEVELS:
-            write_csv(RESULTS / f"{names[code]}.csv", [r for r in rows if r["level"] == code], columns)
+            write_csv(RESULTS / f"{NAMES[code]}.csv", [r for r in flat if r["level"] == code], columns)
+            team = [{"question_id": r["id"], "method": NAMES[code], "level": r["difficulty"], "question": r["question"],
+                     "ground_truth": r["ground_truth"], "ground_truth_context": r["ground_truth_context"],
+                     "ontology_answer": r["answer"], "ontology_context": r["context"],
+                     "context_passage_ids": r["chunk_ids"], "coverage": r["coverage"]}
+                    for r in rows if r["level"] == code]
+            if code != "5":  # level 5 is the run's own file, copied above
+                pd.DataFrame(team)[TEAM_COLUMNS].to_parquet(RESULTS / f"ontology_eval_{NAMES[code]}.parquet", index=False)
+        write_csv(RESULTS / "levels_scores.csv", score(rows), SCORE_COLUMNS)
     return rows
+
+
+# ------------------------------------------------------------------------------------------------ our own metric
+
+SCORE_COLUMNS = ["level", "level_name", "group", "questions", "recall", "precision", "f1", "full_evidence_sets",
+                 "mean_pieces"]
+
+
+def gold() -> dict:
+    with open(paths.QUESTIONS / "ground_truth_passages.csv", encoding="utf-8", newline="") as f:
+        return {r["id"]: {"ids": {c for grp in json.loads(r["context_passage_ids"]) for c in grp},
+                          "sets": [set(x) for x in json.loads(r["evidence_sets"])],
+                          "eligible": r["retrieval_score_eligible"] == "true"} for r in csv.DictReader(f)}
+
+
+def score(rows: list[dict]) -> list[dict]:
+    """Recall, precision and F1 of the chunk ids per question, averaged; full evidence sets. Per level, overall and
+    per question type. The same metric as evaluation/consistency.py (the team lead scores the context separately)."""
+    g = gold()
+    out = []
+    for code, name in LEVELS:
+        per = {}
+        for r in rows:
+            if r["level"] != code or not g[r["id"]]["eligible"]:
+                continue
+            gq, pred = g[r["id"]], set(r["chunk_ids"])
+            hit = len(pred & gq["ids"])
+            rec, prec = hit / len(gq["ids"]), (hit / len(pred) if pred else 0.0)
+            f1 = 2 * rec * prec / (rec + prec) if rec + prec else 0.0
+            m = (rec, prec, f1, any(x <= pred for x in gq["sets"]), len(pred))
+            for group in ("all", r["question_type"]):
+                per.setdefault(group, []).append(m)
+        for group, ms in per.items():
+            n = len(ms)
+            out.append({"level": code, "level_name": name, "group": group, "questions": n,
+                        "recall": round(sum(m[0] for m in ms) / n, 3), "precision": round(sum(m[1] for m in ms) / n, 3),
+                        "f1": round(sum(m[2] for m in ms) / n, 3), "full_evidence_sets": sum(m[3] for m in ms),
+                        "mean_pieces": round(sum(m[4] for m in ms) / n, 1)})
+    return out
 
 
 def write_csv(path: Path, rows: list[dict], columns: list[str]) -> None:
@@ -267,5 +373,6 @@ def write_csv(path: Path, rows: list[dict], columns: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    # python evaluation/levels.py   retrieval per level -> evaluation/results/levels/
-    run_levels()
+    # python evaluation/levels.py                                          reuse the delivered level 5
+    # python evaluation/levels.py evaluation/runs/ontology_check/ontology_r1  level 5 from this ontology-method run
+    run_levels(run=_sys.argv[1] if len(_sys.argv) > 1 else None)

@@ -33,6 +33,11 @@ helps**. For example, if level 2 finds the right page where level 1 did not, the
 
 Levels 1-4 only **find** text; they do not write an answer. Only level 5 gives a real answer.
 
+**Everything is automatic.** Levels 1-4 use no LLM at all. Level 5 is the new **ontology** method (router, fact path,
+case path; `answer/llm_ontology.py`) with the automatic LLM translation: no hand-made (curated) translation is used.
+Every level hands over **the same number of policy pieces** per question as level 5 does, so no level wins by
+handing over more.
+
 **Why it matters.** It shows which parts of the ontology are worth the effort: a building block that adds little needs
 little investment; one that makes a big difference is where the value is.
 
@@ -56,8 +61,11 @@ One question followed through all five levels, to show the technique of each. Th
 The answer needs four policy pieces, all in section 5.5.12 (houseboats): **A** what counts as a houseboat, **B**
 maximum 90% of the boat and the mooring, **C** interest-only not allowed, **D** repay within the expected lifespan.
 
-**Levels 1-4 do not answer the question.** They only pick 5 pieces of the policy text that might hold the answer;
+**Levels 1-4 do not answer the question.** They only pick pieces of the policy text that might hold the answer;
 the evaluation checks whether those are the right pieces. Only level 5 works out an answer.
+
+To keep the walk-through readable it looks at the **top 5 pieces** of each level. The delivered files give every
+level as many pieces as level 5 hands over for that question (47 for this case question; see "Results" below).
 
 ### Level 1: word list (controlled vocabulary)
 
@@ -83,7 +91,10 @@ the evaluation checks whether those are the right pieces. Only level 5 works out
 
    A piece's score is the sum of the weights of the words it contains (the technical name of the weight: IDF,
    inverse document frequency).
-4. **Hand over the top 5 pieces**, with the definitions of the highlighted words.
+   **Ties:** when two pieces have the same score, the one that mentions the words more densely (more hits per word
+   of the piece) goes first. Before 13 December ties were broken by file order, which made level 1 look worse than it
+   is (S01: 26 pieces tied and the answer was missed).
+4. **Hand over the top pieces**, with the definitions of the highlighted words.
 
 Result: piece D (about 19 points: it contains five of the words) is found. A and B contain only "houseboat" and
 "mooring" (7.78 points) and end at places 7 and 8; C, the one sentence "Interest-only borrowing is not allowed",
@@ -116,10 +127,9 @@ kind of valuation method".
 points too ("collateral type" comes from chapter 5, so all 82 pieces of chapter 5 get a small push). Lines like
 "houseboat is a kind of collateral type" are added to what is handed over.
 
-Result: every piece rises a little and C comes closer to the top 5. In the saved run of 6 December C got in at
-place 5 (**4 of 4**). In a run with today's model it ends at place 6: since Bijlage 3 was added, "valuation report" is
-also a document type, and its family word "document type" pushes a document-list piece up. Adding words to the
-vocabulary changes what the search finds.
+Result: every piece rises a little, but C stays at place 6: **3 of 4**. (In the first version, of 6 December, C got
+in at place 5. Since Bijlage 3 was added, "valuation report" is also a document type, and its family word "document
+type" pushes a document-list piece up. Adding words to the vocabulary changes what the search finds.)
 
 It helps when the family word leads to the right section; it hurts when the family word is general (S01: "mortgage
 loan with a third party is a kind of loan" pulls in interest-only pieces above the answer).
@@ -135,17 +145,17 @@ makes "loan" and "loan part" related.
 Result for the houseboat question: **nothing changes.** None of its words has a related word, so the 5 pieces are
 the same as at level 3. That is typical: only 70 of the 670 terms have a related word. Where it does change something
 (S01: "loan" is related to "loan part" and "home"), it mostly brings in general pieces: over all 30 questions level 4
-helped 1 and hurt 4.
+helped 0 and hurt 3.
 
 ### Level 5: the full ontology with rules
 
 Levels 1-4 search for text with more and more knowledge about words. Level 5 **does not search for words at all**:
 it treats the question as a case and applies the policy rules to it, the way an underwriter would.
 
-1. **Turn the question into facts:** type of collateral houseboat with a fixed mooring; boat €300,000 and mooring
-   €50,000 (valuation report); expected lifespan 25 years; loan part 1 €80,000 interest-only, 30 years; loan part 2
-   €240,000 repaid monthly, 30 years. In the **curated** version this step was done by hand, once per question, then
-   frozen: that is why level 5 is a best case. In the LLM version an LLM does it.
+1. **Decide the kind of question and turn it into facts.** An LLM first decides: a fact question (look up one or a
+   few rules) or a case (a customer's situation to check). This one is a case, so the LLM turns it into facts: type of
+   collateral houseboat with a fixed mooring; boat €300,000 and mooring €50,000 (valuation report); expected lifespan
+   25 years; loan part 1 €80,000 interest-only, 30 years; loan part 2 €240,000 repaid monthly, 30 years.
 2. **Pick the rules that apply:** maximum loan for the collateral, interest-only allowed for the type, term allowed
    for the type, conditions of the type. Each carries its limits as data (houseboat: at most 90% of boat and mooring;
    interest-only not allowed; within the lifespan, mooring within 20 years).
@@ -157,22 +167,22 @@ it treats the question as a case and applies the policy rules to it, the way an 
    outcomes, and **the policy pieces linked to those rules** (recorded when each rule was built). The pieces are not
    found by searching: they come with the rules.
 
-Result: **4 of 4**, and the answer itself: the €315,000 maximum, three broken rules and the two missing facts, just
-as the expected answer says.
+Result (automatic run of 13 December): **4 of 4**, and the answer itself: the €315,000 maximum against €320,000,
+interest-only not allowed, the term too long for the boat and the mooring, plus the missing facts in the context.
 
 | | levels 1-4 | level 5 |
 |---|---|---|
 | how pieces are chosen | by matching words | by the rules that apply to the case |
-| needed pieces found | 1 to 4 of 4 | 4 of 4 |
-| pieces handed over | 5 | 11 (every piece linked to the rules used) |
+| needed pieces found (top 5) | 1 to 3 of 4 | 4 of 4 |
+| pieces handed over | as many as level 5 | 47 (every piece linked to the rules used) |
 | works out the answer? | no | yes |
 
-Two caveats: step 1 was done by hand (a best case), and level 5 hands over more pieces, so a fair comparison with
-levels 1-4 has to take that into account.
+With 47 pieces each, levels 2-4 also find all the scored pieces of this question: for a case question the rules win
+on the **answer**, not on finding text.
 
 **The whole ladder in one line each:**
 
-- Level 1: highlight the question's official words, Ctrl+F them, hand over the 5 pieces with the most hits.
+- Level 1: highlight the question's official words, Ctrl+F them, hand over the pieces with the most hits.
 - Level 2: + bonus points for pieces in the section a word comes from.
 - Level 3: + also search what the words are a kind of, at half points.
 - Level 4: + also search the words they are connected to, at low points.
@@ -221,64 +231,71 @@ out of the OWL model that steps 3-4 of the build produce, and only 70 of the 670
 show little value, the honest reading is "*this derived* taxonomy adds little". A taxonomy or thesaurus made on
 purpose, as its own build step, could score differently.
 
-## A first reading of the results (12 December 2026)
+## Results (13 December 2026)
 
 Our own metric, not the team lead's scoring: **did each level find the policy pieces that hold the answer?**
 (`answer/questions/ground_truth_passages.csv`). 30 of the 31 questions can be scored; one has no answer pieces in the
-policy. Data: the files in this folder (runs of 6 December).
+policy. Per question: recall (share of the needed pieces found), precision (share of the handed-over pieces that are
+needed) and F1 (one number that combines the two); then averaged. Data: `levels_scores.csv` in this folder.
 
-| level | share of needed pieces found | questions with *all* pieces found | pieces handed over |
-|---|---|---|---|
-| 1 word list | 0.40 | 8 | 5 |
-| 2 + metadata | **0.60** | 12 | 5 |
-| 3 + taxonomy | 0.63 | 13 | 5 |
-| 4 + thesaurus | 0.58 | 11 | 5 |
-| 5 full ontology | **0.94** | 26 | **8.5** |
+Set-up: today's ontology (with Bijlage 2 and 3); level 5 = one run of the automatic ontology method
+(`level5_source.json`); every level gets the same number of pieces per question as level 5 (on average 16.8: 2.8 for
+the fact questions, up to 47 for the cases); ties broken fairly.
 
-Per step, question by question:
+| level | recall | precision | **F1** | questions with all pieces found |
+|---|---|---|---|---|
+| 1 word list | 0.52 | 0.18 | **0.21** | 11 |
+| 2 + metadata | 0.69 | 0.27 | **0.31** | 15 |
+| 3 + taxonomy | 0.75 | 0.32 | **0.36** | 17 |
+| 4 + thesaurus | 0.67 | 0.29 | **0.33** | 14 |
+| 5 ontology (automatic) | 0.80 | 0.36 | **0.41** | 20 |
+
+Level 5h (fall back to level 4 when the translation finds no rule and no lookup) equals level 5 in this run: the
+translation found at least one rule for every question.
+
+Per step, question by question (F1):
 
 | step | better | worse | same |
 |---|---|---|---|
-| 1 → 2 (metadata) | **14** | 2 | 14 |
-| 2 → 3 (taxonomy) | 4 | 1 | 25 |
-| 3 → 4 (thesaurus) | 1 | **4** | 25 |
-| 4 → 5 (ontology) | **17** | 1 | 12 |
+| 1 → 2 (metadata) | **11** | 2 | 17 |
+| 2 → 3 (taxonomy) | 5 | 2 | 23 |
+| 3 → 4 (thesaurus) | 0 | **3** | 27 |
+| 4 → 5 (ontology) | **10** | 4 | 16 |
 
-Per question type (share of needed pieces found):
+Per question type (F1):
 
-| type | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| lookup | 0.50 | 0.82 | 0.82 | 0.75 | 1.00 |
-| coded_filter | 0.33 | 0.52 | 0.55 | 0.55 | 0.94 |
-| judgement | 0.37 | 0.55 | 0.60 | 0.60 | 0.98 |
-| derived | 0.40 | 0.50 | 0.50 | 0.30 | 0.80 |
+| type | questions | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| lookup | 8 | 0.28 | 0.44 | 0.44 | 0.35 | **0.72** |
+| coded_filter | 9 | 0.19 | 0.34 | **0.45** | **0.45** | 0.37 |
+| judgement | 8 | 0.20 | 0.27 | 0.33 | 0.33 | **0.35** |
+| derived | 5 | 0.11 | **0.12** | **0.12** | 0.09 | 0.10 |
 
 **What we believe**
 
-- **Metadata is a real signal.** It helps 14 questions and hurts 2, across every question type, and it is cheap: only
-  "where does this term come from", recorded while building the vocabulary.
-- **The full ontology is the biggest step**, most of all for the case questions (judgement: 0.60 → 0.98).
+- **Metadata is a real signal.** It helps 11 questions and hurts 2, and it is cheap: only "where does this term come
+  from", recorded while building the vocabulary. With a fair tie-break its gain is smaller than in the first reading
+  (0.21 → 0.31 F1), but still the largest step among levels 1-4.
+- **The rules win on fact questions.** For lookups, level 5 almost doubles F1 (0.44 → 0.72): it goes straight to the
+  rule and hands over its piece, with little noise.
+- **The thesaurus hurts.** 0 better, 3 worse. The related words, read out of the model's relations, are too general.
 
 **What we do not believe yet**
 
-- **Taxonomy and thesaurus: no signal, only noise.** With 30 questions, "4 better, 1 worse" or "1 better, 4 worse"
-  can be chance. Fairly: *these derived versions* add nothing measurable (they are read out of the model, not built on
-  purpose; see above).
-- **Level 1 is too low.** Among many tied pieces it picks arbitrarily (S01: 26 pieces tie). Part of the metadata
-  gain is really "metadata breaks the ties"; with a fair tie-break, level 1 would score higher and the metadata step
-  would look smaller.
+- **The taxonomy:** 5 better, 2 worse. A small gain, within what 30 questions can show by chance.
+- **Level 5 on case questions** (judgement, derived): about the same as levels 3-4. With the same (large) budget, word
+  search also finds the needed pieces; level 5's value there is the worked-out answer, which this metric does not
+  score. The team lead's scoring of the context is the better judge for these.
+- **Coded filters:** level 5 is below levels 3-4 (0.37 vs 0.45). Some questions pick the wrong rule (C06, C07, UC8-06):
+  the LLM translation, not the ontology, is the first suspect.
 
-**What is inflated**
+**Limits.** One run of level 5 (run-to-run variation of the LLM is about 3 F1 points); 30 questions; the
+question-type tags are a first draft.
 
-- **Level 5's 0.94 is not a fair comparison yet:** it hands over 8.5 pieces instead of 5 (more chances to hit), and it
-  is the **curated** translation, prepared by hand with the expected answers visible: a best case, not what a product
-  would do. The direction of the jump from 4 to 5 is real; its size is too large. The real-world number needs the LLM
-  translation.
-
-**Overall.** There is enough signal for a story: the vocabulary with metadata is cheap and clearly helps; the rules
-are where the big value is; taxonomy and thesaurus, as we have them, add nothing yet. Before the numbers are relied
-on, fix three things: (1) a fair tie-break at level 1; (2) the same number of pieces at every level; (3) report per
-question type, with the curated level 5 clearly labelled as a best case.
+**What changed since the first reading (12 December).** Level 5 was then the curated (hand-made) translation, a best
+case, and scored 0.94 recall with 8.5 pieces against 5 for the other levels; level 1 broke ties by file order; the
+ontology did not yet include Bijlage 2. All three are fixed above, so the numbers are not comparable with that
+reading.
 
 ## The method
 
@@ -292,22 +309,33 @@ block adds. This is retrieval only: no answers are generated here.
 | 2 | + metadata | + the chunks in the policy sections the terms come from |
 | 3 | + taxonomy | + the chunks of broader and narrower terms |
 | 4 | + thesaurus | + the chunks of related terms |
-| 5 | + ontology and KG | classes, rules and the case facts, with reasoning in RDFox (the earlier `ontology_eval.csv`) |
-| 5h | + ontology and KG, with fallback | level 5 where the ontology covers the question, level 4 where it does not |
+| 5 | + ontology and KG | the automatic ontology method: an LLM routes the question (fact or case), picks the rules and, for a case, the facts; RDFox reasons |
+| 5h | + ontology and KG, with fallback | level 5, or level 4 when the translation found no rule and no lookup |
 
-Levels 1-4 use no RDFox and no LLM, and return the top 5 chunks. Level 5 returns the chunks of the rules it used
-(1 to 8). The context of each level contains what that level knows: term definitions (1), plus term metadata (2),
+Levels 1-4 use no RDFox and no LLM. Level 5 returns the chunks of the rules it used (1 to 47); levels 1-4 return the
+same number of chunks for that question (the `pieces` column). The context of each level contains what that level knows: term definitions (1), plus term metadata (2),
 plus taxonomy (3) and thesaurus (4) relations, plus the text of the retrieved chunks. Level 5's context holds the
 facts, rule limits, derived values and findings from RDFox: the outcome of the reasoning, not only text.
 
 ## Files
 
+**For the team lead (scoring):** `ontology_eval_level1_cv.parquet` ... `ontology_eval_level5h_ontology_with_fallback.parquet`,
+one per level, with the same columns as the other results (`question_id, method, level, question, ground_truth,
+ground_truth_context, ontology_answer, ontology_context, context_passage_ids, coverage`). `method` is the level's
+name; `level` is the question's difficulty (easy, medium, hard), as in the other files. `ontology_answer` is empty for
+levels 1-4 (they only retrieve). Level 5's file is the ontology-method run itself.
+
+**For reading:**
+
 - `levels_eval.csv`: all levels in one file, with a `level` column (31 questions x 6 levels = 186 rows).
 - `level1_cv.csv` ... `level5h_ontology_with_fallback.csv`: the same rows, one file per level.
+- `levels_scores.csv`: our own metric per level, overall and per question type.
+- `level5_source.json`: which run level 5 comes from (date, model, prompt versions).
 
-Columns: `id, level, level_name, question_type, question, ground_truth, ground_truth_context, ontology_context,
-ontology_chunk_ids, coverage, terms_found`. `ontology_context` and `ontology_chunk_ids` are JSON lists.
-`terms_found` lists the vocabulary terms found in the question (levels 1-4).
+Columns of the csv files: `id, level, level_name, question_type, question, ground_truth, ground_truth_context,
+ontology_context, ontology_chunk_ids, coverage, pieces, terms_found`. `ontology_context` and `ontology_chunk_ids` are
+JSON lists. `pieces` is the number of pieces every level may hand over for that question. `terms_found` lists the
+vocabulary terms found in the question (levels 1-4).
 
 **What differs between the level files.** Only the context; the question and the expected answer are the same in
 every file.
@@ -316,15 +344,15 @@ every file.
 |---|---|---|
 | `id`, `question`, `question_type`, `ground_truth`, `ground_truth_context`, `coverage` | same | the question and the expected answer do not change |
 | `level`, `level_name` | different | only the label of the level |
-| `terms_found` | same in levels 1-4, empty at level 5 | levels 1-4 all start by finding the same terms in the question; level 5 finds them another way (curated) |
+| `terms_found` | same in levels 1-4, empty at level 5 | levels 1-4 all start by finding the same terms in the question; level 5 uses an LLM instead |
 | **`ontology_context`** | **different** | **what each level hands over: the result** |
 | **`ontology_chunk_ids`** | **different** | **which policy pieces were found** |
 
 Every level finds the same terms; what changes is what it does with them: level 1 looks for pieces that contain those
 words, level 2 also in the policy sections the terms come from, level 3 also under broader and narrower terms, level 4
-also under related terms, and level 5 uses the full ontology with rules. Example, S01: the piece with the answer
-(AB-1.1, "the term of a loan is at most 30 years") is first at level 2 and third at level 3, because the taxonomy term
-"mortgage loan with a third party" pulls two interest-only pieces above it. That difference is only in
+also under related terms, and level 5 uses the full ontology with rules. Example, S01 (one piece allowed): the piece
+with the answer (AB-1.1, "the term of a loan is at most 30 years") is first at level 2 but not at level 3, because the
+taxonomy term "mortgage loan with a third party" pulls an interest-only piece above it. That difference is only in
 `ontology_context` and `ontology_chunk_ids`, the two columns that are scored.
 
 `question_type` follows the slide from Connected Data London: `lookup` (one stated fact), `coded_filter` (depends on
@@ -336,12 +364,14 @@ draft (9 / 9 / 5 / 8 questions).
 1. **Chunk ids are from `passages.parquet` chunking `structure-v2`** (`69ec6e3ca84c53de:` for the Acceptatiebeleid,
    `56a37c6a2b59092e:` for the Beheerbeleid): the same chunks as `ground_truth_nl_30_linked.csv`, so the ids can be
    scored directly. All 73 chunk ids of the ground truth are in this file.
-2. **Level 5 is "oracle".** Its question routing and case facts are a curated translation, prepared per question by
-   an AI coding assistant (Claude) working with the project owner, with the expected answers visible and tested in RDFox; levels 1-4 are fully automatic
-   (the same text matching for every question). Label level 5 that way when comparing.
-3. **The whole policy is modelled: the Acceptatiebeleid and the Beheerbeleid.** The vocabulary and the ontology cover these chapters only, so questions
+2. **Every level is automatic.** Levels 1-4: the same text matching for every question, no LLM. Level 5: the
+   ontology method with the automatic LLM translation (`openai/gpt-oss-120b` on Groq), **one run**; the LLM varies a
+   little from run to run (about 3 F1 points), so small differences at level 5 are not meaningful yet.
+3. **Every level hands over the same number of pieces per question** (the number level 5 hands over), so recall and
+   precision can be compared across levels.
+4. **The whole policy is modelled: the Acceptatiebeleid and the Beheerbeleid.** The vocabulary and the ontology cover these chapters only, so questions
    about other chapters find few or no terms at every level. Report the scores by `coverage` too.
-4. **Score chunk ids and context.** Chunk ids show whether a level found the right part of the policy. Only the
+5. **Score chunk ids and context.** Chunk ids show whether a level found the right part of the policy. Only the
    context shows that level 5 already contains the conclusion (for example the computed maximum, or which rule an
    application breaks).
 
@@ -353,12 +383,17 @@ draft (9 / 9 / 5 / 8 questions).
   lenen`), and a word of 5 letters or fewer must match with the same capitals (`Basis` is not `op basis van`).
 - **Ranking chunks:** a term counts more the rarer it is in the chunks (idf). Level 1: the chunk contains the term.
   Level 2: also, the chunk is in a policy section the term comes from. Level 3: broader and narrower terms count
-  half. Level 4: related terms count 0.3.
+  half. Level 4: related terms count 0.3. Ties: the chunk that mentions the terms more densely first, then file order.
 - **Taxonomy and thesaurus come from the model:** broader = superclass, or the class of a fixed value; related = two
   terms that a relation of the model connects (for example loan, secured by, property). Our vocabulary has no
   related terms of its own, so the thesaurus level is thin. That is a finding too.
-- **The vocabulary:** `model/vocabulary.csv` (273 terms, with definitions, sources, status, broader,
+- **The vocabulary:** `model/vocabulary.csv` (670 terms, with definitions, sources, status, broader,
   narrower and related). It is the same vocabulary as in the ontology.
 
-Code: `evaluation/levels.py`. Run: `python -c "import levels; levels.run_levels()"` (needs `passages.parquet`; set
-`PASSAGES=/path/to/passages.parquet` if it is not found).
+Code: `evaluation/levels.py`. Run, from the `ontology` folder:
+
+- `python evaluation/levels.py evaluation/runs/<folder>/ontology_r1`: level 5 from that ontology-method run
+  (`python evaluation/consistency.py ontology 1` makes one; needs RDFox and `GROQ_API_KEY`);
+- `python evaluation/levels.py`: levels 1-4 again, reusing the delivered level 5.
+
+Levels 1-4 need `passages.parquet` (set `PASSAGES=/path/to/passages.parquet` if it is not found), no RDFox, no LLM.

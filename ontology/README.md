@@ -133,8 +133,9 @@ not in its context or the question; empty for all 31), for checking the pipeline
 
 `evaluation/levels.py` retrieves for every question at six levels, one per building block of the ontology pipeline:
 vocabulary, + metadata, + taxonomy, + thesaurus, + ontology and KG, and + ontology with a fallback. The results,
-for scoring retrieval per level, are in `evaluation/results/levels/` (see `evaluation/results/levels/LEVELS.md`). Levels 1-4 need
-`passages.parquet` (the team's chunks) but no RDFox.
+for scoring retrieval per level, are in `evaluation/results/levels/` (see `evaluation/results/levels/LEVELS.md`). Level 5 is the
+automatic ontology method (`answer/llm_ontology.py`), read from one run; every level hands over the same number of pieces
+per question. Levels 1-4 need `passages.parquet` (the team's chunks) but no RDFox and no LLM.
 
 ## Consistency: curated vs. automatic LLM translation
 
