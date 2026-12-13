@@ -60,9 +60,31 @@ amount?"*). The rule that holds the answer, ChangeInterestOnly, was not chosen b
 missing fact ("the interest-only mortgage must get an end date"), so its piece no longer comes along. A better rule
 choice would bring it back.
 
-Note for comparisons: the case path of the ontology method is the automatic assemble, so the same fix would help
-assemble too. The 0.41 vs 0.34 comparison of the two methods in `evaluation/runs/ontology_check/` was made before this
-fix; compare them again with the fix on both before concluding which method is better.
+**The same fix for the automatic assemble, and a fair comparison.** The case path of the ontology method is the
+automatic assemble, so assemble got the same fix (`PIECES = "broken"` in `answer/llm_translation_v2.py`; sparql and
+rdfox unchanged). Measured with the same translations as its run before (`consistency.py llm2 1 --reuse
+evaluation/runs/ontology_check/llm2_r1`, output in `evaluation/runs/assemble_pieces/`):
+
+| 31 test questions | recall | precision | **F1** | all pieces found | pieces handed over |
+|---|---|---|---|---|---|
+| assemble, before | 0.842 | 0.267 | 0.338 | 21 | 21.6 |
+| **assemble, after** | 0.814 | 0.415 | **0.501** | 20 | 8.9 |
+| **ontology, after** | 0.787 | 0.451 | **0.527** | 20 | 7.7 |
+| sparql (no change) | 0.772 | 0.426 | 0.501 | 18 | 8.2 |
+
+Assemble: 14 questions better, 0 worse; three lost a needed piece (UC7-01, Q1, Q2), for the same reason as Q2 above.
+
+**With the fix on both, the ontology method and assemble are about equal:** F1 0.53 against 0.50, 6 questions better,
+6 worse, 18 the same. The 2.6-point gap is within the run-to-run variation of the LLM (about 3 points). Per path:
+
+| path | assemble F1 (pieces) | ontology F1 (pieces) | what differs |
+|---|---|---|---|
+| fact (20) | 0.515 (9.3) | 0.550 (7.2) | ontology hands over less, but also finds a little less (recall 0.76 vs 0.82) |
+| case (10) | 0.473 (8.0) | 0.483 (8.8) | the same translation method; the small difference is the LLM varying between runs |
+
+**What this means.** Most of the earlier "ontology beats assemble" (0.41 vs 0.34) was this pieces problem, not the
+router. The router's real value is now small: fewer pieces on fact questions, at the cost of a little recall. Only
+the 3-run freeze can tell whether the remaining 2.6 points are real.
 
 ## 2. Wrong or missing case facts (prompt)
 
@@ -123,7 +145,8 @@ Cheap fix: always put the handful of general rules in the shortlist (maximum loa
 
 ## What to fix, in order
 
-1. ~~**Only the pieces of broken rules**~~ **Done**: F1 0.41 → 0.53 on the 31 test questions (section 1).
+1. ~~**Only the pieces of broken rules**~~ **Done**, for the ontology method and the automatic assemble: F1 0.41 →
+   0.53 and 0.34 → 0.50 on the 31 test questions; the two methods are now about equal (section 1).
 2. **The case-facts prompt** (`translate_v2.md`): the four rules above. Check on these practice questions: the 4 wrong
    verdicts and UC1-03 / UC4-02.
 3. **Always include the general rules in the shortlist** (code, small).

@@ -103,7 +103,7 @@ Not every error is a prompt problem:
 | the router sends a case down the fact path | T05, M05 (UC2-04 too, but the escalation caught it) | prompt (`translation/prompts/route.md`) |
 | wrong rule picked | C06, C07, UC8-06 | prompt, **or** the right rule wasn't in the shortlist the LLM sees (code, not prompt) |
 | wrong or invented case facts | UC1-01 (loan split, date of birth) | prompt (`translation/prompts/translate_v2.md`) |
-| case answers hand over too many pieces (up to 47) | most case questions | design: hand over only the pieces of rules that were broken. **Done for the ontology method** (`PIECES = "broken"`): F1 0.41 → 0.53, see `evaluation/DIAGNOSIS.md` |
+| case answers hand over too many pieces (up to 47) | most case questions | design: hand over only the pieces of rules that were broken. **Done for the ontology method and the automatic assemble** (`PIECES = "broken"`): F1 0.41 → 0.53 and 0.34 → 0.50, see `evaluation/DIAGNOSIS.md` |
 | final answer wording | — | `translation/prompts/answer.md`; matters less when only the context is scored |
 
 ### What to do first

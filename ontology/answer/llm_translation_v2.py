@@ -34,6 +34,7 @@ CORE, POL, CASE = v1.CORE, v1.POL, v1.CASE
 PEOPLE = "https://spec.edmcouncil.org/fibo/ontology/FND/AgentsAndPeople/People/"
 VOTES = 3
 SHORTLIST = 25
+PIECES = "broken"  # assemble: policy pieces only from the chosen and the broken rules (evaluation/DIAGNOSIS.md, section 1)
 
 
 # ----------------------------------------------------------------------------------------------- the ontology
@@ -245,7 +246,8 @@ def settings() -> dict:
             "version": 2, "votes": VOTES, "shortlist": SHORTLIST, "correction_rounds": 1,
             "translate_prompt": "translation/prompts/translate_v2.md", "translate_prompt_sha": v1.sha(PROMPT.read_text(encoding="utf-8")),
             "answer_prompt": "translation/prompts/answer.md (unchanged)", "answer_prompt_sha": v1.sha(v1.answer_prompt()),
-            "competency_questions_sha": v1.sha(CQ_FILE.read_text(encoding="utf-8"))}
+            "competency_questions_sha": v1.sha(CQ_FILE.read_text(encoding="utf-8")),
+            "pieces": PIECES + " (assemble)"}
 
 
 # ----------------------------------------------------------------------------------------------- checking

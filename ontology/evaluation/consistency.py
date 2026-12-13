@@ -120,7 +120,7 @@ def run(translation: str, n: int) -> None:
                 else:
                     holder["id"] = q["id"]
                     r = qa.run_question_llm(rec, q, translations[q["id"]], writer,
-                                            pieces=getattr(module, "PIECES", "all") if method == "ontology" else "all")
+                                            pieces=getattr(module, "PIECES", "all") if method in ("ontology", "assemble") else "all")
                 rows.append(eval_row(q, method, r, translation, i))
             qa.write_parquet(out / f"ontology_eval_{method}.parquet", rows)
             print(f"{out.name} {method}: {len(rows)} questions")
