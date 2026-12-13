@@ -193,3 +193,39 @@ again invented) and UC1-03 (the two values again without "boat / mooring", so no
    "boat / mooring" (`core:ofPart`) goes on the **values**, not on the loan parts; keep the request itself (for
    example "requests diplomat letting", `core:requestsChange`) when the question says what the customer wants; one
    short example with a renovation cost as a financing purpose.
+
+## Facts prompt, iteration 2 (13 December 2026)
+
+Changes: (1) the ontology fix of rule O6 (a known valuer with an unknown report detail is a missing fact, not a
+violation; approved, see `modelling/build_log.md`); (2) four more prompt instructions: a valuer only when the question
+names one (a desktop valuation is a method); "boat / mooring" (`core:ofPart`) on the values, never on loan parts;
+keep what the customer asks for (`core:requestsChange`); one example with a renovation cost as a financing purpose
+(a necessary improvement, not energy measures, so it does not copy a test question). Run:
+`python evaluation/diagnose.py facts_v2`.
+
+| run | right verdicts (accept / reject / explain) | invented "no" facts |
+|---|---|---|
+| first diagnosis (`dev_r1`) | 24 of 31 | 21 |
+| iteration 1 (`facts_v1`) | 22 of 31 | 4 |
+| **iteration 2 (`facts_v2`)** | **25 of 31** | 5 |
+
+Right now, **and for the right reason** (the facts were checked): UC3-07 (desktop valuation, no invented valuer),
+UC6-01 and UC6-04 (diplomat clause: the request is kept, no invented "no"), UC8-02 and UC8-05 (recreation home: the
+NRVT valuer is written and the fixed rule says "unknown" for the report model), UC5-02. The calculations improved
+too: UC1-03 now gives the houseboat maximum, €315,000 (270,000 + 45,000); UC4-02 now has every fact of the question
+(values before and after, €45,000 for energy measures as a financing purpose). It still gives no extended maximum,
+because the policy needs a fact the question does not give (whether there are other works besides the energy
+measures), so the rules report it as unclear. That is the right outcome.
+
+Still wrong (6):
+
+| question | why | fixed by |
+|---|---|---|
+| UC1-04 houseboat, 25 years | one loan for boat and mooring; the 20-year mooring limit is only checked per loan part | ontology question (see section 2) |
+| UC1-05 houseboat, 20 years | this time the LLM left "boat / mooring" off the values (it did write them in UC1-03 and UC1-04 of the same run) | run-to-run variation of the LLM; the votes do not catch it |
+| UC8-03 chalet, the seller lives there | new: the LLM wrote that the **seller** owns the home, so "the applicant is not the owner" and "the owner is not a debtor" | prompt: describe the situation after the purchase (a next iteration) |
+| UC2-03, UC5-03 | not errors (section 5) | — |
+| UC5-04 | a general question ("may a customer combine ...?") without customer facts, so no verdict | not an error, like UC5-03 |
+
+**Next:** run the 31 test questions once as a checkpoint (`consistency.py ontology 1` and `llm2 1`), to see whether
+the practice-question gains carry over. Then decide whether a third iteration is worth it, or freeze with 3 runs.

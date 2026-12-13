@@ -102,7 +102,16 @@ Rules for the facts:
   (`core:hasPurpose` with `core:purposeAmount`). Do not add details the question does not give (no kind of measure,
   no product) to fill a node.
 - **A named thing gets its own fixed value**: a named valuer or report type (NRVT, E.M.C.I., ...) is `core:byValuer`
-  with that valuer, not another property that sounds similar. Look it up in the fixed values below.
+  with that valuer, not another property that sounds similar. Look it up in the fixed values below. Write a valuer
+  **only when the question names one**: a desktop valuation (Calcasa) is a method (`core:byMethod core:ByDesktop`),
+  not a valuer.
+- **Values per part go on the values.** `core:ofPart` (boat, mooring) is a property of a `core:PropertyValue`, never
+  of a loan part. A houseboat with a boat value and a mooring value always gets two value nodes, each with its
+  `core:ofPart`. Link a loan part to a part (`core:forValuePart`) only when the question says which loan finances
+  which part.
+- **Keep what the customer asks for.** When the question says the customer wants a change or an arrangement (letting
+  under the diplomat clause, extending the term, ...), write it (`core:requestsChange core:Chg...`): without it, the
+  rules for that request do not run.
 - If a rule card lists a fact that the question states, add it, on the node the card says (domain -> range).
 - Amounts are decimals (`400000.0`), shares are decimals (`0.3`), counts and months are integers, yes/no is
   `true` / `false`. A term in years is months (30 years = `360`). If only a year is given, use 1 January of that year.
@@ -129,6 +138,11 @@ Question: "Twee aanvragers, geboren op 1 maart 1990 en 1 mei 1992, kopen samen e
 (taxatierapport). Ze lenen € 300.000 annuïtair over 30 jaar. Een opstalverzekering is er nog niet. Kan de lening zo?"
 {"rules": ["BuildingInsurance", "MaxTerm"], "lookups": [{"term": "core:Apartment"}],
  "facts": "ex:aanvraag a core:Application ; core:hasApplicant ex:aanvrager1, ex:aanvrager2 ; core:requestsLoan ex:lening ; core:concernsProperty ex:woning ; core:buildingInsurance false .\nex:aanvrager1 a people:Person ; core:dateOfBirth \"1990-03-01\"^^xsd:date .\nex:aanvrager2 a people:Person ; core:dateOfBirth \"1992-05-01\"^^xsd:date .\nex:lening a core:RequestedLoan ; core:securedBy ex:woning ; core:hasDebtor ex:aanvrager1, ex:aanvrager2 ; core:hasPart ex:deel1 .\nex:deel1 a core:LoanPart ; core:partAmount 300000.0 ; core:ofProduct core:AnnuityMortgage ; core:repaidBy core:PeriodicRepayment ; core:termMonths 360 .\nex:woning a core:Property ; core:hasCollateralType core:Apartment ; core:hasValue ex:waarde .\nex:waarde a core:PropertyValue ; core:valueAmount 320000.0 ; core:inSituation core:CurrentSituation ; core:byMethod core:ByReport ."}
+
+Question: "Een woning is € 250.000 waard en na een noodzakelijke verbetering van het dak, die € 15.000 kost,
+€ 260.000 (taxatierapport). De klant leent € 265.000 annuïtair over 30 jaar. Kan dat?"
+{"rules": ["MaximumMortgage"], "lookups": [],
+ "facts": "ex:aanvraag a core:Application ; core:requestsLoan ex:lening ; core:concernsProperty ex:woning .\nex:lening a core:RequestedLoan ; core:securedBy ex:woning ; core:hasPart ex:deel1 ; core:hasPurpose ex:doel1 .\nex:doel1 a core:FinancingPurpose ; core:ofKind core:NecessaryImprovementPurpose ; core:purposeAmount 15000.0 .\nex:deel1 a core:LoanPart ; core:partAmount 265000.0 ; core:ofProduct core:AnnuityMortgage ; core:repaidBy core:PeriodicRepayment ; core:termMonths 360 .\nex:woning a core:Property ; core:hasValue ex:waardeNu , ex:waardeNa .\nex:waardeNu a core:PropertyValue ; core:valueAmount 250000.0 ; core:inSituation core:CurrentSituation ; core:byMethod core:ByReport .\nex:waardeNa a core:PropertyValue ; core:valueAmount 260000.0 ; core:inSituation core:AfterRenovation ; core:byMethod core:ByReport ."}
 
 ## Rule cards (the rules that match the question's words best)
 
