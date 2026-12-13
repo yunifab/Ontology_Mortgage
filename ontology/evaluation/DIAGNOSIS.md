@@ -229,3 +229,31 @@ Still wrong (6):
 
 **Next:** run the 31 test questions once as a checkpoint (`consistency.py ontology 1` and `llm2 1`), to see whether
 the practice-question gains carry over. Then decide whether a third iteration is worth it, or freeze with 3 runs.
+
+## Checkpoint on the 31 test questions (13 December 2026, facts prompt iteration 2)
+
+`consistency.py ontology 1 --runs evaluation/runs/checkpoint_facts_v2`: one run, new translations. Compared with the
+morning run with the pieces fix (`evaluation/runs/ontology_pieces/`).
+
+**Retrieval (our F1 metric): unchanged.** F1 0.527 → 0.527, recall 0.787 → 0.797, 5 questions better, 5 worse. That is
+expected: the facts prompt changes which rules are **broken**, not much which policy pieces are found, and the
+5-up/5-down is the size of the run-to-run variation.
+
+**The verdicts: better.** For the 12 case questions (curated route "case"), the broken rules compared with the
+curated translation (the hand-made reference):
+
+| | same broken rules as the reference | same verdict (anything broken or not) | reference's broken rules missed |
+|---|---|---|---|
+| morning (original prompt) | 9 of 12 | 10 of 12 | 1 |
+| **checkpoint (facts v2)** | **10 of 12** | **12 of 12** | **0** |
+
+For example UC1-01 (the houseboat): the loan is now split as the question says (€80,000 interest-only and €240,000
+annuity) and the values carry "boat / mooring". In the morning it was one €320,000 interest-only part. UC2-01 now finds
+the broken interest-only limit that the morning run missed; UC9-01 no longer reports a type condition that the
+reference does not. Remaining differences: two broken rules that the reference does not report (InterestOnlyMaximum
+in UC1-01, ProductRange in UC2-01).
+
+**Assemble at the checkpoint: not finished.** Groq's spend limit was reached during the run: all 31 translations
+were made and saved (`evaluation/runs/checkpoint_facts_v2/llm2_r1/translations.jsonl`), but the answer-writing calls
+failed. To finish it without translating again, once Groq works:
+`python evaluation/consistency.py llm2 1 --runs evaluation/runs/checkpoint_facts_v2 --reuse evaluation/runs/checkpoint_facts_v2/llm2_r1`.
