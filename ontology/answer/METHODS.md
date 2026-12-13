@@ -22,7 +22,9 @@ question ─► LLM ─► rules ─┤
 | **assemble** | both: sparql's rule text plus rdfox's outcomes | no (uses the translation) |
 | **ontology** | a router first decides: fact question or case. A fact question gets a lighter translation (rules and lookups only); a case gets the same translation as assemble. Then it answers like assemble | yes: the router, plus the translation |
 
-After that, an LLM writes the final answer from the context (prompt `translation/prompts/answer.md`).
+**The pipeline stops at the context.** The team lead does the generation and scores the context. An LLM answer
+writer exists (prompt `translation/prompts/answer.md`) but is off by default (`consistency.py --answers` turns it
+on); `ontology_answer` stays empty.
 
 Code: `ontology_qa.py` (the three methods), `llm_translation_v2.py` (the translation), `llm_ontology.py` (the
 ontology method). Prompts: `translation/prompts/`.
@@ -104,7 +106,6 @@ Not every error is a prompt problem:
 | wrong rule picked | C06, C07, UC8-06 | prompt, **or** the right rule wasn't in the shortlist the LLM sees (code, not prompt) |
 | wrong or invented case facts | UC1-01 (loan split, date of birth) | prompt (`translation/prompts/translate_v2.md`) |
 | case answers hand over too many pieces (up to 47) | most case questions | design: hand over only the pieces of rules that were broken. **Done for the ontology method and the automatic assemble** (`PIECES = "broken"`): F1 0.41 → 0.53 and 0.34 → 0.50, see `evaluation/DIAGNOSIS.md` |
-| final answer wording | — | `translation/prompts/answer.md`; matters less when only the context is scored |
 
 ### What to do first
 
