@@ -11,6 +11,9 @@ answer templates in ontology_qa.py). An upper bound, not a human baseline.
     python consistency.py llm2 3      # 3 runs with the improved LLM translation, version 2 (llm_translation_v2.py)
     python consistency.py ontology 1  # the "ontology" method (llm_ontology.py): router, fact path, case path (v2),
                                       # escalation; automatic only, one method "ontology"
+    Options: --runs <folder> (where the runs go), --reuse <run folder> (take that run's translations: no translation
+    calls), --answers (also let the LLM write an answer; off by default: the product is the context, ontology_answer
+    stays empty for sparql and assemble).
     ... --runs runs/<folder>          # (any command) put the runs in another folder, e.g. to compare on today's model
                                       # without touching the delivered runs
     python consistency.py report      # metrics over all runs in runs/ -> runs/summary.csv, runs/per_question.csv
@@ -67,6 +70,7 @@ METHODS_OF = {"ontology": ("ontology",)}   # the ontology method answers in one 
 ALL_METHODS = qa.METHODS + ("ontology",)
 
 
+ANSWERS = False  # --answers: let the LLM write an answer from the context (off: the pipeline stops at the context)
 REUSE = None  # --reuse <run folder>: take the translations of that run (no translation LLM calls), to test a change after it
 
 
@@ -109,7 +113,8 @@ def run(translation: str, n: int) -> None:
                 for qid, t in translations.items():
                     f.write(json.dumps({"id": qid, **t}, ensure_ascii=False) + "\n")
             holder = {}
-            writer = llm.answer_writer(log, out.name, holder)
+            writer = llm.answer_writer(log, out.name, holder) if ANSWERS else (lambda question, passages, method: "")
+            manifest["answers_written"] = ANSWERS
         for method in methods:
             # the ontology method answers like the automatic assemble: the rules and lookups, with case facts the reasoning
             rec = qa.Recorder(True, rdfox, "assemble" if method == "ontology" else method)
@@ -392,6 +397,9 @@ if __name__ == "__main__":
         RUNS = (HERE / sys.argv[i + 1]).resolve()
         RUNS.mkdir(parents=True, exist_ok=True)
         del sys.argv[i:i + 2]
+    if "--answers" in sys.argv:  # also write an answer with the LLM (not needed: the product is the context)
+        ANSWERS = True
+        sys.argv.remove("--answers")
     if "--reuse" in sys.argv:  # reuse the translations of this run folder, relative to the ontology folder
         i = sys.argv.index("--reuse")
         REUSE = (HERE / sys.argv[i + 1]).resolve()
