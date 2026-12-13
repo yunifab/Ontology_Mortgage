@@ -253,7 +253,24 @@ the broken interest-only limit that the morning run missed; UC9-01 no longer rep
 reference does not. Remaining differences: two broken rules that the reference does not report (InterestOnlyMaximum
 in UC1-01, ProductRange in UC2-01).
 
-**Assemble at the checkpoint: not finished.** Groq's spend limit was reached during the run: all 31 translations
-were made and saved (`evaluation/runs/checkpoint_facts_v2/llm2_r1/translations.jsonl`), but the answer-writing calls
-failed. To finish it without translating again, once Groq works:
-`python evaluation/consistency.py llm2 1 --runs evaluation/runs/checkpoint_facts_v2 --reuse evaluation/runs/checkpoint_facts_v2/llm2_r1`.
+**Assemble at the checkpoint.** Groq's spend limit stopped the first attempt after the 31 translations were saved;
+the run was finished with those same translations (`consistency.py llm2 1 --runs evaluation/runs/checkpoint_facts_v2
+--reuse evaluation/runs/checkpoint_facts_v2/llm2_r1`; the translations file is unchanged, but the log of the
+translation calls was overwritten by the answer calls).
+
+| 31 test questions, checkpoint | recall | precision | **F1** | case verdicts as the reference | reference's broken rules missed |
+|---|---|---|---|---|---|
+| assemble, morning (with the pieces fix) | 0.814 | 0.415 | 0.501 | 11 of 12 | 1 |
+| **assemble, checkpoint** | 0.807 | 0.448 | **0.513** | 10 of 12 | 0 |
+| **ontology, checkpoint** | 0.797 | 0.452 | **0.527** | 12 of 12 | 0 |
+| sparql, checkpoint | 0.753 | 0.454 | 0.509 | — | — |
+
+Assemble's facts improved in the same way (UC1-01 now has the right loan split, so TermForType is found; UC2-01 lost
+the extra ProductRange), but one new mistake cost a verdict: UC9-01 (*"a houseboat with a fixed mooring rented from
+the municipality ..."*) got "mooring not secured", although a mooring rented from the municipality counts as secured.
+The ontology method's run read the same question correctly. That is the LLM varying between runs, and a candidate
+for the next prompt iteration (a mooring rented from a government body is secured), to be tried on practice
+questions first.
+
+**Overall:** the two methods stay about equal on F1 (0.53 vs 0.51, 6 questions better, 5 worse); the facts prompt made
+the verdicts better for both. These are single runs: the 3-run freeze decides.
