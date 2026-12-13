@@ -159,13 +159,23 @@
 [?h, pol:reportOK, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqNWWIOrLAVSecond], [?h, pol:reportValue, ?pv], [?pv, core:inLetState, true], [?pv, core:byValuer, core:ValuerLAV], [?pv, core:secondValuerStatement, true] .
 [?h, pol:reportFactsKnown, true] :- [?h, pol:reportValue, ?pv], [?pv, core:byValuer, ?k] .
 [?h, pol:reportFactsKnown, true] :- [?h, pol:reportValue, ?pv], [?pv, core:nwwiValidated, ?n] .
+# The valuer is known, but a further fact the requirement needs is not given: unknown, not violated (missing is not violated)
+[?h, pol:reportDetailUnknown, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, pol:ReqNRVTModel], [?h, pol:reportValue, ?pv],
+    [?pv, pol:nrvtValuer, true], NOT EXISTS ?m IN [?pv, core:residentialModel, ?m] .
+[?h, pol:reportDetailUnknown, true] :- [?h, pol:policyType, ?t], [?t, pol:requiredValuation, ?r], FILTER(?r = pol:ReqLAVSecond || ?r = pol:ReqLAVOrBusinessSecond),
+    [?h, pol:reportValue, ?pv], [?pv, core:byValuer, ?k], FILTER(?k = core:ValuerLAV || ?k = core:ValuerBusiness),
+    NOT EXISTS ?x IN [?pv, core:secondValuerStatement, ?x] .
 [?h, pol:splitType, true] :- [?h, pol:policyType, ?t], [?p, pol:forType, ?t] .
 [?h, pol:hasPartValue, true] :- [?h, core:hasValue, ?pv], [?pv, core:ofPart, ?part] .
 [?f, pol:because, pol:Report_NotMet], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
     [?app, pol:collateral, ?h], [?h, pol:reportValue, ?pv], [?h, pol:policyType, ?t], [?h, pol:reportFactsKnown, true], NOT [?h, pol:reportOK, true],
+    NOT [?h, pol:reportDetailUnknown, true],
     SKOLEM("finding", ?app, pol:Report_NotMet, ?h, ?f) .
 [?f, pol:because, pol:Report_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
     [?app, pol:collateral, ?h], [?h, pol:reportValue, ?pv], [?h, pol:policyType, ?t], NOT [?h, pol:reportFactsKnown, true], NOT [?h, pol:reportOK, true],
+    SKOLEM("finding", ?app, pol:Report_Unknown, ?h, ?f) .
+[?f, pol:because, pol:Report_Unknown], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
+    [?app, pol:collateral, ?h], [?h, pol:reportDetailUnknown, true], NOT [?h, pol:reportOK, true],
     SKOLEM("finding", ?app, pol:Report_Unknown, ?h, ?f) .
 [?f, pol:because, pol:Report_NoSplit], [?f, pol:findingOn, ?app], [?f, pol:about, ?h] :-
     [?app, pol:collateral, ?h], [?h, pol:splitType, true], NOT [?h, pol:hasPartValue, true],

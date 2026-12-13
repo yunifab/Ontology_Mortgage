@@ -725,3 +725,18 @@ version history (5), the approved leasehold terms (Bijlage 1, 1) and the introdu
 - The design choices DEF-D1 to DEF-D9 and the expert questions DEF-E1 to DEF-E8.
 - **The evaluation was not rerun for delivery.** A run of the curated translation gives the same recall and full
   evidence sets as the reference; the precision of "reasoning only" is 0.030 (reference 0.038, with Bijlage 3 and 2).
+
+## 2026-12-13 · Chapter 5, rule O6 ValuationReportRequirements: a missing report detail is missing, not violated
+
+Found by the diagnosis of the automatic translation (`evaluation/DIAGNOSIS.md`, "Facts prompt, iteration 1"): for a
+recreation home with an NRVT valuer and no word on the report model, O6 reported **Report_NotMet** (violated). The
+requirement (`pol:ReqNRVTModel`) needs the valuer **and** the residential report model; with the valuer known and the
+model not given, the outcome is unknown. Approved by the project owner.
+
+- **Rules:** new `pol:reportDetailUnknown`: the valuer is known but a further fact of the requirement is not given (the
+  report model for ReqNRVTModel; the second valuer's statement for ReqLAVSecond and ReqLAVOrBusinessSecond). Then O6
+  reports **Report_Unknown** (missing fact) instead of Report_NotMet. The other requirements are unchanged.
+- **Tests:** 3 (recreation home with an NRVT valuer: model unknown → unknown; not the model → not met; the model → fine).
+- **Effect on the delivered results:** none. Of the curated case facts of the 31 questions, only UC8-08 has a type with
+  one of these requirements (a recreation home), and it names no valuer, so it was already "unknown". The change can
+  only turn a "not met" into "unknown".

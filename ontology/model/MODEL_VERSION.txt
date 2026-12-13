@@ -1,6 +1,6 @@
-Copied on 2026-12-12 from modelling/
-Git commit: 5bfff45
-Not committed at that moment: none
+Copied on 2026-12-13 from modelling/
+Git commit: 239c0e3
+Not committed at that moment: ch5_collateral/rules.dlog
 
 Source files (sha256, first 12 characters):
   c1ae56707842  shared/core.ttl
@@ -51,7 +51,7 @@ Source files (sha256, first 12 characters):
   7ea1f5eeed71  ch2_applicant/rules.dlog
   9f030e6148d4  ch3_income/rules.dlog
   75060a07a5ea  ch4_obligations/rules.dlog
-  9026302e218a  ch5_collateral/rules.dlog
+  c45e451ee17f  ch5_collateral/rules.dlog
   20a399c094c9  ch6_explain/rules.dlog
   93ba18d881d2  bb_servicing/rules.dlog
   88df33107d5a  bij3_documents/rules.dlog
