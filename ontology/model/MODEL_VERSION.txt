@@ -1,6 +1,6 @@
 Copied on 2026-12-17 from modelling/
-Git commit: 3361d1d
-Not committed at that moment: ch1_loan/core.ttl
+Git commit: 0e51397
+Not committed at that moment: none
 
 Source files (sha256, first 12 characters):
   c1ae56707842  shared/core.ttl

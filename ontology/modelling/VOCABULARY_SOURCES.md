@@ -21,7 +21,7 @@ An LLM (Claude) drafted each chapter's vocabulary in step 2 of `build/GUIDE.md` 
 
 ## The source documents
 
-The PDFs are in `data/sources/` (not in git; see `data/README.md` for where to get them).
+The PDFs are in `data/sources/` (see `data/README.md` for where they come from).
 
 | Source | Version | File in `data/sources/` | Terms | Used for |
 |---|---|---|---|---|

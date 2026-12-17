@@ -5,8 +5,6 @@ GitHub Copilot in VS Code) follow the same method.
 
 **Everything here is a draft.** No mortgage expert has reviewed it yet.
 
-**Keep this repository private.** The policy is internal, and the rules and question files quote it.
-
 | folder | what |
 |---|---|
 | `ontology/` | the ontology, the build tools, the question answering and its results; start with [`ontology/README.md`](ontology/README.md) |
@@ -18,10 +16,8 @@ You need Python 3.11 or newer. The rule tests also need RDFox, which needs a lic
 
 1. Clone this repository and open its **top folder** in your editor or assistant. The skills are not found if you open
    only `ontology/`.
-2. Get the policy data from the team. It is not in git.
-   - `passages.parquet` and `sections.jsonl` go in `ontology/data/`.
-   - The source PDFs go in `ontology/data/sources/`. They are only needed to look things up or to model new text.
-   - Details: [`ontology/data/README.md`](ontology/data/README.md).
+2. The policy data is included: the text files in `ontology/data/` and the source PDFs in `ontology/data/sources/`.
+   What each file is and where it comes from: [`ontology/data/README.md`](ontology/data/README.md).
 3. Install the packages and run the check:
 
    ```bash

@@ -14,7 +14,7 @@ policy chunks it comes from. Everything is a **draft** until a mortgage expert h
 
 ```
 ontology/
-├── data/         1  INPUT     the policy text (not in git)                 -> data/README.md
+├── data/         1  INPUT     the policy text                              -> data/README.md
 ├── modelling/    2  BUILD     the sources, one folder per chapter          <- edit these
 ├── build/        3  BUILD     how to build and check it                    -> build/GUIDE.md
 ├── model/        4  HAND-OFF  the combined ontology (generated)            <- never edit

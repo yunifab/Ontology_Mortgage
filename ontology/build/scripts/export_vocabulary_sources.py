@@ -107,7 +107,7 @@ def main() -> None:
            "definitions.",
            "5. **Expert review**: `modelling/EXPERT_REVIEW.md` lists every term `to verify`.", "",
            "## The source documents", "",
-           "The PDFs are in `data/sources/` (not in git; see `data/README.md` for where to get them).", "",
+           "The PDFs are in `data/sources/` (see `data/README.md` for where they come from).", "",
            "| Source | Version | File in `data/sources/` | Terms | Used for |", "|---|---|---|---|---|"]
     for s in SOURCES:
         out.append(f"| {s['name']} | {s['version']} | {'`' + s['file'] + '`' if s['file'] else ''} | "

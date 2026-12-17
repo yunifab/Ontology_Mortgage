@@ -1,6 +1,3 @@
-# everything in data/ except its README: policy text is data, not code
-data/*
-!data/README.md
 # local secrets and caches
 .env
 __pycache__/

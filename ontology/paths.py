@@ -1,10 +1,10 @@
 """Where everything is: the one place that names the folders. All paths are relative to this folder, so the folder
-can be copied anywhere (for example into the team repo as ontology/). Data that is not in git is found through
-environment variables, or in data/.
+can be copied anywhere (for example into the team repo as ontology/). The data is in data/; environment variables can point
+to another place.
 
 The folders follow the flow:
 
-    data/        1  input: the policy text (not in git)
+    data/        1  input: the policy text
     modelling/   2  BUILD sources, one folder per chapter (edited by people, with an LLM's draft)
     build/       3  BUILD tools: guide, prompts, build, checks, tests
     model/       4  the hand-off: the combined ontology, generated from modelling/ by build/
