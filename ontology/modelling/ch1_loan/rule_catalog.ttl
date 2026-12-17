@@ -149,6 +149,7 @@ pol:longTerm a owl:DatatypeProperty .
 pol:needsEndDate a owl:ObjectProperty .
 pol:newInterestOnly a owl:DatatypeProperty .
 pol:currentValue a owl:DatatypeProperty .
+pol:valueOfPart a owl:DatatypeProperty .
 pol:interestOnlyCap a owl:DatatypeProperty .
 pol:annuityFails a owl:DatatypeProperty .
 pol:securesRequestedPart a owl:ObjectProperty .

@@ -157,6 +157,11 @@ def purpose(kind, amount, name="u", **flags):
     return t + "".join(f" ; core:{k} {b_(v)}" for k, v in flags.items()) + " .\n"
 
 
+PARTS = ("ex:home core:hasValue ex:boat, ex:mooring .\n"
+         "ex:boat a core:PropertyValue ; core:ofPart core:BoatPart ; core:valueAmount 300000.0 ; core:inSituation core:CurrentSituation .\n"
+         "ex:mooring a core:PropertyValue ; core:ofPart core:MooringPart ; core:valueAmount 50000.0 ; core:inSituation core:CurrentSituation .\n")
+
+
 def value_of(situation, amount, name="w"):
     return f"ex:home core:hasValue ex:{name} . ex:{name} a core:PropertyValue ; core:valueAmount {amount}.0 ; core:inSituation core:{situation} .\n"
 
@@ -554,6 +559,7 @@ def report(case):
 
 def test_shapes_accept_good_cases():
     assert report(application())[0]
+    assert report(application(value=None, values=PARTS))[0]  # two current values of parts (boat and mooring)
     assert report(application(parts=io() + save("s", 1000, True, 1000), existing=part("o", 10, "Hypotheekkrediet", limit=10)))[0]
 
 

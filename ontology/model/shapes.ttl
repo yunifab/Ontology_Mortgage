@@ -42,22 +42,18 @@ core:AffordabilityTestShape a sh:NodeShape ;
             sh:path core:hasTestKind ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
-            sh:message "The total burden is one number, not negative."@en ;
-            sh:minInclusive 0.0 ;
-            sh:path core:totalFinancingBurden ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
             sh:message "The permitted burden is one number, not negative."@en ;
             sh:minInclusive 0.0 ;
-            sh:path core:permittedFinancingBurden ] ;
+            sh:path core:permittedFinancingBurden ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "The total burden is one number, not negative."@en ;
+            sh:minInclusive 0.0 ;
+            sh:path core:totalFinancingBurden ] ;
     sh:targetClass core:AffordabilityTest .
 
 core:ApplicationPart2Shape a sh:NodeShape ;
-    sh:property [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "With NHG: one true/false value."@en ;
-            sh:path core:withNHG ],
-        [ sh:datatype xsd:integer ;
+    sh:property [ sh:datatype xsd:integer ;
             sh:maxCount 1 ;
             sh:message "Months until the rent ends: one whole number."@en ;
             sh:minInclusive 0 ;
@@ -76,8 +72,8 @@ core:ApplicationPart2Shape a sh:NodeShape ;
             sh:path core:reachedPensionAge ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "Single applicant: one true/false value."@en ;
-            sh:path core:singleApplicant ],
+            sh:message "With NHG: one true/false value."@en ;
+            sh:path core:withNHG ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "Double costs affordable: one true/false value."@en ;
@@ -95,6 +91,10 @@ core:ApplicationPart2Shape a sh:NodeShape ;
             sh:message "Months until transfer: one whole number."@en ;
             sh:minInclusive 0 ;
             sh:path core:monthsUntilTransfer ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "Single applicant: one true/false value."@en ;
+            sh:path core:singleApplicant ],
         [ sh:class core:Property ;
             sh:maxCount 1 ;
             sh:message "Leaves home: a known Property, at most one."@en ;
@@ -118,22 +118,22 @@ core:ApplicationShape a sh:NodeShape ;
         [ sh:lessThanOrEquals core:offerDate ;
             sh:message "The offer is not before the application."@en ;
             sh:path core:applicationDate ],
-        [ sh:class core:Advisor ;
-            sh:maxCount 1 ;
-            sh:message "An application is submitted by one advisor."@en ;
-            sh:path core:submittedBy ],
-        [ sh:class people:Person ;
-            sh:message "An application needs at least one applicant, who is a person."@en ;
-            sh:minCount 1 ;
-            sh:path core:hasApplicant ],
         [ sh:class core:RequestedLoan ;
             sh:message "An application requests at least one loan."@en ;
             sh:minCount 1 ;
             sh:path core:requestsLoan ],
+        [ sh:class core:Advisor ;
+            sh:maxCount 1 ;
+            sh:message "An application is submitted by one advisor."@en ;
+            sh:path core:submittedBy ],
         [ sh:class core:Property ;
             sh:message "An application concerns at least one property."@en ;
             sh:minCount 1 ;
             sh:path core:concernsProperty ],
+        [ sh:class people:Person ;
+            sh:message "An application needs at least one applicant, who is a person."@en ;
+            sh:minCount 1 ;
+            sh:path core:hasApplicant ],
         [ sh:datatype xsd:date ;
             sh:maxCount 1 ;
             sh:message "The offer date is one date."@en ;
@@ -155,14 +155,14 @@ core:BuildUpProductPart2Shape a sh:NodeShape ;
             sh:path core:buildUpKind ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
-            sh:message "Surrender value: one number, not negative."@en ;
-            sh:minInclusive 0.0 ;
-            sh:path core:surrenderValue ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
             sh:message "Current value: one number, not negative."@en ;
             sh:minInclusive 0.0 ;
-            sh:path core:currentBuildUpValue ] ;
+            sh:path core:currentBuildUpValue ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "Surrender value: one number, not negative."@en ;
+            sh:minInclusive 0.0 ;
+            sh:path core:surrenderValue ] ;
     sh:targetClass core:BuildUpProduct .
 
 core:BuildUpProductShape a sh:NodeShape ;
@@ -178,14 +178,14 @@ core:BuildUpProductShape a sh:NodeShape ;
     sh:targetClass core:BuildUpProduct .
 
 core:CheckShape a sh:NodeShape ;
-    sh:property [ sh:class people:Person ;
-            sh:maxCount 1 ;
-            sh:message "A check is about one person."@en ;
-            sh:path core:checksPerson ],
-        [ sh:class core:CheckType ;
+    sh:property [ sh:class core:CheckType ;
             sh:maxCount 1 ;
             sh:message "A check has one known type."@en ;
             sh:path core:hasCheckType ],
+        [ sh:class people:Person ;
+            sh:maxCount 1 ;
+            sh:message "A check is about one person."@en ;
+            sh:path core:checksPerson ],
         [ sh:datatype xsd:date ;
             sh:maxCount 1 ;
             sh:message "The check date is one date."@en ;
@@ -268,10 +268,6 @@ core:FinancingPurposePart2Shape a sh:NodeShape ;
             sh:path core:municipalScheme ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "Shown in specification or report: one true/false value."@en ;
-            sh:path core:shownInReport ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
             sh:message "Other works: one true/false value."@en ;
             sh:path core:otherWorks ],
         [ sh:datatype xsd:boolean ;
@@ -286,6 +282,10 @@ core:FinancingPurposePart2Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "Applicant stays in the home: one true/false value."@en ;
             sh:path core:applicantStays ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "Shown in specification or report: one true/false value."@en ;
+            sh:path core:shownInReport ],
         [ sh:class core:PurposeKind ;
             sh:maxCount 1 ;
             sh:message "Of kind: a known PurposeKind, at most one."@en ;
@@ -365,17 +365,21 @@ core:LoanPartShape a sh:NodeShape ;
     sh:targetClass core:LoanPart .
 
 core:OneCurrentValueShape a sh:NodeShape ;
-    sh:property [ sh:message "A property has at most one current value."@en ;
+    sh:property [ sh:message "A property has at most one current value (values of a part, core:ofPart, not counted)."@en ;
             sh:path core:hasValue ;
             sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:hasValue core:CurrentSituation ;
-                    sh:path core:inSituation ] ] ;
+            sh:qualifiedValueShape [ sh:and ( [ sh:hasValue core:CurrentSituation ;
+                                sh:path core:inSituation ] [ sh:maxCount 0 ;
+                                sh:path core:ofPart ] ) ] ] ;
     sh:targetClass core:Property .
 
 core:PersonShape a sh:NodeShape ;
     sh:property [ sh:class core:ResidenceDocument ;
             sh:message "A held document is a residence document."@en ;
             sh:path core:holdsDocument ],
+        [ sh:class loc:Country ;
+            sh:message "A nationality is a known country."@en ;
+            sh:path people:hasCitizenship ],
         [ sh:class loc:Country ;
             sh:maxCount 1 ;
             sh:message "The intended country of residence is one known country."@en ;
@@ -387,10 +391,7 @@ core:PersonShape a sh:NodeShape ;
         [ sh:class loc:Country ;
             sh:maxCount 1 ;
             sh:message "The country of residence at application is one known country."@en ;
-            sh:path core:residesInCountryAtApplication ],
-        [ sh:class loc:Country ;
-            sh:message "A nationality is a known country."@en ;
-            sh:path people:hasCitizenship ] ;
+            sh:path core:residesInCountryAtApplication ] ;
     sh:targetClass people:Person .
 
 core:PropertyPart2Shape a sh:NodeShape ;
@@ -406,14 +407,6 @@ core:PropertyPart2Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "Applicant is first resident: one true/false value."@en ;
             sh:path core:firstResident ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "Type for the 95% share: one true/false value."@en ;
-            sh:path core:typeForHighShare ],
-        [ sh:class core:HomeSale ;
-            sh:maxCount 1 ;
-            sh:message "Sold in: a known HomeSale, at most one."@en ;
-            sh:path core:soldIn ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "Rented home: one true/false value."@en ;
@@ -434,6 +427,14 @@ core:PropertyPart2Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "Energy performance guarantee issued: one date."@en ;
             sh:path core:guaranteeIssued ],
+        [ sh:class core:HomeSale ;
+            sh:maxCount 1 ;
+            sh:message "Sold in: a known HomeSale, at most one."@en ;
+            sh:path core:soldIn ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "Type for the 95% share: one true/false value."@en ;
+            sh:path core:typeForHighShare ],
         [ sh:datatype xsd:integer ;
             sh:maxCount 1 ;
             sh:message "Term of the guarantee in years: one whole number."@en ;
@@ -496,17 +497,17 @@ core:RequestedLoanPart2Shape a sh:NodeShape ;
     sh:targetClass core:RequestedLoan .
 
 core:RequestedLoanPartsShape a sh:NodeShape ;
-    sh:property [ sh:class core:LoanPart ;
+    sh:property [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "With discharge is one true/false value."@en ;
+            sh:path core:withDischarge ],
+        [ sh:class core:LoanPart ;
             sh:message "A requested loan has at least one part."@en ;
             sh:minCount 1 ;
             sh:path core:hasPart ],
         [ sh:class core:ExistingLoan ;
             sh:message "Only an existing loan can be increased."@en ;
-            sh:path core:increases ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "With discharge is one true/false value."@en ;
-            sh:path core:withDischarge ] ;
+            sh:path core:increases ] ;
     sh:targetClass core:RequestedLoan .
 
 core:RequestedLoanShape a sh:NodeShape ;
@@ -514,12 +515,12 @@ core:RequestedLoanShape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "The conditions are Basis or Plus, not both."@en ;
             sh:path core:underConditions ],
-        [ sh:class people:Person ;
-            sh:message "A debtor is a person."@en ;
-            sh:path core:hasDebtor ],
         [ sh:class core:Property ;
             sh:message "A loan is secured by a property."@en ;
-            sh:path core:securedBy ] ;
+            sh:path core:securedBy ],
+        [ sh:class people:Person ;
+            sh:message "A debtor is a person."@en ;
+            sh:path core:hasDebtor ] ;
     sh:targetClass core:RequestedLoan .
 
 core:ResidenceDocumentShape a sh:NodeShape ;
@@ -560,8 +561,44 @@ shp:ApplicationCh3Shape a sh:NodeShape ;
 shp:IncomeCh3Shape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'the benefit pays until at least the AOW age or the old-age pension date': at most one value, a boolean"@en ;
-            sh:path core:untilPensionAge ],
+            sh:message "'the hours on the scan match the pay slip': at most one value, a boolean"@en ;
+            sh:path core:hoursMatch ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the budget holders are not family in the first or second degree': at most one value, a boolean"@en ;
+            sh:path core:budgetHoldersNotFamily ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'a statement of the bookkeeper or accountant that the payments are and can stay withdrawn': at most one value, a boolean"@en ;
+            sh:path core:accountantStatement ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'received in each of the last 3 years at the current employer': at most one value, a boolean"@en ;
+            sh:path core:receivedThreeYears ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'a guarantee annuity insurance or guarantee annuity savings product': at most one value, a boolean"@en ;
+            sh:path core:guaranteeProduct ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'employed by the employment agency': at most one value, a boolean"@en ;
+            sh:path core:employedByAgency ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the current employer does not match the pay slip and the UWV statement': at most one value, a boolean"@en ;
+            sh:path core:employerMismatch ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'paid by a Dutch pension institution': at most one value, a boolean"@en ;
+            sh:path core:fromDutchInstitution ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the probation period has ended': at most one value, a boolean"@en ;
+            sh:path core:probationEnded ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'an independent recreation home in the Netherlands, zoned and used for recreation, with its own entrance, kitchen and toilet': at most one value, a boolean"@en ;
+            sh:path core:independentRecreationNL ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'PGB from several budget holders': at most one value, a boolean"@en ;
@@ -572,16 +609,16 @@ shp:IncomeCh3Shape a sh:NodeShape ;
             sh:path core:currentContract ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'the employer is exempt by law from withholding wage tax (untaxed income)': at most one value, a boolean"@en ;
-            sh:path core:taxExemptEmployer ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the new contract has no probation period': at most one value, a boolean"@en ;
-            sh:path core:withoutProbation ],
+            sh:message "'a tax adviser states the right to interest deduction in box 1': at most one value, a boolean"@en ;
+            sh:path core:taxAdviserStatement ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'registered as care provider at the Chamber of Commerce': at most one value, a boolean"@en ;
             sh:path core:chamberRegistered ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the benefit pays until at least the AOW age or the old-age pension date': at most one value, a boolean"@en ;
+            sh:path core:untilPensionAge ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'a new employer': at most one value, a boolean"@en ;
@@ -598,11 +635,6 @@ shp:IncomeCh3Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'the employer statement says the contract ends soon': at most one value, a boolean"@en ;
             sh:path core:endingAnnounced ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
-            sh:message "'the (future) income starts within this many months': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:startsWithinMonths ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the raise has no additional conditions': at most one value, a boolean"@en ;
@@ -611,10 +643,6 @@ shp:IncomeCh3Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'the applicant (with the tax partner) holds 100% of the shares': at most one value, a boolean"@en ;
             sh:path core:fullOwnership ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'there is a wage garnishment or wage assignment': at most one value, a boolean"@en ;
-            sh:path core:wageGarnishment ],
         [ sh:class core:IncomeKind ;
             sh:maxCount 1 ;
             sh:message "'kind of income': at most one value, a core:IncomeKind"@en ;
@@ -627,10 +655,23 @@ shp:IncomeCh3Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'the real estate is in the Netherlands': at most one value, a boolean"@en ;
             sh:path core:realEstateInNL ],
+        [ sh:class people:Person ;
+            sh:maxCount 1 ;
+            sh:message "'income of': at most one value, a people:Person"@en ;
+            sh:path core:incomeOf ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the mortgagee consents to the letting': at most one value, a boolean"@en ;
             sh:path core:mortgageeConsent ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the income is determined with the labour market scan': at most one value, a boolean"@en ;
+            sh:path core:useLabourMarketScan ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "'the (future) income starts within this many months': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:startsWithinMonths ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the rent is not from temporary letting (such as a bed and breakfast)': at most one value, a boolean"@en ;
@@ -650,8 +691,16 @@ shp:IncomeCh3Shape a sh:NodeShape ;
             sh:path core:privateReceipt ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
+            sh:message "'temporary appointment as AIOS, researcher or PhD student, or at a listed non-commercial international organisation': at most one value, a boolean"@en ;
+            sh:path core:specialAppointment ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
             sh:message "'the rent started 6 months ago or more and was received without breaks': at most one value, a boolean"@en ;
             sh:path core:rentSixMonths ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the income statement is made by Rabobank': at most one value, a boolean"@en ;
+            sh:path core:statementByRabobank ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'a non-active material company (holding or pension company)': at most one value, a boolean"@en ;
@@ -698,6 +747,14 @@ shp:IncomeCh3Shape a sh:NodeShape ;
             sh:path core:bonusAverage ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
+            sh:message "'the new contract has no probation period': at most one value, a boolean"@en ;
+            sh:path core:withoutProbation ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'there is a wage garnishment or wage assignment': at most one value, a boolean"@en ;
+            sh:path core:wageGarnishment ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
             sh:message "'agency contract in phase C': at most one value, a boolean"@en ;
             sh:path core:agencyPhaseC ],
         [ sh:datatype xsd:decimal ;
@@ -725,6 +782,10 @@ shp:IncomeCh3Shape a sh:NodeShape ;
             sh:message "'structural overtime, last 12 months': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:overtime ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the employer is exempt by law from withholding wage tax (untaxed income)': at most one value, a boolean"@en ;
+            sh:path core:taxExemptEmployer ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
             sh:message "'months with income from work in the last 14 months (UWV)': at most one value, a decimal, at least 0"@en ;
@@ -778,67 +839,7 @@ shp:IncomeCh3Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'years the applicant has let the recreation home': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
-            sh:path core:rentalYears ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the income statement is made by Rabobank': at most one value, a boolean"@en ;
-            sh:path core:statementByRabobank ],
-        [ sh:class people:Person ;
-            sh:maxCount 1 ;
-            sh:message "'income of': at most one value, a people:Person"@en ;
-            sh:path core:incomeOf ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the hours on the scan match the pay slip': at most one value, a boolean"@en ;
-            sh:path core:hoursMatch ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the budget holders are not family in the first or second degree': at most one value, a boolean"@en ;
-            sh:path core:budgetHoldersNotFamily ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'a statement of the bookkeeper or accountant that the payments are and can stay withdrawn': at most one value, a boolean"@en ;
-            sh:path core:accountantStatement ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'received in each of the last 3 years at the current employer': at most one value, a boolean"@en ;
-            sh:path core:receivedThreeYears ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'temporary appointment as AIOS, researcher or PhD student, or at a listed non-commercial international organisation': at most one value, a boolean"@en ;
-            sh:path core:specialAppointment ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'a guarantee annuity insurance or guarantee annuity savings product': at most one value, a boolean"@en ;
-            sh:path core:guaranteeProduct ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'employed by the employment agency': at most one value, a boolean"@en ;
-            sh:path core:employedByAgency ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the current employer does not match the pay slip and the UWV statement': at most one value, a boolean"@en ;
-            sh:path core:employerMismatch ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'paid by a Dutch pension institution': at most one value, a boolean"@en ;
-            sh:path core:fromDutchInstitution ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'a tax adviser states the right to interest deduction in box 1': at most one value, a boolean"@en ;
-            sh:path core:taxAdviserStatement ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the probation period has ended': at most one value, a boolean"@en ;
-            sh:path core:probationEnded ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the income is determined with the labour market scan': at most one value, a boolean"@en ;
-            sh:path core:useLabourMarketScan ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'an independent recreation home in the Netherlands, zoned and used for recreation, with its own entrance, kitchen and toilet': at most one value, a boolean"@en ;
-            sh:path core:independentRecreationNL ] ;
+            sh:path core:rentalYears ] ;
     sh:targetClass core:Income .
 
 shp:PersonCh3Shape a sh:NodeShape ;
@@ -861,11 +862,10 @@ shp1:ApplicationCh4Shape a sh:NodeShape ;
     sh:targetClass core:Application .
 
 shp1:FinancialObligationCh4Shape a sh:NodeShape ;
-    sh:property [ sh:datatype xsd:decimal ;
+    sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'actual yearly burden': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:yearlyAmount ],
+            sh:message "'not directly claimable (except the listed grounds)': at most one value, a boolean"@en ;
+            sh:path core:notDirectlyClaimable ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the build-up product builds up the full loan amount': at most one value, a boolean"@en ;
@@ -901,6 +901,10 @@ shp1:FinancialObligationCh4Shape a sh:NodeShape ;
             sh:message "'future yearly canon or retribution, if known': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:futureCanon ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the yearly gift is within the gift exemption, or the parents pay the gift tax': at most one value, a boolean"@en ;
+            sh:path core:withinGiftExemption ],
         [ sh:class core:DUORegime ;
             sh:maxCount 1 ;
             sh:message "'repayment regime of the student loan': at most one value, a core:DUORegime"@en ;
@@ -929,6 +933,11 @@ shp1:FinancialObligationCh4Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'lent privately from parent(s) to child': at most one value, a boolean"@en ;
             sh:path core:fromParentsToChild ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "'actual yearly burden': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:yearlyAmount ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'no canon or retribution is due at the moment': at most one value, a boolean"@en ;
@@ -949,11 +958,6 @@ shp1:FinancialObligationCh4Shape a sh:NodeShape ;
             sh:path core:builtUpValue ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
-            sh:message "'yearly gift': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:yearlyGift ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
             sh:message "'years until the current lease contract ends': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:leaseEndsWithinYears ],
@@ -961,15 +965,6 @@ shp1:FinancialObligationCh4Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'kind of obligation': at most one value, a core:ObligationKind"@en ;
             sh:path core:ofObligationKind ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
-            sh:message "'years until the revision of the canon or retribution': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:yearsToRevision ],
-        [ sh:class people:Person ;
-            sh:maxCount 1 ;
-            sh:message "'obligation of': at most one value, a people:Person"@en ;
-            sh:path core:obligationOf ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'paid off before the loan starts': at most one value, a boolean"@en ;
@@ -1014,6 +1009,11 @@ shp1:FinancialObligationCh4Shape a sh:NodeShape ;
             sh:path core:familyLoanYearlyBurden ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
+            sh:message "'yearly gift': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:yearlyGift ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
             sh:message "'remaining principal': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:remainingPrincipal ],
@@ -1022,18 +1022,19 @@ shp1:FinancialObligationCh4Shape a sh:NodeShape ;
             sh:message "'actual monthly costs (rent or living in)': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:monthlyAmount ],
+        [ sh:class people:Person ;
+            sh:maxCount 1 ;
+            sh:message "'obligation of': at most one value, a people:Person"@en ;
+            sh:path core:obligationOf ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "'years until the revision of the canon or retribution': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:yearsToRevision ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'a proof of the payoff is present': at most one value, a boolean"@en ;
-            sh:path core:payoffProof ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'not directly claimable (except the listed grounds)': at most one value, a boolean"@en ;
-            sh:path core:notDirectlyClaimable ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the yearly gift is within the gift exemption, or the parents pay the gift tax': at most one value, a boolean"@en ;
-            sh:path core:withinGiftExemption ] ;
+            sh:path core:payoffProof ] ;
     sh:targetClass core:FinancialObligation .
 
 shp2:AntiSpeculationClauseCh5Shape a sh:NodeShape ;
@@ -1043,12 +1044,12 @@ shp2:AntiSpeculationClauseCh5Shape a sh:NodeShape ;
             sh:path core:discountGiven ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'there is a maximum sale price': at most one value, a boolean"@en ;
-            sh:path core:maximumSalePrice ],
+            sh:message "'the home may only be sold to a target group': at most one value, a boolean"@en ;
+            sh:path core:targetGroupChain ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'the home may only be sold to a target group': at most one value, a boolean"@en ;
-            sh:path core:targetGroupChain ] ;
+            sh:message "'there is a maximum sale price': at most one value, a boolean"@en ;
+            sh:path core:maximumSalePrice ] ;
     sh:targetClass core:AntiSpeculationClause .
 
 shp2:ApplicationCh5Shape a sh:NodeShape ;
@@ -1063,16 +1064,20 @@ shp2:ApplicationCh5Shape a sh:NodeShape ;
     sh:targetClass core:Application .
 
 shp2:FoundationCostsCh5Shape a sh:NodeShape ;
-    sh:property [ sh:datatype xsd:decimal ;
+    sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'volume-increasing extra work': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:volumeExtraWork ],
+            sh:message "'includes a future ground rent of a non-municipal owner': at most one value, a boolean"@en ;
+            sh:path core:futureGroundRentNonMunicipal ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
             sh:message "'land costs (incl. demolition)': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:landCosts ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "'volume-increasing extra work': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:volumeExtraWork ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
             sh:message "'interest during construction': at most one value, a decimal, at least 0"@en ;
@@ -1117,11 +1122,7 @@ shp2:FoundationCostsCh5Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'compensation for double costs during construction': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
-            sh:path core:doubleCostsAmount ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'includes a future ground rent of a non-municipal owner': at most one value, a boolean"@en ;
-            sh:path core:futureGroundRentNonMunicipal ] ;
+            sh:path core:doubleCostsAmount ] ;
     sh:targetClass core:FoundationCosts .
 
 shp2:LeaseholdCh5Shape a sh:NodeShape ;
@@ -1152,6 +1153,10 @@ shp2:PersonCh5Shape a sh:NodeShape ;
 shp2:PledgedAccountCh5Shape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
+            sh:message "'in the name of an applicant': at most one value, a boolean"@en ;
+            sh:path core:inApplicantName ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
             sh:message "'the application rests only on the pledge': at most one value, a boolean"@en ;
             sh:path core:onlyOnPledge ],
         [ sh:datatype xsd:boolean ;
@@ -1171,18 +1176,62 @@ shp2:PledgedAccountCh5Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'balance of the account': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
-            sh:path core:accountBalance ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'in the name of an applicant': at most one value, a boolean"@en ;
-            sh:path core:inApplicantName ] ;
+            sh:path core:accountBalance ] ;
     sh:targetClass core:PledgedAccount .
 
 shp2:PropertyCh5Shape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'has a steel hull': at most one value, a boolean"@en ;
-            sh:path core:steelHull ],
+            sh:message "'the seller already lives there permanently': at most one value, a boolean"@en ;
+            sh:path core:sellerLivesPermanently ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'there is a completion guarantee': at most one value, a boolean"@en ;
+            sh:path core:completionGuarantee ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'lies in the Netherlands': at most one value, a boolean"@en ;
+            sh:path core:inNetherlands ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'immovable': at most one value, a boolean"@en ;
+            sh:path core:immovable ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'has a shore connection': at most one value, a boolean"@en ;
+            sh:path core:shoreConnection ],
+        [ sh:class core:CollateralType ;
+            sh:maxCount 1 ;
+            sh:message "'has collateral type': at most one value, a CollateralType"@en ;
+            sh:path core:hasCollateralType ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'directly suited as a means of transport': at most one value, a boolean"@en ;
+            sh:path core:suitableForTransport ],
+        [ sh:class core:FoundationCosts ;
+            sh:maxCount 1 ;
+            sh:message "'has foundation costs': at most one value, a FoundationCosts"@en ;
+            sh:path core:hasFoundationCosts ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the amount of risk settlement is known from the contract': at most one value, a boolean"@en ;
+            sh:path core:riskAmountKnown ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'is an extra home': at most one value, a boolean"@en ;
+            sh:path core:extraHome ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'let to or used by others': at most one value, a boolean"@en ;
+            sh:path core:usedByOthers ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'used fully privately': at most one value, a boolean"@en ;
+            sh:path core:privateUseOnly ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'there is a specified budget from an independent firm': at most one value, a boolean"@en ;
+            sh:path core:buildingBudget ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'connected to utilities': at most one value, a boolean"@en ;
@@ -1309,6 +1358,10 @@ shp2:PropertyCh5Shape a sh:NodeShape ;
             sh:path core:expectedLifespanYears ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
+            sh:message "'has a steel hull': at most one value, a boolean"@en ;
+            sh:path core:steelHull ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
             sh:message "'the applicants together own 100% of the collateral as a whole': at most one value, a boolean"@en ;
             sh:path core:applicantsOwnWhole ],
         [ sh:datatype xsd:boolean ;
@@ -1335,82 +1388,34 @@ shp2:PropertyCh5Shape a sh:NodeShape ;
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the seller is an existing Rabobank mortgage customer': at most one value, a boolean"@en ;
-            sh:path core:sellerIsRabobankCustomer ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the seller already lives there permanently': at most one value, a boolean"@en ;
-            sh:path core:sellerLivesPermanently ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'directly suited as a means of transport': at most one value, a boolean"@en ;
-            sh:path core:suitableForTransport ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'there is a completion guarantee': at most one value, a boolean"@en ;
-            sh:path core:completionGuarantee ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'lies in the Netherlands': at most one value, a boolean"@en ;
-            sh:path core:inNetherlands ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'has a shore connection': at most one value, a boolean"@en ;
-            sh:path core:shoreConnection ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'let to or used by others': at most one value, a boolean"@en ;
-            sh:path core:usedByOthers ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'immovable': at most one value, a boolean"@en ;
-            sh:path core:immovable ],
-        [ sh:class core:CollateralType ;
-            sh:maxCount 1 ;
-            sh:message "'has collateral type': at most one value, a CollateralType"@en ;
-            sh:path core:hasCollateralType ],
-        [ sh:class core:FoundationCosts ;
-            sh:maxCount 1 ;
-            sh:message "'has foundation costs': at most one value, a FoundationCosts"@en ;
-            sh:path core:hasFoundationCosts ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the amount of risk settlement is known from the contract': at most one value, a boolean"@en ;
-            sh:path core:riskAmountKnown ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'is an extra home': at most one value, a boolean"@en ;
-            sh:path core:extraHome ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'used fully privately': at most one value, a boolean"@en ;
-            sh:path core:privateUseOnly ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'there is a specified budget from an independent firm': at most one value, a boolean"@en ;
-            sh:path core:buildingBudget ] ;
+            sh:path core:sellerIsRabobankCustomer ] ;
     sh:targetClass core:Property .
 
 shp2:PropertyRightCh5Shape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the mortgage ranks higher than this right': at most one value, a boolean"@en ;
-            sh:path core:mortgageRanksHigher ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'approved by the specialist': at most one value, a boolean"@en ;
-            sh:path core:specialistApproved ],
-        [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'owner and resident are parent and (step)child': at most one value, a boolean"@en ;
             sh:path core:parentChildRelation ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'registered in the Kadaster': at most one value, a boolean"@en ;
-            sh:path core:registeredInKadaster ] ;
+            sh:path core:registeredInKadaster ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'approved by the specialist': at most one value, a boolean"@en ;
+            sh:path core:specialistApproved ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the mortgage ranks higher than this right': at most one value, a boolean"@en ;
+            sh:path core:mortgageRanksHigher ] ;
     sh:targetClass core:PropertyRight .
 
 shp2:PropertyValueCh5Shape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'made on the model 'Taxatierapport woonruimte'': at most one value, a boolean"@en ;
+            sh:path core:residentialModel ],
+        [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'NWWI confirmed in writing that validation is not possible': at most one value, a boolean"@en ;
             sh:path core:nwwiNotPossible ],
@@ -1438,11 +1443,7 @@ shp2:PropertyValueCh5Shape a sh:NodeShape ;
         [ sh:class core:ValuePart ;
             sh:maxCount 1 ;
             sh:message "'value of part': at most one value, a ValuePart"@en ;
-            sh:path core:ofPart ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'made on the model 'Taxatierapport woonruimte'': at most one value, a boolean"@en ;
-            sh:path core:residentialModel ] ;
+            sh:path core:ofPart ] ;
     sh:targetClass core:PropertyValue .
 
 shp2:RequestedLoanCh5Shape a sh:NodeShape ;
@@ -1475,6 +1476,66 @@ shp2:RightOfSuperficiesCh5Shape a sh:NodeShape ;
 shp3:ApplicationCh6Shape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
+            sh:message "'moves from an owner-occupied home to an owner-occupied home': at most one value, a boolean"@en ;
+            sh:path core:fromOwnedHome ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the full surplus value of the home sold is brought in': at most one value, a boolean"@en ;
+            sh:path core:fullSurplusValueUsed ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the dividend can be withdrawn as director-major shareholder income (box 2)': at most one value, a boolean"@en ;
+            sh:path core:dividendAsDgaIncome ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the applicant is in the target group Sr. PB or Wealth Management': at most one value, a boolean"@en ;
+            sh:path core:privateBankingClient ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the NHG collateral and security test was done': at most one value, a boolean"@en ;
+            sh:path core:nhgSecurityTestDone ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the required wealth is pledged': at most one value, a boolean"@en ;
+            sh:path core:wealthPledged ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the tool 'Inkomen uit vermogen' is used and in the file': at most one value, a boolean"@en ;
+            sh:path core:wealthToolUsed ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the loan is for acquiring the own home as main residence': at most one value, a boolean"@en ;
+            sh:path core:acquiresHome ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'an Explain form with substantiation is present': at most one value, a boolean"@en ;
+            sh:path core:explainFormPresent ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the income is of a kind the income exception lists': at most one value, a boolean"@en ;
+            sh:path core:incomeOfListedKind ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'requested via the route Deviations': at most one value, a boolean"@en ;
+            sh:path core:requestsDeviation ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'a specialist assessed the statutes, the umbrella mortgage and the settlements': at most one value, a boolean"@en ;
+            sh:path core:specialistAssessed ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the required wealth is private savings, deposits or investments': at most one value, a boolean"@en ;
+            sh:path core:wealthPrivateSavings ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'NHG gave written consent': at most one value, a boolean"@en ;
+            sh:path core:nhgWrittenConsent ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'submitted via a designated intermediary': at most one value, a boolean"@en ;
+            sh:path core:viaDesignatedIntermediary ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
             sh:message "'the amount of the neutral scenario is used': at most one value, a boolean"@en ;
             sh:path core:neutralScenarioUsed ],
         [ sh:datatype xsd:boolean ;
@@ -1483,12 +1544,12 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:path core:companyWealthSavings ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'the required wealth is in euros': at most one value, a boolean"@en ;
-            sh:path core:wealthInEuro ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
             sh:message "'the NHG servicing test (Beheertoets) is passed': at most one value, a boolean"@en ;
             sh:path core:nhgServicingTestPassed ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the required wealth is in the applicant's name': at most one value, a boolean"@en ;
+            sh:path core:wealthInApplicantName ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the seller is an existing Rabobank mortgage customer': at most one value, a boolean"@en ;
@@ -1499,29 +1560,20 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:path core:risksExplained ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'the umbrella mortgage is at Rabobank': at most one value, a boolean"@en ;
-            sh:path core:umbrellaMortgageAtRabobank ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
             sh:message "'the dividend meets the statutory and legal requirements (accountant's statement)': at most one value, a boolean"@en ;
             sh:path core:dividendMeetsRequirements ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'the required wealth is only for paying the mortgage costs': at most one value, a boolean"@en ;
-            sh:path core:wealthOnlyForMortgage ],
+            sh:message "'the applicants own all shares of the inactive company': at most one value, a boolean"@en ;
+            sh:path core:sharesOwnedByApplicants ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the financing of the sold home was at Rabobank': at most one value, a boolean"@en ;
+            sh:path core:soldHomeAtRabobank ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the income is received until at least the AOW age': at most one value, a boolean"@en ;
             sh:path core:receivedUntilPensionAge ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the required wealth is on a private Rabobank account': at most one value, a boolean"@en ;
-            sh:path core:wealthAtRabobank ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
-            sh:message "'age of the Rabo Vermogensplan in months (with the planned loan in it)': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:wealthPlanAgeMonths ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
             sh:message "'actual monthly costs of the new mortgage': at most one value, a decimal, at least 0"@en ;
@@ -1531,6 +1583,11 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'there are current payment arrears': at most one value, a boolean"@en ;
             sh:path core:currentArrears ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "'age of the Rabo Vermogensplan in months (with the planned loan in it)': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:wealthPlanAgeMonths ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'there are remarks in BKR': at most one value, a boolean"@en ;
@@ -1539,6 +1596,14 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'the Nibud budget form was used or asked for': at most one value, a boolean"@en ;
             sh:path core:nibudBudgetFormUsed ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the required wealth is only for paying the mortgage costs': at most one value, a boolean"@en ;
+            sh:path core:wealthOnlyForMortgage ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the required wealth is on a private Rabobank account': at most one value, a boolean"@en ;
+            sh:path core:wealthAtRabobank ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
             sh:message "'years until the end date of the current interest-only mortgage': at most one value, a decimal, at least 0"@en ;
@@ -1553,11 +1618,6 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:message "'gross obligo of the old financing': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:previousGrossLoan ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
-            sh:message "'duration of the shortfall in years': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:shortfallYears ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the early pension and the pension from the AOW date are known': at most one value, a boolean"@en ;
@@ -1590,19 +1650,22 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:path core:municipalProof ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
-            sh:message "'shortfall on the permitted burden, per year': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:yearlyShortfall ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
             sh:message "'available wealth': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:availableWealth ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the umbrella mortgage is at Rabobank': at most one value, a boolean"@en ;
+            sh:path core:umbrellaMortgageAtRabobank ],
         [ sh:datatype xsd:integer ;
             sh:maxCount 1 ;
             sh:message "'number of children in the household': at most one value, a integer, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:childrenInHousehold ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the required wealth is in euros': at most one value, a boolean"@en ;
+            sh:path core:wealthInEuro ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
             sh:message "'overallotment of the own home': at most one value, a decimal, at least 0"@en ;
@@ -1617,11 +1680,6 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'the applicant buys an own home as main residence': at most one value, a boolean"@en ;
             sh:path core:buysMainResidence ],
-        [ sh:datatype xsd:decimal ;
-            sh:maxCount 1 ;
-            sh:message "'years until the income drop': at most one value, a decimal, at least 0"@en ;
-            sh:minInclusive 0 ;
-            sh:path core:yearsUntilIncomeDrop ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
             sh:message "'total of the existing loan': at most one value, a decimal, at least 0"@en ;
@@ -1654,6 +1712,11 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:path core:loanAtPensionAge ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
+            sh:message "'duration of the shortfall in years': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:shortfallYears ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
             sh:message "'buffer for completion without a guarantee (own funds or room in the test)': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
             sh:path core:guaranteeBuffer ],
@@ -1664,81 +1727,19 @@ shp3:ApplicationCh6Shape a sh:NodeShape ;
             sh:path core:freeWealthAfterWithdrawals ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
+            sh:message "'years until the income drop': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:yearsUntilIncomeDrop ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "'shortfall on the permitted burden, per year': at most one value, a decimal, at least 0"@en ;
+            sh:minInclusive 0 ;
+            sh:path core:yearlyShortfall ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
             sh:message "'freely disposable wealth at Rabobank': at most one value, a decimal, at least 0"@en ;
             sh:minInclusive 0 ;
-            sh:path core:freeWealthAtRabobank ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'a specialist assessed the statutes, the umbrella mortgage and the settlements': at most one value, a boolean"@en ;
-            sh:path core:specialistAssessed ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the required wealth is private savings, deposits or investments': at most one value, a boolean"@en ;
-            sh:path core:wealthPrivateSavings ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'moves from an owner-occupied home to an owner-occupied home': at most one value, a boolean"@en ;
-            sh:path core:fromOwnedHome ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the applicants own all shares of the inactive company': at most one value, a boolean"@en ;
-            sh:path core:sharesOwnedByApplicants ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the tool 'Inkomen uit vermogen' is used and in the file': at most one value, a boolean"@en ;
-            sh:path core:wealthToolUsed ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the full surplus value of the home sold is brought in': at most one value, a boolean"@en ;
-            sh:path core:fullSurplusValueUsed ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the dividend can be withdrawn as director-major shareholder income (box 2)': at most one value, a boolean"@en ;
-            sh:path core:dividendAsDgaIncome ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the applicant is in the target group Sr. PB or Wealth Management': at most one value, a boolean"@en ;
-            sh:path core:privateBankingClient ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the required wealth is pledged': at most one value, a boolean"@en ;
-            sh:path core:wealthPledged ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the NHG collateral and security test was done': at most one value, a boolean"@en ;
-            sh:path core:nhgSecurityTestDone ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the loan is for acquiring the own home as main residence': at most one value, a boolean"@en ;
-            sh:path core:acquiresHome ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'an Explain form with substantiation is present': at most one value, a boolean"@en ;
-            sh:path core:explainFormPresent ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the income is of a kind the income exception lists': at most one value, a boolean"@en ;
-            sh:path core:incomeOfListedKind ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'requested via the route Deviations': at most one value, a boolean"@en ;
-            sh:path core:requestsDeviation ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the financing of the sold home was at Rabobank': at most one value, a boolean"@en ;
-            sh:path core:soldHomeAtRabobank ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'NHG gave written consent': at most one value, a boolean"@en ;
-            sh:path core:nhgWrittenConsent ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'submitted via a designated intermediary': at most one value, a boolean"@en ;
-            sh:path core:viaDesignatedIntermediary ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the required wealth is in the applicant's name': at most one value, a boolean"@en ;
-            sh:path core:wealthInApplicantName ] ;
+            sh:path core:freeWealthAtRabobank ] ;
     sh:targetClass core:Application .
 
 shp3:PersonCh6Shape a sh:NodeShape ;
@@ -1766,6 +1767,22 @@ shp3:PropertyValueCh6Shape a sh:NodeShape ;
 
 shp4:ApplicationChbbShape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'moves to the United Kingdom': at most one value, a boolean"@en ;
+            sh:path core:movesToUK ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'a signed contract with start and end date, ending at the latest at the maximum term': at most one value, a boolean"@en ;
+            sh:path core:contractWithDates ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the rate contract changes at the same time': at most one value, a boolean"@en ;
+            sh:path core:rateContractChanges ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the deceased left a testament': at most one value, a boolean"@en ;
+            sh:path core:hasTestament ],
+        [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the contract has an eviction clause': at most one value, a boolean"@en ;
             sh:path core:evictionClause ],
@@ -1799,16 +1816,8 @@ shp4:ApplicationChbbShape a sh:NodeShape ;
             sh:path core:purchaseSolutionConsent ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'a municipal permit under the Vacancy Act': at most one value, a boolean"@en ;
-            sh:path core:vacancyPermit ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
             sh:message "'the rent is pledged by a deed of pledge': at most one value, a boolean"@en ;
             sh:path core:rentPledged ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the home is let without consent': at most one value, a boolean"@en ;
-            sh:path core:unauthorisedLetting ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the tenant may not sublet or give the home to another': at most one value, a boolean"@en ;
@@ -1825,6 +1834,10 @@ shp4:ApplicationChbbShape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'the co-debtor is discharged': at most one value, a boolean"@en ;
             sh:path core:coDebtorDischarged ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'a municipal permit under the Vacancy Act': at most one value, a boolean"@en ;
+            sh:path core:vacancyPermit ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'every new debtor is or becomes owner and resident': at most one value, a boolean"@en ;
@@ -1859,6 +1872,10 @@ shp4:ApplicationChbbShape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:message "'the document showing the heirs is present': at most one value, a boolean"@en ;
             sh:path core:heirsDocumentPresent ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
+            sh:message "'the home is let without consent': at most one value, a boolean"@en ;
+            sh:path core:unauthorisedLetting ],
         [ sh:datatype xsd:decimal ;
             sh:maxCount 1 ;
             sh:message "'months lived in the home since the previous letting': at most one value, a decimal, at least 0"@en ;
@@ -1875,23 +1892,7 @@ shp4:ApplicationChbbShape a sh:NodeShape ;
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "'the contract refers to its legal basis (art. 7:274 lid 2 BW or art. 15 lid 1 Leegstandwet)': at most one value, a boolean"@en ;
-            sh:path core:contractRefersToLaw ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'moves to the United Kingdom': at most one value, a boolean"@en ;
-            sh:path core:movesToUK ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'a signed contract with start and end date, ending at the latest at the maximum term': at most one value, a boolean"@en ;
-            sh:path core:contractWithDates ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the rate contract changes at the same time': at most one value, a boolean"@en ;
-            sh:path core:rateContractChanges ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'the deceased left a testament': at most one value, a boolean"@en ;
-            sh:path core:hasTestament ] ;
+            sh:path core:contractRefersToLaw ] ;
     sh:targetClass core:Application .
 
 shp6:ApplicationChbij2Shape a sh:NodeShape ;
@@ -1946,12 +1947,12 @@ shp6:PersonChbij2Shape a sh:NodeShape ;
 shp6:PropertyChbij2Shape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'may be lived in under the Environment Act': at most one value, a boolean"@en ;
-            sh:path core:residentialUseAllowed ],
+            sh:message "'fiscally a box 1 home': at most one value, a boolean"@en ;
+            sh:path core:box1Home ],
         [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
-            sh:message "'fiscally a box 1 home': at most one value, a boolean"@en ;
-            sh:path core:box1Home ] ;
+            sh:message "'may be lived in under the Environment Act': at most one value, a boolean"@en ;
+            sh:path core:residentialUseAllowed ] ;
     sh:targetClass core:Property .
 
 shp5:DocumentChbij3Shape a sh:NodeShape ;
@@ -1976,6 +1977,10 @@ shp5:DocumentChbij3Shape a sh:NodeShape ;
 shp5:DocumentDeviationChbij3Shape a sh:NodeShape ;
     sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
+            sh:message "'no impact on the income/burden and collateral tests': at most one value, a boolean"@en ;
+            sh:path core:noImpactOnTests ],
+        [ sh:datatype xsd:boolean ;
+            sh:maxCount 1 ;
             sh:message "'replacement present or absence explained': at most one value, a boolean"@en ;
             sh:path core:replacementPresentOrExplained ],
         [ sh:datatype xsd:boolean ;
@@ -1993,10 +1998,6 @@ shp5:DocumentDeviationChbij3Shape a sh:NodeShape ;
         [ sh:class core:DocumentType ;
             sh:maxCount 1 ;
             sh:message "'concerns document': at most one value, a core:DocumentType"@en ;
-            sh:path core:concernsDocument ],
-        [ sh:datatype xsd:boolean ;
-            sh:maxCount 1 ;
-            sh:message "'no impact on the income/burden and collateral tests': at most one value, a boolean"@en ;
-            sh:path core:noImpactOnTests ] ;
+            sh:path core:concernsDocument ] ;
     sh:targetClass core:DocumentDeviation .
 

@@ -12095,6 +12095,8 @@ pol:validityKind a owl:FunctionalProperty,
 
 pol:valueAfter a owl:DatatypeProperty .
 
+pol:valueOfPart a owl:DatatypeProperty .
+
 pol:valueWithoutEnergy a owl:DatatypeProperty .
 
 pol:violates a owl:ObjectProperty ;
@@ -24884,7 +24886,7 @@ core:PropertyValue a owl:Class ;
         "Een bedrag dat een woning in een bepaalde situatie waard is."@nl ;
     skos:prefLabel "property value"@en,
         "waarde van een woning"@nl ;
-    skos:relatedMatch asmt:Appraisal,
+    skos:relatedMatch asmt:AppraisedValue,
         asmt:MarketValue,
         lev:CollateralValuation .
 
@@ -25026,7 +25028,8 @@ core:DocValuationReport a core:DocumentType ;
         "Taxatierapport; validatie, register van de taxateur en model hangen af van het type onderpand."@nl ;
     skos:prefLabel "valuation report (document)"@en,
         "taxatierapport"@nl ;
-    skos:relatedMatch rep:Report ;
+    skos:relatedMatch asmt:Appraisal,
+        rep:Report ;
     core:evidenceFor core:ByReport .
 
 src:AB-5.5 a pol:PolicySection ;

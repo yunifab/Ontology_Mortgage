@@ -479,6 +479,14 @@
     BIND(IF(?m < ?b * ?x, ?m, ?b * ?x) AS ?mc), BIND(?b + ?mc + ?i + ?n + ?g + ?v AS ?s) .
 [?c, pol:foundationValue, ?s] :- [?c, pol:costs1to10, ?t], [pol:NewBuildValue, pol:maxDoubleCostsShare, ?x], [?c, pol:doubleCostsAmountOr0, ?dd],
     BIND(IF(?dd < ?t * ?x, ?dd, ?t * ?x) AS ?dc), BIND(?t + ?dc AS ?s) .
+# Split values (boat and mooring, home and land): a value of a part is not the value of the whole home (chapter 1 skips
+# it). Without a current value of the whole, the current value is the sum of the current part values.
+[?pv, pol:valueOfPart, true] :- [?pv, core:ofPart, ?p] .
+[?h, pol:hasWholeCurrentValue, true] :- [?h, core:hasValue, ?pv], [?pv, core:inSituation, core:CurrentSituation], NOT [?pv, pol:valueOfPart, true] .
+[?h, pol:currentValue, ?v] :-
+    AGGREGATE([?h, core:hasValue, ?pv], [?pv, core:inSituation, core:CurrentSituation], [?pv, pol:valueOfPart, true], [?pv, core:valueAmount, ?a]
+              ON ?h BIND SUM(?a) AS ?v),
+    NOT [?h, pol:hasWholeCurrentValue, true] .
 [?h, pol:currentValue, ?v] :- [?h, core:hasFoundationCosts, ?c], [?c, pol:foundationValue, ?v], [?h, pol:valuationMethod, core:ByFoundationCosts], NOT [?h, pol:hasCurrentAmount, true] .
 [?h, pol:reportRequired, true] :- [?h, pol:policyType, ?t], FILTER(?t = core:ShopHouse || ?t = core:PracticeHouse || ?t = core:BusinessDwellingPrivate || ?t = core:BusinessDwellingMixed || ?t = core:MobileHome || ?t = core:WaterHome || ?t = core:Houseboat || ?t = core:RecreationHome || ?t = core:GarageBox) .
 [?h, pol:reportRequired, true] :- [?h, core:newBuildKind, ?k], FILTER(?k = core:SelfBuild || ?k = core:TurnkeyBuild || ?k = core:CPOBuild || ?k = core:DemolitionBuild) .

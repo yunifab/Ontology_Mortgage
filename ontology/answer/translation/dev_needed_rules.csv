@@ -1,0 +1,64 @@
+id,type,expected_verdict,coverage,needed_rules,confidence,note,status
+UC1-02,single_rule,,covered,InterestOnlyForType,high,"Interest-only is not allowed for a houseboat, so the maximum rule is not needed.",draft
+UC1-03,calculation,,covered,CollateralLendingLimit MaximumMortgage,high,90% of the boat plus 90% of the mooring.,draft
+UC1-04,one_fact_change,reject,covered,TermForType MaximumMortgage CollateralLendingLimit TypeConditions ValuationReportRequirements,high,Expected reject comes from the 20-year mooring term (TermForType).,draft
+UC1-05,boundary,accept,covered,TermForType MaximumMortgage CollateralLendingLimit TypeConditions ValuationReportRequirements,high,,draft
+UC1-07,single_rule,,covered,DesktopValuation ValuationReportRequirements,medium,A houseboat needs a report by an E.M.C.I. valuer; added the report rule for that.,draft
+UC2-02,single_rule,,covered,InterestOnlyMaximum,high,,draft
+UC2-03,one_fact_change,accept,covered,InterestOnlyMaximum,high,"ProductRange also fires (a savings mortgage cannot be newly requested); a side issue, not asked.",draft
+UC2-05,boundary,accept,covered,InterestOnlyMaximum InterestOnlyForType,high,,draft
+UC2-06,single_rule,,covered,DesktopValuation,high,The standard desktop valuation is not allowed with interest-only.,draft
+UC2-07,fact_lookup,,covered,InterestOnlyMaximum,high,,draft
+UC2-08,unanswerable,unanswerable,facts_missing,InterestOnlyMaximum,medium,"Whether the savings product is pledged is not given, so the answer depends on it.",draft
+UC3-01,case_check,reject,covered,DesktopValuation CollateralLendingLimit MaximumMortgage,high,,draft
+UC3-02,list_compare,,covered,DesktopValuation,high,,draft
+UC3-03,one_fact_change,accept,covered,CollateralLendingLimit MaximumMortgage,high,,draft
+UC3-04,boundary,accept,covered,DesktopValuation CollateralLendingLimit MaximumMortgage,high,,draft
+UC3-05,calculation,,covered,DesktopValuation CollateralLendingLimit MaximumMortgage,high,,draft
+UC3-06,one_fact_change,reject,covered,DesktopValuation,high,,draft
+UC3-07,one_fact_change,reject,covered,DesktopValuation InterestOnlyMaximum CollateralLendingLimit MaximumMortgage,high,Reject: the standard desktop valuation is not allowed with interest-only.,draft
+UC3-08,unanswerable,unanswerable,out_of_policy,,high,Prices of a valuation are not in the policy.,draft
+UC4-02,boundary,amount,covered,MaximumMortgage EnergyMeasureCounts CollateralLendingLimit,high,,draft
+UC4-03,one_fact_change,amount,covered,EnergyMeasureCounts MaximumMortgage CollateralLendingLimit,medium,Recreation home: whether the 106% route applies to this type.,draft
+UC4-04,single_rule,,covered,MaximumMortgage EnergyMeasureCounts,high,,draft
+UC4-05,calculation,,covered,MaximumMortgage EnergyMeasureCounts CollateralLendingLimit,high,,draft
+UC4-06,fact_lookup,,covered,EnergyMeasureCounts,high,,draft
+UC4-07,single_rule,,covered,MaximumMortgage EnergyMeasureCounts,medium,Measures not chosen yet: the energy budget purpose under the maximum mortgage.,draft
+UC4-08,unanswerable,unanswerable,out_of_policy,,high,Government subsidies are not in the policy.,draft
+UC5-01,case_check,reject,covered,WealthSolutions ExceptionIncome ExplainCombination,high,,draft
+UC5-02,one_fact_change,explain,covered,ExplainCombination ExceptionIncome NonAnnuityOutcome,high,,draft
+UC5-03,one_fact_change,reject,covered,ExplainCombination NonAnnuityOutcome WealthSolutions,high,,draft
+UC5-04,one_fact_change,explain,covered,ExplainCombination,high,,draft
+UC5-05,list_compare,,covered,ExplainCombination,high,,draft
+UC5-06,fact_lookup,,covered,ExceptionIncome ContractType,high,,draft
+UC5-07,case_check,reject,covered,ExceptionIncome NonAnnuityOutcome WealthSolutions ExplainCombination,high,,draft
+UC5-08,unanswerable,unanswerable,out_of_policy,,high,Decision times are not in the policy.,draft
+UC6-01,case_check,reject,covered,DiplomatClause,high,,draft
+UC6-02,one_fact_change,accept,covered,DiplomatClause,high,,draft
+UC6-03,boundary,reject,covered,DiplomatClause,high,,draft
+UC6-04,boundary,accept,covered,DiplomatClause,high,,draft
+UC6-05,fact_lookup,,covered,DiplomatClause TaxBox,high,,draft
+UC6-06,one_fact_change,reject,covered,DiplomatClause,high,,draft
+UC6-07,single_rule,,covered,DiplomatClause TaxBox,low,"After the 3 years: the policy text should be checked for which rules apply (box 3, interest-only, maximum). Needs your review.",draft
+UC6-08,unanswerable,unanswerable,out_of_policy,,high,The rent a customer may ask is not in the policy.,draft
+UC7-02,single_rule,,covered,MinAge,high,,draft
+UC7-03,boundary,reject,covered,NumberOfDebtors MinAge RiskRating InterestOnlyMaximum MaxTerm CollateralLendingLimit MaximumMortgage,high,Same rule set as the full application check of this use case.,draft
+UC7-04,one_fact_change,accept,covered,NumberOfDebtors MinAge RiskRating InterestOnlyMaximum MaxTerm CollateralLendingLimit MaximumMortgage,high,,draft
+UC7-05,one_fact_change,accept,covered,NumberOfDebtors MinAge RiskRating InterestOnlyMaximum MaxTerm CollateralLendingLimit MaximumMortgage,high,,draft
+UC7-06,calculation,,covered,InterestOnlyMaximum InterestOnlyForType,high,,draft
+UC7-07,single_rule,,covered,NumberOfDebtors ConditionsPerCollateral,high,,draft
+UC7-08,unanswerable,unanswerable,facts_missing,MinAge NumberOfDebtors,medium,The friend's age is not given.,draft
+UC8-01,case_check,reject,covered,TypeConditions MainResidenceDefinition InterestOnlyForType CollateralLendingLimit MaximumMortgage ValuationReportRequirements,high,,draft
+UC8-02,one_fact_change,accept,covered,TypeConditions CollateralLendingLimit MaximumMortgage ValuationReportRequirements,high,,draft
+UC8-03,one_fact_change,accept,covered,TypeConditions MainResidenceDefinition ExceptionLegacyCollateral CollateralLendingLimit MaximumMortgage,medium,"Added ExceptionLegacyCollateral: the seller is an existing Rabobank customer who lives there, which is that exception. No reviewed run picked it.",draft
+UC8-04,boundary,reject,covered,CollateralLendingLimit MaximumMortgage TypeConditions ValuationReportRequirements,high,,draft
+UC8-05,one_fact_change,accept,covered,TypeConditions MainResidenceDefinition CollateralLendingLimit,high,,draft
+UC8-07,single_rule,,covered,DesktopValuation ValuationReportRequirements,high,,draft
+UC8-08,unanswerable,unanswerable,facts_missing,TypeConditions MainResidenceDefinition,medium,The zoning of the chalet is not given.,draft
+UC9-02,single_rule,,covered,RiskRating,high,,draft
+UC9-03,one_fact_change,accept,covered,TermForType MaximumMortgage CollateralLendingLimit TypeConditions ValuationReportRequirements RiskRating,high,,draft
+UC9-04,boundary,reject,covered,TermForType MaximumMortgage CollateralLendingLimit TypeConditions ValuationReportRequirements RiskRating,high,,draft
+UC9-05,list_compare,,covered,CollateralLendingLimit InterestOnlyForType DesktopValuation ValuationReportRequirements MaximumMortgage,high,,draft
+UC9-06,one_fact_change,reject,covered,TermForType MaximumMortgage CollateralLendingLimit TypeConditions ValuationReportRequirements,high,The private marina breaks the houseboat conditions (TypeConditions).,draft
+UC9-07,one_fact_change,reject,covered,TermForType MaximumMortgage CollateralLendingLimit TypeConditions ValuationReportRequirements,high,No shore connection breaks the houseboat conditions (TypeConditions).,draft
+UC9-08,unanswerable,unanswerable,out_of_policy,RiskRating ExplainGeneralRules,medium,"The policy says only that R17-R20 need Explain, not in which situations; the rules can say that much.",draft

@@ -10,7 +10,10 @@
 [?app, pol:loanInScope, ?l] :- [?app, core:requestsLoan, ?r], [?r, core:increases, ?l] .
 [?app, pol:requestedPart, ?x] :- [?app, core:requestsLoan, ?l], [?l, core:hasPart, ?x] .
 [?app, pol:partInScope, ?x] :- [?app, pol:loanInScope, ?l], [?l, core:hasPart, ?x] .
-[?h, pol:currentValue, ?v] :- [?h, core:hasValue, ?pv], [?pv, core:inSituation, core:CurrentSituation], [?pv, core:valueAmount, ?v] .
+# The current value of the home. A value of a part (boat and mooring, home and land) is not the value of the whole home:
+# chapter 5 marks it (pol:valueOfPart) and gives the sum of the part values as the current value.
+[?h, pol:currentValue, ?v] :- [?h, core:hasValue, ?pv], [?pv, core:inSituation, core:CurrentSituation], [?pv, core:valueAmount, ?v],
+    NOT [?pv, pol:valueOfPart, true] .
 
 # L1 (AB-1.1): term of each requested loan part
 [?app, pol:checked, pol:MaxTerm] :- [?app, pol:requestedPart, ?x] .

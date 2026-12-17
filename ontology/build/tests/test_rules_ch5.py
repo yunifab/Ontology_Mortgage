@@ -407,3 +407,26 @@ def test_rules_document_is_up_to_date():
     spec.loader.exec_module(m)
     assert (DIR / "RULES.md").read_text(encoding="utf-8") == m.render("ch5_collateral", "Collateral and valuation"), \
         'run: python build/scripts/export_rules.py ch5_collateral "Collateral and valuation"'
+
+
+# Split values: a value of a part is not the value of the whole home; without a whole current value, the sum counts
+SPLIT = ("ex:home core:hasValue ex:pb, ex:pm . ex:pb a core:PropertyValue ; core:ofPart core:BoatPart ; core:valueAmount 300000.0 ;"
+         " core:inSituation core:CurrentSituation . ex:pm a core:PropertyValue ; core:ofPart core:MooringPart ;"
+         " core:valueAmount 50000.0 ; core:inSituation core:CurrentSituation .\n")
+
+
+@pytest.mark.parametrize("kwargs, expected", [
+    (dict(value=None, val={"inSituation": None}, extra=SPLIT), {350000.0}),        # only part values: their sum (UC1-01)
+    (dict(value=200000, extra=SPLIT), {200000.0}),                                 # a whole value: that one
+    (dict(value=200000), {200000.0}),                                              # no parts: as before
+])
+def test_current_value_with_split_values(kwargs, expected):
+    rows = run(application(**kwargs), "SELECT ?v WHERE { <https://linq.example.org/example/t5#home> pol:currentValue ?v }")["rows"]
+    assert {float(r["v"]) for r in rows} == expected
+
+
+def test_interest_only_cap_on_the_sum_of_split_values():
+    io = {"io": (80000, *IO)}
+    assert "InterestOnly_TooMuch" not in run(application(value=None, val={"inSituation": None}, extra=SPLIT, parts=io))["reasons"]
+    io = {"io": (105001, *IO)}
+    assert "InterestOnly_TooMuch" in run(application(value=None, val={"inSituation": None}, extra=SPLIT, parts=io))["reasons"]

@@ -740,3 +740,49 @@ model not given, the outcome is unknown. Approved by the project owner.
 - **Effect on the delivered results:** none. Of the curated case facts of the 31 questions, only UC8-08 has a type with
   one of these requirements (a recreation home), and it names no valuer, so it was already "unknown". The change can
   only turn a "not met" into "unknown".
+
+## 2026-12-15 · Chapters 1 and 5: the current value of a home with split values (boat and mooring)
+
+Found by the error analysis of the automatic translation (linked rules, question UC1-01): a houseboat with a current
+value of the boat (EUR 300,000) and of the mooring (EUR 50,000). The chapter 1 helper `pol:currentValue` took every
+current value of the home, so the home had two current values, and L6 (InterestOnlyMaximum) compared EUR 80,000
+interest-only with 30% of EUR 50,000: "more interest-only than the maximum". The curated case facts did not show it only
+because they give the mooring value no situation. The shape "at most one current value" also rejected the split values.
+Approved by the project owner.
+
+- **Rules (ch1):** `pol:currentValue` from a current value only if it is not the value of a part (`pol:valueOfPart`).
+- **Rules (ch5):** a value with `core:ofPart` is a value of a part (`pol:valueOfPart`); if the home has no current value
+  of the whole (`pol:hasWholeCurrentValue`), its current value is the sum of the current part values. The type
+  maximum per part (O5) is unchanged; it reads the part values directly.
+- **Shapes (ch1):** "at most one current value" does not count values of a part.
+- **Tests:** 4 in ch5 (current value: only parts → the sum; a whole value and parts → the whole value; no parts → as
+  before; L6 cap on the sum) and a ch1 shape test (two current part values are accepted). All checks pass (1063 tests).
+- **Effect on the delivered results:** none on the scores. Curated run on the 31: same scores; the rdfox contexts list
+  the new helper facts (`valueOfPart`, `hasWholeCurrentValue`) among the derived facts. Linked rules UC1-01: the
+  interest-only maximum finding is gone.
+
+## 2026-12-16 · Tokens used to build the ontology (an estimate)
+
+The ontology was drafted with Claude Code (model Claude Opus 5.5) and reviewed by a person; the build code itself
+calls no LLM. The token counts exist only in Claude Code's session logs on the project owner's laptop (they are
+not in this repository and are cleaned up after 30 days), so they are recorded here. Counted on 2026-12-16 from 5
+sessions, 25 November to 16 December 2026.
+
+The same sessions also hold the QA and translation experiments and the earlier RAG/GraphRAG work. Each turn was
+assigned by the files its tool calls touched: **ontology build** (`modelling/`, `build/`, the generated model, rule
+tests), **QA** (`answer/`, `evaluation/`), or **other**. Turns without a tool call count with the turn before.
+
+| Work | Turns | Output | New input | Re-read input (cached) | Total |
+|---|---|---|---|---|---|
+| **Ontology build** | 970 | 1.6 M | 2.9 M | 333 M | **337 M** |
+| Build and QA files in one turn | 204 | 0.2 M | 0.9 M | 59 M | 61 M |
+| QA / translation | 1,058 | 1.0 M | 5.0 M | 287 M | 293 M |
+| Other (RAG, GraphRAG, decks) | 804 | 0.9 M | 5.1 M | 198 M | 204 M |
+
+- **Output:** what Claude wrote (terms, rules, Datalog, tests, explanations).
+- **New input:** text read for the first time (policy pages, files, tool results).
+- **Re-read input:** the conversation so far, sent again each turn (cached, about a tenth of the input price).
+- **Limits:** the split by files touched is approximate; sessions before 25 November may already be cleaned up; the
+  reviewer's time is not counted.
+- **For comparison:** answering the 31 questions with the LLM translation costs 18,485 tokens per question (linked
+  rules minimized) or 54,775 (LLM translation v2, the delivered automatic results); the curated translation 0.

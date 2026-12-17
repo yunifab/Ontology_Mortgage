@@ -1,0 +1,50 @@
+kind,from,to,why
+related,CollateralLendingLimit,MaximumMortgage,the lending limit of the type is the input of the maximum mortgage
+related,MaximumMortgage,CollateralLendingLimit,the maximum mortgage is built on the lending limit of the type
+related,InterestOnlyMaximum,InterestOnlyForType,the interest-only maximum only matters where the type allows interest-only
+related,InterestOnlyForType,InterestOnlyMaximum,where the type allows interest-only the maximum applies
+related,TermForType,MaxTerm,the term per type is a stricter form of the general maximum term
+related,MaxTerm,TermForType,some collateral types have a shorter maximum term
+related,NumberOfDebtors,MinAge,questions about who may apply need both the number and the age of the applicants
+related,MinAge,NumberOfDebtors,questions about who may apply need both the age and the number of the applicants
+related,DesktopValuation,ValuationReportRequirements,a desktop valuation and a valuation report are the two ways to value; where one is not allowed the other applies
+related,ValuationReportRequirements,DesktopValuation,a desktop valuation and a valuation report are the two ways to value
+related,EnergyMeasureCounts,MaximumMortgage,energy-saving measures raise the maximum mortgage (106%)
+related,ExplainCombination,ExceptionIncome,the Explain combination rule is about combining exceptions and custom solutions
+related,ExplainCombination,WealthSolutions,the Explain combination rule is about combining exceptions and custom solutions
+related,ExplainCombination,NonAnnuityOutcome,the Explain combination rule is about combining exceptions and custom solutions
+related,DiplomatClause,TaxBox,letting on the diplomat clause changes the tax box of the loan
+related,ChangeSchema,ChangeInterestOnly,the schema of a change says what happens to interest-only
+related,ChangeInterestOnly,ChangeSchema,interest-only on a change follows the schema of that change
+related,KeepInterestOnly,ChangeSchema,keeping interest-only depends on the type of change
+exception,ExceptionMembershipRight,InterestOnlyForType,a membership right is an Explain exception for the collateral; it excludes interest-only
+exception,ExceptionMembershipRight,MaximumMortgage,a membership right has its own lending limit (the security value)
+exception,ExceptionLegacyCollateral,TypeConditions,collateral that is no longer in the policy is an exception to the type conditions
+exception,ExceptionLegacyCollateral,InterestOnlyForType,the legacy collateral exception sets its own interest-only conditions
+exception,ExceptionZoning,TypeConditions,the zoning exception relaxes the conditions of the type
+exception,ExceptionNoCompletionGuarantee,NewBuildConditions,building without a completion guarantee is an exception to the new-build conditions
+exception,ExceptionIncome,ContractType,an income exception changes how the contract type counts
+exception,InterestOnlyForType,ExceptionMembershipRight,the interest-only rule per type has Explain exceptions
+exception,InterestOnlyForType,ExceptionLegacyCollateral,the interest-only rule per type has Explain exceptions
+exception,TypeConditions,ExceptionZoning,the type conditions have Explain exceptions
+exception,TypeConditions,ExceptionLegacyCollateral,the type conditions have Explain exceptions
+exception,NewBuildConditions,ExceptionNoCompletionGuarantee,the new-build conditions have an Explain exception
+exception,ContractType,ExceptionIncome,the income rules have Explain exceptions
+cue,(€\s?[\d.]+.*){2},MaximumMortgage,a question with a loan amount and a value asks whether the loan fits the maximum
+cue,(€\s?[\d.]+.*){2},CollateralLendingLimit,a question with a loan amount and a value needs the lending limit of the type
+quiet cue,"\b\d{1,2} jaar\b",MaxTerm,a term in years
+cue,\(\d{2}\)|\b\d{2} jaar oud\b|\bis nu \d{2}\b|iemand van \d{2}\b,MinAge,an age of an applicant
+quiet cue,aflossingsvrij,InterestOnlyMaximum,interest-only
+quiet cue,aflossingsvrij,InterestOnlyForType,interest-only
+cue,verhu,TypeConditions,letting: the type conditions say whether letting is allowed
+cue,verhu,VacancyAct,letting: the Vacancy Act
+cue,verhu,DiplomatClause,letting: the diplomat clause
+cue,verhu,RentalIncome,letting: rental income
+cue,taxat|getaxeerd,ValuationReportRequirements,a valuation
+cue,taxat|getaxeerd,DesktopValuation,a valuation
+cue,"\bRRR\b|risk rating",RiskRating,a Rabo Risk Rating in the question (practice UC7-03/04/05; UC9-02/03/04)
+cue,"controleer deze aanvraag|is alles in orde",MinAge,an application check covers who may apply (practice UC7-03/04/05)
+cue,"controleer deze aanvraag|is alles in orde",NumberOfDebtors,an application check covers the debtors (practice UC7-03/04/05)
+cue,"controleer deze aanvraag|is alles in orde",MaximumMortgage,an application check covers the maximum mortgage (practice UC7-03/04/05; UC8-01)
+cue,"controleer deze aanvraag|is alles in orde",CollateralLendingLimit,an application check covers the lending limit (practice UC7-03/04/05; UC8-01)
+cue,"verleng|verkort|wijzig|verhog|oversluit|herfinancier|omzet|royement|ontslag hoofdelijke|voortzetten|renteopslag|rentecontract|toevoegen debiteur|(minder|meer) aflossen",ChangeSchema,a change of an existing loan: every change follows its testing schema (words from the change types in the vocabulary; no practice question has one)

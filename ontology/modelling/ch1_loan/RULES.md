@@ -794,7 +794,7 @@ Policy: Rabobank Acceptatiebeleid, 14 September 2026. The logic is in `rules.dlo
 | Property | guaranteeIssued | Energy performance guarantee issued: one date. |
 | Property | guaranteeYears | Term of the guarantee in years: one whole number. |
 | Property | hasEnergyLabel | Has energy label: a known EnergyLabel, at most one. |
-| Property | hasValue | A property has at most one current value. |
+| Property | hasValue | A property has at most one current value (values of a part, core:ofPart, not counted). |
 | Property | lendingLimit | Lending limit: one number, not negative. |
 | Property | newBuild | New-build or transformation: one true/false value. |
 | Property | rentedHome | Rented home: one true/false value. |

@@ -11,6 +11,7 @@
 @prefix cdoc: <https://www.omg.org/spec/Commons/Documents/> .
 @prefix ctr:  <https://spec.edmcouncil.org/fibo/ontology/FND/Agreements/Contracts/> .
 @prefix rep:  <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Reporting/> .
+@prefix asmt: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Assessments/> .
 @prefix adoc: <https://spec.edmcouncil.org/fibo/ontology/FND/Arrangements/Documents/> .
 
 <https://linq.example.org/ontology/mortgage-core-bij3> a owl:Ontology ; rdfs:label "Mortgage core model, Bijlage 3 the document list (draft)"@en ;
@@ -377,7 +378,7 @@ core:DocValuationReport a core:DocumentType ;
     skos:altLabel "Taxatierapport recreatiewoning met huurinkomsten"@nl ;
     skos:definition "Valuation report; validation, register of the valuer and model depend on the type of collateral."@en, "Taxatierapport; validatie, register van de taxateur en model hangen af van het type onderpand."@nl ;
     core:evidenceFor core:ByReport ;
-    skos:relatedMatch rep:Report ;
+    skos:relatedMatch rep:Report, asmt:Appraisal ;
     dct:source "BIJ-B3.4", "BIJ-B3.5", "BIJ-B3.6", "BIJ-B3.7", "BIJ-B3.8" .
 core:DocAwardDecision a core:DocumentType ;
     skos:prefLabel "award decision or statement of the paying body"@en, "toekenningsbesluit of verklaring van de uitkerende instantie"@nl ;

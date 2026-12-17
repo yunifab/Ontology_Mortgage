@@ -456,7 +456,7 @@ core:ownHomeFinancedAtRabobank a owl:DatatypeProperty, owl:FunctionalProperty ; 
 core:conscientiousObjector a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain people:Person ; rdfs:range xsd:boolean ;
     skos:prefLabel "conscientious objector to insurance"@en, "gemoedsbezwaard"@nl ; dct:source "AB-5.1.3" .
 core:Property skos:relatedMatch rp:RealEstate .
-core:PropertyValue skos:relatedMatch lev:CollateralValuation, asmt:Appraisal .
+core:PropertyValue skos:relatedMatch lev:CollateralValuation, asmt:AppraisedValue .
 core:LeaseholdConditions a owl:Class ;
     skos:prefLabel "leasehold conditions"@en, "erfpachtvoorwaarden"@nl ;
     skos:definition "A named set of general leasehold conditions of a land owner, such as a municipality."@en,

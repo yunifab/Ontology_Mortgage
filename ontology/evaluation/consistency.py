@@ -9,6 +9,26 @@ answer templates in ontology_qa.py). An upper bound, not a human baseline.
     python consistency.py curated 3   # 3 runs with the curated translation (needs RDFox)
     python consistency.py llm 3       # 3 runs with the automatic LLM translation, version 1 (needs RDFox and GROQ_API_KEY)
     python consistency.py llm2 3      # 3 runs with the improved LLM translation, version 2 (llm_translation_v2.py)
+    python consistency.py rulemenu 3  # 3 runs with the rule menu: version 2 with a rich list of the other rules
+                                      # (llm_translation_rule_menu.py)
+    python consistency.py allrules 3  # 3 runs with all rules: version 2 with every rule as a full card
+                                      # (llm_translation_all_rules.py)
+    python consistency.py termlinked 3  # 3 runs with term-linked rule search: version 2 with a shortlist from keyword
+                                      # + ontology term links (llm_translation_term_linked.py)
+    python consistency.py examples 3  # 3 runs with similar examples: version 2 plus the 3 most similar checked practice
+                                      # questions in the prompt (llm_translation_similar_examples.py)
+    python consistency.py linked 3    # 3 runs with linked rules: version 2 with a shortlist expanded by the rule links
+                                      # of translation/rule_links.csv (llm_translation_linked_rules.py)
+    python consistency.py linkedmin 3 # 3 runs with linked rules minimized: linked rules with a smaller prompt and
+                                      # one vote (llm_translation_linked_rules_min.py)
+    python consistency.py linkedmin12 3  # 3 runs with linked rules minimized, 12 rule cards
+                                         # (llm_translation_linked_rules_min12.py)
+    python consistency.py curatedfocus 3   # the curated translation with less noise in the rdfox and assemble context
+                                         # (ontology_qa.run_question, context="focused")
+    python consistency.py linkedminfocus 3  # linked rules minimized with a focused assemble context: only the findings
+                                         # of the chosen rules (and every violated one), no yes/no helper values, the
+                                         # conclusion first (llm_translation_linked_rules_min_focused.py); with --reuse
+                                         # of a linkedmin run: no LLM calls
     python consistency.py ontology 1  # the "ontology" method (llm_ontology.py): router, fact path, case path (v2),
                                       # escalation; automatic only, one method "ontology"
     Options: --runs <folder> (where the runs go), --reuse <run folder> (take that run's translations: no translation
@@ -19,7 +39,7 @@ answer templates in ontology_qa.py). An upper bound, not a human baseline.
     python consistency.py report      # metrics over all runs in runs/ -> runs/summary.csv, runs/per_question.csv
     python consistency.py export      # the delivered set: curated and automatic (llm2), 3 runs x 3 methods,
                                       # -> results/consistency/ (parquet per run and method, scores, consistency)
-                                      # and runs/method_<m>/<agentic|llm>/run<n>_<start time>/retrieved_passages.parquet
+                                      # and runs/method_<m>/<agentic|agentic_focused|llm|llm_optimized|llm_optimized_focused>/run<n>_<start time>/retrieved_passages.parquet
 
 Each run is a folder runs/<translation>_r<n>/ with:
     ontology_eval_<method>.parquet   the same columns as results/ (question_id, method, ..., context_passage_ids, coverage)
@@ -90,11 +110,27 @@ def run(translation: str, n: int) -> None:
                     "methods": list(methods), "questions": len(questions), "rdfox_endpoint": rdfox.endpoint,
                     **model_version()}
         translations = {}
-        if translation in ("llm", "llm2", "ontology"):
+        if translation in ("llm", "llm2", "rulemenu", "allrules", "termlinked", "examples", "linked", "linkedmin", "linkedmin12", "linkedminfocus", "ontology"):
             import llm_translation as llm
             module = llm
             if translation == "llm2":
                 import llm_translation_v2 as module
+            if translation == "rulemenu":
+                import llm_translation_rule_menu as module
+            if translation == "allrules":
+                import llm_translation_all_rules as module
+            if translation == "termlinked":
+                import llm_translation_term_linked as module
+            if translation == "examples":
+                import llm_translation_similar_examples as module
+            if translation == "linked":
+                import llm_translation_linked_rules as module
+            if translation == "linkedmin":
+                import llm_translation_linked_rules_min as module
+            if translation == "linkedmin12":
+                import llm_translation_linked_rules_min12 as module
+            if translation == "linkedminfocus":
+                import llm_translation_linked_rules_min_focused as module
             if translation == "ontology":
                 import llm_ontology as module
             manifest["llm"] = module.settings()
@@ -120,12 +156,14 @@ def run(translation: str, n: int) -> None:
             rec = qa.Recorder(True, rdfox, "assemble" if method == "ontology" else method)
             rows = []
             for q in questions:
-                if translation == "curated":
-                    r = qa.run_question(rec, q)
+                if translation in ("curated", "curatedfocus"):
+                    r = qa.run_question(rec, q, context="focused" if translation == "curatedfocus" else "all")
                 else:
                     holder["id"] = q["id"]
                     r = qa.run_question_llm(rec, q, translations[q["id"]], writer,
-                                            pieces=getattr(module, "PIECES", "all") if method in ("ontology", "assemble") else "all")
+                                            pieces=getattr(module, "PIECES", "all") if method in ("ontology", "assemble") else "all",
+                                            details=getattr(module, "DETAILS", "used"),
+                                            context=getattr(module, "CONTEXT", "all"))
                 rows.append(eval_row(q, method, r, translation, i))
             qa.write_parquet(out / f"ontology_eval_{method}.parquet", rows)
             print(f"{out.name} {method}: {len(rows)} questions")
@@ -170,7 +208,7 @@ def outcomes(context) -> tuple:
 
 def report() -> None:
     import pandas as pd
-    runs = sorted(p for p in RUNS.glob("*_r*") if p.is_dir() and re.fullmatch(r"(curated|llm2?|ontology)_r\d+", p.name))
+    runs = sorted(p for p in RUNS.glob("*_r*") if p.is_dir() and re.fullmatch(r"(curated|llm2?|rulemenu|allrules|termlinked|examples|linked|linkedmin|linkedmin12|linkedminfocus|ontology)_r\d+", p.name))
     data = {}
     for p in runs:
         tr, n = p.name.rsplit("_r", 1)
@@ -350,7 +388,13 @@ def export() -> None:
 
 
 LAYOUT_METHODS = {"assemble": "method_assemble", "rdfox": "method_reasoning", "sparql": "method_sparql"}
-LAYOUT_VARIANTS = {"curated": "agentic", "llm2": "llm"}      # agentic = curated translation, llm = automatic (v2)
+LAYOUT_VARIANTS = {"curated": "agentic", "curatedfocus": "agentic_focused", "llm2": "llm", "linkedmin": "llm_optimized",
+                   "linkedminfocus": "llm_optimized_focused"}
+# agentic = curated translation, llm = automatic (v2), llm_optimized = linked rules minimized,
+# llm_optimized_focused = the same translations, with less noise in the context (rdfox and assemble),
+# agentic_focused = the curated translation with less noise
+LAYOUT_SOURCES = {"linkedmin": "linkedmin_3runs/linkedmin_r{n}", "linkedminfocus": "linkedminfocus_3runs/run{n}/linkedminfocus_r1",
+                  "curatedfocus": "curatedfocus_3runs/curatedfocus_r{n}"}   # run folders not directly in runs/
 UPLOAD = paths.RESULTS / "databricks_upload" / "runs"
 
 
@@ -362,7 +406,7 @@ def stamp(run_dir: Path) -> str:
 
 
 def runs_layout() -> None:
-    """The runs again, as runs/method_<m>/<agentic|llm>/run<n>_<start time>/ with retrieved_passages.parquet and the
+    """The runs again, as runs/method_<m>/<agentic|agentic_focused|llm|llm_optimized|llm_optimized_focused>/run<n>_<start time>/ with retrieved_passages.parquet and the
     run's manifest (and for llm: translations.jsonl, llm_calls.jsonl; shared by the three methods of a run).
     Built from the run folders runs/<translation>_r<n>/, which stay as they are. Also copied to results/databricks_upload/."""
     import shutil
@@ -372,7 +416,7 @@ def runs_layout() -> None:
             shutil.rmtree(RUNS / folder)
     for tr, variant in LAYOUT_VARIANTS.items():
         for n in (1, 2, 3):
-            run_dir = RUNS / f"{tr}_r{n}"
+            run_dir = RUNS / LAYOUT_SOURCES.get(tr, f"{tr}_r{{n}}").format(n=n)
             for m, folder in LAYOUT_METHODS.items():
                 out = RUNS / folder / variant / f"run{n}_{stamp(run_dir)}"
                 out.mkdir(parents=True)
@@ -389,7 +433,7 @@ def runs_layout() -> None:
     (UPLOAD / "summary").mkdir()
     for f in ("scores_per_run.csv", "consistency_summary.csv", "README.md"):
         shutil.copy(EXPORT / f, UPLOAD / "summary" / f)
-    print(f"wrote runs/method_*/<agentic|llm>/run<n>_<time>/ and a copy in {UPLOAD}")
+    print(f"wrote runs/method_*/<agentic|agentic_focused|llm|llm_optimized|llm_optimized_focused>/run<n>_<time>/ and a copy in {UPLOAD}")
 
 if __name__ == "__main__":
     if "--runs" in sys.argv:   # another folder for the runs, relative to the ontology folder
@@ -405,7 +449,7 @@ if __name__ == "__main__":
         REUSE = (HERE / sys.argv[i + 1]).resolve()
         del sys.argv[i:i + 2]
     cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
-    if cmd in ("curated", "llm", "llm2", "ontology"):
+    if cmd in ("curated", "llm", "llm2", "rulemenu", "allrules", "termlinked", "examples", "linked", "linkedmin", "linkedmin12", "linkedminfocus", "ontology", "curatedfocus"):
         run(cmd, int(sys.argv[2]) if len(sys.argv) > 2 else 3)
     elif cmd == "diagnose":
         diagnose()

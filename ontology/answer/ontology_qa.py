@@ -298,6 +298,9 @@ class Session:
         r["session"] = self
         if name not in self.rules_used:
             self.rules_used.append(name)
+        if getattr(self, "all_details", False):  # list questions without case facts: every sub-topic of the rule counts
+            for row in self.q(f"SELECT ?t WHERE {{ pol:{name} pol:partChunk ?c . ?t prov:wasDerivedFrom ?c }}"):
+                self.use(row["t"])
         return r
 
     def use(self, *iris: str) -> None:
@@ -1104,15 +1107,27 @@ OUTCOME_ORDER = [("Violated", "Geschonden"), ("NeedsExplain", "Alleen via Explai
                  ("MissingFact", "Gegeven ontbreekt")]
 
 
-def rdfox_case(s, q) -> str:
-    """A-box + RDFox alone: only what the reasoning derived for the case, without an answer template."""
+def rdfox_case(s, q, focus: set | None = None) -> str:
+    """A-box + RDFox alone: only what the reasoning derived for the case, without an answer template.
+
+    focus (16 Dec 2026, the "focused" context): a set of rule names (the translation's rules). Then only the findings
+    of those rules, plus every violated or Explain finding of any rule, are kept, and the derived values without the
+    yes/no helper flags. Without focus (default) every finding and every derived value is kept, as before."""
     s.facts()
     rows = s.q(f"""SELECT DISTINCT ?rule WHERE {{ ?f pol:findingOn ?app ; pol:findingRule ?rule
                    FILTER(STRSTARTS(STR(?app), "{s.case}")) }} ORDER BY ?rule""")
     names = [local(r["rule"]) for r in rows]
+    if focus is not None:
+        broken_any = {local(r["rule"]) for r in s.q(f"""SELECT DISTINCT ?rule WHERE {{ ?f pol:findingOn ?app ;
+                      pol:findingRule ?rule ; pol:outcome ?o FILTER(STRSTARTS(STR(?app), "{s.case}")
+                      && ?o IN (pol:Violated, pol:NeedsExplain)) }}""")}
+        names = [n for n in names if n in focus or n in broken_any]
     fs = s.findings(names) if names else []
+    s.case_findings = fs
     rows = s.q(f"""SELECT ?s ?p ?o WHERE {{ ?s ?p ?o FILTER(STRSTARTS(STR(?s), "{s.case}") && STRSTARTS(STR(?p), STR(pol:))
                    && !isIRI(?o)) }} ORDER BY ?s ?p ?o""")
+    if focus is not None:
+        rows = [r for r in rows if r["o"] not in ("true", "false")]
     derived = [f"{local(r['s'])}: {local(r['p'])} = {value_text(local(r['p']), r['o'])}" for r in rows]
     for d in derived:
         s.add(f"[Afgeleid door de regels] {d}")
@@ -1135,8 +1150,35 @@ def rdfox_case(s, q) -> str:
     return " ".join(out)
 
 
-def run_question(rec: Recorder, q: dict) -> dict:
-    """One question -> prediction and context passages, with the method of the recorder."""
+def conclusion(fs: list[dict]) -> str:
+    """The first line of a focused context: the violated and Explain findings of the rules, the most severe first."""
+    text = lambda f: f"{f['reason_nl']}" + (f" (over: {f['about']})" if f["about"] else "") + f" (regel {f['rule']})"
+    parts = []
+    for outcome, title in OUTCOME_ORDER[:2]:
+        group = [f for f in fs if f["outcome_iri"] == outcome]
+        if group:
+            parts.append(f"{title} ({len(group)}): " + "; ".join(map(text, group)) + ".")
+    return "[Conclusie van de regels] " + (" ".join(parts) if parts else
+                                           "Geen regel geschonden; ontbrekende gegevens staan hieronder.")
+
+
+def broken_findings(s) -> list[dict]:
+    """The violated and Explain findings of any rule on the case, as findings() returns them (without adding lines)."""
+    rows = s.q(f"""SELECT ?rule ?wl ?o ?x ?xl WHERE {{ ?f pol:findingOn ?app ; pol:findingRule ?rule ; pol:because ?w ;
+        pol:outcome ?o FILTER(STRSTARTS(STR(?app), "{s.case}") && ?o IN (pol:Violated, pol:NeedsExplain))
+        ?w skos:prefLabel ?wl FILTER(lang(?wl) = "nl")
+        OPTIONAL {{ ?f pol:about ?x OPTIONAL {{ ?x skos:prefLabel ?xl FILTER(lang(?xl) = "nl") }} }} }} ORDER BY ?rule ?wl ?x""")
+    return [{"rule": local(r["rule"]), "reason_nl": r["wl"], "outcome_iri": local(r["o"]),
+             "about": r.get("xl") or (local(r["x"]) if "x" in r else "")} for r in rows]
+
+
+def run_question(rec: Recorder, q: dict, context: str = "all") -> dict:
+    """One question -> prediction and context passages, with the method of the recorder.
+
+    context: "all" (default) as before; "focused" (16 Dec 2026, curated with less noise): rdfox keeps only the
+    findings of the question's rules (questions.csv) and every violated or Explain finding, without the yes/no helper
+    values; rdfox and assemble start, on a case, with the conclusion of the rules. assemble keeps its hand-picked
+    lines (the answer templates already show only the relevant findings). sparql is unchanged."""
     empty = {"contexts": [], "queries": [], "chunks": [], "provenance": {"rules": [], "findings": []}}
     if rec.method == "rdfox" and not q["abox"]:
         return {"prediction": "Geen casusfeiten bij deze vraag: het redeneren in RDFox geeft hier geen antwoord.", **empty}
@@ -1150,7 +1192,12 @@ def run_question(rec: Recorder, q: dict) -> dict:
                 "contexts": [], "queries": [], "chunks": [], "provenance": {"rules": [], "findings": []}}
     s = rec.session(q["id"], q["abox"] or None)
     try:
-        prediction = handler(s, q)
+        if context == "focused" and handler is rdfox_case:
+            prediction = rdfox_case(s, q, focus=set(q["rules"]))
+        else:
+            prediction = handler(s, q)
+        if context == "focused" and rec.method in ("rdfox", "assemble") and q["abox"]:
+            s.passages.insert(0, conclusion(broken_findings(s)))
         s.finish()
         provenance = s.provenance()
     finally:
@@ -1176,6 +1223,9 @@ def run_lookup(s: "Session", lk: dict) -> None:
             s.use(iri)
             facts = [f"{local(r['p'])}: {r.get('ol') or value_text(local(r['p']), r['o'])}" for r in rows
                      if not r["p"].endswith(("#type", "#prefLabel")) and (r.get("ol") or not r["o"].startswith("http"))]
+            # the properties read count as used too (15 Dec 2026), so their sub-topic chunks are kept, as in the curated
+            # answers that read a property (e.g. labelRoom of an energy label)
+            s.use(*{r["p"] for r in rows if r["p"].startswith(POL) and (r.get("ol") or not r["o"].startswith("http"))})
             if facts:
                 s.add(f"[Term uit het model] {s.label(iri)}: " + "; ".join(facts))
     elif "list" in lk:
@@ -1185,10 +1235,15 @@ def run_lookup(s: "Session", lk: dict) -> None:
         rows = s.q(f"""SELECT ?t ?l WHERE {{ ?t <{prop}> {obj} . ?t skos:prefLabel ?l FILTER(lang(?l) = "nl") }} ORDER BY ?l""")
         for r in rows:
             s.use(r["t"])
+        s.use(prop)  # the property listed by counts as used too (15 Dec 2026)
         s.add(f"[Lijst uit het model] {local(prop)} = {value}: " + ("; ".join(r["l"] for r in rows) if rows else "geen"))
 
 
-def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer, pieces: str = "all") -> dict:
+LIST_QUESTION = re.compile(r"\b(welke|in welke situaties|onder welke voorwaarden|wanneer|noem( alle)?|bij welke)\b", re.I)
+
+
+def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer, pieces: str = "all", details: str = "used",
+                     context: str = "all") -> dict:
     """One question with an automatic LLM translation (see llm_translation.py) instead of the curated one.
 
     tr: {"route", "rules", "sparql", "abox"} from the LLM, already checked: unknown rules removed, the A-box with its
@@ -1198,6 +1253,11 @@ def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer, pieces: str
     Errors (a SPARQL query or an A-box that RDFox rejects) are part of the result, in "errors".
     pieces: "all" (default): every rule with a finding brings its policy pieces; "broken": besides the rules of the
     translation, only the rules that were violated or need Explain do (the findings stay in the context either way).
+    details: "used" (default): a rule's sub-topic pieces (pol:partChunk) only when the answer used their term; "list":
+    on a question that asks for a list of situations or conditions and has no case facts, all of them (15 Dec 2026).
+    context: "all" (default): rdfox and assemble keep every finding and derived value of the reasoning; "focused" (16
+    Dec 2026): rdfox and assemble keep the findings of the translation's rules and every violated or Explain finding, drops the
+    yes/no helper values, and starts the context with the conclusion of the rules (see rdfox_case and conclusion).
     """
     empty = {"contexts": [], "queries": [], "chunks": [], "provenance": {"rules": [], "findings": []}, "errors": []}
     method, errors = rec.method, []
@@ -1214,6 +1274,7 @@ def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer, pieces: str
         abox = ""
         s = rec.session(q["id"], None)
     s.pieces = pieces
+    s.all_details = details == "list" and not abox and bool(LIST_QUESTION.search(q["question"]))
     try:
         if method != "rdfox":  # like the curated path: rdfox uses only what the reasoning derived
             for name in tr.get("rules", []):
@@ -1233,10 +1294,18 @@ def run_question_llm(rec: Recorder, q: dict, tr: dict, write_answer, pieces: str
             except RuntimeError as e:
                 errors.append(f"sparql: {str(e)[:300]}")
         if method == "rdfox":
-            prediction = rdfox_case(s, q)
+            if context == "focused":
+                prediction = rdfox_case(s, q, focus=set(tr.get("rules", [])))
+                s.passages.insert(0, conclusion(s.case_findings))
+            else:
+                prediction = rdfox_case(s, q)
         else:
             if abox and method == "assemble":
-                rdfox_case(s, q)  # adds the case facts, findings and derived values to the context
+                if context == "focused":
+                    rdfox_case(s, q, focus=set(tr.get("rules", [])))
+                    s.passages.insert(0, conclusion(s.case_findings))
+                else:
+                    rdfox_case(s, q)  # adds the case facts, findings and derived values to the context
             prediction = write_answer(q["question"], s.passages, method)
         s.finish()
     finally:

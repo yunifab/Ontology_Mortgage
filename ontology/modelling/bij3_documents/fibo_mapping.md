@@ -12,6 +12,7 @@ other chapters: **reuse** a FIBO term, **specialise** it, **link** it (`skos:rel
 | DocDeedOfAllotment, DocDeedOfIssue, DocDraftDeedOfIssue, DocMortgageDeedWithConsent, DocArticles | cmns-doc:LegalDocument | link (relatedMatch) | notarial deeds and articles are legal documents |
 | DocCertificateOfInheritance, DocWillRegisterExtract | cmns-doc:Certificate | link (relatedMatch) | issued to prove a fact |
 | DocValuationReport, DocBuildingSurvey, DocLabourMarketScan, DocDesktopValuation | fibo-fnd-arr-rep:Report | link (relatedMatch) | reports |
+| DocValuationReport | fibo-fnd-arr-asmt:Appraisal | link (relatedMatch) | "written estimate of the market value of something as of some point in time, typically provided by a qualified appraiser": the valuation report is that written estimate |
 | DocAccountStatement, DocLoanOverview, DocMortgageOverview, DocPayslip, DocAnnualStatements, DocAnnualAccounts | fibo-fnd-arr-doc:FinancialRecord | link (relatedMatch) | financial records of a person or company |
 | pol:validUntil | fibo-fnd-arr-doc:hasExpirationDate | link (relatedMatch) | FIBO's expiration date is a fact of a document; ours is computed from the document date and the period of its row |
 | the other document types (statements, letters, permits, overviews) | cmns-doc:Document | link (relatedMatch), through core:Document | no closer FIBO term |

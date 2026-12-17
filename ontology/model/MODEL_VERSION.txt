@@ -1,6 +1,6 @@
-Copied on 2026-12-13 from modelling/
-Git commit: 239c0e3
-Not committed at that moment: ch5_collateral/rules.dlog
+Copied on 2026-12-15 from modelling/
+Git commit: 0f19221
+Not committed at that moment: ch1_loan/rule_catalog.ttl, ch5_collateral/core.ttl, bij3_documents/core.ttl, ch1_loan/shapes.ttl, ch1_loan/rules.dlog, ch5_collateral/rules.dlog
 
 Source files (sha256, first 12 characters):
   c1ae56707842  shared/core.ttl
@@ -10,7 +10,7 @@ Source files (sha256, first 12 characters):
   df3bc748a2e0  shared/provenance.ttl
   a1de7f569dba  shared/sources.ttl
   7234d39a1e7a  ch1_loan/core.ttl
-  52980a0b4f90  ch1_loan/rule_catalog.ttl
+  2078bd84d639  ch1_loan/rule_catalog.ttl
   0bc3686646d7  ch1_loan/chunk_links.ttl
   1ab2b28808da  ch2_applicant/core.ttl
   d34b3aec0749  ch2_applicant/rule_catalog.ttl
@@ -21,7 +21,7 @@ Source files (sha256, first 12 characters):
   0a58765ce47f  ch4_obligations/core.ttl
   c41eec23d2f9  ch4_obligations/rule_catalog.ttl
   39f06b05dfd8  ch4_obligations/chunk_links.ttl
-  cc067d902d57  ch5_collateral/core.ttl
+  b501ca0fd4d0  ch5_collateral/core.ttl
   27f48436fa1f  ch5_collateral/rule_catalog.ttl
   d77462ff32b4  ch5_collateral/chunk_links.ttl
   7fc89756d022  ch6_explain/core.ttl
@@ -30,14 +30,14 @@ Source files (sha256, first 12 characters):
   cffdf3482ced  bb_servicing/core.ttl
   448d57de44d3  bb_servicing/rule_catalog.ttl
   4ae752635b1f  bb_servicing/chunk_links.ttl
-  ab27cdac2cb4  bij3_documents/core.ttl
+  9e86f55a0ce8  bij3_documents/core.ttl
   f38cb48af50f  bij3_documents/rule_catalog.ttl
   f45d362b6f80  bij3_documents/chunk_links.ttl
   2501c7970da6  bij2_definitions/core.ttl
   adf2915ee991  bij2_definitions/rule_catalog.ttl
   46b72870431e  bij2_definitions/chunk_links.ttl
   999cc1b0a406  shared/shapes.ttl
-  2992ae328220  ch1_loan/shapes.ttl
+  538e8d0e12a4  ch1_loan/shapes.ttl
   b1738f9091a4  ch2_applicant/shapes.ttl
   1c835efadd30  ch3_income/shapes.ttl
   3db4b8825330  ch4_obligations/shapes.ttl
@@ -47,11 +47,11 @@ Source files (sha256, first 12 characters):
   52b137c38278  bij3_documents/shapes.ttl
   ca428b77ecb9  bij2_definitions/shapes.ttl
   0583b7b0df40  shared/findings.dlog
-  fded69ef3b13  ch1_loan/rules.dlog
+  9a7a63f8bc1c  ch1_loan/rules.dlog
   7ea1f5eeed71  ch2_applicant/rules.dlog
   9f030e6148d4  ch3_income/rules.dlog
   75060a07a5ea  ch4_obligations/rules.dlog
-  c45e451ee17f  ch5_collateral/rules.dlog
+  31d6bacddcb3  ch5_collateral/rules.dlog
   20a399c094c9  ch6_explain/rules.dlog
   93ba18d881d2  bb_servicing/rules.dlog
   88df33107d5a  bij3_documents/rules.dlog

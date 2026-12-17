@@ -54,8 +54,9 @@ core:AffordabilityTestShape a sh:NodeShape ; sh:targetClass core:AffordabilityTe
 
 core:OneCurrentValueShape a sh:NodeShape ; sh:targetClass core:Property ;
     sh:property [ sh:path core:hasValue ; sh:qualifiedMaxCount 1 ;
-        sh:qualifiedValueShape [ sh:path core:inSituation ; sh:hasValue core:CurrentSituation ] ;
-        sh:message "A property has at most one current value."@en ] .
+        sh:qualifiedValueShape [ sh:and ( [ sh:path core:inSituation ; sh:hasValue core:CurrentSituation ]
+                                          [ sh:path core:ofPart ; sh:maxCount 0 ] ) ] ;
+        sh:message "A property has at most one current value (values of a part, core:ofPart, not counted)."@en ] .
 
 # ---- part 2
 core:RequestedLoanPart2Shape a sh:NodeShape ; sh:targetClass core:RequestedLoan ;

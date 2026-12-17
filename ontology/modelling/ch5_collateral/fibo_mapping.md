@@ -11,7 +11,7 @@ relations, because FIBO's ranges would turn our things into roles.
 | core:CollateralType | - | own | FIBO has no Dutch collateral types (houseboat, farmhouse, business dwelling) |
 | core:MobileHome | fibo-loan-reln-org:ManufacturedHomeLegalClassification | link (relatedMatch) | US classification of manufactured homes; not the same thing |
 | core:PropertyValue (chapter 1) | fibo-loan-ln-ev:CollateralValuation | link (relatedMatch) | FIBO's is the activity; ours is its result |
-| core:PropertyValue (chapter 1) | fibo-fnd-arr-asmt:Appraisal | link (relatedMatch) | "written estimate of the market value" |
+| core:PropertyValue (chapter 1) | fibo-fnd-arr-asmt:AppraisedValue | link (relatedMatch) | "estimated value of some asset as of a given point in time"; FIBO's Appraisal is the written report, so it links to core:DocValuationReport (bij3_documents), not here |
 | core:ValuerKind | fibo-fnd-arr-asmt:Appraiser | link (relatedMatch) | Ours is the kind of valuer, not the party |
 | core:NewBuildKind | fibo-loan-reln-cnst:ConstructionLoan | link (relatedMatch) | FIBO names the loan, we name the kind of building |
 | core:Leasehold, core:RightOfSuperficies | - | own, under core:PropertyRight (chapter 2) | FIBO's ownership module has no Dutch rights in rem |
