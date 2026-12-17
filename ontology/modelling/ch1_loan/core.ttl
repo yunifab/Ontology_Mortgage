@@ -1,5 +1,5 @@
 # Mortgage core model: chapter 1, the loan (DRAFT). Load together with ../shared/core.ttl.
-# Built from conceptual_model.md (LD1, LD2, LD3, LD6 agreed on 2026-11-25). Not reviewed by an expert.
+# Built from conceptual_model.md (LD1, LD2, LD3, LD6 accepted without review on 2026-11-25). Not reviewed by an expert.
 # Properties marked "input until chapter 3/5" are replaced when that chapter is modelled.
 @prefix core: <https://linq.example.org/ontology/mortgage-core#> .
 @prefix pol:  <https://linq.example.org/ontology/rabo-policy#> .

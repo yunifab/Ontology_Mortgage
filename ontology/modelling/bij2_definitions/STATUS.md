@@ -12,7 +12,7 @@ Keep it short: details belong in the source files and in `modelling/build_log.md
 
 | # | step | output | status | approved by, date |
 |---|---|---|---|---|
-| 1 | competency questions | `competency_questions.md` | approved | project owner, 2026-12-12 |
+| 1 | competency questions | `competency_questions.md` | done, not reviewed | |
 | 2 | vocabulary | `vocabulary.csv` | done, not reviewed | |
 | 3 | conceptual model, FIBO | `conceptual_model.md`, `fibo_mapping.md` | done, not reviewed | |
 | 4 | model | `core.ttl` | done, not reviewed | |
@@ -95,7 +95,7 @@ Newest first. One line per session: date, who, what was done, the check result.
 - 2026-12-12 · project owner, Claude · step 2 drafted: 25 new terms, 28 definitions mapped (22 fully reused); checks:
   16 columns, ids unique and not in `model/vocabulary.csv`, every term has a `policy_section`; `VOCABULARY.md` made
   with `export_vocabulary.py` (the build reads it only after step 8)
-- 2026-12-12 · project owner · step 1 approved, letter DEF confirmed
+- 2026-12-12 · project owner · step 1 accepted without review, letter DEF confirmed
 - 2026-12-12 · project owner, Claude · step 1 drafted: 7 questions, 46 statements (39 `in`, 7 `elsewhere`,
   0 `source missing`); counts checked by hand, numbers do not clash (`grep "| DEF[0-9]"`)
 - 2026-12-12 · project owner, Claude · created this file · `check.py`: ALL CHECKS PASSED

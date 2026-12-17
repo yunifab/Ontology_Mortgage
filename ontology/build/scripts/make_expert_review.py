@@ -24,8 +24,8 @@ from chapters import CHAPTERS as CHAPTER_LIST, FOLDERS  # noqa: E402
 MOD = MODELLING
 POL = Namespace("https://linq.example.org/ontology/rabo-policy#")
 CHAPTERS = [(c["folder"], c["review"]) for c in CHAPTER_LIST]
-# decisions of chapters 1 and 2 were agreed with the model's owner during the build; the rest are proposed
-AGREED = {"ch1_loan", "ch2_applicant"}
+# decisions the project owner accepted during the build without reviewing them; all others are proposed
+ACCEPTED = {"ch1_loan": ["LD1", "LD2", "LD3", "LD6"], "ch2_applicant": ["D1", "D2", "D4"]}
 # a different answer here changes the model or many outcomes: review these first
 FIRST = {"L-E1", "L-E2", "L-E3", "L-E8", "L-E11", "L-E16", "O-E1", "X-E1", "X-E2", "I-E2", "I-E3", "V-E1", "V-E2", "B-E2"}
 OUT_MD = MOD / "EXPERT_REVIEW.md"
@@ -100,7 +100,7 @@ def markdown(data: dict) -> str:
         d = data[ch]
         out.append(f"| {title} | {len(d['questions'])} | {len(d['decisions'])} | {sum(len(r['assumptions']) for r in d['rules'])} | "
                    f"{len(d['rules'])} | {sum(v['verified'] == 'to verify' for v in d['vocab'])} | "
-                   f"{'agreed during the build, not reviewed' if ch in AGREED else 'proposed'} |")
+                   f"{'proposed; ' + ', '.join(ACCEPTED[ch]) + ' accepted without review' if ch in ACCEPTED else 'proposed'} |")
     out += ["", "## Review these first", "", "| Part | Question |", "|---|---|"]
     for ch, title in CHAPTERS:
         for q in data[ch]["questions"]:
@@ -146,7 +146,7 @@ def workbook(data: dict):
           [[t, q["id"], "first" if q["id"] in FIRST else "", q["text"], "", ""] for ch, t in CHAPTERS for q in data[ch]["questions"]],
           [22, 9, 7, 100, 14, 50], ans)
     sheet(wb, "Decisions", ["Part", "Id", "Status", "Decision", "Why", "Alternative", "Your answer", "Your comment"],
-          [[t, x["id"], "agreed during the build" if ch in AGREED else "proposed", x["decision"], x["why"], x["alternative"], "", ""]
+          [[t, x["id"], "accepted without review" if x["id"] in ACCEPTED.get(ch, []) else "proposed", x["decision"], x["why"], x["alternative"], "", ""]
            for ch, t in CHAPTERS for x in data[ch]["decisions"]], [22, 6, 14, 60, 50, 40, 14, 50], ans)
     sheet(wb, "Assumptions", ["Part", "Rule", "Rule name", "Assumption", "Your answer", "Your comment"],
           [[t, r["id"], r["en"], a, "", ""] for ch, t in CHAPTERS for r in data[ch]["rules"] for a in r["assumptions"]],

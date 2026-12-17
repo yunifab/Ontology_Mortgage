@@ -20,8 +20,8 @@ Status of chapter 2:
 | 1. Review the current ontology | Done |
 | 2. Choose the method and scope | Done |
 | 3. Competency questions and first term list | Draft, waiting for review |
-| 4. Conceptual model (diagrams, no Turtle) | Draft; D1, D2, D4 agreed |
-| 5. Find matching FIBO concepts | Draft; F1-F3 agreed |
+| 4. Conceptual model (diagrams, no Turtle) | Draft; D1, D2, D4 accepted without review |
+| 5. Find matching FIBO concepts | Draft; F1-F3 accepted without review |
 | 6. Write classes, properties and definitions (`.ttl`) | Draft, waiting for review |
 | 7. Rules (Datalog) and data validation (SHACL) | Draft for CQ1-CQ13, with assumptions |
 | 8. Evaluate: tests and expert review | Tests done; expert review next |
@@ -88,7 +88,7 @@ Status of chapter 2:
 
 **Open**
 - Review design choices D1-D7, especially D1: roles as relations or as role objects like FIBO.
-- D1, D2 and D4 were agreed later that day.
+- D1, D2 and D4 were accepted without review later that day.
 
 ## Step 5: Find matching FIBO concepts (2026-11-25)
 
@@ -103,7 +103,7 @@ Status of chapter 2:
 
 **Open**
 - F1-F3 in the mapping. OMG Commons was not searched (not in the clone).
-- F1-F3 were agreed later that day.
+- F1-F3 were accepted without review later that day.
 
 ## Step 6: First Turtle for chapter 2 (2026-11-25)
 
@@ -202,7 +202,7 @@ Status of chapter 2:
 - Grouping classes `Document` and `CheckResult`.
 - OWL restrictions, so Protégé shows what belongs to a class. A test checks that they say the same as the SHACL shapes.
 
-**Agreed next**
+**Planned next**
 - Controlled vocabulary for chapter 2, before another chapter: definitions (also for fixed values), synonyms, source,
   owner and status. First a table for the expert, then SKOS.
 
@@ -271,7 +271,7 @@ Status of chapter 2:
 - `shared/core.ttl` (14 classes, 15 object and 3 data properties) and `shared/shapes.ttl` hold what every chapter needs: Person,
   Application, RequestedLoan, Property, PropertyRight, Advisor, ... The combined model is identical to before.
 - Load a chapter together with `shared/`. A chapter keeps its own vocabulary; chapter 2's vocabulary still covers the shared terms.
-- Agreed for the next chapter (1, the loan): vocabulary first, then model, rules and SHACL. No rule before its terms have a checked source
+- Planned for the next chapter (1, the loan): vocabulary first, then model, rules and SHACL. No rule before its terms have a checked source
   or a marked assumption. The drawing is reviewed before any Turtle.
 
 ## Presentation redone, vocabulary first (2026-11-25)
@@ -297,7 +297,7 @@ Status of chapter 2:
 ## Chapter 1, part 1: FIBO, Turtle, rules, SHACL, tests (2026-11-25)
 
 **What we did**
-- LD1, LD2, LD3, LD6 agreed. LD3: `underConditions` moved from the application to the requested loan; chapter 2 rules, shapes and tests follow.
+- LD1, LD2, LD3, LD6 accepted without review. LD3: `underConditions` moved from the application to the requested loan; chapter 2 rules, shapes and tests follow.
 - Shared: `Loan` (parent of RequestedLoan), and `findings.ttl` / `findings.dlog` (terms and generic rules for findings).
 - [`ch1_loan/`](ch1_loan/): core, shapes, catalog, rules for L1, L3, L5-L10, `RULES.md`, `fibo_mapping.md`; `scripts/export_ch1.py`, `tests/test_rules_ch1.py`.
 
@@ -381,7 +381,7 @@ Status of chapter 2:
 
 ## Chapter 5, collateral and valuation: competency questions (2026-11-30)
 
-Same steps as chapters 1 and 2: competency questions -> controlled vocabulary -> conceptual model (decisions agreed)
+Same steps as chapters 1 and 2: competency questions -> controlled vocabulary -> conceptual model (with its decisions)
 -> FIBO -> Turtle -> rules -> SHACL -> tests -> expert review. Chapter 5 first, because it unlocks the most ground-truth
 questions (up to 9 of 30) and replaces two inputs of chapter 1 (the lending limit, interest-only per collateral).
 
@@ -397,7 +397,7 @@ questions (up to 9 of 30) and replaces two inputs of chapter 1 (the lending limi
 - The type is sometimes a conclusion, not a label: a farmhouse over 3 ha with business use is a business dwelling (M07).
 
 **Open**
-- ~~Review of the scope (O1-O20) before the vocabulary.~~ Agreed 2026-11-30.
+- ~~Review of the scope (O1-O20) before the vocabulary.~~ Accepted without review 2026-11-30.
 
 ## Chapter 5: controlled vocabulary (2026-11-30)
 
@@ -695,7 +695,7 @@ the definitions (Bijlage 2, 8), version history (5), the approved leasehold term
 ## 2026-12-12: Bijlage 2, the definition list (both PDFs)
 
 The first part built with the skills in `.claude/skills/` (`ontology-build-*`) and the state in
-`bij2_definitions/STATUS.md`, on branch `pilot-bij2`. Step 1 was reviewed by the project owner; steps 2-9 were done
+`bij2_definitions/STATUS.md`, on branch `pilot-bij2`. Step 1 was accepted without review by the project owner; steps 2-9 were done
 without a review per step, at the owner's request.
 
 **What we did**
@@ -731,7 +731,7 @@ version history (5), the approved leasehold terms (Bijlage 1, 1) and the introdu
 Found by the diagnosis of the automatic translation (`evaluation/DIAGNOSIS.md`, "Facts prompt, iteration 1"): for a
 recreation home with an NRVT valuer and no word on the report model, O6 reported **Report_NotMet** (violated). The
 requirement (`pol:ReqNRVTModel`) needs the valuer **and** the residential report model; with the valuer known and the
-model not given, the outcome is unknown. Approved by the project owner.
+model not given, the outcome is unknown. Accepted without review by the project owner.
 
 - **Rules:** new `pol:reportDetailUnknown`: the valuer is known but a further fact of the requirement is not given (the
   report model for ReqNRVTModel; the second valuer's statement for ReqLAVSecond and ReqLAVOrBusinessSecond). Then O6
@@ -748,7 +748,7 @@ value of the boat (EUR 300,000) and of the mooring (EUR 50,000). The chapter 1 h
 current value of the home, so the home had two current values, and L6 (InterestOnlyMaximum) compared EUR 80,000
 interest-only with 30% of EUR 50,000: "more interest-only than the maximum". The curated case facts did not show it only
 because they give the mooring value no situation. The shape "at most one current value" also rejected the split values.
-Approved by the project owner.
+Accepted without review by the project owner.
 
 - **Rules (ch1):** `pol:currentValue` from a current value only if it is not the value of a part (`pol:valueOfPart`).
 - **Rules (ch5):** a value with `core:ofPart` is a value of a part (`pol:valueOfPart`); if the home has no current value
@@ -763,7 +763,7 @@ Approved by the project owner.
 
 ## 2026-12-16 · Tokens used to build the ontology (an estimate)
 
-The ontology was drafted with Claude Code (model Claude Opus 5.5) and reviewed by a person; the build code itself
+The ontology was drafted with Claude Code (model Claude Opus 5.5) and accepted without review by the project owner; the build code itself
 calls no LLM. The token counts exist only in Claude Code's session logs on the project owner's laptop (they are
 not in this repository and are cleaned up after 30 days), so they are recorded here. Counted on 2026-12-16 from 5
 sessions, 25 November to 16 December 2026.
@@ -786,3 +786,19 @@ tests), **QA** (`answer/`, `evaluation/`), or **other**. Turns without a tool ca
   reviewer's time is not counted.
 - **For comparison:** answering the 31 questions with the LLM translation costs 18,485 tokens per question (linked
   rules minimized) or 54,775 (LLM translation v2, the delivered automatic results); the curated translation 0.
+
+## 2026-12-17 · Correction: the earlier approvals were not reviews
+
+**What we did**
+- Notes that said "agreed", "approved" or "reviewed" by the project owner now say "accepted without review": the design
+  choices LD1, LD2, LD3, LD6 (chapter 1) and D1, D2, D4 (chapter 2), the FIBO choices F1-F3, the scope of chapter 5,
+  step 1 of Bijlage 2, and the rule fixes of December.
+- `EXPERT_REVIEW.md` and `review/Expert_review.xlsx` called every design choice of chapters 1 and 2 agreed. Now only the
+  seven above are marked "accepted without review"; the others are "proposed".
+
+**Why**
+- The project owner accepted these steps without reading them in detail. Nobody should rely on a review that did not happen.
+
+**What is open**
+- All design choices, assumptions and rules still need a review, by the project owner and by a mortgage expert. No rule
+  or limit was changed by this correction.

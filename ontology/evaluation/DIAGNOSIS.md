@@ -197,7 +197,7 @@ again invented) and UC1-03 (the two values again without "boat / mooring", so no
 ## Facts prompt, iteration 2 (13 December 2026)
 
 Changes: (1) the ontology fix of rule O6 (a known valuer with an unknown report detail is a missing fact, not a
-violation; approved, see `modelling/build_log.md`); (2) four more prompt instructions: a valuer only when the question
+violation; accepted without review, see `modelling/build_log.md`); (2) four more prompt instructions: a valuer only when the question
 names one (a desktop valuation is a method); "boat / mooring" (`core:ofPart`) on the values, never on loan parts;
 keep what the customer asks for (`core:requestsChange`); one example with a renovation cost as a financing purpose
 (a necessary improvement, not energy measures, so it does not copy a test question). Run:

@@ -1,6 +1,6 @@
 # FIBO mapping: chapter 2, Applicant (Aanvrager)
 
-**Status:** draft; F1-F3 agreed on 2026-11-25 (as recommended).
+**Status:** draft; F1-F3 accepted without review on 2026-11-25 (as recommended).
 **FIBO version:** local clone, commit `33a92cd34` (27 Oct 2026, 3 commits after `master_2026Q3`).
 **Method:** searched labels and definitions, then read the definitions and axioms of the candidates. The DER, SEC, IND, MD, BP, CAE, ACTUS and
 EXMP domains were left out of the search. OMG Commons (used by FIBO for parties and roles) is not in the clone and was not searched.
@@ -77,7 +77,7 @@ share), it can become a role object.
 4. **Provisional files** may change: LoanApplications and CreditRatings. Fix the FIBO version.
 5. **The current slice is too thin:** it references 21 parents it does not declare.
 
-## Decisions (agreed: F1 requested loan, F2 yes, F3 yes)
+## Decisions (accepted without review: F1 requested loan, F2 yes, F3 yes)
 
 - **F1.** Is our Loan the requested loan, or the loan as it will exist? (risk 3)
 - **F2.** Agree with Own for Property, so houseboats fit?

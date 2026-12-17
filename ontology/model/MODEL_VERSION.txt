@@ -1,6 +1,6 @@
-Copied on 2026-12-15 from modelling/
-Git commit: 0f19221
-Not committed at that moment: ch1_loan/rule_catalog.ttl, ch5_collateral/core.ttl, bij3_documents/core.ttl, ch1_loan/shapes.ttl, ch1_loan/rules.dlog, ch5_collateral/rules.dlog
+Copied on 2026-12-17 from modelling/
+Git commit: 3361d1d
+Not committed at that moment: ch1_loan/core.ttl
 
 Source files (sha256, first 12 characters):
   c1ae56707842  shared/core.ttl
@@ -9,7 +9,7 @@ Source files (sha256, first 12 characters):
   b1ad30d5dc14  shared/chunks.ttl
   df3bc748a2e0  shared/provenance.ttl
   a1de7f569dba  shared/sources.ttl
-  7234d39a1e7a  ch1_loan/core.ttl
+  755bee87333d  ch1_loan/core.ttl
   2078bd84d639  ch1_loan/rule_catalog.ttl
   0bc3686646d7  ch1_loan/chunk_links.ttl
   1ab2b28808da  ch2_applicant/core.ttl

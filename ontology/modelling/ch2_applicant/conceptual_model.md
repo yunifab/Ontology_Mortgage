@@ -1,6 +1,6 @@
 # Conceptual model: chapter 2, Applicant (Aanvrager)
 
-**Status:** draft. D1, D2 and D4 agreed on 2026-11-25; the rest is for review. No Turtle yet. FIBO: see [`fibo_mapping.md`](fibo_mapping.md).
+**Status:** draft. D1, D2 and D4 accepted without review on 2026-11-25; the rest is for review. No Turtle yet. FIBO: see [`fibo_mapping.md`](fibo_mapping.md).
 **Based on:** [`competency_questions.md`](competency_questions.md) (also a draft).
 
 A conceptual model shows **what exists and how it connects**. The policy limits (age 18, at most 5 debtors, RRR 16) are

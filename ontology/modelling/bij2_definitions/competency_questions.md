@@ -1,6 +1,6 @@
 # Competency questions: Bijlage 2, the definition list
 
-**Status:** draft. Step 1 approved by the project owner (2026-12-12); steps 2-9 done without a review per step, at
+**Status:** draft. Step 1 accepted without review by the project owner (2026-12-12); steps 2-9 done without a review per step, at
 the owner's request. Not reviewed by an expert.
 **Source:** Rabobank Acceptatie- en Beheerbeleid, 14 September 2026, Bijlage 2 Definitielijst (Acceptatiebeleid,
 PDF pages 41-42, chunks `69ec6e3ca84c53de:00265` to `00269`), and the same list, word for word, in the separate

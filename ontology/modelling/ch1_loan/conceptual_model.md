@@ -1,6 +1,6 @@
 # Conceptual model: chapter 1, the loan
 
-**Status:** draft. LD1, LD2, LD3 and LD6 agreed on 2026-11-25; LD4, LD5, LD7 and LD8 are for review. The model is in [`core.ttl`](core.ttl), which differs in places (purposes instead of Renovation classes; the period of double costs is derived); FIBO: [`fibo_mapping.md`](fibo_mapping.md).
+**Status:** draft. LD1, LD2, LD3 and LD6 accepted without review on 2026-11-25; LD4, LD5, LD7 and LD8 are for review. The model is in [`core.ttl`](core.ttl), which differs in places (purposes instead of Renovation classes; the period of double costs is derived); FIBO: [`fibo_mapping.md`](fibo_mapping.md).
 Based on [`competency_questions.md`](competency_questions.md) and [`VOCABULARY.md`](VOCABULARY.md). Policy limits (30 years, 30%, EUR 150,000, 106%, 115%)
 are not in the diagrams: they are data for the rules. Grey area: classes with (shared) already exist.
 
