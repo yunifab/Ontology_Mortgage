@@ -46,6 +46,7 @@ The files of one part, in the order they are made (`build/GUIDE.md` explains eac
 |---|---|
 | `STATUS.md` | where this part is: which steps are done, the decisions, the open questions |
 | `competency_questions.md` | the questions this part of the ontology must answer |
+| `coverage.md` | the check that the questions cover the policy text and the test questions |
 | `vocabulary.csv` | the terms, with definitions in Dutch and English and where each definition comes from |
 | `conceptual_model.md`, `fibo_mapping.md` | the diagram of the terms, and their links to FIBO |
 | `core.ttl` | the model in OWL |

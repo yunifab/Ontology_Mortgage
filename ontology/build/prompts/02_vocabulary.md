@@ -16,7 +16,7 @@ for one thing**: it splits the model, and a question finds only half of it.
 ## Inputs
 
 - **Attach:** `model/vocabulary.csv` (every existing term: reuse these), the approved
-  `modelling/<chapter>/competency_questions.md`, and `modelling/ch4_obligations/vocabulary.csv` (the example of the form).
+  `modelling/<chapter>/competency_questions.md` with its `coverage.md`, and `modelling/ch4_obligations/vocabulary.csv` (the example of the form).
 - **Paste:** the chunks of the section (`python build/scripts/show_chunks.py "<section>" --doc <ab|bb>`).
 - **Look up:** the source PDFs in `data/sources/` (the glossary, Bijlage 2, is in `rabobank_mortgage.pdf`); which
   documents count as a source: `modelling/VOCABULARY_SOURCES.md`.
@@ -24,7 +24,7 @@ for one thing**: it splits the model, and a question finds only half of it.
 ## Technique
 
 1. **Collect candidate terms.** Take every noun phrase in the approved questions, and in the Check 1 statements
-   marked `in`: the things a case has (a loan, an obligation), the values in a list (each business form, each
+   of `coverage.md` marked `in`: the things a case has (a loan, an obligation), the values in a list (each business form, each
    energy measure), the quantities (assessment income), the outcomes, the roles.
 2. **Keep only what a question needs.** A term stays if a competency question needs it: to state a fact of a case,
    a value, an outcome, or something to look up. Drop words the questions do not use.

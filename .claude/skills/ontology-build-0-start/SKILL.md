@@ -50,7 +50,7 @@ The steps and their skills (the method is `ontology/build/GUIDE.md`):
 
 | GUIDE step | skill | writes |
 |---|---|---|
-| 1 | `ontology-build-1-competency-questions` | `competency_questions.md` |
+| 1 | `ontology-build-1-competency-questions` | `competency_questions.md`, `coverage.md` |
 | 2-4 | `ontology-build-2-model` | `vocabulary.csv`, `conceptual_model.md`, `fibo_mapping.md`, `core.ttl` |
 | 5-7 | `ontology-build-5-rules` | `rule_catalog.ttl`, `rules.dlog`, `chunk_links.csv`, `build/tests/test_rules_<chapter>.py` |
 | 8-9 | `ontology-build-8-register` | `chapters.py` entry, generated files, `EXPERT_REVIEW.md`, `build_log.md` entry |

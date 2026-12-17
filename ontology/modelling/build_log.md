@@ -802,3 +802,13 @@ tests), **QA** (`answer/`, `evaluation/`), or **other**. Turns without a tool ca
 **What is open**
 - All design choices, assumptions and rules still need a review, by the project owner and by a mortgage expert. No rule
   or limit was changed by this correction.
+
+## 2026-12-17 · The coverage checks have their own file
+
+**What we did**
+- Moved "Check 1: the policy text" and "Check 2: use cases and test questions" from `competency_questions.md` to a new
+  `coverage.md` in eight chapters, with their text unchanged. Chapter 2 already had this file.
+- The prompts, skills, guide and status template now ask for both files in step 1.
+
+**Why**
+- The question files are short to read, and the check that no policy text is skipped is kept.

@@ -24,7 +24,7 @@ the next step. Keep the prompts in git: if you improve one, the next colleague g
 
 | step | prompt | writes |
 |---|---|---|
-| 1 | [01_competency_questions.md](01_competency_questions.md) | `competency_questions.md` |
+| 1 | [01_competency_questions.md](01_competency_questions.md) | `competency_questions.md`, `coverage.md` |
 | 2 | [02_vocabulary.md](02_vocabulary.md) | `vocabulary.csv` |
 | 3 | [03_conceptual_model.md](03_conceptual_model.md) | `conceptual_model.md`, `fibo_mapping.md` |
 | 4 | [04_core_ttl.md](04_core_ttl.md) | `core.ttl` |

@@ -12,7 +12,7 @@ Keep it short: details belong in the source files and in `modelling/build_log.md
 
 | # | step | output | status | approved by, date |
 |---|---|---|---|---|
-| 1 | competency questions | `competency_questions.md` | done, not reviewed | |
+| 1 | competency questions | `competency_questions.md`, `coverage.md` | done, not reviewed | |
 | 2 | vocabulary | `vocabulary.csv` | done, not reviewed | |
 | 3 | conceptual model, FIBO | `conceptual_model.md`, `fibo_mapping.md` | done, not reviewed | |
 | 4 | model | `core.ttl` | done, not reviewed | |

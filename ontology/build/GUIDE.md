@@ -28,7 +28,7 @@ chapters use. **Sources** are written (by a person, with an LLM's draft); **gene
 
 | step | source file (per chapter) | what it holds | prompt |
 |---|---|---|---|
-| 1 | `competency_questions.md` | the questions the chapter must answer; the requirements and the test list | [01](prompts/01_competency_questions.md) |
+| 1 | `competency_questions.md`, `coverage.md` | the questions the chapter must answer (the requirements and the test list), and the check that they cover the policy text | [01](prompts/01_competency_questions.md) |
 | 2 | `vocabulary.csv` | the terms: Dutch and English label, definition, source section, status | [02](prompts/02_vocabulary.md) |
 | 3 | `conceptual_model.md`, `fibo_mapping.md` | how the terms relate (a diagram), the design choices, the FIBO links | [03](prompts/03_conceptual_model.md) |
 | 4 | `core.ttl` | classes, properties and fixed values in OWL | [04](prompts/04_core_ttl.md) |
@@ -48,7 +48,7 @@ person has read the result.
 
 Print the chunks of the section: `python build/scripts/show_chunks.py "4.2" --doc ab`. Give them to the LLM with
 [prompt 01](prompts/01_competency_questions.md). Every statement in the text that can be checked gets a question;
-the prompt also asks for a check table (statement -> question, or "belongs elsewhere").
+the prompt also asks for a check table in `coverage.md` (statement -> question, or "belongs elsewhere").
 **Check:** read the table; nothing checkable in the text is left without a question. Number the questions with the
 chapter's letter (a new one: the skill `ontology-build-0-start` lists the letters in use): the rule for a question
 gets the same number later.

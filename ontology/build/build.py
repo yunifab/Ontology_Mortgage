@@ -3,7 +3,7 @@
     python build/build.py
 
 The sources (edited by people or an assistant, per chapter): vocabulary.csv, core.ttl, rule_catalog.ttl, rules.dlog,
-chunk_links.csv, competency_questions.md, conceptual_model.md, fibo_mapping.md, and shared/.
+chunk_links.csv, competency_questions.md, coverage.md, conceptual_model.md, fibo_mapping.md, and shared/.
 Generated (do not edit by hand):
     modelling/*/chunk_links.ttl      the links rule -> policy chunk, after checking every quote is in its chunk
     modelling/shared/sources.ttl     the policy document, its sections, and which sections each rule comes from

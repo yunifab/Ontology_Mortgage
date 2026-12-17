@@ -11,13 +11,13 @@ specification. Every later step is judged against them:
 - step 5 writes one rule per checkable question, with the same number.
 
 Too few questions, and part of the policy silently goes missing. Vague or too many questions, and the model grows
-things nobody uses. The **Check 1** table makes the first mistake visible: every sentence of the policy text is in it.
+things nobody uses. The **Check 1** table (in `coverage.md`) makes the first mistake visible: every sentence of the policy text is in it.
 
 ## Inputs
 
 - **Paste:** the chunks of the section: `python build/scripts/show_chunks.py "<section>" --doc <ab|bb>`. The
   search matches any section path that *contains* the text (`"4.2"` also finds 1.4.2): keep only your section's chunks.
-- **Attach:** `modelling/ch4_obligations/competency_questions.md` (the example of the form).
+- **Attach:** `modelling/ch4_obligations/competency_questions.md` and `coverage.md` (the examples of the form).
 - **Give:** the chapter folder and the question letter (both in `modelling/<chapter>/STATUS.md`).
 
 ## Technique
@@ -57,19 +57,24 @@ things nobody uses. The **Check 1** table makes the first mistake visible: every
 
 ## Output
 
-`modelling/<chapter>/competency_questions.md`, in the form of the example:
+Two files, in the form of the examples.
+
+`modelling/<chapter>/competency_questions.md`, only the questions:
 
 1. A header: status (draft), source (document, section, PDF pages, chunk ids), scope (what is in, what is out),
    and what is already modelled elsewhere.
 2. The table `| # | Question | Section |`, numbered with the chapter's letter (`<letter>1`, `<letter>2`, ...),
    continuing after any existing numbers of this chapter.
-3. `## Check 1: the policy text`: one line with the counts, then the table
+3. `## Questions for the expert`, numbered `<letter>-E1`, `<letter>-E2`, ...
+
+`modelling/<chapter>/coverage.md`, the checks:
+
+1. `## Check 1: the policy text`: one line with the counts, then the table
    `| Section | Statement | Question | Status | Remark |`. The status is one of:
    - `in`: a question here covers it;
    - `elsewhere`: another chapter covers it (name the chapter and the question);
    - `source missing`: it needs a document we do not have, for example the Productgids.
-4. `## Check 2: use cases and test questions`.
-5. `## Questions for the expert`, numbered `<letter>-E1`, `<letter>-E2`, ...
+2. `## Check 2: use cases and test questions`.
 
 ## Rules
 
@@ -82,7 +87,7 @@ things nobody uses. The **Check 1** table makes the first mistake visible: every
 Done when all of these hold. Report the counts.
 
 - The number of statements you found equals the number of Check 1 rows. Count them:
-  `grep -c "^| <section> |" modelling/<chapter>/competency_questions.md` (the first column of each row).
+  `grep -c "^| <section> |" modelling/<chapter>/coverage.md` (the first column of each row).
 - The statuses add up: `in` + `elsewhere` + `source missing` = rows.
 - Every question has a section, and every `elsewhere` names a chapter and a question.
 - No number clashes with an existing question or design choice:
@@ -91,6 +96,6 @@ Done when all of these hold. Report the counts.
 
 ## Examples
 
-- `modelling/ch4_obligations/competency_questions.md`: a chapter of rules (limits, conditions, calculations).
-- `modelling/bij2_definitions/competency_questions.md`: a list of definitions, where most rules are already
+- `modelling/ch4_obligations/competency_questions.md` and `coverage.md`: a chapter of rules (limits, conditions, calculations).
+- `modelling/bij2_definitions/competency_questions.md` and `coverage.md`: a list of definitions, where most rules are already
   checked in other chapters (one lookup question, `elsewhere` for the rest).

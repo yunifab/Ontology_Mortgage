@@ -1,6 +1,6 @@
 ---
 name: ontology-build-1-competency-questions
-description: GUIDE step 1 for the mortgage ontology. Write the competency questions of a policy section (competency_questions.md) with a check table that covers every statement of the policy text. Use when a chapter's STATUS.md says step 1 is next, or when someone asks for competency questions for a section.
+description: GUIDE step 1 for the mortgage ontology. Write the competency questions of a policy section (competency_questions.md) and a check table (coverage.md) that covers every statement of the policy text. Use when a chapter's STATUS.md says step 1 is next, or when someone asks for competency questions for a section.
 ---
 
 # Step 1: competency questions
@@ -18,7 +18,7 @@ around it.
 ## Do
 
 Follow `ontology/build/prompts/01_competency_questions.md`: its **Inputs**, its **Technique** step by step, and
-write the file its **Output** describes.
+write the two files its **Output** describes.
 
 - **Search what exists first.** In a section whose terms are mostly modelled already (a definition list, an
   appendix), most statements are checked by another chapter: mark them `elsewhere` with that question's number, and
@@ -30,12 +30,12 @@ write the file its **Output** describes.
 ## Check
 
 Run every item of the prompt's **Check** section and report the counts. There is no script for this step: the
-check is the Check 1 table.
+check is the Check 1 table in `coverage.md`.
 
 ## After: stop for review
 
 1. Update `STATUS.md`: step 1 `waiting for review`; under "Open questions" every `source missing` and anything
    you were unsure about; a line in "Log".
 2. Tell the person: how many questions, how many statements `in` / `elsewhere` / `source missing`, and the
-   questions you are least sure of. Ask them to read `competency_questions.md` and approve or change it.
+   questions you are least sure of. Ask them to read `competency_questions.md` and `coverage.md`, and approve or change it.
 3. **Do not start step 2.** When the person approves, set step 1 to `approved` with their name and the date.
